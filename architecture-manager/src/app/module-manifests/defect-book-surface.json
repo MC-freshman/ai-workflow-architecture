@@ -1,0 +1,61 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "defect-book-surface",
+  "kind": "external",
+  "entry": "versions/缺陷状态簿.json",
+  "files": [
+    "versions/缺陷状态簿.json"
+  ],
+  "exports": [],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": [
+      "versions/缺陷状态簿.json"
+    ]
+  },
+  "activation": {
+    "mode": "external-adapter",
+    "autoEnable": true
+  },
+  "composeMode": "external-adapter",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "缺陷簿 check.py 判据不变",
+    "options": {
+      "selfWritten": "保持 JSON",
+      "softwareIntegration": "SQLite（治理判据重写）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "external",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "external",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M23",
+  "impactScope": "治理机检"
+}

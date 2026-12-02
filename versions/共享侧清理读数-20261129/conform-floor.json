@@ -1,0 +1,574 @@
+{
+ "schema": "ai-conformance-floor/v1",
+ "unionSha256": "d22c031c15c8a903ee9af5836b9ff959374f333ac2b671dfdff024bfd0de4068",
+ "unionItems": 36,
+ "unionSourceGaps": [],
+ "verdicts": [
+  {
+   "id": "action:peer",
+   "kind": "action",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:agent-team@1.0.4",
+    "agent:game-builder@1.11.1",
+    "agent:mastermind-api-validation@1.1.0",
+    "agent:mastermind-bug-bounty@4.2.1",
+    "agent:mastermind-crypto-analysis@1.1.0",
+    "agent:mastermind-js-analysis@1.1.0",
+    "agent:mastermind-recon@1.1.0",
+    "agent:mastermind-reporting@1.1.0",
+    "agent:mastermind-triage@1.1.0",
+    "agent:math-modeling-programmer@1.10.1",
+    "agent:novel-writer@1.7.1",
+    "agent:security-researcher@1.4.1",
+    "agent:software-engineer@1.8.2",
+    "agent:visualization-engineer@1.8.1",
+    "agent:framework-author@1.1.1",
+    "agent:paper-author@1.1.1",
+    "agent:software-architect@1.0.1",
+    "agent:frontend-engineer@1.1.1",
+    "agent:qa-engineer@1.0.1",
+    "agent:database-engineer@1.0.1",
+    "agent:devops-engineer@1.0.1",
+    "agent:automation-engineer@1.0.1",
+    "agent:data-engineer@1.0.1",
+    "agent:data-analyst@1.0.1",
+    "agent:ml-engineer@1.0.1",
+    "agent:llm-engineer@1.0.1",
+    "agent:modeling-analyst@1.0.1",
+    "agent:ui-ux-designer@1.1.1",
+    "agent:product-manager@1.0.1",
+    "agent:game-designer@1.0.1",
+    "agent:story-architect@1.0.1",
+    "agent:research-analyst@1.2.0",
+    "agent:content-strategist@1.0.1",
+    "agent:document-engineer@1.0.1",
+    "agent:spreadsheet-engineer@1.0.1",
+    "agent:presentation-designer@1.0.1"
+   ]
+  },
+  {
+   "id": "action:prompt",
+   "kind": "action",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:team-group@1.0.4",
+    "tool:team-sw-dev@1.0.0",
+    "tool:team-research@1.0.0",
+    "tool:team-novel@1.0.0",
+    "tool:team-wfat-architecture-review@1.0.0",
+    "tool:team-wfat-llm-app@1.0.0",
+    "tool:team-wfat-tech-research@1.0.0",
+    "tool:team-wfat-data-science@1.0.0",
+    "tool:team-wfat-security-audit@1.0.0",
+    "tool:team-wfat-game-production@1.0.0",
+    "tool:game-analytics-setup@2.1.0",
+    "tool:game-balance-check@2.1.0",
+    "tool:game-brainstorm@2.2.0",
+    "tool:game-ci-pipeline@2.1.0",
+    "tool:game-code-review@2.1.0",
+    "tool:game-design-review@2.1.0",
+    "tool:game-gdd-author@2.2.0",
+    "tool:game-jam-mode@2.1.0",
+    "tool:game-launch@2.1.0",
+    "tool:game-localization-manager@2.1.0",
+    "tool:game-market-research@2.1.0",
+    "tool:game-playtest@2.1.0",
+    "tool:game-postmortem@2.1.0",
+    "tool:game-prototype@2.2.0",
+    "tool:game-retrospective@2.1.1",
+    "tool:game-reverse-document@2.1.0",
+    "tool:game-scope-check@2.1.0",
+    "tool:game-sprint-plan@2.1.1",
+    "tool:game-start@2.2.0",
+    "tool:game-team-orchestrator@2.1.0",
+    "tool:mastermind-bug-bounty@3.2.0",
+    "tool:mastermind-peer-task@1.0.0",
+    "tool:expert-task@1.2.0",
+    "tool:math-modeling-programmer@1.8.0",
+    "tool:visualization-qa@1.4.0",
+    "tool:game-pipeline@1.2.0",
+    "tool:novel-pipeline@1.2.0",
+    "tool:se-pipeline@1.3.0",
+    "tool:framework-pipeline@1.2.0",
+    "tool:paper-pipeline@1.1.0",
+    "tool:software-architect-pipeline@1.0.0",
+    "tool:frontend-engineer-pipeline@1.1.0",
+    "tool:qa-engineer-pipeline@1.0.0",
+    "tool:database-engineer-pipeline@1.0.0",
+    "tool:devops-engineer-pipeline@1.0.0",
+    "tool:automation-engineer-pipeline@1.0.0",
+    "tool:data-engineer-pipeline@1.0.0",
+    "tool:data-analyst-pipeline@1.0.0",
+    "tool:ml-engineer-pipeline@1.0.0",
+    "tool:llm-engineer-pipeline@1.0.0",
+    "tool:modeling-analyst-pipeline@1.0.0",
+    "tool:ui-ux-designer-pipeline@1.1.0",
+    "tool:product-manager-pipeline@1.0.0",
+    "tool:game-designer-pipeline@1.0.0",
+    "tool:story-architect-pipeline@1.0.0",
+    "tool:research-analyst-pipeline@1.2.0",
+    "tool:content-strategist-pipeline@1.0.0",
+    "tool:document-engineer-pipeline@1.0.0",
+    "tool:spreadsheet-engineer-pipeline@1.0.0",
+    "tool:presentation-designer-pipeline@1.0.0",
+    "tool:runtime-contracts@1.6.0",
+    "agent:agent-team@1.0.4",
+    "agent:game-builder@1.11.1",
+    "agent:mastermind-api-validation@1.1.0",
+    "agent:mastermind-bug-bounty@4.2.1",
+    "agent:mastermind-crypto-analysis@1.1.0",
+    "agent:mastermind-js-analysis@1.1.0",
+    "agent:mastermind-recon@1.1.0",
+    "agent:mastermind-reporting@1.1.0",
+    "agent:mastermind-triage@1.1.0",
+    "agent:math-modeling-programmer@1.10.1",
+    "agent:novel-writer@1.7.1",
+    "agent:security-researcher@1.4.1",
+    "agent:software-engineer@1.8.2",
+    "agent:visualization-engineer@1.8.1",
+    "agent:framework-author@1.1.1",
+    "agent:paper-author@1.1.1",
+    "agent:software-architect@1.0.1",
+    "agent:frontend-engineer@1.1.1",
+    "agent:qa-engineer@1.0.1",
+    "agent:database-engineer@1.0.1",
+    "agent:devops-engineer@1.0.1",
+    "agent:automation-engineer@1.0.1",
+    "agent:data-engineer@1.0.1",
+    "agent:data-analyst@1.0.1",
+    "agent:ml-engineer@1.0.1",
+    "agent:llm-engineer@1.0.1",
+    "agent:modeling-analyst@1.0.1",
+    "agent:ui-ux-designer@1.1.1",
+    "agent:product-manager@1.0.1",
+    "agent:game-designer@1.0.1",
+    "agent:story-architect@1.0.1",
+    "agent:research-analyst@1.2.0",
+    "agent:content-strategist@1.0.1",
+    "agent:document-engineer@1.0.1",
+    "agent:spreadsheet-engineer@1.0.1",
+    "agent:presentation-designer@1.0.1"
+   ]
+  },
+  {
+   "id": "action:script",
+   "kind": "action",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0",
+    "tool:wf-runner@0.13.3",
+    "tool:platform-conformance@1.6.3",
+    "tool:architecture-ops@1.5.2"
+   ]
+  },
+  {
+   "id": "permission-triple:platform-runtime-write-shared-read-only/deny/isolated-python",
+   "kind": "permission",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:wf-runner@0.13.3"
+   ]
+  },
+  {
+   "id": "permission-triple:project-scoped/deny/allowlisted-only",
+   "kind": "permission",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:team-group@1.0.4",
+    "tool:team-sw-dev@1.0.0",
+    "tool:team-research@1.0.0",
+    "tool:team-novel@1.0.0",
+    "tool:team-wfat-architecture-review@1.0.0",
+    "tool:team-wfat-llm-app@1.0.0",
+    "tool:team-wfat-tech-research@1.0.0",
+    "tool:team-wfat-data-science@1.0.0",
+    "tool:team-wfat-security-audit@1.0.0",
+    "tool:team-wfat-game-production@1.0.0",
+    "tool:game-analytics-setup@2.1.0",
+    "tool:game-balance-check@2.1.0",
+    "tool:game-brainstorm@2.2.0",
+    "tool:game-ci-pipeline@2.1.0",
+    "tool:game-code-review@2.1.0",
+    "tool:game-design-review@2.1.0",
+    "tool:game-gdd-author@2.2.0",
+    "tool:game-jam-mode@2.1.0",
+    "tool:game-launch@2.1.0",
+    "tool:game-localization-manager@2.1.0",
+    "tool:game-market-research@2.1.0",
+    "tool:game-playtest@2.1.0",
+    "tool:game-postmortem@2.1.0",
+    "tool:game-prototype@2.2.0",
+    "tool:game-retrospective@2.1.1",
+    "tool:game-reverse-document@2.1.0",
+    "tool:game-scope-check@2.1.0",
+    "tool:game-sprint-plan@2.1.1",
+    "tool:game-start@2.2.0",
+    "tool:game-team-orchestrator@2.1.0",
+    "tool:mastermind-bug-bounty@3.2.0",
+    "tool:mastermind-peer-task@1.0.0",
+    "tool:expert-task@1.2.0",
+    "tool:math-modeling-programmer@1.8.0",
+    "tool:visualization-qa@1.4.0",
+    "tool:game-pipeline@1.2.0",
+    "tool:novel-pipeline@1.2.0",
+    "tool:se-pipeline@1.3.0",
+    "tool:framework-pipeline@1.2.0",
+    "tool:paper-pipeline@1.1.0",
+    "tool:software-architect-pipeline@1.0.0",
+    "tool:frontend-engineer-pipeline@1.1.0",
+    "tool:qa-engineer-pipeline@1.0.0",
+    "tool:database-engineer-pipeline@1.0.0",
+    "tool:devops-engineer-pipeline@1.0.0",
+    "tool:automation-engineer-pipeline@1.0.0",
+    "tool:data-engineer-pipeline@1.0.0",
+    "tool:data-analyst-pipeline@1.0.0",
+    "tool:ml-engineer-pipeline@1.0.0",
+    "tool:llm-engineer-pipeline@1.0.0",
+    "tool:modeling-analyst-pipeline@1.0.0",
+    "tool:ui-ux-designer-pipeline@1.1.0",
+    "tool:product-manager-pipeline@1.0.0",
+    "tool:game-designer-pipeline@1.0.0",
+    "tool:story-architect-pipeline@1.0.0",
+    "tool:research-analyst-pipeline@1.2.0",
+    "tool:content-strategist-pipeline@1.0.0",
+    "tool:document-engineer-pipeline@1.0.0",
+    "tool:spreadsheet-engineer-pipeline@1.0.0",
+    "tool:presentation-designer-pipeline@1.0.0",
+    "agent:agent-team@1.0.4",
+    "agent:game-builder@1.11.1",
+    "agent:mastermind-api-validation@1.1.0",
+    "agent:mastermind-bug-bounty@4.2.1",
+    "agent:mastermind-crypto-analysis@1.1.0",
+    "agent:mastermind-js-analysis@1.1.0",
+    "agent:mastermind-recon@1.1.0",
+    "agent:mastermind-reporting@1.1.0",
+    "agent:mastermind-triage@1.1.0",
+    "agent:math-modeling-programmer@1.10.1",
+    "agent:novel-writer@1.7.1",
+    "agent:security-researcher@1.4.1",
+    "agent:software-engineer@1.8.2",
+    "agent:visualization-engineer@1.8.1",
+    "agent:framework-author@1.1.1",
+    "agent:paper-author@1.1.1",
+    "agent:software-architect@1.0.1",
+    "agent:frontend-engineer@1.1.1",
+    "agent:qa-engineer@1.0.1",
+    "agent:database-engineer@1.0.1",
+    "agent:devops-engineer@1.0.1",
+    "agent:automation-engineer@1.0.1",
+    "agent:data-engineer@1.0.1",
+    "agent:data-analyst@1.0.1",
+    "agent:ml-engineer@1.0.1",
+    "agent:llm-engineer@1.0.1",
+    "agent:modeling-analyst@1.0.1",
+    "agent:ui-ux-designer@1.1.1",
+    "agent:product-manager@1.0.1",
+    "agent:game-designer@1.0.1",
+    "agent:story-architect@1.0.1",
+    "agent:research-analyst@1.2.0",
+    "agent:content-strategist@1.0.1",
+    "agent:document-engineer@1.0.1",
+    "agent:spreadsheet-engineer@1.0.1",
+    "agent:presentation-designer@1.0.1"
+   ]
+  },
+  {
+   "id": "permission-triple:shared-read-only-platform-report-write/deny/none",
+   "kind": "permission",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0"
+   ]
+  },
+  {
+   "id": "profile:administrator",
+   "kind": "profile",
+   "verdict": "pass",
+   "requiredBy": [
+    "software:veracrypt@1.0.2"
+   ]
+  },
+  {
+   "id": "profile:portable-resource-python",
+   "kind": "profile",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:visualization-engineer@1.8.1",
+    "agent:data-engineer@1.0.1",
+    "agent:data-analyst@1.0.1",
+    "agent:ml-engineer@1.0.1",
+    "agent:research-analyst@1.2.0",
+    "agent:document-engineer@1.0.1",
+    "agent:spreadsheet-engineer@1.0.1",
+    "agent:presentation-designer@1.0.1"
+   ]
+  },
+  {
+   "id": "profile:python>=3.8",
+   "kind": "profile",
+   "verdict": "pass",
+   "requiredBy": [
+    "software:dirsearch@1.0.1"
+   ]
+  },
+  {
+   "id": "python-package:attrs",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0",
+    "tool:wf-runner@0.13.3"
+   ]
+  },
+  {
+   "id": "python-package:jsonschema",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0",
+    "tool:wf-runner@0.13.3"
+   ]
+  },
+  {
+   "id": "python-package:jsonschema-specifications",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0",
+    "tool:wf-runner@0.13.3"
+   ]
+  },
+  {
+   "id": "python-package:matplotlib",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:visualization-engineer@1.8.1"
+   ]
+  },
+  {
+   "id": "python-package:numpy",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:ml-engineer@1.0.1"
+   ]
+  },
+  {
+   "id": "python-package:openpyxl",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:spreadsheet-engineer@1.0.1"
+   ]
+  },
+  {
+   "id": "python-package:packaging",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0",
+    "tool:wf-runner@0.13.3"
+   ]
+  },
+  {
+   "id": "python-package:pandas",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:data-engineer@1.0.1",
+    "agent:data-analyst@1.0.1"
+   ]
+  },
+  {
+   "id": "python-package:pymupdf",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:visualization-engineer@1.8.1",
+    "agent:research-analyst@1.2.0",
+    "agent:document-engineer@1.0.1"
+   ]
+  },
+  {
+   "id": "python-package:python-docx",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:document-engineer@1.0.1"
+   ]
+  },
+  {
+   "id": "python-package:python-pptx",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:presentation-designer@1.0.1"
+   ]
+  },
+  {
+   "id": "python-package:pyyaml",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0",
+    "tool:wf-runner@0.13.3"
+   ]
+  },
+  {
+   "id": "python-package:referencing",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0",
+    "tool:wf-runner@0.13.3"
+   ]
+  },
+  {
+   "id": "python-package:reportlab",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:document-engineer@1.0.1"
+   ]
+  },
+  {
+   "id": "python-package:rpds-py",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0",
+    "tool:wf-runner@0.13.3"
+   ]
+  },
+  {
+   "id": "python-package:scikit-learn",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "agent:ml-engineer@1.0.1"
+   ]
+  },
+  {
+   "id": "python-package:typing-extensions",
+   "kind": "package",
+   "verdict": "pass",
+   "requiredBy": [
+    "tool:repo-lint@0.8.0",
+    "tool:wf-runner@0.13.3"
+   ]
+  },
+  {
+   "id": "software:ai-novel-platform-mcp",
+   "kind": "software",
+   "verdict": "unverified",
+   "requiredBy": [
+    "software:ai-novel-platform-mcp@3.2.0"
+   ],
+   "reason": "declared wired and frozen, but the platform registers no verified body for it",
+   "remediation": {
+    "path": "同上；另需平台侧注入 NOVEL_PROJECT_ROOT（指向含 novel.config.json 的小说项目目录），未注入时 server 结构化拒绝 NOVEL_PROJECT_ROOT_REQUIRED。 当前指针 3.1.0（31 工具，新增大纲建图、节点增删改、XMind 导入与进度网格只读；注入层需平台提供源码根）。",
+    "costMinutes": 60
+   }
+  },
+  {
+   "id": "software:architecture-manager-mcp",
+   "kind": "software",
+   "verdict": "unverified",
+   "requiredBy": [
+    "software:architecture-manager-mcp@3.1.0"
+   ],
+   "reason": "declared wired and frozen, but the platform registers no verified body for it",
+   "remediation": {
+    "path": "本平台尚未完成该 MCP 配方的派发注册：按管理台 intake 流程完成 native MCP discovery → mcp-body → 网关 nativeMcpServers / softwareProfiles 注册 → 单格冒烟。共享侧 registry 登记已于 2026-11-07 完成；登记不等于可派发（D-60）。 当前指针 3.0.0（21 工具，自动白名单覆盖 290/292 只读与 60/119 写函数，注入层需平台提供源码根）。",
+    "costMinutes": 60
+   }
+  },
+  {
+   "id": "software:burp-suite",
+   "kind": "software",
+   "verdict": "pass",
+   "requiredBy": [
+    "software:burp-suite@1.0.1"
+   ]
+  },
+  {
+   "id": "software:dirsearch",
+   "kind": "software",
+   "verdict": "pass",
+   "requiredBy": [
+    "software:dirsearch@1.0.1"
+   ]
+  },
+  {
+   "id": "software:mysql-cli",
+   "kind": "software",
+   "verdict": "pass",
+   "requiredBy": [
+    "software:mysql-cli@1.0.2"
+   ]
+  },
+  {
+   "id": "software:nmap",
+   "kind": "software",
+   "verdict": "pass",
+   "requiredBy": [
+    "software:nmap@1.0.2"
+   ]
+  },
+  {
+   "id": "software:veracrypt",
+   "kind": "software",
+   "verdict": "pass",
+   "requiredBy": [
+    "software:veracrypt@1.0.2"
+   ]
+  },
+  {
+   "id": "software:vmware-workstation",
+   "kind": "software",
+   "verdict": "unverified",
+   "requiredBy": [
+    "software:vmware-workstation@1.0.1"
+   ],
+   "reason": "declared wired and frozen, but the platform registers no verified body for it",
+   "remediation": {
+    "path": "本平台尚未完成该 MCP 配方的派发注册：按管理台 intake 流程完成 native MCP discovery → mcp-body 生成冻结配方 → 平台网关 nativeMcpServers / softwareProfiles 注册 → 单格冒烟。共享侧 registry 登记已于 2026-11-07 完成（versions/VMware-MCP配方正式登记-P表-20261107.md）；登记不等于可派发（D-60）。",
+    "costMinutes": 90
+   }
+  },
+  {
+   "id": "software:wireshark-cli",
+   "kind": "software",
+   "verdict": "pass",
+   "requiredBy": [
+    "software:wireshark-cli@1.0.1"
+   ]
+  },
+  {
+   "id": "software:xmind-mcp",
+   "kind": "software",
+   "verdict": "unverified",
+   "requiredBy": [
+    "software:xmind-mcp@1.0.1"
+   ],
+   "reason": "declared wired and frozen, but the platform registers no verified body for it",
+   "remediation": {
+    "path": "共享侧 software/xmind-mcp@1.0.0 的 capability 快照尚未冻结（SNAPSHOT_NOT_FROZEN，C-4：无任何基线对照），须由共享侧另立 P 表完成快照冻结并发新版本；随后本平台按管理台 intake 流程完成 native MCP discovery → mcp-body 生成冻结配方 → 平台网关 nativeMcpServers / softwareProfiles 注册 → 单格冒烟。本平台轮不得改写共享仓字节，登记不等于可派发（D-60）。",
+    "costMinutes": 90
+   }
+  }
+ ],
+ "counts": {
+  "pass": 32,
+  "declaredAbsent": 0,
+  "unverified": 4
+ },
+ "remediationMissing": [],
+ "selectedAgentContent": [],
+ "platform": "workbuddy",
+ "floorReached": false,
+ "conformDigest": "1502ecf5e13c784219438fa0bce712eaca9ebf9b2d4f17a3ee1c7c1a3e0b5db2",
+ "generatedAt": "2026-11-29T02:49:51Z"
+}

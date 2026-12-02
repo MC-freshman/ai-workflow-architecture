@@ -1,0 +1,63 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "panel-git",
+  "kind": "panel",
+  "entry": "src/renderer/panels/git.jsx",
+  "files": [
+    "src/renderer/panels/git.jsx"
+  ],
+  "exports": [
+    "GitPanel"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [
+        "panel-git"
+      ],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "lazy",
+    "autoEnable": true
+  },
+  "composeMode": "ui-lazy",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+    "options": {
+      "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+      "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "none",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "ui-loader",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M01",
+  "impactScope": "全部 22 面板与 12 视图"
+}

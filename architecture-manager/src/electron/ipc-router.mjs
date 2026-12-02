@@ -13,8 +13,8 @@ function backendArguments(style, input, args) {
   }
 }
 
-export function createOperationRouter({ipcMain, lifecycle, rememberWorkspace, runTask = runDomainTask}) {
-  return operationRegistrar(ipcMain, {dispatch: ({declaration, event, args, handler}) => {
+export function createOperationRouter({ipcMain, lifecycle, rememberWorkspace, runTask = runDomainTask, senderGuard = null, onGuardFailure = undefined, trace = null}) {
+  const execute = ({ declaration, event, args, handler }) => {
     const metadata = args.at(-1)?.__managerTaskContext ? args.pop() : {};
     const input = args[0];
     if (!declaration.backend) return handler(event, ...args);
@@ -31,5 +31,8 @@ export function createOperationRouter({ipcMain, lifecycle, rememberWorkspace, ru
       if (declaration.backend === 'scanWorkspace') rememberWorkspace(result.workspaceRoot);
       return result;
     });
-  }});
+  };
+  return operationRegistrar(ipcMain, {guard: senderGuard, onGuardFailure, dispatch: (context) => trace
+    ? trace.wrap(context.declaration.channel, context.args, () => execute(context))
+    : execute(context)});
 }

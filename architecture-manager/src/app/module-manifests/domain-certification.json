@@ -1,0 +1,152 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "domain-certification",
+  "kind": "domain",
+  "entry": "src/domains/certification/",
+  "files": [
+    "src/domains/certification/anchor-plans.mjs",
+    "src/domains/certification/anchor-report.mjs",
+    "src/domains/certification/anchor.mjs",
+    "src/domains/certification/binding.mjs",
+    "src/domains/certification/content-cache.mjs",
+    "src/domains/certification/declared.mjs",
+    "src/domains/certification/evidence-index.mjs",
+    "src/domains/certification/evidence-reuse.mjs",
+    "src/domains/certification/evidence.mjs",
+    "src/domains/certification/file-governance.mjs",
+    "src/domains/certification/fingerprints.mjs",
+    "src/domains/certification/floor-policy.mjs",
+    "src/domains/certification/interrupted-check.mjs",
+    "src/domains/certification/legacy.mjs",
+    "src/domains/certification/releases.mjs",
+    "src/domains/certification/selection.mjs"
+  ],
+  "exports": [
+    "ANCHOR_RELATIVE_PATH",
+    "ANCHOR_SCHEMA",
+    "EVIDENCE_BINDING_FIELDS",
+    "anchorAlignment",
+    "anchorContent",
+    "anchorDigest",
+    "anchorPairFacts",
+    "anchorRefusal",
+    "applyAnchorAlignment",
+    "applyAnchorMaterialisation",
+    "bindingMatches",
+    "buildAnchorAlignmentPlan",
+    "buildAnchorMaterialisationPlan",
+    "buildRetentionDryRun",
+    "certificationHasher",
+    "certificationInventory",
+    "certificationSelection",
+    "certificationSnapshot",
+    "classifyEvidenceReuse",
+    "computeAnchor",
+    "createContentAddressedSnapshot",
+    "declarationTargets",
+    "declaredDefaults",
+    "declaredVersion",
+    "environmentBinding",
+    "evidenceIntact",
+    "floorReachedForScope",
+    "inspectFileGovernance",
+    "invocationFloor",
+    "legacyBindingAtGit",
+    "legacyCoverage",
+    "listAnchorPlatforms",
+    "matrixSummary",
+    "mergeCertification",
+    "ownEvidence",
+    "pendingCoverage",
+    "platformConfig",
+    "platformConfigPath",
+    "privateBindingHashes",
+    "readAnchorReport",
+    "readAnchorState",
+    "readCoverage",
+    "readEvidenceIndex",
+    "recommendedCertificationPair",
+    "recommendedMatrixVersion",
+    "recordEvidence",
+    "recoverInterruptedCheck",
+    "resolvedCellVersion",
+    "resourceKey",
+    "restoreContentAddressedSnapshot",
+    "reusableEvidence",
+    "selectCertification",
+    "stableJson",
+    "summarizeEvidenceIndex",
+    "verifyAnchorAlignment",
+    "verifyAnchorMaterialisation",
+    "writeCoverage"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [
+      "anchor:report"
+    ],
+    "commands": [
+      "anchor:post-align-check"
+    ],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [
+      "anchor:report"
+    ],
+    "write": [
+      "anchor:post-align-check"
+    ],
+    "channels": [
+      "anchor:post-align-check",
+      "anchor:report"
+    ]
+  },
+  "dependsOn": [
+    "mech-core",
+    "mech-infrastructure",
+    "mech-transactions"
+  ],
+  "runtimeCoupling": [
+    "domain-git",
+    "domain-plans",
+    "domain-platforms",
+    "domain-resources"
+  ],
+  "replacement": {
+    "replaceable": true,
+    "contract": "锚定代与对齐判据不变",
+    "options": {
+      "selfWritten": "共享 platform-conformance 判据（已接）",
+      "softwareIntegration": "同左"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M08",
+  "impactScope": "认证矩阵"
+}

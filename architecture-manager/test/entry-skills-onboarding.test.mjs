@@ -10,6 +10,7 @@ import { sha256 } from '../src/core/hash.mjs';
 import { renderEntrySkills, collectEntrySkillFiles, entrySkillSlots } from '../src/domains/onboarding/onboarding-entry-skills.mjs';
 import { buildOnboardingConfigPlan, applyOnboardingConfig } from '../src/domains/onboarding/onboarding-config.mjs';
 import { buildOnboardingClientPlan } from '../src/domains/onboarding/onboarding-client.mjs';
+import { PLATFORM_IDS, allPlatformIds, isRegisteredPlatform } from '../src/core/platforms.mjs';
 import { seedRuntimeReleases } from './support/resources.mjs';
 
 const PYTHON = '<local-user-path>';
@@ -196,19 +197,12 @@ test('D-158: a derived slot still resolves python from the platform config, neve
   for (const entry of bare.entries) assert.deepEqual(entry.issues, ['PYTHON_UNRESOLVED']);
 });
 
-// qoder-cn (registered 2026-10-28) is the seventh platform directory and has no
-// surveyed command slot, so it must travel the D-158 derived route: the python
-// interpreter comes from qoder-cn/bridge/qoder-cn-config.json, which is exactly
-// the file name its own bridge.json points at.
-test('the seventh platform resolves its interpreter through the derived slot, not a surveyed one', (t) => {
-  assert.deepEqual(entrySkillSlots('qoder-cn'), { config: null, manual: null, kind: 'none', dir: null, derived: true });
-  const root = scratch(t, 'qoder-cn-slot');
+// 方案Q（2026-11-27）：qoder-cn 仅保留客户端安装位，不再进入平台接入分母。
+test('the retired qoder-cn client directory is not an onboarding platform', (t) => {
+  const root = scratch(t, 'qoder-cn-retired');
   putConfig(root, 'qoder-cn', 'qoder-cn-config.json', { interpreters: { '.py': PYTHON } });
-  const rendered = renderEntrySkills({ workspaceRoot: root, platformId: 'qoder-cn' });
-  for (const entry of rendered.entries) {
-    assert.deepEqual(entry.issues, [], `${entry.skill} must not report PYTHON_UNRESOLVED for qoder-cn`);
-    if (entry.skill === 'wf') assert.ok(entry.content.includes(PYTHON), 'python missing in wf for qoder-cn');
-  }
+  assert.equal(isRegisteredPlatform(root, 'qoder-cn'), false);
+  assert.deepEqual(allPlatformIds(root), PLATFORM_IDS);
 });
 
 // Guard rail: the degradation above must not turn into a blanket accept.

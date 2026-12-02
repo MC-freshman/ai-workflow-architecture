@@ -1,0 +1,12 @@
+{
+  "schema": "ai-workflow-source/v1",
+  "releaseScope": "团队父图：5 场景（research / software-development / architecture-application / architecture-framework / novel-writing），每场景只 add 领域阶段，intake 与 closure 为必存公共阶段。首版不写 action:delegate，peer 阶段由平台适配器转为精确钉版的专家子 run。",
+  "authorSession": "wfat P2 (2026-11-17)",
+  "derivedFrom": "P 表 v1.2 §3.4 场景表",
+  "unchanged": [
+    "不复制专家正文；专家由其自身 prompt 与 tool-lock 定义",
+    "不改 wf-runner / runtime-contracts 字节",
+    "不声明 software-call 阶段（领域流无软件调用）"
+  ],
+  "createdAt": "2026-11-17"
+}

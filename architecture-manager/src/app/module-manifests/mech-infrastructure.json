@@ -1,0 +1,81 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "mech-infrastructure",
+  "kind": "mechanism",
+  "entry": "src/infrastructure/",
+  "files": [
+    "src/infrastructure/archive-tool.mjs",
+    "src/infrastructure/filesystem.mjs",
+    "src/infrastructure/git.mjs",
+    "src/infrastructure/process-scope.mjs",
+    "src/infrastructure/tasks.mjs"
+  ],
+  "exports": [
+    "archiveTool",
+    "assertScopedActive",
+    "cancelAllDomainTasks",
+    "cancelDomainTask",
+    "gitRaw",
+    "gitText",
+    "nulPaths",
+    "processScopeCancelled",
+    "renameOwnedDirectory",
+    "runDomainTask",
+    "runScopedProcess",
+    "withProcessScope",
+    "withScopedCleanup"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [
+    "mech-core"
+  ],
+  "runtimeCoupling": [
+    "domain-platforms"
+  ],
+  "replacement": {
+    "replaceable": false,
+    "contract": null,
+    "options": {
+      "selfWritten": "不推荐替换（恢复语义是安全核心）",
+      "softwareIntegration": "无等价"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "refuse",
+  "adapterSlot": false,
+  "runtimeSeam": "protected",
+  "protectedReason": "process, task and recovery ownership is a security core",
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M15",
+  "impactScope": "全部写路径"
+}

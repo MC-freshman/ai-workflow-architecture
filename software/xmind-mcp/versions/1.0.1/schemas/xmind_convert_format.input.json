@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "Session docId returned by xmind_open"
+    },
+    "path": {
+      "type": "string",
+      "description": "Or a .xmind file path (auto-opened, read-only unless autoSave is set)"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "to": {
+      "type": "string",
+      "description": "both | modern | xmind8",
+      "default": "both"
+    },
+    "output": {
+      "type": "string",
+      "description": "输出路径（必填）"
+    }
+  },
+  "required": [
+    "output"
+  ],
+  "additionalProperties": true
+}

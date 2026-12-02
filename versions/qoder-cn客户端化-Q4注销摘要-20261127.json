@@ -1,0 +1,32 @@
+{
+  "schema": "qoder-cn-clientization-q4-summary/v1",
+  "date": "2026-11-27",
+  "platformCount": 6,
+  "formalPlatforms": ["codex", "dsh", "workbuddy", "zcode", "doubao", "qoder"],
+  "allPlatformIds": ["codex", "dsh", "workbuddy", "zcode", "doubao", "qoder"],
+  "ledgerPlatforms": ["codex", "dsh", "workbuddy", "zcode", "doubao", "qoder"],
+  "qoderCnInLedger": false,
+  "bridgeRegistrationRemoved": true,
+  "bridgeArchive": {
+    "tree": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\q4\\retired-bridge",
+    "bridgeJson": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\q4\\retired-bridge.json",
+    "treeFileCount": 13,
+    "treeMatchesQ1": true,
+    "bridgeJsonSha256": "a170ae3443d86ed4db359b6eb9c2d13e5afbcfb7dd5b4379aec2b681c7d22046",
+    "bridgeJsonMatchesQ1": true
+  },
+  "managerTests": {"tests": 63, "pass": 63, "fail": 0, "skip": 0},
+  "governanceDrift": {"ok": true, "failed": []},
+  "docsConform": {
+    "internal": {"pass": 11, "fail": 0, "skip": 0, "digest": "3d1c97762edd"},
+    "shareable": {"pass": 11, "fail": 0, "skip": 0, "digest": "fbb8168db900"}
+  },
+  "historicalRuns": {"count": 22, "unchanged": true},
+  "nativeAgents": {"count": 40, "manifestSha256": "82b9893f3ad2e45f6193047473081931a1624224387f9d21d8b46be8d3f857e8", "trackedAsClientAssets": true},
+  "evidence": {
+    "managerTests": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q4-manager-tests.log",
+    "governanceDrift": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q4-governance-drift.json",
+    "platformReadback": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q4-platform-readback.json",
+    "archiveCheck": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q4-ARCHIVE-CHECK.json"
+  }
+}

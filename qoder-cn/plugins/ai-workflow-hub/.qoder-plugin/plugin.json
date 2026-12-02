@@ -1,0 +1,6 @@
+{
+  "name": "ai-workflow-hub",
+  "displayName": "AI Workflow Hub (qoder)",
+  "version": "1.2.0",
+  "description": "统一的 /wf、/wfa、/wfat 入口：按 E:\\ai 共享工作流、专家与专家团仓库的调用协议执行；版本解析共享默认，运行身份固定为 qoder。"
+}

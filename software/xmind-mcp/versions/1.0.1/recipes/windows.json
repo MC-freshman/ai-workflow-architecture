@@ -1,0 +1,44 @@
+{
+  "schema": "ai-software-recipe/v1",
+  "platform": "windows",
+  "softwareId": "xmind-mcp",
+  "softwareVersion": "1.0.1",
+  "acquire": {
+    "kind": "build",
+    "source": "In-repo MCP server source; npm dependencies pinned by package-lock.json.",
+    "version": "1.0.0",
+    "license": "MIT",
+    "redistributable": false,
+    "notes": "BP-1: only frozen text is published. node_modules is a body and is installed into the platform runtime, never into this repository."
+  },
+  "install": {
+    "location": "${platformRuntime}/software/xmind-mcp",
+    "notes": "Run `npm ci --omit=dev` in the install root from package-lock.json before launch. The release carries no node_modules."
+  },
+  "launch": {
+    "kind": "mcp-stdio",
+    "entrypoint": "server.mjs",
+    "interpreter": "node",
+    "environment": {
+      "XMIND_WORKDIR": "~/Documents/xmind-mcp",
+      "XMIND_PROXY": "inherit HTTPS_PROXY"
+    },
+    "pathDependencies": [],
+    "notes": "XMIND_EXE (the local XMind executable) is supplied by the platform through recipeVariables; without it only xmind_launch is unavailable, every other tool works."
+  },
+  "verify": {
+    "versionCall": [
+      "node",
+      "--version"
+    ],
+    "expectedVersionOutput": "v",
+    "selftestRef": "../selftest/readonly.json",
+    "files": [
+      {
+        "path": "server.mjs",
+        "role": "MCP 服务端本体（本版本发布内字节）",
+        "sha256": "457b178fc09b4835b09c2e995d153a10b025ee6a76061b2318865f27061950af"
+      }
+    ]
+  }
+}

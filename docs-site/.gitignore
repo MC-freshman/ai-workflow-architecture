@@ -28,3 +28,10 @@ Thumbs.db
 .serve.log
 .build-*.log
 .conform-*.log
+
+# 按 profile 分离的生成物（T1 闭环后新增，同样是产物不入库）
+/docs.*/
+/generated.*/
+/static/img/synced.*/
+/data/source-lock.*.json
+/data/generated-report.*.json

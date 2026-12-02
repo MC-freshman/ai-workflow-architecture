@@ -1,7 +1,7 @@
 {
   "schema": "ai-platform-capabilities/v1",
   "platform": "zcode",
-  "attestedAt": "2026-10-07T07:54:18.243Z",
+  "attestedAt": "2026-11-17T03:36:59.962Z",
   "attestationStatus": "re-attested 2026-09-27 (+08) by the maintenance repair round M-P5: zcode adopted wf-runner 0.12.0 (D-45 discarded-run trail preservation, D-46 bytecode guard) + repo-lint 0.6.3 (D-75 validator sync + D-83 report-version unpin) + platform-conformance 1.5.1 battery. Readings: suite 26/26, conform, full matrix on the 0.12.0 stack (see round ledger).",
   "checks": {
     "python-runtime": true,
@@ -17,19 +17,19 @@
       "filesystem": "project-scoped",
       "network": "deny",
       "process": "allowlisted-only",
-      "evidence": "Target-platform jail probe E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json sha256=aec23d80f56d28e13bb26a5865722dbbec10bbe2979a21250c2181344bb3dd9f"
+      "evidence": "Target-platform jail probe E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json sha256=f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
     },
     {
       "filesystem": "platform-runtime-write-shared-read-only",
       "network": "deny",
       "process": "isolated-python",
-      "evidence": "Target-platform jail probe E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json sha256=aec23d80f56d28e13bb26a5865722dbbec10bbe2979a21250c2181344bb3dd9f"
+      "evidence": "Target-platform jail probe E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json sha256=f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
     },
     {
       "filesystem": "shared-read-only-platform-report-write",
       "network": "deny",
       "process": "none",
-      "evidence": "Target-platform jail probe E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json sha256=aec23d80f56d28e13bb26a5865722dbbec10bbe2979a21250c2181344bb3dd9f"
+      "evidence": "Target-platform jail probe E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json sha256=f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
     }
   ],
   "profiles": {
@@ -40,8 +40,8 @@
       "requires": [
         "matplotlib"
       ],
-      "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json",
-      "evidenceSha256": "aec23d80f56d28e13bb26a5865722dbbec10bbe2979a21250c2181344bb3dd9f"
+      "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json",
+      "evidenceSha256": "f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
     },
     "portable-resource-python": {
       "declared": true,
@@ -70,26 +70,26 @@
       "prompt": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json",
-        "evidenceSha256": "aec23d80f56d28e13bb26a5865722dbbec10bbe2979a21250c2181344bb3dd9f"
+        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json",
+        "evidenceSha256": "f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
       },
       "script": {
         "supported": true,
         "enforcement": "kernel",
-        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json",
-        "evidenceSha256": "aec23d80f56d28e13bb26a5865722dbbec10bbe2979a21250c2181344bb3dd9f"
+        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json",
+        "evidenceSha256": "f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
       },
       "peer": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json",
-        "evidenceSha256": "aec23d80f56d28e13bb26a5865722dbbec10bbe2979a21250c2181344bb3dd9f"
+        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json",
+        "evidenceSha256": "f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
       },
       "software-call": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json",
-        "evidenceSha256": "aec23d80f56d28e13bb26a5865722dbbec10bbe2979a21250c2181344bb3dd9f"
+        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json",
+        "evidenceSha256": "f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
       }
     },
     "profiles": {
@@ -98,21 +98,21 @@
         "adapters": [
           "matplotlib-adapter-first"
         ],
-        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json"
+        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json"
       },
       "python>=3.8": {
         "declared": true,
         "adapters": [
           "verified-platform-python"
         ],
-        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json"
+        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json"
       },
       "administrator": {
         "declared": true,
         "adapters": [
           "per-call-connector-consent"
         ],
-        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\1a58d3f1-1239-4741-b62e-38df59a99f40\\probe.json",
+        "evidencePath": "E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json",
         "elevatedDuringProbe": false
       },
       "portable-resource-python": {

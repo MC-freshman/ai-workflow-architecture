@@ -1,10 +1,3 @@
 {
-  "schema": "ai-software-pointer/v1",
-  "id": "_gateway",
-  "version": "1.0.1",
-  "available": [
-    "1.0.0",
-    "1.0.1"
-  ],
-  "hashManifest": "SHA256SUMS"
+ "version": "1.0.4"
 }

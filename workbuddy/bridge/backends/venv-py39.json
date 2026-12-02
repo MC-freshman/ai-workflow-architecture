@@ -1,0 +1,6 @@
+{
+  "schema": "wf-runner-execution-backend/v1",
+  "kind": "host",
+  "interpreter": "E:\\ai\\workbuddy\\runtime\\py-env\\Scripts\\python.exe",
+  "note": "platform-venv rung：本机 venv 直接执行，不经密封 jail；只用于 platform-venv 档试点"
+}

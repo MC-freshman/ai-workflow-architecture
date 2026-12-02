@@ -1,6 +1,6 @@
 // D-170 (registered 2026-10-28): the resume-preview whitelist forgot the
 // derived entry-skill staging area. A platform without a local command slot
-// (doubao / dsh / qoder / qoder-cn / any seventh platform) writes its rendered
+// (doubao / dsh / qoder / any registered extra platform) writes its rendered
 // wf+wfa bytes to <id>/runtime/entry-skills-export/<skill>/SKILL.md during the
 // client step, and onboarding-auto records every written file in
 // journal.finalTargets. validTarget() only allowed bridge/, bridge.json,

@@ -1,6 +1,6 @@
 {
   "schema": "ai-manager-module/v1",
-  "generatedAt": "2026-11-13T13:07:41.274Z",
+  "generatedAt": "2026-11-16T08:23:11.828Z",
   "generatedFrom": {
     "operations": "src/app/operations.json",
     "domains": "src/domains/",
@@ -12,19 +12,24 @@
     "domainCount": 12,
     "panelCount": 25,
     "viewCount": 12,
-    "channelCount": 118
+    "channelCount": 120
   },
   "modules": [
     {
       "id": "defect-book-surface",
       "kind": "external",
       "entry": "versions/缺陷状态簿.json",
+      "files": [
+        "versions/缺陷状态簿.json"
+      ],
       "replaceable": true,
       "replacementContract": "缺陷簿 check.py 判据不变",
       "replacementOptions": {
         "selfWritten": "保持 JSON",
         "softwareIntegration": "SQLite（治理判据重写）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "external",
       "impactScope": "治理机检",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M23",
@@ -41,6 +46,8 @@
         "selfWritten": "自写 SSG（不推荐）",
         "softwareIntegration": "VitePress/Astro：高成本（门禁重写）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "external",
       "impactScope": "文档站双档门禁",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M21",
@@ -55,14 +62,28 @@
         "src/domains/audit/audit.mjs",
         "src/domains/audit/cockpit.mjs",
         "src/domains/audit/defects.mjs",
+        "src/domains/audit/trace-exporter.mjs",
+        "src/domains/audit/trace-view.mjs",
+        "src/domains/audit/trace-waterfall.mjs",
+        "src/domains/audit/trace.mjs",
         "src/domains/audit/workspace.mjs"
       ],
       "exports": [
+        "TraceExporter",
         "auditWorkspace",
         "buildDefectBookEditPlan",
+        "buildTraceWaterfall",
+        "createOtlpAdapter",
+        "createTraceScope",
+        "filterTraceSpans",
+        "isValidSpanId",
+        "isValidTraceId",
         "readAuditEvents",
         "readDefectBook",
         "readGateCockpit",
+        "readTraceWaterfall",
+        "sanitizeTraceAttributes",
+        "traceIdFor",
         "verifyDefectBook"
       ],
       "channels": [
@@ -80,6 +101,8 @@
         "selfWritten": "保持自写",
         "softwareIntegration": "SQLite/sql.js（引依赖、迁移成本）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "审计与缺陷读面",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M10",
@@ -97,8 +120,10 @@
         "src/domains/certification/binding.mjs",
         "src/domains/certification/content-cache.mjs",
         "src/domains/certification/declared.mjs",
+        "src/domains/certification/evidence-index.mjs",
         "src/domains/certification/evidence-reuse.mjs",
         "src/domains/certification/evidence.mjs",
+        "src/domains/certification/file-governance.mjs",
         "src/domains/certification/fingerprints.mjs",
         "src/domains/certification/floor-policy.mjs",
         "src/domains/certification/interrupted-check.mjs",
@@ -109,6 +134,7 @@
       "exports": [
         "ANCHOR_RELATIVE_PATH",
         "ANCHOR_SCHEMA",
+        "EVIDENCE_BINDING_FIELDS",
         "anchorAlignment",
         "anchorContent",
         "anchorDigest",
@@ -119,17 +145,21 @@
         "bindingMatches",
         "buildAnchorAlignmentPlan",
         "buildAnchorMaterialisationPlan",
+        "buildRetentionDryRun",
         "certificationHasher",
         "certificationInventory",
         "certificationSelection",
         "certificationSnapshot",
+        "classifyEvidenceReuse",
         "computeAnchor",
+        "createContentAddressedSnapshot",
         "declarationTargets",
         "declaredDefaults",
         "declaredVersion",
         "environmentBinding",
         "evidenceIntact",
         "floorReachedForScope",
+        "inspectFileGovernance",
         "invocationFloor",
         "legacyBindingAtGit",
         "legacyCoverage",
@@ -144,14 +174,18 @@
         "readAnchorReport",
         "readAnchorState",
         "readCoverage",
+        "readEvidenceIndex",
         "recommendedCertificationPair",
         "recommendedMatrixVersion",
+        "recordEvidence",
         "recoverInterruptedCheck",
         "resolvedCellVersion",
         "resourceKey",
+        "restoreContentAddressedSnapshot",
         "reusableEvidence",
         "selectCertification",
         "stableJson",
+        "summarizeEvidenceIndex",
         "verifyAnchorAlignment",
         "verifyAnchorMaterialisation",
         "writeCoverage"
@@ -169,6 +203,8 @@
         "selfWritten": "共享 platform-conformance 判据（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "认证矩阵",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M08",
@@ -209,6 +245,8 @@
         "selfWritten": "可重写",
         "softwareIntegration": "无等价"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "治理文档读写",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M12",
@@ -258,6 +296,8 @@
         "selfWritten": "保持自写计划层",
         "softwareIntegration": "isomorphic-git（Windows 凭据/GPG/性能局限）或 simple-git"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "commit/push/备份计划",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M09",
@@ -386,6 +426,8 @@
         "selfWritten": "手动 CLI 发布（release_tool 路径）可作降级",
         "softwareIntegration": "无等价"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "三仓资源导入发布",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M05",
@@ -410,9 +452,11 @@
         "src/domains/onboarding/onboarding-runtime.mjs",
         "src/domains/onboarding/onboarding-seed.mjs",
         "src/domains/onboarding/onboarding-state.mjs",
-        "src/domains/onboarding/onboarding.mjs"
+        "src/domains/onboarding/onboarding.mjs",
+        "src/domains/onboarding/probe-cache.mjs"
       ],
       "exports": [
+        "PROBE_CACHE_SCHEMA",
         "VERIFY_TIMEOUT_DEFAULT",
         "VERIFY_TIMEOUT_RANGE",
         "applyAutomaticOnboarding",
@@ -460,12 +504,15 @@
         "pendingFirstMatrix",
         "preflightOnboardingRecorded",
         "prepareAutomaticOnboardingPlan",
+        "probeCachePath",
+        "probeCacheReusable",
         "probeOnboardingCapabilities",
         "probeOnboardingClient",
         "readFirstCertification",
         "readOnboardingConfig",
         "readOnboardingState",
         "readOnboardingThreeLayer",
+        "readProbeCache",
         "renderEntrySkills",
         "resolveVerifyTimeoutSeconds",
         "runL1DualCell",
@@ -484,7 +531,8 @@
         "verifyOnboardingGovernance",
         "verifyOnboardingProviders",
         "verifyOnboardingRuntime",
-        "verifyPlatformScaffold"
+        "verifyPlatformScaffold",
+        "writeProbeCache"
       ],
       "channels": [
         "onboarding:cancel",
@@ -511,6 +559,8 @@
         "selfWritten": "契约不变、实现可重写",
         "softwareIntegration": "无等价外部软件（厂商专有）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "7 平台入驻流水线",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M03",
@@ -578,6 +628,8 @@
         "selfWritten": "可重写",
         "softwareIntegration": "无等价"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "计划中心",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M11",
@@ -732,6 +784,8 @@
         "selfWritten": "契约不变、实现可重写",
         "softwareIntegration": "无等价"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "平台检查、一键更新、原生回执",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M04",
@@ -747,6 +801,7 @@
         "src/domains/resources/contracts.mjs",
         "src/domains/resources/integrity.mjs",
         "src/domains/resources/inventory.mjs",
+        "src/domains/resources/module-shelf.mjs",
         "src/domains/resources/registry.mjs",
         "src/domains/resources/versions.mjs"
       ],
@@ -759,6 +814,7 @@
         "dependencyEntries",
         "inspectPlatformDirectory",
         "inspectRegistration",
+        "listModuleShelf",
         "parseDefinition",
         "promptBlock",
         "readCatalogEntry",
@@ -774,6 +830,7 @@
       "channels": [
         "catalog:read",
         "catalog:select",
+        "resources:module-shelf",
         "skill:read"
       ],
       "dependsOn": [
@@ -785,6 +842,8 @@
         "selfWritten": "直读三仓 registry（已如此）",
         "softwareIntegration": "无必要"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "三仓盘点",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M07",
@@ -796,18 +855,23 @@
       "kind": "domain",
       "entry": "src/domains/runs/",
       "files": [
+        "src/domains/runs/execute.mjs",
+        "src/domains/runs/run-diff.mjs",
         "src/domains/runs/runs.mjs"
       ],
       "exports": [
+        "diffRuns",
         "inspectRunDirectory",
         "inspectRunTimeline",
         "listPlatformRuns",
         "listRunLedger",
+        "startRun",
         "summarizeRunLock"
       ],
       "channels": [
         "runs:detail",
-        "runs:ledger"
+        "runs:ledger",
+        "runs:start"
       ],
       "dependsOn": [
         "mech-core"
@@ -818,6 +882,8 @@
         "selfWritten": "最小自写替代实现（P4 试点）",
         "softwareIntegration": "无外部等价（数据专有）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "runs 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M13",
@@ -836,6 +902,7 @@
         "src/domains/software/health.mjs",
         "src/domains/software/mcp-config.mjs",
         "src/domains/software/mcp-discovery.mjs",
+        "src/domains/software/mcp-promotion.mjs",
         "src/domains/software/software-intake.mjs",
         "src/domains/software/software-launch.mjs",
         "src/domains/software/software-publish.mjs",
@@ -863,6 +930,7 @@
         "checkMcpServer",
         "connectorHealth",
         "discoverNativeMcp",
+        "evaluateMcpPromotion",
         "gatewayBinding",
         "gatewayDifferences",
         "healthSoftware",
@@ -906,6 +974,8 @@
         "selfWritten": "简化直读配方",
         "softwareIntegration": "MCP 直连（09-22 登记方向，D-60 落差另案）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "软件接入、健康、恢复",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M06",
@@ -939,6 +1009,8 @@
         "selfWritten": "可重写",
         "softwareIntegration": "无等价"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "工作区引导",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M14",
@@ -949,12 +1021,17 @@
       "id": "entry-cli",
       "kind": "entry",
       "entry": "src/cli.mjs",
+      "files": [
+        "src/cli.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -965,12 +1042,17 @@
       "id": "entry-main",
       "kind": "entry",
       "entry": "src/main.mjs",
+      "files": [
+        "src/main.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
       "replacementOptions": {
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -981,12 +1063,17 @@
       "id": "entry-preload",
       "kind": "entry",
       "entry": "src/preload.cjs",
+      "files": [
+        "src/preload.cjs"
+      ],
       "replaceable": false,
       "replacementContract": null,
       "replacementOptions": {
         "selfWritten": "注册表派生校验（P2），声明源不变",
         "softwareIntegration": "electron-trpc：不推荐（重写 116 通道模型）"
       },
+      "adapterSlot": false,
+      "runtimeSeam": "protected",
       "impactScope": "116 IPC 通道、preload、register",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M02",
@@ -997,12 +1084,17 @@
       "id": "gate-audit-workspace",
       "kind": "gate",
       "entry": "scripts/audit-workspace.mjs",
+      "files": [
+        "scripts/audit-workspace.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1013,12 +1105,17 @@
       "id": "gate-build-management-bridge",
       "kind": "gate",
       "entry": "scripts/build-management-bridge.mjs",
+      "files": [
+        "scripts/build-management-bridge.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1029,12 +1126,17 @@
       "id": "gate-check-governance-drift",
       "kind": "gate",
       "entry": "scripts/check-governance-drift.mjs",
+      "files": [
+        "scripts/check-governance-drift.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1045,12 +1147,22 @@
       "id": "gate-check-mcp-binding",
       "kind": "gate",
       "entry": "scripts/check-mcp-binding.mjs",
+      "files": [
+        "scripts/check-mcp-binding.mjs"
+      ],
+      "exports": [
+        "computeBinding",
+        "managerExportSurface",
+        "novelServiceSurface"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1061,12 +1173,17 @@
       "id": "gate-check-runtime-drift",
       "kind": "gate",
       "entry": "scripts/check-runtime-drift.mjs",
+      "files": [
+        "scripts/check-runtime-drift.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1077,12 +1194,17 @@
       "id": "gate-collect-seed",
       "kind": "gate",
       "entry": "scripts/collect-seed.mjs",
+      "files": [
+        "scripts/collect-seed.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1093,12 +1215,17 @@
       "id": "gate-conform",
       "kind": "gate",
       "entry": "scripts/conform.mjs",
+      "files": [
+        "scripts/conform.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1109,12 +1236,21 @@
       "id": "gate-conform-proof",
       "kind": "gate",
       "entry": "scripts/conform-proof.mjs",
+      "files": [
+        "scripts/conform-proof.mjs"
+      ],
+      "exports": [
+        "parseTestEvidence",
+        "sourceSnapshot"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1125,12 +1261,17 @@
       "id": "gate-export-governance-public",
       "kind": "gate",
       "entry": "scripts/export-governance-public.mjs",
+      "files": [
+        "scripts/export-governance-public.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1141,12 +1282,22 @@
       "id": "gate-generate-module-registry",
       "kind": "gate",
       "entry": "scripts/generate-module-registry.mjs",
+      "files": [
+        "scripts/generate-module-registry.mjs"
+      ],
+      "exports": [
+        "generateRegistry",
+        "serialize",
+        "withoutTimestamp"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1157,12 +1308,17 @@
       "id": "gate-generate-preload",
       "kind": "gate",
       "entry": "scripts/generate-preload.mjs",
+      "files": [
+        "scripts/generate-preload.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1173,12 +1329,17 @@
       "id": "gate-release-gate",
       "kind": "gate",
       "entry": "scripts/release-gate.mjs",
+      "files": [
+        "scripts/release-gate.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1189,12 +1350,20 @@
       "id": "gate-release-gate-waiting",
       "kind": "gate",
       "entry": "scripts/release-gate-waiting.mjs",
+      "files": [
+        "scripts/release-gate-waiting.mjs"
+      ],
+      "exports": [
+        "computeWaiting"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1205,12 +1374,17 @@
       "id": "gate-release-proof",
       "kind": "gate",
       "entry": "scripts/release-proof.mjs",
+      "files": [
+        "scripts/release-proof.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1221,12 +1395,17 @@
       "id": "gate-verify",
       "kind": "gate",
       "entry": "scripts/verify.mjs",
+      "files": [
+        "scripts/verify.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1237,12 +1416,17 @@
       "id": "gate-verify-onboarding",
       "kind": "gate",
       "entry": "scripts/verify-onboarding.mjs",
+      "files": [
+        "scripts/verify-onboarding.mjs"
+      ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
       "replacementOptions": {
         "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
         "softwareIntegration": "同左"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
       "impactScope": "门禁 digest",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M18",
@@ -1259,6 +1443,8 @@
         "selfWritten": "保持自包含 stdio（零依赖硬优点）",
         "softwareIntegration": "@modelcontextprotocol/sdk（钉版；配方安装需 npm 依赖）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "external",
       "impactScope": "AI 入口",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M20",
@@ -1269,6 +1455,154 @@
       "id": "mech-app",
       "kind": "mechanism",
       "entry": "src/app/",
+      "files": [
+        "src/app/api.mjs",
+        "src/app/command-api.mjs",
+        "src/app/composition-root.mjs",
+        "src/app/module-dispatcher.mjs",
+        "src/app/module-runtime-coupling-policy.mjs",
+        "src/app/pilot-adapters.mjs",
+        "src/app/production-adapters.mjs",
+        "src/app/query-api.mjs",
+        "src/app/task-context.mjs"
+      ],
+      "exports": [
+        "DEFAULT_ROUTES",
+        "applyAnchorAlignment",
+        "applyAnchorMaterialisation",
+        "applyPlan",
+        "applyWorkspaceClone",
+        "buildAgentSkillBodyPlan",
+        "buildAnchorAlignmentPlan",
+        "buildAnchorMaterialisationPlan",
+        "buildAutomaticOnboardingPlan",
+        "buildAutomaticSoftwarePlan",
+        "buildAutomaticTextBodyPlan",
+        "buildDefectBookEditPlan",
+        "buildDocsSite",
+        "buildDocumentPlan",
+        "buildExistingSoftwareBindingPlan",
+        "buildGatewayMigrationPlan",
+        "buildGitPlan",
+        "buildGlobalUpdatePlan",
+        "buildGlobalUpdateRestorePlan",
+        "buildIntakeRevertPlan",
+        "buildIntegrationPlan",
+        "buildMcpBodyPlan",
+        "buildNativeClientPlan",
+        "buildNativeCredentialPlan",
+        "buildNativeCredentialProviderPlan",
+        "buildOnboardingAttestationPlan",
+        "buildOnboardingBackendPlan",
+        "buildOnboardingCard",
+        "buildOnboardingClientPlan",
+        "buildOnboardingConfigPlan",
+        "buildOnboardingFinalizePlan",
+        "buildOnboardingGovernancePlan",
+        "buildOnboardingProvidersPlan",
+        "buildOnboardingRuntimePlan",
+        "buildPlatformBodyPlan",
+        "buildPlatformResourceDefaultPlan",
+        "buildPlatformScaffoldPlan",
+        "buildPlatformViewPlan",
+        "buildRegistryPlan",
+        "buildReleasePlan",
+        "buildResourcePointerPlan",
+        "buildRoutes",
+        "buildSoftwareBodyPlacementPlan",
+        "buildSoftwareBodyPlan",
+        "buildSoftwareCommandPlan",
+        "buildSoftwareConnectorLaunchPlan",
+        "buildSoftwareImportPlan",
+        "buildSoftwareLaunchPlan",
+        "buildSoftwareRecipePlan",
+        "buildSoftwareRevertPlan",
+        "buildToolBodyPlan",
+        "buildTraceWaterfall",
+        "buildWorkspaceClonePlan",
+        "cancelGlobalUpdate",
+        "cancelOnboarding",
+        "checkDocsLinks",
+        "checkSharedBody",
+        "classifyComposeModes",
+        "createCompositionRoot",
+        "createModuleDispatcher",
+        "createPilotAdapters",
+        "detectRuntime",
+        "diffDocument",
+        "diffRuns",
+        "discoverNativeMcp",
+        "executeOnboardingChecks",
+        "executePostAlignmentChecks",
+        "filterTraceSpans",
+        "findDependencyCycles",
+        "governanceOnboardingDraft",
+        "healthSoftware",
+        "inspectGit",
+        "inspectInbox",
+        "inspectPlatformConnection",
+        "inspectPlatformDirectory",
+        "inspectRegistration",
+        "inspectRunDirectory",
+        "inspectRunTimeline",
+        "listAnchorPlatforms",
+        "listBodyDependencies",
+        "listIntakeJournals",
+        "listIntegrationTargets",
+        "listModuleShelf",
+        "listPlatformRuns",
+        "listResourceReferences",
+        "listRunLedger",
+        "listRuntimeBodies",
+        "listSoftwareIntakes",
+        "listSoftwareRecoveries",
+        "loadRuntimeComposition",
+        "markOnboardingRecorded",
+        "nativeClientStatus",
+        "parseImplementationTables",
+        "prepareAutomaticOnboardingPlan",
+        "previewPlatformCheck",
+        "probeNativeClient",
+        "probeNativeClientWithAi",
+        "probeOnboardingCapabilities",
+        "probeOnboardingClient",
+        "productionAdapters",
+        "readAnchorReport",
+        "readAuditEvents",
+        "readBodyEditor",
+        "readCatalogEntry",
+        "readDefectBook",
+        "readDocument",
+        "readGateCockpit",
+        "readGlobalUpdateHistory",
+        "readIntakeJournal",
+        "readIntegrationTarget",
+        "readMcpConfiguration",
+        "readOnboardingConfig",
+        "readOnboardingState",
+        "readPlatformResourceVersions",
+        "readRegistryBaseline",
+        "readSkillContent",
+        "readSoftwareBodyActions",
+        "readToolBodyEditor",
+        "readTraceWaterfall",
+        "runOnboardingPipeline",
+        "runPlatformCheck",
+        "scanExternalBody",
+        "scanSensitiveFiles",
+        "scanWorkspace",
+        "startRun",
+        "suggestBodyImport",
+        "suggestPlatformBridge",
+        "taskContext",
+        "validateRuntimeCouplingPolicy",
+        "verifyAnchorAlignment",
+        "verifyAnchorMaterialisation",
+        "verifyDefectBook",
+        "verifyPlanTarget",
+        "verifySoftwareImport",
+        "verifySoftwareRecipe"
+      ],
       "channels": [
         "task:cancel",
         "ui:confirm",
@@ -1280,6 +1614,8 @@
         "selfWritten": "注册表派生校验（P2），声明源不变",
         "softwareIntegration": "electron-trpc：不推荐（重写 116 通道模型）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "116 IPC 通道、preload、register",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M02",
@@ -1290,12 +1626,66 @@
       "id": "mech-core",
       "kind": "mechanism",
       "entry": "src/core/",
+      "files": [
+        "src/core/certification-scope.mjs",
+        "src/core/child-env.mjs",
+        "src/core/hash.mjs",
+        "src/core/json.mjs",
+        "src/core/jsonc.mjs",
+        "src/core/matrix-progress.mjs",
+        "src/core/native-probe-lock.mjs",
+        "src/core/onboarding-jobs.mjs",
+        "src/core/owned-process.mjs",
+        "src/core/paths.mjs",
+        "src/core/physical-fs.mjs",
+        "src/core/platform-path.mjs",
+        "src/core/platforms.mjs",
+        "src/core/runtime-path.mjs",
+        "src/core/task-lifecycle.mjs",
+        "src/core/versions.mjs"
+      ],
+      "exports": [
+        "PLATFORM_IDS",
+        "acquireNativeProbeLock",
+        "allPlatformIds",
+        "cancelAllOnboardingJobs",
+        "childEnv",
+        "compareStableVersions",
+        "defaultAuditRoot",
+        "discoverPlatformIds",
+        "freeLocalPort",
+        "inside",
+        "isFormalPlatform",
+        "isRegisteredPlatform",
+        "latestStableVersion",
+        "localViewPath",
+        "matrixProgressDecoder",
+        "parseJson",
+        "parseJsonc",
+        "patchCertificationSelection",
+        "platformPath",
+        "readJson",
+        "requestOnboardingCancellation",
+        "runOwnedProcess",
+        "runtimeFile",
+        "safeRelative",
+        "sha256",
+        "sha256File",
+        "sortVersions",
+        "stableJson",
+        "startOnboardingJob",
+        "targetPath",
+        "taskLifecycle",
+        "validPlatformId"
+      ],
       "replaceable": true,
       "replacementContract": "哈希/路径输出逐字节一致",
       "replacementOptions": {
         "selfWritten": "保持 node:crypto",
         "softwareIntegration": "外部 sha256sum（无必要）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "全局",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M16",
@@ -1306,12 +1696,36 @@
       "id": "mech-infrastructure",
       "kind": "mechanism",
       "entry": "src/infrastructure/",
+      "files": [
+        "src/infrastructure/archive-tool.mjs",
+        "src/infrastructure/filesystem.mjs",
+        "src/infrastructure/git.mjs",
+        "src/infrastructure/process-scope.mjs",
+        "src/infrastructure/tasks.mjs"
+      ],
+      "exports": [
+        "archiveTool",
+        "assertScopedActive",
+        "cancelAllDomainTasks",
+        "cancelDomainTask",
+        "gitRaw",
+        "gitText",
+        "nulPaths",
+        "processScopeCancelled",
+        "renameOwnedDirectory",
+        "runDomainTask",
+        "runScopedProcess",
+        "withProcessScope",
+        "withScopedCleanup"
+      ],
       "replaceable": false,
       "replacementContract": null,
       "replacementOptions": {
         "selfWritten": "不推荐替换（恢复语义是安全核心）",
         "softwareIntegration": "无等价"
       },
+      "adapterSlot": false,
+      "runtimeSeam": "protected",
       "impactScope": "全部写路径",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M15",
@@ -1322,6 +1736,42 @@
       "id": "mech-transactions",
       "kind": "mechanism",
       "entry": "src/transactions/",
+      "files": [
+        "src/transactions/audit-content.mjs",
+        "src/transactions/audit-context.mjs",
+        "src/transactions/integration.mjs",
+        "src/transactions/kernel.mjs",
+        "src/transactions/onboarding-files.mjs",
+        "src/transactions/operation-audit.mjs",
+        "src/transactions/recovery-journal.mjs",
+        "src/transactions/recovery.mjs",
+        "src/transactions/router.mjs"
+      ],
+      "exports": [
+        "applyGeneratedFiles",
+        "applyIntegration",
+        "applyPlan",
+        "atomicWrite",
+        "auditContext",
+        "auditEventHash",
+        "auditPlanOperation",
+        "completeRecovery",
+        "makeId",
+        "output",
+        "plannedFiles",
+        "prepareRecovery",
+        "redactAuditText",
+        "removeOwnedDirectory",
+        "requirePlan",
+        "restoreOwnedFiles",
+        "resumePendingRecoveries",
+        "resumeRecovery",
+        "sanitizeAuditEvent",
+        "saveCheckpoint",
+        "verifyFiles",
+        "verifyPlanTarget",
+        "writeAudit"
+      ],
       "channels": [
         "transaction:apply",
         "transaction:verify"
@@ -1332,6 +1782,8 @@
         "selfWritten": "不推荐替换（恢复语义是安全核心）",
         "softwareIntegration": "无等价"
       },
+      "adapterSlot": false,
+      "runtimeSeam": "protected",
       "impactScope": "全部写路径",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M15",
@@ -1342,12 +1794,17 @@
       "id": "packaging-config",
       "kind": "mechanism",
       "entry": "package.json",
+      "files": [
+        "package.json"
+      ],
       "replaceable": false,
       "replacementContract": null,
       "replacementOptions": {
         "selfWritten": "—",
         "softwareIntegration": "Tauri：本轮不可行（整体重写）；electron-forge 收益低"
       },
+      "adapterSlot": false,
+      "runtimeSeam": "protected",
       "impactScope": "双包发行",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M19",
@@ -1358,6 +1815,9 @@
       "id": "panel-anchor",
       "kind": "panel",
       "entry": "src/renderer/panels/anchor.jsx",
+      "files": [
+        "src/renderer/panels/anchor.jsx"
+      ],
       "exports": [
         "AnchorPanel"
       ],
@@ -1367,6 +1827,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1377,6 +1839,9 @@
       "id": "panel-audit",
       "kind": "panel",
       "entry": "src/renderer/panels/audit.jsx",
+      "files": [
+        "src/renderer/panels/audit.jsx"
+      ],
       "exports": [
         "AuditPanel"
       ],
@@ -1386,6 +1851,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1396,6 +1863,9 @@
       "id": "panel-body-intake-panel",
       "kind": "panel",
       "entry": "src/renderer/features/intake/BodyIntakePanel.jsx",
+      "files": [
+        "src/renderer/features/intake/BodyIntakePanel.jsx"
+      ],
       "exports": [
         "BodyIntakePanel"
       ],
@@ -1405,6 +1875,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1415,6 +1887,9 @@
       "id": "panel-catalog",
       "kind": "panel",
       "entry": "src/renderer/panels/catalog.jsx",
+      "files": [
+        "src/renderer/panels/catalog.jsx"
+      ],
       "exports": [
         "CatalogPanel"
       ],
@@ -1424,6 +1899,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1434,6 +1911,9 @@
       "id": "panel-clone",
       "kind": "panel",
       "entry": "src/renderer/panels/clone.jsx",
+      "files": [
+        "src/renderer/panels/clone.jsx"
+      ],
       "exports": [
         "ClonePanel"
       ],
@@ -1443,6 +1923,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1453,6 +1935,9 @@
       "id": "panel-cockpit",
       "kind": "panel",
       "entry": "src/renderer/panels/cockpit.jsx",
+      "files": [
+        "src/renderer/panels/cockpit.jsx"
+      ],
       "exports": [
         "CockpitPanel"
       ],
@@ -1462,6 +1947,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1472,6 +1959,9 @@
       "id": "panel-documents",
       "kind": "panel",
       "entry": "src/renderer/panels/documents.jsx",
+      "files": [
+        "src/renderer/panels/documents.jsx"
+      ],
       "exports": [
         "DocumentPanel"
       ],
@@ -1481,6 +1971,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1491,6 +1983,9 @@
       "id": "panel-git",
       "kind": "panel",
       "entry": "src/renderer/panels/git.jsx",
+      "files": [
+        "src/renderer/panels/git.jsx"
+      ],
       "exports": [
         "GitPanel"
       ],
@@ -1500,6 +1995,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1510,6 +2007,9 @@
       "id": "panel-global-update",
       "kind": "panel",
       "entry": "src/renderer/panels/global-update.jsx",
+      "files": [
+        "src/renderer/panels/global-update.jsx"
+      ],
       "exports": [
         "GlobalUpdatePanel"
       ],
@@ -1519,6 +2019,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1529,6 +2031,9 @@
       "id": "panel-governance",
       "kind": "panel",
       "entry": "src/renderer/panels/governance.jsx",
+      "files": [
+        "src/renderer/panels/governance.jsx"
+      ],
       "exports": [
         "GovernancePanel"
       ],
@@ -1538,6 +2043,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1548,6 +2055,9 @@
       "id": "panel-inbox",
       "kind": "panel",
       "entry": "src/renderer/panels/inbox.jsx",
+      "files": [
+        "src/renderer/panels/inbox.jsx"
+      ],
       "exports": [
         "InboxPanel"
       ],
@@ -1557,6 +2067,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1567,6 +2079,9 @@
       "id": "panel-integration",
       "kind": "panel",
       "entry": "src/renderer/panels/integration.jsx",
+      "files": [
+        "src/renderer/panels/integration.jsx"
+      ],
       "exports": [
         "IntegrationPanel"
       ],
@@ -1576,6 +2091,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1586,6 +2103,9 @@
       "id": "panel-onboard",
       "kind": "panel",
       "entry": "src/renderer/panels/onboard.jsx",
+      "files": [
+        "src/renderer/panels/onboard.jsx"
+      ],
       "exports": [
         "OnboardPanel"
       ],
@@ -1595,6 +2115,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1605,6 +2127,9 @@
       "id": "panel-plan-preview",
       "kind": "panel",
       "entry": "src/renderer/panels/plan-preview.jsx",
+      "files": [
+        "src/renderer/panels/plan-preview.jsx"
+      ],
       "exports": [
         "PlanPreview"
       ],
@@ -1614,6 +2139,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1624,6 +2151,9 @@
       "id": "panel-plancenter",
       "kind": "panel",
       "entry": "src/renderer/panels/plancenter.jsx",
+      "files": [
+        "src/renderer/panels/plancenter.jsx"
+      ],
       "exports": [
         "PlanCenterPanel"
       ],
@@ -1633,6 +2163,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1643,6 +2175,9 @@
       "id": "panel-platform",
       "kind": "panel",
       "entry": "src/renderer/panels/platform.jsx",
+      "files": [
+        "src/renderer/panels/platform.jsx"
+      ],
       "exports": [
         "PlatformPanel"
       ],
@@ -1652,6 +2187,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1662,6 +2199,9 @@
       "id": "panel-platform-resource-versions",
       "kind": "panel",
       "entry": "src/renderer/panels/platform-resource-versions.jsx",
+      "files": [
+        "src/renderer/panels/platform-resource-versions.jsx"
+      ],
       "exports": [
         "PlatformResourceVersions"
       ],
@@ -1671,6 +2211,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1681,6 +2223,9 @@
       "id": "panel-pulse",
       "kind": "panel",
       "entry": "src/renderer/panels/pulse.jsx",
+      "files": [
+        "src/renderer/panels/pulse.jsx"
+      ],
       "exports": [
         "HomePulse"
       ],
@@ -1690,6 +2235,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1700,6 +2247,9 @@
       "id": "panel-releases",
       "kind": "panel",
       "entry": "src/renderer/panels/releases.jsx",
+      "files": [
+        "src/renderer/panels/releases.jsx"
+      ],
       "exports": [
         "ReleasePanel"
       ],
@@ -1709,6 +2259,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1719,6 +2271,9 @@
       "id": "panel-resources",
       "kind": "panel",
       "entry": "src/renderer/panels/resources.jsx",
+      "files": [
+        "src/renderer/panels/resources.jsx"
+      ],
       "exports": [
         "ResourcePanel"
       ],
@@ -1728,6 +2283,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1738,6 +2295,9 @@
       "id": "panel-run-timeline",
       "kind": "panel",
       "entry": "src/renderer/panels/run-timeline.jsx",
+      "files": [
+        "src/renderer/panels/run-timeline.jsx"
+      ],
       "exports": [
         "RunTimelinePanel"
       ],
@@ -1747,6 +2307,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1757,6 +2319,9 @@
       "id": "panel-runs",
       "kind": "panel",
       "entry": "src/renderer/panels/runs.jsx",
+      "files": [
+        "src/renderer/panels/runs.jsx"
+      ],
       "exports": [
         "RunsPanel"
       ],
@@ -1766,6 +2331,8 @@
         "selfWritten": "最小自写替代实现（P4 试点）",
         "softwareIntegration": "无外部等价（数据专有）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "runs 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M13",
@@ -1776,6 +2343,9 @@
       "id": "panel-safety",
       "kind": "panel",
       "entry": "src/renderer/panels/safety.jsx",
+      "files": [
+        "src/renderer/panels/safety.jsx"
+      ],
       "exports": [
         "HelpPanel",
         "SafetyPanel"
@@ -1786,6 +2356,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1796,6 +2368,9 @@
       "id": "panel-software",
       "kind": "panel",
       "entry": "src/renderer/panels/software.jsx",
+      "files": [
+        "src/renderer/panels/software.jsx"
+      ],
       "exports": [
         "SoftwarePanel"
       ],
@@ -1805,6 +2380,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1815,6 +2392,9 @@
       "id": "panel-stats",
       "kind": "panel",
       "entry": "src/renderer/panels/stats.jsx",
+      "files": [
+        "src/renderer/panels/stats.jsx"
+      ],
       "exports": [
         "DashboardStats",
         "Stat"
@@ -1825,6 +2405,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1865,6 +2447,8 @@
         "selfWritten": "部分探针 Node 化（逐项评估，另案）",
         "softwareIntegration": "保持 Python（BP-1 §1.6③ 平台 runtime）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "runtime",
       "impactScope": "环境与能力探针",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M17",
@@ -1875,12 +2459,17 @@
       "id": "schema-validation-dep",
       "kind": "mechanism",
       "entry": "package.json",
+      "files": [
+        "package.json"
+      ],
       "replaceable": true,
       "replacementContract": "schema 校验结论一致",
       "replacementOptions": {
         "selfWritten": "自写校验器（不推荐）",
         "softwareIntegration": "保持 ajv；fast-uri 漏洞经升级 ajv 修（另决）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
       "impactScope": "契约校验",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M22",
@@ -1900,6 +2489,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1921,6 +2512,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1940,6 +2533,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1959,6 +2554,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1979,6 +2576,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -1998,6 +2597,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -2017,6 +2618,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -2041,6 +2644,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -2062,6 +2667,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -2082,6 +2689,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -2101,6 +2710,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",
@@ -2120,6 +2731,8 @@
         "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
         "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
       },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
       "impactScope": "全部 22 面板与 12 视图",
       "healthCheck": "test/module-registry.test.mjs",
       "matrixRef": "M01",

@@ -26,33 +26,33 @@ function putConfig(root, platformId, config) {
 
 test('a platform outside the surveyed table gets a complete plugin package, not loose files', (t) => {
   const root = scratch(t, 'outside');
-  putConfig(root, 'qoder-cn', { interpreters: { '.py': PYTHON } });
-  const { files, summary } = collectEntrySkillFiles({ workspaceRoot: root, platformId: 'qoder-cn' });
+  putConfig(root, 'extra-client', { interpreters: { '.py': PYTHON } });
+  const { files, summary } = collectEntrySkillFiles({ workspaceRoot: root, platformId: 'extra-client' });
   const paths = files.map((file) => file.path);
   assert.ok(summary.pluginPackage, 'the package is reported');
-  assert.ok(paths.includes('qoder-cn/runtime/entry-skills-export/plugin/ai-workflow-hub/.qoder-plugin/plugin.json'), 'the manifest is part of the plan');
+  assert.ok(paths.includes('extra-client/runtime/entry-skills-export/plugin/ai-workflow-hub/.qoder-plugin/plugin.json'), 'the manifest is part of the plan');
   for (const skill of ['wf', 'wfa']) {
-    assert.ok(paths.includes(`qoder-cn/runtime/entry-skills-export/plugin/ai-workflow-hub/skills/${skill}/SKILL.md`), `${skill} lands inside the package`);
+    assert.ok(paths.includes(`extra-client/runtime/entry-skills-export/plugin/ai-workflow-hub/skills/${skill}/SKILL.md`), `${skill} lands inside the package`);
   }
   const manifest = JSON.parse(files.find((file) => file.path.endsWith('plugin.json')).content);
   assert.equal(manifest.name, 'ai-workflow-hub');
-  assert.match(manifest.displayName, /qoder-cn/, 'the package says which platform it was rendered for');
+  assert.match(manifest.displayName, /extra-client/, 'the package says which platform it was rendered for');
 });
 
 test('the package carries the very same rendered bytes as the staging export', (t) => {
   const root = scratch(t, 'same-bytes');
-  putConfig(root, 'qoder-cn', { interpreters: { '.py': PYTHON } });
-  const { files, summary } = collectEntrySkillFiles({ workspaceRoot: root, platformId: 'qoder-cn' });
+  putConfig(root, 'extra-client', { interpreters: { '.py': PYTHON } });
+  const { files, summary } = collectEntrySkillFiles({ workspaceRoot: root, platformId: 'extra-client' });
   const byPath = new Map(files.map((file) => [file.path, file.content]));
   for (const skill of ['wf', 'wfa']) {
-    const staged = byPath.get(`qoder-cn/runtime/entry-skills-export/${skill}/SKILL.md`);
-    const packaged = byPath.get(`qoder-cn/runtime/entry-skills-export/plugin/ai-workflow-hub/skills/${skill}/SKILL.md`);
+    const staged = byPath.get(`extra-client/runtime/entry-skills-export/${skill}/SKILL.md`);
+    const packaged = byPath.get(`extra-client/runtime/entry-skills-export/plugin/ai-workflow-hub/skills/${skill}/SKILL.md`);
     assert.equal(sha256(packaged), sha256(staged), `${skill} is byte-identical in both places`);
     assert.ok(!packaged.includes('{{'), 'no residual placeholder reaches the client');
   }
   assert.deepEqual(summary.pluginPackage.skills.sort(), [
-    'qoder-cn/runtime/entry-skills-export/plugin/ai-workflow-hub/skills/wf/SKILL.md',
-    'qoder-cn/runtime/entry-skills-export/plugin/ai-workflow-hub/skills/wfa/SKILL.md'
+    'extra-client/runtime/entry-skills-export/plugin/ai-workflow-hub/skills/wf/SKILL.md',
+    'extra-client/runtime/entry-skills-export/plugin/ai-workflow-hub/skills/wfa/SKILL.md'
   ]);
   assert.match(summary.pluginPackage.placementHint, /plugins/, 'the hint names the workspace plugin slot');
 });

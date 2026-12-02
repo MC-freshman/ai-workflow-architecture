@@ -3,6 +3,11 @@
   "version": 14,
   "agents": [
     {
+      "id": "agent-team",
+      "current": "agent-team/current.json",
+      "enabled": true
+    },
+    {
       "id": "game-builder",
       "current": "game-builder/current.json",
       "enabled": true

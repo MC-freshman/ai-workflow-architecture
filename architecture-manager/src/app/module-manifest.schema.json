@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ai-manager-module-manifest/v1",
+  "title": "Architecture Manager per-module manifest",
+  "type": "object",
+  "required": [
+    "schema", "id", "kind", "entry", "engines", "contributes", "activation",
+    "composeMode", "permissions", "dependsOn", "runtimeCoupling", "replacement", "healthCheck", "matrixRef", "impactScope"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "ai-manager-module-manifest/v1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "kind": {
+      "enum": ["domain", "panel", "view", "runtime", "gate", "entry", "mechanism", "external"]
+    },
+    "entry": { "type": "string", "minLength": 1 },
+    "files": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "exports": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "engines": {
+      "type": "object",
+      "required": ["node"],
+      "additionalProperties": false,
+      "properties": {
+        "node": { "type": "string", "pattern": "^>=[0-9]+(\\.[0-9]+){0,2}$" }
+      }
+    },
+    "contributes": {
+      "type": "object",
+      "required": ["queries", "commands", "ui", "gates", "external"],
+      "additionalProperties": false,
+      "properties": {
+        "queries": { "$ref": "#/definitions/channelList" },
+        "commands": { "$ref": "#/definitions/channelList" },
+        "ui": {
+          "type": "object",
+          "required": ["panels", "views"],
+          "additionalProperties": false,
+          "properties": {
+            "panels": { "$ref": "#/definitions/idList" },
+            "views": { "$ref": "#/definitions/idList" }
+          }
+        },
+        "gates": { "$ref": "#/definitions/idList" },
+        "external": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "required": ["mode", "autoEnable"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["startup", "lazy", "external-adapter"] },
+        "autoEnable": { "type": "boolean" }
+      }
+    },
+    "composeMode": { "enum": ["startup", "ui-lazy", "external-adapter"] },
+    "permissions": {
+      "type": "object",
+      "required": ["read", "write", "channels"],
+      "additionalProperties": false,
+      "properties": {
+        "read": { "$ref": "#/definitions/channelList" },
+        "write": { "$ref": "#/definitions/channelList" },
+        "channels": { "$ref": "#/definitions/channelList" }
+      }
+    },
+    "dependsOn": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "uniqueItems": true
+    },
+    "runtimeCoupling": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "uniqueItems": true
+    },
+    "replacement": {
+      "type": "object",
+      "required": ["replaceable", "contract", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "replaceable": { "type": "boolean" },
+        "contract": { "type": ["string", "null"] },
+        "options": {
+          "type": "object",
+          "required": ["selfWritten", "softwareIntegration"],
+          "additionalProperties": false,
+          "properties": {
+            "selfWritten": { "type": "string", "minLength": 1 },
+            "softwareIntegration": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "contractVersion": { "const": "ai-manager-module-contract/v2" },
+    "lifecycle": {
+      "type": "object",
+      "required": ["activate", "deactivate", "health", "dispose"],
+      "additionalProperties": false,
+      "properties": {
+        "activate": { "type": "boolean" },
+        "deactivate": { "type": "boolean" },
+        "health": { "type": "boolean" },
+        "dispose": { "type": "boolean" }
+      }
+    },
+    "dataOwnership": { "enum": ["workspace", "external", "none"] },
+    "failureMode": { "enum": ["fallback", "refuse"] },
+    "adapterSlot": { "type": "boolean" },
+    "runtimeSeam": { "enum": ["composition", "ui-loader", "gate-script", "external", "runtime", "protected"] },
+    "protectedReason": { "type": ["string", "null"] },
+    "contractTest": { "type": ["string", "null"] },
+    "healthCheck": { "type": ["string", "null"] },
+    "matrixRef": { "type": "string", "pattern": "^M[0-9]{2}$" },
+    "impactScope": { "type": "string", "minLength": 1 }
+  },
+  "definitions": {
+    "channelList": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+:[A-Za-z0-9-]+$" },
+      "uniqueItems": true
+    },
+    "idList": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "uniqueItems": true
+    }
+  }
+}

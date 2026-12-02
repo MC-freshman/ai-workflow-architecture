@@ -1,0 +1,48 @@
+{
+  "schema": "ai-manager-u-table-check/v1",
+  "generatedAt": "2026-11-16",
+  "baselineHead": "321adfb6a53c421192fa4bf639a9de2434ddc4df",
+  "table": "architecture-manager/docs/u-tables/U-TABLE-v1.md",
+  "status": "U-TABLE-EXECUTED",
+  "classification": {
+    "unfinishedFunctions": 8,
+    "executed": ["U-02", "U-04"],
+    "blocked": ["U-01", "U-03", "U-05", "U-06", "U-07", "U-08"]
+  },
+  "conform": {
+    "ok": true,
+    "digest": "a30d2676a0fee09364449d6a7abe3b20b63de6c4b9f8136f7d89ddf04ee38abd",
+    "tests": 634,
+    "pass": 629,
+    "fail": 0,
+    "skipped": 5,
+    "evidence": "qoder-cn/runtime/maintenance/20261116-closeout/conform/conform.json"
+  },
+  "moduleShelf": {
+    "channel": "resources:module-shelf",
+    "moduleCount": 78,
+    "channelCount": 120,
+    "replaceable": 74,
+    "protected": 4,
+    "realReplacement": 0,
+    "evidence": "test/module-shelf.test.mjs"
+  },
+  "mcpVersion": {
+    "source": "software/architecture-manager-mcp/current.json",
+    "version": "3.1.0",
+    "evidence": "test/trace-causality-v6.test.mjs"
+  },
+  "boundaries": {
+    "moduleOverrides": "{}",
+    "behavioralReplacement": 0,
+    "blockedNotExecuted": true,
+    "optimizationsExcluded": [
+      "74 behavioral replacements",
+      "_gateway 1.0.2 adoption",
+      "repo-lint 0.8.0 adoption",
+      "file:// custom protocol",
+      "full WCAG certification",
+      "all-platform restore drill"
+    ]
+  }
+}

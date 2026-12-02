@@ -143,7 +143,7 @@ return (
               </div>
               <TaskProgress progress={transactionProgress} api={api} workspace={workspace} session={workspaceSession} setMessage={setMessage} />
             </div>
-            <div className="view-container">
+            <div className="view-container" data-view={activeView} aria-busy={busy}>
               {renderView(activeView)}
             </div>
             <PlanPreview planPreview={planPreview} executePlan={executePlan} closePlan={() => { setPlanPreview(null); setPlanPayload(null); }} planWriteKinds={PLAN_WRITE_KINDS} busy={busy} />

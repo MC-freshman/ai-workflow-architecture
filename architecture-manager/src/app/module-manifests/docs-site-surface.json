@@ -1,0 +1,59 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "docs-site-surface",
+  "kind": "external",
+  "entry": "docs-site/",
+  "files": [],
+  "exports": [],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": [
+      "docs-site/"
+    ]
+  },
+  "activation": {
+    "mode": "external-adapter",
+    "autoEnable": true
+  },
+  "composeMode": "external-adapter",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "C1–C11 源锁门禁不变",
+    "options": {
+      "selfWritten": "自写 SSG（不推荐）",
+      "softwareIntegration": "VitePress/Astro：高成本（门禁重写）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "external",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "external",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M21",
+  "impactScope": "文档站双档门禁"
+}

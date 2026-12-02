@@ -1,0 +1,148 @@
+{
+  "schema": "ai-4.0.0-p1/v1",
+  "round": "P1 盘面与三值自检",
+  "generatedAt": "2026-11-30T12:35:00+08:00",
+  "boundary": "versions/架构4.0.0-收敛式重构方案-20261129.md（临时最高边界）+ versions/架构4.0.0.md",
+  "executionPlan": "versions/架构4.0.0-多阶段实施方案-20261130-r2.md",
+  "git": {
+    "headAtScan": "64593957",
+    "pushed": true,
+    "range": "a6351caf..64593957"
+  },
+  "platforms": [
+    {
+      "id": "codex",
+      "bridge": "codex/bridge/bridge.json（runner 0.13.1）",
+      "runnerConfig": "codex/bridge/runner-config.json（runner 0.13.1 / contracts 1.6.0 / scanner 0.7.0）",
+      "entrySkills": "codex/bridge/skills 仅 wfa；codex/chatgpt/userdata/codex-home/skills 有 wf；wfat 未找到",
+      "workspace": "未核实",
+      "consumer": "未核实"
+    },
+    {
+      "id": "dsh",
+      "bridge": "dsh/bridge/bridge.json（runner 0.13.1）",
+      "runnerConfig": "dsh/bridge/runner-config.json（runner 0.13.1 / contracts 1.6.0 / scanner 0.7.0）",
+      "entrySkills": "dsh/bridge/plugins 为空；仅 dsh/backups/config-*/skills 有历史副本；活动入口技能未找到",
+      "workspace": "未核实",
+      "consumer": "未核实"
+    },
+    {
+      "id": "workbuddy",
+      "bridge": "workbuddy/bridge/bridge.json（runner 0.13.1，双来源）",
+      "runnerConfig": "workbuddy/bridge/workbuddy-config.json（runner 0.13.3 / contracts 1.6.0 / scanner 0.7.2）",
+      "entrySkills": "workbuddy/skills：wf、wfa、wfat 齐全",
+      "workspace": "本会话运行在 workbuddy（2026-11-30 两个团队 run 均写 workbuddy/runtime/runs）",
+      "consumer": "已核实：workbuddy-config.json 驱动 wf-runner 0.13.3"
+    },
+    {
+      "id": "zcode",
+      "bridge": "zcode/bridge/zcode-config.json（runner 0.13.1 / contracts 1.6.0 / scanner 0.7.0）",
+      "runnerConfig": "同上",
+      "entrySkills": ".zcode/commands：wf.md、wfa.md（无 wfat）；.zcode/skills：workflow-hub",
+      "workspace": "工作区级 .zcode",
+      "consumer": "未核实"
+    },
+    {
+      "id": "qoder",
+      "bridge": "qoder/bridge/qoder-config.json（runner 0.13.1 / contracts 1.6.0 / scanner 0.7.0）",
+      "runnerConfig": "同上",
+      "entrySkills": "qoder/plugins/ai-workflow-hub/skills：wf、wfa、wfat 齐全",
+      "workspace": "未核实",
+      "consumer": "已核实（2026-11-27）：conformance 32 项、三入口新 run 记 platform=qoder"
+    },
+    {
+      "id": "doubao",
+      "bridge": "doubao/bridge/doubao-config.json（runner 0.13.1 / contracts 1.6.0 / scanner 0.7.0）",
+      "runnerConfig": "同上",
+      "entrySkills": "doubao/skills：wf、wfa、wfat 齐全；另有 doubao/runtime/entry-skills-export",
+      "workspace": "未核实",
+      "consumer": "未核实"
+    }
+  ],
+  "threeValues": [
+    {
+      "scope": "共享默认（runner 0.13.3）",
+      "declared": "tool/wf-runner/versions/0.13.3/manifest.json:16 → repo-lint 0.7.1",
+      "pointer": "tool/repo-lint/current.json → 0.8.0",
+      "runtime": "2026-11-30 团队 run 锁 → 0.7.2（resolvedFrom 标注为该 manifest）",
+      "conclusion": "三值不一致"
+    },
+    {
+      "scope": "架构锚点（engine 0.13.1）",
+      "declared": "versions/anchor.json → declares repo-lint 0.7.0",
+      "pointer": "同共享默认 → 0.8.0",
+      "runtime": "按平台 scannerRelease 解析",
+      "conclusion": "锚点声明与共享指针不一致"
+    },
+    {
+      "scope": "codex / dsh / zcode / qoder / doubao",
+      "declared": "runner manifest → 0.7.1",
+      "pointer": "共享 current → 0.8.0",
+      "runtime": "平台 scannerRelease → 0.7.0",
+      "conclusion": "三值不一致，运行时取平台声明"
+    },
+    {
+      "scope": "workbuddy",
+      "declared": "runner manifest → 0.7.1",
+      "pointer": "共享 current → 0.8.0",
+      "runtime": "workbuddy-config.json scannerRelease → 0.7.2",
+      "conclusion": "三值不一致，且 bridge 与 config 的 runner 版本亦不一致（0.13.1 / 0.13.3）"
+    }
+  ],
+  "pairing": {
+    "observed": "引擎未因 manifest 声明 0.7.1 与平台 scannerRelease 0.7.0/0.7.2 不一致而拒绝；D-52 比对的是『选中的 repo-lint 版本』与平台声明，不是 manifest 依赖",
+    "authority": "平台 scannerRelease 为运行时配对权威；manifest 的 dependencies.workflows 视为可覆盖的兼容声明",
+    "status": "待 B3 确认（本读数只给事实与建议，不自行改运行态）"
+  },
+  "repoLintDecision": {
+    "question": "回退 0.7.2，还是补 0.9 的两项检查",
+    "facts": [
+      "tool/repo-lint/versions/0.9.0 不存在，补检查属新的发布工作",
+      "0.8.0 缺 bytecode_check.py 与 entry_skill_check.py，0.7.2 有",
+      "共享 current 已在 0.8.0（2026-11-29 抬针）"
+    ],
+    "decision": "不回退；0.9 的正式并入登记为维护项；P4 起的 conform 以只读方式引用 0.7.2 的两个检查脚本",
+    "why": "回退会撤回 11-29 已抬针的可用性并让 0.8.0 的五条 R16 检查失去覆盖；只读引用不改已发布字节（红线 1）",
+    "effect": "P4 前须验证两个脚本能在 0.8.0 的数据布局上跑通；跑不通则转回退方案并重开本决定"
+  },
+  "gaps": [
+    {
+      "id": "G1",
+      "item": "codex 缺 wfat 入口",
+      "evidence": "codex/bridge/skills 仅 wfa；wfat 在 codex 树内未找到",
+      "impact": "P13 冒烟可做 wf/wfa，wfat 记缺项",
+      "action": "P13 前补副本或登记缺项，不得代填"
+    },
+    {
+      "id": "G2",
+      "item": "dsh 无活动入口技能",
+      "evidence": "dsh/bridge/plugins 为空；仅 backups/config-*/skills 有历史副本",
+      "impact": "P16 的冒烟可能无法执行",
+      "action": "P16 前确认本端入口路径；不可用则按『本端受阻』登记并扣减分母"
+    },
+    {
+      "id": "G3",
+      "item": "zcode 缺 wfat 命令",
+      "evidence": ".zcode/commands 只有 wf.md、wfa.md",
+      "impact": "P17 冒烟只能覆盖 wf/wfa",
+      "action": "同上，补或登记"
+    },
+    {
+      "id": "G4",
+      "item": "workbuddy 双来源并存",
+      "evidence": "bridge.json runner 0.13.1 对 workbuddy-config.json runner 0.13.3、scanner 0.7.2",
+      "impact": "P15 的前提；当前按 config 生效",
+      "action": "P15 定位消费者并按单一来源派生"
+    }
+  ],
+  "criteria": {
+    "threeValueTableHasRealReadings": true,
+    "binaryDecisionWritten": true,
+    "note": "P1 判据按 r2 §8 达成；未核实项已标注『未核实』，未写成通过"
+  },
+  "notClaimed": [
+    "未验证任何端的原生会话",
+    "未复跑 repo-lint 扫描",
+    "未改动任何平台配置或共享指针"
+  ]
+}

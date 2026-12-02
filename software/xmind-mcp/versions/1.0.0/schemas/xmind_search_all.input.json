@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "关键词"
+    },
+    "limit": {
+      "type": "number",
+      "description": "每个来源返回条数",
+      "default": 8
+    },
+    "lang": {
+      "type": "string",
+      "description": "图库语言",
+      "default": "all"
+    },
+    "includeWeb": {
+      "type": "boolean",
+      "description": "含网页搜索",
+      "default": true
+    },
+    "includeGithub": {
+      "type": "boolean",
+      "description": "含 GitHub",
+      "default": true
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "additionalProperties": true
+}

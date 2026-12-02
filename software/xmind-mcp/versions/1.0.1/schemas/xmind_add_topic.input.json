@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    },
+    "parent": {
+      "type": "string",
+      "description": "父主题引用（默认 @\"\" 即根）",
+      "default": ""
+    },
+    "topic": {
+      "type": "object",
+      "description": "字符串 | {title,children,notes,labels,markers,href} | 数组"
+    },
+    "position": {
+      "type": "number",
+      "description": "插入位置（默认末尾）"
+    },
+    "branch": {
+      "type": "string",
+      "description": "attached | detached | callout",
+      "default": "attached"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "autoSave": {
+      "type": "boolean",
+      "description": "立即写回原文件"
+    }
+  },
+  "required": [
+    "docId",
+    "topic"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "ai-architecture-freeze/v1",
+  "baseline": "3.7.0",
+  "generatedAt": "2026-11-30T12:21:15+08:00",
+  "workspace": "E:\\ai",
+  "git": {
+    "head": "a6351caf530eb0acbac07b87929b269946b9271a",
+    "short": "a6351caf",
+    "branch": "main",
+    "untrackedBeforeFreeze": [
+      "versions/架构4.0.0-多阶段实施方案-20261130.md",
+      "versions/架构4.0.0-收敛式重构方案-20261129.md"
+    ]
+  },
+  "pointers": [
+    {"id": "wf-runner", "version": "0.13.3", "sha256": "339b8ba08590d381d40aecd663077b5be19665b93d046a19fb08f90fb3ff18f4"},
+    {"id": "runtime-contracts", "version": "1.6.0", "sha256": "6abdd690e8329db8017799189b64a9043f858af32138cc37c0050da1509ae636"},
+    {"id": "repo-lint", "version": "0.8.0", "sha256": "28bb842ec522e9cc5df6152d5934efcf1e604dc9763384287e5ab85a1d691d92"},
+    {"id": "architecture-ops", "version": "1.5.2", "sha256": "39b06d580febbb9d564763b4daf6fc4d1b4ef6aca8ab1e83695d32403b9a9340"},
+    {"id": "platform-conformance", "version": "1.6.3", "sha256": "7cbd1780338de456d22e99353df9cf022eddb9e2e14138d28e82817483386855"},
+    {"id": "team-group", "version": "1.0.4", "sha256": "087fed6320ef1e22afe4e9f4e82b54a68dbe98fdb649875bcf89de4e39e7f918"},
+    {"id": "agent-team", "version": "1.0.4", "sha256": "071eb79d361f1db488642b151b9313c148006dbf92ef035c920f0c8654b8628c"},
+    {"id": "expert-task", "version": "1.2.0", "sha256": "16c67914f2a32f68d7235a3a585a4ca177277798047d9765d02fe52800babe78"},
+    {"id": "framework-pipeline", "version": "1.2.0", "sha256": "368bb96bec6d2757a88cd45a8441c4e3073277035dab1b2c86da2cf40483bca7"},
+    {"id": "research-analyst-pipeline", "version": "1.2.0", "sha256": "0c5ed7997266b57d60f14233992578a1bd4cfa409dc11906db2b8af842e8a857"},
+    {"id": "research-analyst", "version": "1.2.0", "sha256": "6479f782344de643b2b1c3ef5b6e980d547445dad7d26f778a593c8fc3e100a8"},
+    {"id": "_connector", "version": "1.0.8", "sha256": "651c549e54f3f7fa31a345a1ad8b3be1b7961f043739e779b6a62efccf263ae2"},
+    {"id": "_gateway", "version": "1.0.2", "sha256": "680548610065531d8ca06685a0313d4c7bf2a9724bfaa12241040c478077db20"}
+  ],
+  "platforms": [
+    {"id": "codex", "runner": "0.13.1", "contracts": "1.6.0", "scanner": "0.7.0", "sources": ["bridge/bridge.json", "bridge/runner-config.json"]},
+    {"id": "dsh", "runner": "0.13.1", "contracts": "1.6.0", "scanner": "0.7.0", "sources": ["bridge/bridge.json", "bridge/runner-config.json"]},
+    {"id": "workbuddy", "runner": "0.13.3", "contracts": "1.6.0", "scanner": "0.7.2", "sources": ["bridge/workbuddy-config.json"], "conflict": "bridge/bridge.json 仍声明 runner 0.13.1，双来源并存，按 config 生效"},
+    {"id": "zcode", "runner": "0.13.1", "contracts": "1.6.0", "scanner": "0.7.0", "sources": ["bridge/zcode-config.json"]},
+    {"id": "qoder", "runner": "0.13.1", "contracts": "1.6.0", "scanner": "0.7.0", "sources": ["bridge/qoder-config.json"]},
+    {"id": "doubao", "runner": "0.13.1", "contracts": "1.6.0", "scanner": "0.7.0", "sources": ["bridge/doubao-config.json"]}
+  ],
+  "anchor": {
+    "path": "versions/anchor.json",
+    "engine": "0.13.1",
+    "checker": "0.7.0",
+    "software": {"connector": "1.0.7", "gateway": "1.0.1"},
+    "status": "frozen-as-is",
+    "delta": "落后于共享 current（0.13.3 / 0.8.0 / 1.0.8 / 1.0.2）；修正留给 4.0.0 P1 三值自检"
+  },
+  "recordedReadings": [
+    {"item": "repo-lint 0.8.0 检查覆盖", "value": "缺 bytecode_check.py 与 entry_skill_check.py", "source": "2026-11-29 登记", "reverified": false},
+    {"item": "repo-lint 0.8.0 扫描", "value": "errors 6", "source": "2026-11-29 登记", "reverified": false},
+    {"item": "conform digest", "value": "1502ecf5e13c / pass 32 / declaredAbsent 0 / unverified 4", "source": "2026-11-29 登记", "reverified": false}
+  ],
+  "rules": [
+    "冻结期间不抬共享 current、不改六端生产配置、不改 anchor、不改已发布字节",
+    "允许按各自锁执行既有业务 run 与只读查询",
+    "安全/数据保护/真实阻断修复可单列批准，须独立 P 表与回滚锚",
+    "解冻条件：4.0.0 P4 生效、某端生产切换获批、或单列修复获批"
+  ],
+  "notClaimed": [
+    "不声称 3.7.0 已通过业务验收",
+    "不声称六端均完成原生实呼",
+    "不替代各平台自己的验收结论"
+  ]
+}

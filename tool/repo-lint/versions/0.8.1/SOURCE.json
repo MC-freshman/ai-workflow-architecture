@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "repo-lint",
+ "version": "0.8.1",
+ "derivedFrom": "0.8.0",
+ "reason": "D-5 修复：补回 0.7.2 的两个独立检查脚本（bytecode_check.py / entry_skill_check.py，逐字节复制并哈希一致）。1/0.8.0 字节零改动。",
+ "date": "2026-11-30"
+}

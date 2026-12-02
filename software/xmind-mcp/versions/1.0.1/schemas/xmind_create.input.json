@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "输出 .xmind 路径（可选）"
+    },
+    "content": {
+      "type": "string",
+      "description": "Markdown / 缩进大纲 / JSON / OPML / CSV 文本内容"
+    },
+    "contentFormat": {
+      "type": "string",
+      "description": "markdown | outline | json | opml | freemind | csv",
+      "default": "markdown"
+    },
+    "rootTitle": {
+      "type": "string",
+      "description": "中心主题（content 为空时生效）",
+      "default": "中心主题"
+    },
+    "sheetTitle": {
+      "type": "string",
+      "description": "画布标题"
+    },
+    "format": {
+      "type": "string",
+      "description": "both | modern | xmind8",
+      "default": "both"
+    },
+    "backup": {
+      "type": "boolean",
+      "description": "覆盖已有文件时先备份"
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

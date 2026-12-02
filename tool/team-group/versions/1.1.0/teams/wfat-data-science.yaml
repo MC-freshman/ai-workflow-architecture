@@ -1,0 +1,109 @@
+schema: ai-team/v1
+id: wfat-data-science
+version: 1.0.0
+displayName: wfat 数据科学专家团
+description: 数据管道与分析并行，建模与可视化并行，产品经理合成并由数据审计独立验收。
+
+roles:
+  - name: product
+    displayName: 产品经理
+    agent: product-manager
+    tools: [repo-read]
+    canWrite: false
+    description: 定义分析目标、验收指标与边界。
+  - name: data
+    displayName: 数据工程师
+    agent: data-engineer
+    tools: [repo-read, fs-write, test-run]
+    canWrite: true
+    description: 建可复现数据管道与质量契约。
+  - name: analysis
+    displayName: 数据分析师
+    agent: data-analyst
+    tools: [repo-read, doc-search]
+    canWrite: false
+    description: 做统计分析与异常解释。
+  - name: model
+    displayName: 机器学习工程师
+    agent: ml-engineer
+    tools: [repo-read, test-run]
+    canWrite: false
+    description: 固定预测时点、基线与评估方案。
+  - name: visual
+    displayName: 可视化工程师
+    agent: visualization-engineer
+    tools: [repo-read, draw]
+    canWrite: false
+    description: 设计透明、可复核的图表编码。
+  - name: audit
+    displayName: 数据审计员
+    agent: qa-engineer
+    tools: [repo-read, test-run]
+    canWrite: false
+    description: 核查数据质量、指标与结论边界。
+
+graph:
+  - stage: INTAKE
+  - group: [DATA, ANALYSIS]
+  - stage: SYNTHESIS
+  - group: [MODEL, VISUALIZATION]
+  - stage: REVIEW
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: product
+    outputs: schemas/intake.schema.json
+  DATA:
+    worker: data
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  ANALYSIS:
+    worker: analysis
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  SYNTHESIS:
+    worker: product
+    dependsOn: [DATA, ANALYSIS]
+    outputs: schemas/synthesis.schema.json
+  MODEL:
+    worker: model
+    dependsOn: [SYNTHESIS]
+    outputs: schemas/peer-result.schema.json
+  VISUALIZATION:
+    worker: visual
+    dependsOn: [SYNTHESIS]
+    outputs: schemas/peer-result.schema.json
+  REVIEW:
+    worker: audit
+    dependsOn: [MODEL, VISUALIZATION]
+    onFail: repair
+    maxIterations: 10
+    outputs: schemas/critique.schema.json
+  CLOSURE:
+    worker: product
+    dependsOn: [REVIEW]
+    outputs: schemas/closure.schema.json
+
+gates:
+  - stage: SYNTHESIS
+    type: output-schema
+    schema: schemas/synthesis.schema.json
+  - stage: REVIEW
+    type: output-schema
+    schema: schemas/critique.schema.json
+
+budget:
+  perStage: 8000
+  total: 160000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps, overlaps]
+
+critique:
+  dimensions: [fact, completeness, test-coverage]
+  maxRounds: 10
+  repeatLimit: 3

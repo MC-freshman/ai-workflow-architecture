@@ -1,0 +1,17 @@
+{
+  "schema": "ai-peer-lock/v1",
+  "peers": {
+    "research-analyst": "1.0.0",
+    "paper-author": "1.1.0",
+    "product-manager": "1.0.0",
+    "software-architect": "1.0.0",
+    "software-engineer": "1.8.0",
+    "qa-engineer": "1.0.0",
+    "framework-author": "1.1.0",
+    "llm-engineer": "1.0.0",
+    "devops-engineer": "1.0.0",
+    "story-architect": "1.0.0",
+    "novel-writer": "1.7.0"
+  },
+  "notes": "v1.2 §3.4 五场景涉及的专家精确版本；与 agent/*/current.json 逐一核对相等。"
+}

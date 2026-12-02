@@ -36,8 +36,8 @@ test('application boundary exposes the complete IPC domain surface', () => {
     'buildOnboardingFinalizePlan',
     'buildAutomaticOnboardingPlan',
     'prepareAutomaticOnboardingPlan','buildNativeClientPlan','probeNativeClient','probeNativeClientWithAi','nativeClientStatus','suggestBodyImport','buildAutomaticTextBodyPlan',
-    'inspectRunDirectory', 'listPlatformRuns', 'listRunLedger', 'inspectRunTimeline',
-    'readDefectBook', 'verifyDefectBook', 'inspectInbox', 'readAuditEvents', 'readGateCockpit',
+    'inspectRunDirectory', 'listPlatformRuns', 'listRunLedger', 'listModuleShelf', 'inspectRunTimeline', 'diffRuns', 'startRun',
+    'readDefectBook', 'verifyDefectBook', 'inspectInbox', 'readAuditEvents', 'readGateCockpit', 'buildTraceWaterfall', 'filterTraceSpans', 'readTraceWaterfall',
     'runPlatformCheck', 'scanSensitiveFiles', 'scanWorkspace', 'suggestPlatformBridge', 'verifyPlanTarget', 'verifySoftwareImport', 'verifySoftwareRecipe'
   ];
   assert.deepEqual(Object.keys(api).sort(), expected.sort());

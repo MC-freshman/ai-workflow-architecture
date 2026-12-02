@@ -1,0 +1,12 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "wf-runner",
+  "version": "0.13.3",
+  "derivedFrom": "wf-runner@0.13.2",
+  "change": "修 R2 definition-mismatch：workflow.yaml 的 version 随 manifest 升版",
+  "sourceSha256": "c557637b050d4f01f9fd8fd01bd1dfc1ac1a755fdeb955803ce723576ccd45c9",
+  "generatorSha256": "5d9594d7ed714363b0a0159ad69f214ceecdcd0ae07858e611cb3521b2d13957",
+  "author": "workspace maintainer",
+  "license": "existing release terms for unchanged bytes; new operational implementation by workspace maintainer",
+  "authorSession": "收尾轮 C1 2026-11-28"
+}

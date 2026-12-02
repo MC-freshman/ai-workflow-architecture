@@ -1,0 +1,109 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "mech-core",
+  "kind": "mechanism",
+  "entry": "src/core/",
+  "files": [
+    "src/core/certification-scope.mjs",
+    "src/core/child-env.mjs",
+    "src/core/hash.mjs",
+    "src/core/json.mjs",
+    "src/core/jsonc.mjs",
+    "src/core/matrix-progress.mjs",
+    "src/core/native-probe-lock.mjs",
+    "src/core/onboarding-jobs.mjs",
+    "src/core/owned-process.mjs",
+    "src/core/paths.mjs",
+    "src/core/physical-fs.mjs",
+    "src/core/platform-path.mjs",
+    "src/core/platforms.mjs",
+    "src/core/runtime-path.mjs",
+    "src/core/task-lifecycle.mjs",
+    "src/core/versions.mjs"
+  ],
+  "exports": [
+    "PLATFORM_IDS",
+    "acquireNativeProbeLock",
+    "allPlatformIds",
+    "cancelAllOnboardingJobs",
+    "childEnv",
+    "compareStableVersions",
+    "defaultAuditRoot",
+    "discoverPlatformIds",
+    "freeLocalPort",
+    "inside",
+    "isFormalPlatform",
+    "isRegisteredPlatform",
+    "latestStableVersion",
+    "localViewPath",
+    "matrixProgressDecoder",
+    "parseJson",
+    "parseJsonc",
+    "patchCertificationSelection",
+    "platformPath",
+    "readJson",
+    "requestOnboardingCancellation",
+    "runOwnedProcess",
+    "runtimeFile",
+    "safeRelative",
+    "sha256",
+    "sha256File",
+    "sortVersions",
+    "stableJson",
+    "startOnboardingJob",
+    "targetPath",
+    "taskLifecycle",
+    "validPlatformId"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [],
+  "runtimeCoupling": [
+    "domain-certification"
+  ],
+  "replacement": {
+    "replaceable": true,
+    "contract": "哈希/路径输出逐字节一致",
+    "options": {
+      "selfWritten": "保持 node:crypto",
+      "softwareIntegration": "外部 sha256sum（无必要）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M16",
+  "impactScope": "全局"
+}

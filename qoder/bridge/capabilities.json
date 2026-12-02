@@ -137,12 +137,12 @@
       "replay",
       "process-reconcile"
     ],
-    "x-note": "声明 v2 子描述符，使 CAP-01（plan_capability_gap）在本平台真被行使（2.0-A 发现 v1-only 描述符会让分面预检在第二参考平台上失效）。分面不可相加：prompt=advisory 不可读作 script=advisory，script=kernel 也不可读作全平台内核强制。actions.peer 于 2026-09-18 生产接入轮全绿后翻转（2.0-C 的 K2 16/16、K1a 26/26、K1b 22/22、K3 23/23、Q4 五锚、Q6a 10/10、Q6b2 5/5），验收期间由 tmp overlay 承载该位，真实文件在全绿前保持 supported=false。 〔2026-09-19 2.0-G〕configDigest/environmentDigest 按「该文件字节的 sha256」复算刷新；runnerDigest/runnerTreeDigest **无法从盘上复算**（换算规则未在共享侧文档化），保留原值并按 D-11 标注为继承值——没有任何机器在复核它们。",
+    "x-note": "声明 v2 子描述符，使 CAP-01（plan_capability_gap）在本平台真被行使（2.0-A 发现 v1-only 描述符会让分面预检在第二参考平台上失效）。分面不可相加：prompt=advisory 不可读作 script=advisory，script=kernel 也不可读作全平台内核强制。actions.peer 于 2026-09-18 生产接入轮全绿后翻转（2.0-C 的 K2 16/16、K1a 26/26、K1b 22/22、K3 23/23、Q4 五锚、Q6a 10/10、Q6b2 5/5），验收期间由 tmp overlay 承载该位，真实文件在全绿前保持 supported=false。 〔2026-09-19 2.0-G〕configDigest/environmentDigest 按「该文件字节的 sha256」复算刷新；runnerDigest/runnerTreeDigest 已按 platform-conformance 1.6.3 CON-04 的盘上算法复算，四项绑定由32项conformance测试逐条回读。",
     "evidenceBindings": {
-      "configDigest": "a2660e916012985d9487f58ffc8ef5ab2ebd685337299dd4a4f634ac818ccd23",
-      "runnerDigest": "4e152bdb66834fa6defeb2a0a677b5a099c32ddbc8523c4a8c76acf695fc650e",
-      "runnerTreeDigest": "65264119660f10b4b9e4617073e5c68c5d4cc9e6119777a95e931b7a69657e69",
-      "environmentDigest": "1ceb85f2be86bf55fbfe84cb23fbaed1f959286ee2d519d2af82c626e05192dd"
+      "configDigest": "18fd585ccba1ae3dbbe8fdb8c8a2ede98e194964d77490e6bcc4608327aa2aa7",
+      "runnerDigest": "bca63f840d142a66dcdf3d6d748347339949d3afdc52ccc7f108e2e2b7c556ca",
+      "runnerTreeDigest": "9bbbed2000461310659790498621086f828f296fd24d7bd98476421c63bb7807",
+      "environmentDigest": "90d571644eaf5933cf8cc1bd2755223e357efba8279652006186f6dce3c5d52e"
     },
     "software": {
       "softwareRoot": "E:/ai/software",

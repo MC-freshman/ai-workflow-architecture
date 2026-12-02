@@ -1,0 +1,958 @@
+{
+  "schema": "ai-manager-module-replacement-status/v1",
+  "updatedAt": "2026-11-16",
+  "summary": {
+    "total": 78,
+    "contractDeclared": 0,
+    "contractTested": 74,
+    "realReplacement": 0,
+    "productionSeam": 74,
+    "seamEvidence": "src/app/module-dispatcher.mjs + test/module-seam-v7.test.mjs",
+    "protected": 4,
+    "realReplacementIds": [],
+    "pilotReplacement": 4,
+    "pilotReplacementIds": [
+      "domain-resources",
+      "domain-runs",
+      "panel-runs",
+      "domain-git"
+    ],
+    "pilotEvidence": "qoder-cn/runtime/maintenance/20261113-v-round/execution-v2/CLOSURE/PHASE5/v3-pilot.json"
+  },
+  "modules": [
+    {
+      "id": "defect-book-surface",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "docs-site-surface",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "domain-audit",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "domain-certification",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "domain-docs",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "domain-git",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed.",
+      "pilot": "explicit-adapter-pilot",
+      "pilotEvidence": "qoder-cn/runtime/maintenance/20261113-v-round/execution-v2/CLOSURE/PHASE5/v3-pilot.json"
+    },
+    {
+      "id": "domain-intake",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "domain-onboarding",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "domain-plans",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "domain-platforms",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "domain-resources",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs",
+        "src/app/production-adapters.mjs",
+        "test/module-dispatch-v6.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; one read-only operation has a production adapter pilot, but the module is not fully replaced.",
+      "pilot": "explicit-adapter-pilot",
+      "pilotEvidence": "test/module-dispatch-v6.test.mjs"
+    },
+    {
+      "id": "domain-runs",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed.",
+      "pilot": "explicit-adapter-pilot",
+      "pilotEvidence": "qoder-cn/runtime/maintenance/20261113-v-round/execution-v2/CLOSURE/PHASE5/v3-pilot.json"
+    },
+    {
+      "id": "domain-software",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "domain-workspace",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "entry-cli",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "entry-main",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "entry-preload",
+      "replaceable": false,
+      "status": "protected",
+      "evidence": [
+        "src/app/module-contracts.json#replacement"
+      ],
+      "reason": "Protected composition root/host core; removal is rejected by the composition contract."
+    },
+    {
+      "id": "gate-audit-workspace",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-build-management-bridge",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-check-governance-drift",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-check-mcp-binding",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-check-runtime-drift",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-collect-seed",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-conform",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-conform-proof",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-export-governance-public",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-generate-module-registry",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-generate-preload",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-release-gate",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-release-gate-waiting",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-release-proof",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-verify",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-verify-onboarding",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "mcp-recipe-surface",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "mech-app",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "mech-core",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "mech-infrastructure",
+      "replaceable": false,
+      "status": "protected",
+      "evidence": [
+        "src/app/module-contracts.json#replacement"
+      ],
+      "reason": "Protected composition root/host core; removal is rejected by the composition contract."
+    },
+    {
+      "id": "mech-transactions",
+      "replaceable": false,
+      "status": "protected",
+      "evidence": [
+        "src/app/module-contracts.json#replacement"
+      ],
+      "reason": "Protected composition root/host core; removal is rejected by the composition contract."
+    },
+    {
+      "id": "packaging-config",
+      "replaceable": false,
+      "status": "protected",
+      "evidence": [
+        "src/app/module-contracts.json#replacement"
+      ],
+      "reason": "Protected composition root/host core; removal is rejected by the composition contract."
+    },
+    {
+      "id": "panel-anchor",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-audit",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-body-intake-panel",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-catalog",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-clone",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-cockpit",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-documents",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-git",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-global-update",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-governance",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-inbox",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-integration",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-onboard",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-plan-preview",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-plancenter",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-platform",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-platform-resource-versions",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-pulse",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-releases",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-resources",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-run-timeline",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-runs",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed.",
+      "pilot": "explicit-adapter-pilot",
+      "pilotEvidence": "qoder-cn/runtime/maintenance/20261113-v-round/execution-v2/CLOSURE/PHASE5/v3-pilot.json"
+    },
+    {
+      "id": "panel-safety",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-software",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-stats",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "runtime-probes",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "schema-validation-dep",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-audit",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-dashboard",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-documents",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-git",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-governance",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-inbox",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-intake",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-platform",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-resources",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-runs",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-safety",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-software",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    }
+  ]
+}

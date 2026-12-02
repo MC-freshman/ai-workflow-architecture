@@ -2,6 +2,8 @@
 
 用途：P2 渲染与 P3 铺入口的唯一事实源。渲染取值一律从各平台**正式 config** 读取，不在模板中硬编码版本。
 
+> **方案Q（2026-11-27）**：运行平台为6个；`qoder-cn` 仅保留客户端安装位，其 `/wf`、`/wfa`、`/wfat` 由 `qoder/plugins/ai-workflow-hub` 委托，不再进入平台接入、onboarding或入口技能渲染分母。下文D-158/D-162中的“第七个平台/qoder-cn”均为历史记录。
+
 | 平台 | config（取值源） | invocation-manual | 本地技能位 | 形态 | 实勘现状 | P3 动作 |
 |---|---|---|---|---|---|---|
 | codex | `codex/bridge/runner-config.json` | 无（回落共享 spec） | `codex/bridge/skills/wfa/SKILL.md` | skill | 已有特化 wfa，**无 wf** | 现有不动；staging 对照补缺 |

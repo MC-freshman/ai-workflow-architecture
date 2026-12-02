@@ -76,8 +76,8 @@ test('shows the update log first with the same document kind in scan and read vi
     writeFileSync(join(root, 'versions', '更新日志.md'), '# 更新日志\n');
     const inventory = scanWorkspace(root);
     assert.equal(FORMAL_TOP_LEVEL_DIRECTORIES.includes('architecture-manager'), true);
-    // D-165: the registered CN platform belongs to the formal list; a top-level directory the
-    // workspace never had does not (ai学习笔记 lives under inbox/ since 2026-09-29).
+    // D-165: the CN client install directory belongs to the formal list; a top-level directory
+    // the workspace never had does not (ai学习笔记 lives under inbox/ since 2026-09-29).
     assert.equal(FORMAL_TOP_LEVEL_DIRECTORIES.includes('qoder-cn'), true);
     assert.equal(FORMAL_TOP_LEVEL_DIRECTORIES.includes('ai学习笔记'), false);
     assert.equal(inventory.architectureDocuments[0], 'versions/更新日志.md');

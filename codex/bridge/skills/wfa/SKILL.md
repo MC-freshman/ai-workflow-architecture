@@ -1,28 +1,37 @@
 ---
 name: wfa
-description: Run or select a registered E:\ai shared Agent from Codex, including an optional exact Agent version, and set a Codex-local Agent default. Use for explicit $wfa calls and /wfa message aliases. Do not accept a caller-selected Workflow.
+description: 统一委托入口（六端共用）：单专家/场景流程。所有 run 统一落 workbuddy 宿主 runtime。用法：/wfa <场景> [任务描述]
 ---
 
-# WFA — Run a shared Agent
+# 统一专家入口（4.0 六端委托）
 
-Use the `ai_shared` MCP server and the Codex platform rules in `E:\ai\codex\bridge\invocation-manual.md`.
+**宿主 runtime 只有一个**：`workbuddy`。run 统一落 `E:\ai\workbuddy\runtime\runs`，`platform=workbuddy`。不得另建 runsRoot。任务描述开头加 `[client:<端名>]`。
 
-## Accepted request shape
+## 固定路径（不得按端改写）
 
-- `$wfa <agent-id> <task>` uses the Codex-local Agent default, then shared `current`.
-- `$wfa <agent-id>@<version> <task>` pins that exact Agent version for this run only.
-- `/wfa <agent-id> <task>` is a compatible message alias; it is not a native slash-menu command.
-- A request such as `$wfa 将 <agent-id>@<version> 设为 Codex 默认` changes only the Codex-local Agent default after release and hash verification.
+- 解释器：`E:\ai\workbuddy\runtime\manager-environments\4c30aa9c-387b-4cb2-bf2d-edd1de6c3293\host\Scripts\python.exe`
+- 内核：`E:\ai\tool\wf-kernel\current.json 的 version 解析 versions\<v>\kernel.py`
+- 团队驱动（单专家走 agent 模式时）：按 `E:\ai\tool\team-group\current.json` 的 version 解析 `versions\<v>\wfat_driver.py`
+- 配置：`E:\ai\workbuddy\bridge\workbuddy-config.json`
+- PowerShell 先设 `PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`、`PYTHONDONTWRITEBYTECODE=1`
 
-## Run procedure
+## 冒烟
 
-1. Resolve the Agent with `ai_get_agent_release`; reject missing, disabled, malformed, or hash-invalid releases.
-2. Use the Agent manifest and exact `tool-lock` to select its main Workflow, Skills, Packs, and dependencies. Never accept or invent a caller-selected Workflow for an Agent.
-3. Convert the task to the locked main Workflow input schema. Send `input: {parameters, inputSources}`; each file source must use `{sourcePath, snapshotPath}` and place the snapshot below `inputs/`. Ask for missing required facts instead of inventing them.
-4. Call `ai_run_agent`. Omit the Agent version unless the user explicitly pins one.
-5. Continue through `ai_runner_request`: `next`, perform only the returned action, seal required artifacts and gate evidence, then `submit`. Include `expectedStateRevision` on mutations and continue to a real terminal or user-input boundary.
-6. Report the run id, current or terminal status, exact Agent and dependency locks, outputs, and gates. A prepared run is not a successful run.
+任务以"委托冒烟"开头：不建 run，只执行 `kernel.py select --end workbuddy` 并回报 JSON。
 
-For a default change, use `ai_set_platform_default` with `kind=agent`. Confirm `scope=platform-local`, `effectiveFor=future-runs-only`, and `sharedCurrentChanged=false`; report its receipt path. Never edit shared `current.json` or another platform.
+## 执行
 
-Different Agent run ids may execute concurrently. One run remains serial; a parent waits for a delegated child. Codex declares a platform-owned peer dispatcher. Its existing receipt proves child creation and a prompt claim; authored child output remains required and that receipt does not prove completed business work. Execute delegation only through the dispatcher pinned by the current platform config; unavailable or invalid bindings must return a capability error. Cross-platform arbitration is not provided.
+- 单工作流承载（多数专家任务）：`kernel.py pipeline --project <pid> --ident <workflow-id> --outputs-dir <dir>`
+- 场景/档位：`--rigor fast|balanced|full`；未写档位=草稿（不过图、不冻结、不扫参）
+- 引擎直调（需要 agent 模式时）：`prepare` 的 `target={"mode":"agent","id":<专家>,"version":<peer-lock 版本>}`，请求文件经 `cli.py --config <workbuddy 配置>`
+- 生命周期细节以 `E:\ai\tool\wf-runner` 现行版本为准，不改其已发布字节
+
+## 红线
+
+- 写路径受 `kernel.py guard` 策略约束（默认拒绝）
+- 专家版本由 `agent-team` peer-lock 锁定，不得自造
+- 任一阶段失败：stop 并报告，不得提交成功闭包
+
+## 汇报
+
+runId、target、closureSha256、各阶段产物路径、终态、客户端标记。

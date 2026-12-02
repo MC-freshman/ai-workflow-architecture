@@ -29,7 +29,8 @@ export const RULES = [
 const TEXT_EXT = new Set(['.md', '.html', '.js', '.json', '.txt', '.css', '.svg', '.map']);
 const ASSET_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp']);
 
-const SCAN_TARGETS = ['docs', 'generated', path.join('static', 'img', 'synced')];
+// 第五处共用面：扫描目标也必须按档，否则 shareable 会去扫 internal 的 docs/ 目录
+const scanTargets = (prof) => [`docs.${prof}`, `generated.${prof}`, path.join('static', 'img', `synced.${prof}`)];
 // 只扫本档位的产物：build/internal 里出现本机路径是设计内的，不能用 shareable 的规则去判它
 const buildTarget = (profile) => path.join('build', profile);
 
@@ -48,7 +49,7 @@ function listTargets(dirs) {
 }
 
 export function run(profile = 'internal', opts = {}) {
-  const dirs = opts.includeBuild ? [...SCAN_TARGETS, buildTarget(profile)] : SCAN_TARGETS;
+  const dirs = opts.includeBuild ? [...scanTargets(profile), buildTarget(profile)] : scanTargets(profile);
   const files = listTargets(dirs);
   const findings = [];
   for (const f of files) {

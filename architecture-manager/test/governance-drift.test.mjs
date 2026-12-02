@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const managerRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const script = path.join(managerRoot, 'scripts', 'check-governance-drift.mjs');
 const versions = ['0.13.1', '0.7.0', '1.5.2', '1.6.0', '1.6.3'];
-const platformIds = ['codex', 'dsh', 'workbuddy', 'zcode', 'doubao', 'qoder', 'qoder-cn'];
+const platformIds = ['codex', 'dsh', 'workbuddy', 'zcode', 'doubao', 'qoder'];
 
 function makeWorkspace(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'governance-drift-'));
@@ -31,7 +31,7 @@ function makeWorkspace(t) {
   put('versions/平台接入清单.md', '### 8.33 现行状态\n\n共享 current：' + versions.join(' / ') + '\n');
   put('architecture-manager/package.json', JSON.stringify({ name: 'architecture-manager', version: '0.8.14' }));
   put('architecture-manager/docs/发布门禁.md', '当前口径 456 例 / skip 2。\n');
-  put('docs-site/README.md', '现行管理台为 0.8.14，七平台目录。\n');
+  put('docs-site/README.md', '现行管理台为 0.8.14，六平台目录。\n');
   for (const id of platformIds) put(`${id}/bridge.json`, JSON.stringify({ platform: id }));
   return root;
 }
@@ -79,9 +79,17 @@ test('--warn reports drift without failing', async t => {
   assert.ok(data.failed.includes('manager:version'));
 });
 
+test('a qoder-cn client directory without bridge.json does not increase the platform count', async t => {
+  const root = makeWorkspace(t);
+  fs.mkdirSync(path.join(root, 'qoder-cn'), { recursive: true });
+  const result = await run(root);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(report(result).ok, true);
+});
+
 test('a missing platform is caught as FAIL', async t => {
   const root = makeWorkspace(t);
-  fs.rmSync(path.join(root, 'qoder-cn'), { recursive: true, force: true });
+  fs.rmSync(path.join(root, 'qoder'), { recursive: true, force: true });
   const result = await run(root);
   assert.equal(result.code, 1);
   assert.equal(report(result).ok, false);

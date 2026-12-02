@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "wf-runner",
+ "version": "0.13.4",
+ "derivedFrom": "0.13.3",
+ "reason": "D-1 修复：INVALID_REQUEST 的 message 透出 str(exc) 前 300 字（diagnosticRef 仍保留）。0.13.3 字节零改动。发布≠采纳：各端 config 仍钉各自版本。",
+ "date": "2026-11-30"
+}

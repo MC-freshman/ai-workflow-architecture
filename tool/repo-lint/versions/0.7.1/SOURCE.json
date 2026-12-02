@@ -1,0 +1,9 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "repo-lint",
+  "version": "0.7.1",
+  "derivedFrom": "repo-lint@0.7.0",
+  "change": "BP-P表 P2: entry-level sys.dont_write_bytecode in the three scripts plus a standalone release-bytecode self-check (scripts/bytecode_check.py). No lint rule changed.",
+  "author": "workspace maintainer",
+  "license": "existing release terms for unchanged bytes; new operational implementation by workspace maintainer"
+}

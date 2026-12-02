@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "搜索词"
+    },
+    "engines": {
+      "type": "array",
+      "description": "引擎顺序",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limit": {
+      "type": "number",
+      "description": "返回条数",
+      "default": 10
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "additionalProperties": true
+}

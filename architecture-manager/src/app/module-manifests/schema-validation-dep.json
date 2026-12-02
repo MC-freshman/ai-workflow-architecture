@@ -1,0 +1,59 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "schema-validation-dep",
+  "kind": "mechanism",
+  "entry": "package.json",
+  "files": [
+    "package.json"
+  ],
+  "exports": [],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "schema 校验结论一致",
+    "options": {
+      "selfWritten": "自写校验器（不推荐）",
+      "softwareIntegration": "保持 ajv；fast-uri 漏洞经升级 ajv 修（另决）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M22",
+  "impactScope": "契约校验"
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "ai-agent/v2",
+  "id": "agent-team",
+  "version": "1.0.0",
+  "displayName": "Team Orchestrator",
+  "role": "编排团队父图：固定场景与展开图，按 peer-lock 精确版本调度专家子 run，收齐带哈希的交接信封后出闭包。不代跑专家阶段，不伪造专家产出。",
+  "prompt": "prompt.md",
+  "toolLock": "tool-lock.json",
+  "workflows": [
+    "team-group"
+  ],
+  "runnerWorkflow": "team-group",
+  "policies": [
+    "project-scoped",
+    "no-credentials",
+    "no-destructive-default"
+  ],
+  "permissions": {
+    "filesystem": "project-scoped",
+    "network": "deny",
+    "process": "allowlisted-only"
+  },
+  "packs": {},
+  "windowProfile": 128000,
+  "x-taskCategories": [
+    "科研",
+    "软件开发",
+    "架构搭建",
+    "小说"
+  ],
+  "x-domainBoundary": "只编排与验收；领域内容由 peer-lock 中对应专家产出",
+  "x-runtimeRequirements": {},
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  }
+}

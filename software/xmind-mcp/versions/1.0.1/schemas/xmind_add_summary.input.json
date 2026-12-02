@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    },
+    "parent": {
+      "type": "string",
+      "description": "承载摘要的父主题"
+    },
+    "from": {
+      "type": "string",
+      "description": "起始"
+    },
+    "to": {
+      "type": "string",
+      "description": "结束"
+    },
+    "title": {
+      "type": "string",
+      "description": "摘要文字"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "autoSave": {
+      "type": "boolean",
+      "description": "立即写回"
+    }
+  },
+  "required": [
+    "docId",
+    "parent",
+    "from",
+    "to"
+  ],
+  "additionalProperties": true
+}

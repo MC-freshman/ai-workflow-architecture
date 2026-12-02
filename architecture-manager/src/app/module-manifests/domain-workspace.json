@@ -1,0 +1,86 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "domain-workspace",
+  "kind": "domain",
+  "entry": "src/domains/workspace/",
+  "files": [
+    "src/domains/workspace/workspace-bootstrap.mjs"
+  ],
+  "exports": [
+    "applyWorkspaceClone",
+    "buildWorkspaceClonePlan"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [
+      "workspace:default",
+      "workspace:scan"
+    ],
+    "commands": [
+      "workspace:clone",
+      "workspace:select",
+      "workspace:select-directory"
+    ],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [
+      "workspace:default",
+      "workspace:scan"
+    ],
+    "write": [
+      "workspace:clone",
+      "workspace:select",
+      "workspace:select-directory"
+    ],
+    "channels": [
+      "workspace:clone",
+      "workspace:default",
+      "workspace:scan",
+      "workspace:select",
+      "workspace:select-directory"
+    ]
+  },
+  "dependsOn": [
+    "mech-core",
+    "mech-infrastructure",
+    "mech-transactions"
+  ],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "克隆校验与首扫语义不变",
+    "options": {
+      "selfWritten": "可重写",
+      "softwareIntegration": "无等价"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M14",
+  "impactScope": "工作区引导"
+}

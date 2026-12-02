@@ -1,0 +1,102 @@
+{
+ "schema": "wfat-stage-map/v1",
+ "team": "wfat-tech-research",
+ "teamVersion": "1.0.0",
+ "workflowId": "team-wfat-tech-research",
+ "workflowVersion": "1.0.0",
+ "order": [
+  "INTAKE",
+  "FANOUT_1",
+  "SYNTHESIS",
+  "PAPER",
+  "REVIEW",
+  "CLOSURE"
+ ],
+ "fanout": {
+  "FANOUT_1": [
+   {
+    "stage": "RESEARCH",
+    "worker": "research",
+    "outputs": "schemas/peer-result.schema.json"
+   },
+   {
+    "stage": "FRAMEWORK",
+    "worker": "framework",
+    "outputs": "schemas/peer-result.schema.json"
+   }
+  ]
+ },
+ "teamBudget": {
+  "perStage": 8000,
+  "total": 100000,
+  "maxRepair": 10,
+  "warnAtPercent": 80
+ },
+ "synthesis": {
+  "enabled": true,
+  "mustReport": [
+   "conflicts",
+   "gaps",
+   "citations"
+  ]
+ },
+ "critique": {
+  "dimensions": [
+   "fact",
+   "citation",
+   "completeness",
+   "source-quality"
+  ],
+  "maxRounds": 10,
+  "repeatLimit": 3
+ },
+ "canWrite": {
+  "research": false,
+  "framework": false,
+  "writer": false,
+  "audit": false
+ },
+ "agents": {
+  "research": "research-analyst",
+  "framework": "framework-author",
+  "writer": "paper-author",
+  "audit": "qa-engineer"
+ },
+ "teamDisplayName": "wfat 技术调研专家团",
+ "roleDisplayNames": {
+  "research": "技术调研员",
+  "framework": "框架治理",
+  "writer": "研究报告作者",
+  "audit": "核查员"
+ },
+ "roleDetails": [
+  {
+   "name": "research",
+   "displayName": "技术调研员",
+   "agent": "research-analyst",
+   "description": "只做检索与摘录，给出可定位证据。",
+   "canWrite": false
+  },
+  {
+   "name": "framework",
+   "displayName": "框架治理",
+   "agent": "framework-author",
+   "description": "审技术边界、版本与治理约束。",
+   "canWrite": false
+  },
+  {
+   "name": "writer",
+   "displayName": "研究报告作者",
+   "agent": "paper-author",
+   "description": "按合成证据成稿，不引入新材料。",
+   "canWrite": false
+  },
+  {
+   "name": "audit",
+   "displayName": "核查员",
+   "agent": "qa-engineer",
+   "description": "核查事实、引用与证据强度。",
+   "canWrite": false
+  }
+ ]
+}

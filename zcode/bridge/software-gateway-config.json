@@ -7,8 +7,12 @@
     "veracrypt": "<local-tool-body-path>",
     "nmap": "<local-tool-body-path>",
     "mysql-cli": "<local-tool-body-path>",
-    "dirsearch": "D:/Various_programming_languages/PPython/dirsearch-master/dirsearch-master/dirsearch.py",
-    "burp-suite": "<local-tool-body-path> V2024.5.1/BurpSuite V2024.5.1/BurpSuite/burpsuite_pro_org.jar"
+    "dirsearch": "D:\\Various_programming_languages\\PPython\\dirsearch-master\\dirsearch-master\\dirsearch.py",
+    "burp-suite": "<local-tool-body-path> V2024.5.1\\BurpSuite V2024.5.1\\BurpSuite\\burpsuite_pro_org.jar",
+    "xmind-mcp": "E:\\ai\\zcode\\runtime\\software\\xmind-mcp\\server.mjs",
+    "architecture-manager-mcp": "E:\\ai\\zcode\\runtime\\software\\architecture-manager-mcp\\src\\server.mjs",
+    "ai-novel-platform-mcp": "E:\\ai\\zcode\\runtime\\software\\ai-novel-platform-mcp\\src\\server.mjs",
+    "vmware-workstation": "E:\\ai\\zcode\\runtime\\software\\vmware-workstation\\src\\server.mjs"
   },
   "interpreterAliases": {
     "PPython": "D:/Various_programming_languages/PPython/python.exe"
@@ -81,5 +85,6 @@
     }
   },
   "platformId": "zcode",
-  "platform": "windows"
+  "platform": "windows",
+  "recipeVariables": {}
 }

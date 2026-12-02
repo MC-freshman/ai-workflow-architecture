@@ -1,0 +1,111 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "domain-resources",
+  "kind": "domain",
+  "entry": "src/domains/resources/",
+  "files": [
+    "src/domains/resources/catalog.mjs",
+    "src/domains/resources/contracts.mjs",
+    "src/domains/resources/integrity.mjs",
+    "src/domains/resources/inventory.mjs",
+    "src/domains/resources/module-shelf.mjs",
+    "src/domains/resources/registry.mjs",
+    "src/domains/resources/versions.mjs"
+  ],
+  "exports": [
+    "FORMAL_TOP_LEVEL_DIRECTORIES",
+    "PLATFORM_IDS",
+    "SHARED_REPOSITORIES",
+    "assertWithinRoot",
+    "buildRegistryPlan",
+    "dependencyEntries",
+    "inspectPlatformDirectory",
+    "inspectRegistration",
+    "listModuleShelf",
+    "parseDefinition",
+    "promptBlock",
+    "readCatalogEntry",
+    "readSkillContent",
+    "refreshPlatformInventory",
+    "releaseFiles",
+    "scanWorkspace",
+    "validateFrozenResource",
+    "validateRegistry",
+    "validateResourceContent",
+    "verifyFrozenDirectory"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [
+      "catalog:read",
+      "resources:module-shelf",
+      "skill:read"
+    ],
+    "commands": [
+      "catalog:select"
+    ],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [
+      "catalog:read",
+      "resources:module-shelf",
+      "skill:read"
+    ],
+    "write": [
+      "catalog:select"
+    ],
+    "channels": [
+      "catalog:read",
+      "catalog:select",
+      "resources:module-shelf",
+      "skill:read"
+    ]
+  },
+  "dependsOn": [
+    "mech-core"
+  ],
+  "runtimeCoupling": [
+    "domain-docs",
+    "domain-git",
+    "domain-onboarding",
+    "domain-platforms",
+    "domain-software"
+  ],
+  "replacement": {
+    "replaceable": true,
+    "contract": "registry/contracts 读面结构不变",
+    "options": {
+      "selfWritten": "直读三仓 registry（已如此）",
+      "softwareIntegration": "无必要"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M07",
+  "impactScope": "三仓盘点"
+}

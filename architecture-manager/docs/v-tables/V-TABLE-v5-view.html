@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V-TABLE-v5 · 更新版执行 V 表</title>
+<style>
+  :root{--paper:#faf9f6;--card:#fff;--ink:#26303b;--muted:#6b7684;--line:#e6e2da;--accent:#2f6f5e;--accent-soft:#e8f1ee;--hi:#b4552d;--hi-soft:#fbeee7;--mid:#9a7b1f;--mid-soft:#f7f0dc;--lo:#7a828c;--lo-soft:#eef0f2;--blue:#3d5a80;--blue-soft:#e9eef5;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+  .hero{background:linear-gradient(135deg,#2f6f5e 0%,#3d5a80 100%);color:#fff;padding:32px 28px 26px;border-radius:0 0 16px 16px}
+  .hero h1{margin:0 0 8px;font-size:25px;font-weight:650}
+  .hero p{margin:0;max-width:980px;opacity:.94;font-size:13.5px}
+  .badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .badges span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:3px 12px;border-radius:999px;font-size:12.5px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;padding:16px 28px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:118px}
+  .stat b{display:block;font-size:19px;color:var(--accent)} .stat i{font-style:normal;font-size:12px;color:var(--muted)}
+  nav{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.95);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);padding:10px 28px;display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  nav a{font-size:13px;color:var(--muted);text-decoration:none;padding:4px 12px;border-radius:999px}
+  nav a:hover{color:var(--accent);background:var(--accent-soft)}
+  main{max-width:1220px;margin:0 auto;padding:0 28px 60px}
+  section{padding-top:28px}
+  h2{font-size:19px;margin:0 0 4px;padding-left:12px;border-left:4px solid var(--accent)}
+  .lead{color:var(--muted);font-size:13.5px;margin:0 0 16px;padding-left:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card h3{margin:0 0 6px;font-size:15px} .card p{margin:4px 0;font-size:13.5px;color:#3a4652}
+  .scroll{overflow-x:auto;border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1px solid var(--line)}
+  th{background:#f3f1ec;text-align:left;padding:9px 11px;font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#fbfaf8} tr:last-child td{border-bottom:none}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;background:#f3f1ec;padding:1px 5px;border-radius:4px}
+  .chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .chip.ok{background:var(--accent-soft);color:var(--accent)} .chip.mid{background:var(--mid-soft);color:var(--mid)}
+  .chip.bad{background:#fdeaea;color:#a33} .chip.lo{background:var(--lo-soft);color:var(--lo)}
+  .chip.no{background:var(--hi-soft);color:var(--hi)}
+  .round{border-left:3px solid var(--accent);padding-left:14px;margin:14px 0} .round h3{margin:0 0 4px;font-size:15px}
+  .note{font-size:12.5px;color:var(--muted)} .source-list{columns:2;column-gap:28px} .source-list li{margin:5px 0;break-inside:avoid}
+  .source-list a{color:var(--blue)}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .filters button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 13px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+  .filters button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  @media(max-width:760px){.hero{padding:24px 16px} nav{padding:8px 14px} main{padding:0 14px 40px} .source-list{columns:1}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>V-TABLE-v5 · 更新版执行 V 表</h1>
+  <p>项目概况 · 外部对照 · 未完成项 · V1–V11 · 78 模块替换矩阵 · R1–R5 多轮可行性校验。基线 HEAD <code style="background:rgba(255,255,255,.18);color:#fff">0f89eaca</code>，与远端一致；V5 已闭合，V3 pilot/V7 首 stage 已执行。</p>
+  <div class="badges"><span>78 模块</span><span>74 可替换</span><span>4 受保护</span><span>119 通道</span><span>44 runtime coupling</span><span>3 pilot / 0 生产 real replacement</span><span>618 tests / 613 pass</span></div>
+</div>
+<div class="stats">
+  <div class="stat"><b>78</b><i>注册模块</i></div>
+  <div class="stat"><b>74</b><i>契约可替换</i></div>
+  <div class="stat"><b>4</b><i>受保护核心</i></div>
+  <div class="stat"><b>119</b><i>IPC 通道</i></div>
+  <div class="stat"><b>83 / 0</b><i>DAG 边 / 环</i></div>
+  <div class="stat"><b>44 / 1</b><i>coupling / SCC</i></div>
+  <div class="stat"><b>0</b><i>真实替换</i></div>
+  <div class="stat"><b>5 轮</b><i>可行性校验</i></div>
+</div>
+<nav>
+  <a href="#overview">项目概况</a><a href="#vtable">V 表</a><a href="#modules">模块矩阵</a><a href="#rounds">可行性校验</a><a href="#sources">外部来源</a>
+</nav>
+<main>
+<section id="overview">
+  <h2>项目概况</h2>
+  <p class="lead">目标不是再写一个 AI 客户端，而是让多个隔离平台共享一套可冻结、可审计、可复现的工作流骨架。</p>
+  <div class="grid">
+    <div class="card"><h3>共享与隔离</h3><p><code>tool</code> / <code>agent</code> / <code>software</code> 三仓共享；七个平台各自保存配置、凭据、缓存、日志、运行产物与软件本体，平台之间不互改配置、不互读 runtime。</p></div>
+    <div class="card"><h3>三仓同构</h3><p>语义化 <code>versions/</code>、逐版本 <code>SHA256SUMS</code>、<code>current.json</code> 指针、依赖钉版；已发布版本只读。</p></div>
+    <div class="card"><h3>管理台</h3><p>Electron 0.9.1：扫描、选版、组合根、审计、证据、发布门禁、MCP 驾驶舱、trace、文件治理、平台接入、12 视图。</p></div>
+    <div class="card"><h3>使用场景</h3><p>跨平台续跑、共享资源升级、新平台 11 步接入、运行审计与故障复盘、发布门禁与回滚、文件治理与恢复。</p></div>
+    <div class="card"><h3>约束</h3><p>BP-1 三仓骨架不可变；BP-2 平台对等；BP-3 验收最小量；BP-4 续跑等价；BP-5 分步实施；BP-6 入库先行；BP-7 不可入库件隔离与备份。</p></div>
+    <div class="card"><h3>本版底线</h3><p>74/74 contract-tested 不等于 74 real replacement；read-only 预览不等于生产；fixture 不等于真实 run；administrative complete 不等于 native 验证。</p></div>
+  </div>
+</section>
+<section id="vtable">
+  <h2>V 表总览</h2>
+  <p class="lead">DONE 只表示既定判据已闭合；DONE-LIMIT 保留明确边界；BLOCKED 与 BLOCKED-AUTH 不得写成完成。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>编号</th><th>目标</th><th>状态</th><th>优先级</th><th>依赖</th><th>P 步</th><th>可行性</th><th>现状差距</th></tr></thead>
+    <tbody><tr><td><b>V1</b></td><td>依赖修复与供应链审计韧性</td><td><span class="chip ok">DONE</span></td><td>P0</td><td>无</td><td class="num">2</td><td>高</td><td>fast-uri 生产命中 0；D-178 闭合</td></tr>
+<tr><td><b>V2</b></td><td>契约兼容与 78 模块/依赖图</td><td><span class="chip ok">DONE</span></td><td>P0</td><td>无</td><td class="num">3</td><td>高</td><td>78/78 manifest；DAG 0 环；44 coupling 已登记</td></tr>
+<tr><td><b>V3</b></td><td>组合根、74 契约可替换、4 核心保护</td><td><span class="chip mid">DONE-PILOT</span></td><td>P0</td><td>V2、V4</td><td class="num">7</td><td>中高</td><td>74 contract-tested；3 pilot adapter；生产 real replacement 0</td></tr>
+<tr><td><b>V4</b></td><td>IPC sender 绑定与伪造负例</td><td><span class="chip ok">DONE</span></td><td>P0</td><td>无</td><td class="num">3</td><td>高</td><td>真实第二窗口/销毁 sender/child frame 拒绝</td></tr>
+<tr><td><b>V5</b></td><td>MCP 持久计划、哈希链、协议矩阵、GUI</td><td><span class="chip ok">DONE</span></td><td>P1</td><td>V2、V4</td><td class="num">5</td><td>中高</td><td>0.8.0 真实 jail error 0；gate ok；MCP current 3.1.0/3.2.0</td></tr>
+<tr><td><b>V6</b></td><td>证据复用与失效闭环</td><td><span class="chip ok">DONE</span></td><td>P1</td><td>V2</td><td class="num">3</td><td>高</td><td>真实生产 probe 第二次 reused</td></tr>
+<tr><td><b>V7</b></td><td>本地 trace/span、双 run diff、可选 OTLP</td><td><span class="chip mid">DONE-REAL-STAGE</span></td><td>P1</td><td>V3、V5</td><td class="num">4</td><td>中高</td><td>真实 startRun 执行 1 个 script stage；最终 trace 3 spans 同 traceId、runId=v7-trace-1794752053609</td></tr>
+<tr><td><b>V8</b></td><td>UI 层级、a11y、计划中心、文档 IA</td><td><span class="chip ok">DONE</span></td><td>P1</td><td>V3；P3/P4 依赖 V7</td><td class="num">5</td><td>中高</td><td>12 视图/axe/人工/双档；shareable 平台页 404</td></tr>
+<tr><td><b>V9</b></td><td>备份、链接与文件治理</td><td><span class="chip mid">REGISTERED-DONE-LIMIT</span></td><td>P2</td><td>无；清理另授权</td><td class="num">3</td><td>中</td><td>qoder 74193 文件恢复 0 mismatch；全局 prune 未执行；restore-drill 保留</td></tr>
+<tr><td><b>V10</b></td><td>逐平台原生入口与 11 步补证</td><td><span class="chip bad">REGISTERED-BLOCKED-AUTH</span></td><td>P1</td><td>V5、V6；账号/UAC</td><td class="num">8</td><td>条件性中</td><td>native=0；cliBusiness=0；只读包已登记</td></tr>
+<tr><td><b>V11</b></td><td>更新检查与自动更新</td><td><span class="chip lo">EXCLUDED</span></td><td>P2</td><td>V1、V4；签名与源</td><td class="num">3</td><td>条件性中</td><td>无受信签名/更新源</td></tr></tbody>
+  </table></div>
+  <p class="note">详细目标、差距、分步、验收、风险见 <code>V-TABLE-v5.md</code>；本页只做结构化导航。</p>
+</section>
+<section id="modules">
+  <h2>78 模块替换矩阵</h2>
+  <p class="lead">每行来自 <code>module-contracts.json</code>；自写/软件接入是候选，不等于已启用。闭包越大，替换影响越广；写权限非空必须走事务计划。</p>
+  <div class="filters">
+    <button class="on" data-kind="all">全部 78</button>
+    <button data-kind="domain">领域 12</button>
+    <button data-kind="panel">面板 25</button>
+    <button data-kind="view">视图 12</button>
+    <button data-kind="gate">门禁 16</button>
+    <button data-kind="external">外部 3</button>
+    <button data-kind="mechanism">机制 4</button>
+    <button data-kind="entry">入口 3</button>
+    <button data-kind="runtime">运行时 1</button>
+  </div>
+  <div class="scroll"><table id="module-table">
+    <thead><tr><th>模块</th><th>类别</th><th>composeMode</th><th>可替换</th><th>自写实现</th><th>软件接入</th><th>闭包</th><th>通道</th><th>写权限</th></tr></thead>
+    <tbody><tr data-kind="external"><td><code>defect-book-surface</code></td><td>外部适配面</td><td>external-adapter</td><td><span class="chip ok">yes</span></td><td>保持 JSON</td><td>SQLite（治理判据重写）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="external"><td><code>docs-site-surface</code></td><td>外部适配面</td><td>external-adapter</td><td><span class="chip ok">yes</span></td><td>自写 SSG（不推荐）</td><td>VitePress/Astro：高成本（门禁重写）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="domain"><td><code>domain-audit</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>保持自写</td><td>SQLite/sql.js（引依赖、迁移成本）</td><td class="num">26</td><td class="num">4</td><td>1</td></tr>
+<tr data-kind="domain"><td><code>domain-certification</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 platform-conformance 判据（已接）</td><td>同左</td><td class="num">26</td><td class="num">2</td><td>1</td></tr>
+<tr data-kind="domain"><td><code>domain-docs</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>可重写</td><td>无等价</td><td class="num">26</td><td class="num">4</td><td>2</td></tr>
+<tr data-kind="domain"><td><code>domain-git</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>保持自写计划层</td><td>isomorphic-git（Windows 凭据/GPG/性能局限）或 simple-git</td><td class="num">26</td><td class="num">2</td><td>0</td></tr>
+<tr data-kind="domain"><td><code>domain-intake</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>手动 CLI 发布（release_tool 路径）可作降级</td><td>无等价</td><td class="num">26</td><td class="num">20</td><td>9</td></tr>
+<tr data-kind="domain"><td><code>domain-onboarding</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>契约不变、实现可重写</td><td>无等价外部软件（厂商专有）</td><td class="num">26</td><td class="num">14</td><td>9</td></tr>
+<tr data-kind="domain"><td><code>domain-plans</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>可重写</td><td>无等价</td><td class="num">26</td><td class="num">33</td><td>32</td></tr>
+<tr data-kind="domain"><td><code>domain-platforms</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>契约不变、实现可重写</td><td>无等价</td><td class="num">26</td><td class="num">18</td><td>9</td></tr>
+<tr data-kind="domain"><td><code>domain-resources</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>直读三仓 registry（已如此）</td><td>无必要</td><td class="num">26</td><td class="num">3</td><td>1</td></tr>
+<tr data-kind="domain"><td><code>domain-runs</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>最小自写替代实现（P4 试点）</td><td>无外部等价（数据专有）</td><td class="num">7</td><td class="num">3</td><td>0</td></tr>
+<tr data-kind="domain"><td><code>domain-software</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>简化直读配方</td><td>MCP 直连（09-22 登记方向，D-60 落差另案）</td><td class="num">26</td><td class="num">6</td><td>3</td></tr>
+<tr data-kind="domain"><td><code>domain-workspace</code></td><td>领域模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>可重写</td><td>无等价</td><td class="num">4</td><td class="num">5</td><td>3</td></tr>
+<tr data-kind="entry"><td><code>entry-cli</code></td><td>入口模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="entry"><td><code>entry-main</code></td><td>入口模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="entry"><td><code>entry-preload</code></td><td>入口模块</td><td>startup</td><td><span class="chip no">protected</span></td><td>仅研究；默认不替换</td><td>不开放默认接入</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-audit-workspace</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-build-management-bridge</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-check-governance-drift</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-check-mcp-binding</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">27</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-check-runtime-drift</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-collect-seed</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-conform</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-conform-proof</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">29</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-export-governance-public</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-generate-module-registry</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-generate-preload</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-release-gate</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-release-gate-waiting</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-release-proof</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-verify</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="gate"><td><code>gate-verify-onboarding</code></td><td>门禁模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>共享 architecture-ops/platform-conformance（已接）</td><td>同左</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="external"><td><code>mcp-recipe-surface</code></td><td>外部适配面</td><td>external-adapter</td><td><span class="chip ok">yes</span></td><td>保持自包含 stdio（零依赖硬优点）</td><td>@modelcontextprotocol/sdk（钉版；配方安装需 npm 依赖）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="mechanism"><td><code>mech-app</code></td><td>机制模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>注册表派生校验（P2），声明源不变</td><td>electron-trpc：不推荐（重写 116 通道模型）</td><td class="num">3</td><td class="num">3</td><td>2</td></tr>
+<tr data-kind="mechanism"><td><code>mech-core</code></td><td>机制模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>保持 node:crypto</td><td>外部 sha256sum（无必要）</td><td class="num">26</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="mechanism"><td><code>mech-infrastructure</code></td><td>机制模块</td><td>startup</td><td><span class="chip no">protected</span></td><td>仅研究；默认不替换</td><td>不开放默认接入</td><td class="num">26</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="mechanism"><td><code>mech-transactions</code></td><td>机制模块</td><td>startup</td><td><span class="chip no">protected</span></td><td>仅研究；默认不替换</td><td>不开放默认接入</td><td class="num">26</td><td class="num">2</td><td>2</td></tr>
+<tr data-kind="mechanism"><td><code>packaging-config</code></td><td>机制模块</td><td>startup</td><td><span class="chip no">protected</span></td><td>仅研究；默认不替换</td><td>不开放默认接入</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-anchor</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-audit</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-body-intake-panel</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-catalog</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-clone</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-cockpit</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-documents</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-git</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-global-update</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-governance</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-inbox</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-integration</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-onboard</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-plan-preview</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-plancenter</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-platform</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-platform-resource-versions</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">3</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-pulse</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-releases</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-resources</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-run-timeline</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-runs</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>最小自写替代实现（P4 试点）</td><td>无外部等价（数据专有）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-safety</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-software</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="panel"><td><code>panel-stats</code></td><td>面板模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">2</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="runtime"><td><code>runtime-probes</code></td><td>运行时模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>部分探针 Node 化（逐项评估，另案）</td><td>保持 Python（BP-1 §1.6③ 平台 runtime）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="mechanism"><td><code>schema-validation-dep</code></td><td>机制模块</td><td>startup</td><td><span class="chip ok">yes</span></td><td>自写校验器（不推荐）</td><td>保持 ajv；fast-uri 漏洞经升级 ajv 修（另决）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-audit</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-dashboard</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-documents</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-git</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-governance</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-inbox</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-intake</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-platform</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-resources</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-runs</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-safety</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr>
+<tr data-kind="view"><td><code>view-software</code></td><td>视图模块</td><td>ui-lazy</td><td><span class="chip ok">yes</span></td><td>配置驱动注册表 + 按视图懒加载（P3）</td><td>single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）</td><td class="num">1</td><td class="num">0</td><td>0</td></tr></tbody>
+  </table></div>
+  <p class="note">完整 78 行与 CSV：<code>V-TABLE-v5-MODULE-MATRIX.md</code> / <code>.csv</code>。4 个 protected 模块只验收“拆卸/替换失败关闭”。</p>
+</section>
+<section id="rounds">
+  <h2>多轮可行性校验</h2>
+  <p class="lead">先技术、再契约、再授权/环境、再复审，最后收敛；不可行项保留标记，不用绿行替代。</p>
+  <div class="round"><h3>R1 技术可行性</h3><p>V1/V2/V4/V6/V8 可行；V3 全量 74 真实替换标记 INFEASIBLE-WITHIN-BUDGET，已完成 3 个 pilot；V7 已由生产 startRun 执行一个真实 script stage；V5 以 repo-lint 0.8.0 真实 jail 出 error 0。</p></div>
+<div class="round"><h3>R2 契约/验收语义</h3><p>78 模块有 composeMode/闭包/健康/回退；74 可替换只承诺契约测试；4 核心只承诺拒绝；不把 runtime coupling 当 DAG 环。</p></div>
+<div class="round"><h3>R3 授权/环境</h3><p>V5 用 0.8.0 隔离版本、不切共享 current；V9 全局 prune 与唯一 restore-drill 删除 RETAIN-BY-POLICY；V10 BLOCKED-AUTH。</p></div>
+<div class="round"><h3>R4 复审</h3><p>V1–V6 主路径成立但保留五类证据边界；V3 pilot 与 V7 首 stage 有真实证据，但不写成 74/74 或整条 workflow；V8 不宣称完整 WCAG；V11 保持排除。</p></div>
+<div class="round"><h3>R5 收敛</h3><p>V5 不发 nmap 1.0.2、不改 1.0.1；V3 不做一次性 74 真替换；V7 只执行首 stage 后 stop；V9 不删 restore-drill；V10 不代办。</p></div>
+  <div class="card"><h3>不可行/排除标记</h3>
+    <p><b>INFEASIBLE-WITHIN-BUDGET</b>：V3 全量 74 真实替换；V7 整条 workflow 多阶段执行。</p>
+    <p><b>INFEASIBLE-BY-POLICY</b>：改 nmap 1.0.1 已发布字节、只发 1.0.2 消 1.0.1 错误。</p>
+    <p><b>RETAIN-BY-POLICY</b>：V9 全局 prune、删唯一 restore-drill。</p>
+    <p><b>BLOCKED-AUTH / REGISTERED-BLOCKED-AUTH</b>：V10 逐平台原生/业务补证已登记，未登录、未 UAC。</p>
+    <p><b>BLOCKED-BY-SHARED-LINT-VERSION</b>：V5 当前 3 条 nmap SW5，等待 0.8.0 证据版本。</p>
+  </div>
+</section>
+<section id="sources">
+  <h2>本轮外部来源</h2>
+  <p class="lead">外部资料只做对照，不把“外部有”直接当成“必须做”。</p>
+  <ul class="source-list"><li><a href="https://www.electronjs.org/docs/latest/tutorial/security" target="_blank" rel="noreferrer">Electron Security</a></li>
+<li><a href="https://www.electronjs.org/docs/latest/tutorial/context-isolation" target="_blank" rel="noreferrer">Electron Context Isolation</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices" target="_blank" rel="noreferrer">MCP Security Best Practices</a></li>
+<li><a href="https://owasp.org/www-project-mcp-top-10/2025/MCP08-2025%E2%80%93Lack-of-Audit-and-Telemetry" target="_blank" rel="noreferrer">OWASP MCP08:2025</a></li>
+<li><a href="https://developersvoice.com/blog/dotnet/building_plugin_ready_modular_monolith/" target="_blank" rel="noreferrer">模块化 monolith 契约边界</a></li>
+<li><a href="https://modular-architectures.com/whitepaper-pt.html" target="_blank" rel="noreferrer">模块可替换性白皮书</a></li></ul>
+</section>
+<section>
+  <h2>提交与执行边界</h2>
+  <div class="card">
+    <p>本页是展示层；事实源是 <code>V-TABLE-v5.md</code>、<code>V-TABLE-v5-MODULE-MATRIX.md</code> 与 <code>V-TABLE-v5-CHECK.json</code>。</p>
+    <p>执行授权覆盖 V 表已写明的可行 P 步；不覆盖 <code>INFEASIBLE-*</code>、<code>EXCLUDED-*</code>、<code>BLOCKED-AUTH</code>，也不覆盖需要新增政策例外或用户逐平台登录的项。</p>
+    <p>工作树保留三组在途排除项：<code>qoder/bridge/client-adapter.json</code>、<code>zcode/bridge/software-gateway-config.json</code>、<code>software/PacketTracer 8.0/</code>。</p>
+  </div>
+</section>
+</main>
+
+<script>
+  const buttons = document.querySelectorAll('.filters button');
+  const rows = document.querySelectorAll('#module-table tbody tr');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const other of buttons) other.classList.remove('on');
+      button.classList.add('on');
+      const kind = button.dataset.kind;
+      for (const row of rows) row.style.display = (kind === 'all' || row.dataset.kind === kind) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

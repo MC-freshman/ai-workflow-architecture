@@ -1,0 +1,59 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "mcp-recipe-surface",
+  "kind": "external",
+  "entry": "software/architecture-manager-mcp/",
+  "files": [],
+  "exports": [],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": [
+      "software/architecture-manager-mcp/"
+    ]
+  },
+  "activation": {
+    "mode": "external-adapter",
+    "autoEnable": true
+  },
+  "composeMode": "external-adapter",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "MCP 工具面与确认写语义不变",
+    "options": {
+      "selfWritten": "保持自包含 stdio（零依赖硬优点）",
+      "softwareIntegration": "@modelcontextprotocol/sdk（钉版；配方安装需 npm 依赖）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "external",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "external",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M20",
+  "impactScope": "AI 入口"
+}

@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    },
+    "from": {
+      "type": "string",
+      "description": "起始主题"
+    },
+    "to": {
+      "type": "string",
+      "description": "结束主题"
+    },
+    "title": {
+      "type": "string",
+      "description": "外框标题"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "autoSave": {
+      "type": "boolean",
+      "description": "立即写回"
+    }
+  },
+  "required": [
+    "docId",
+    "from",
+    "to"
+  ],
+  "additionalProperties": true
+}

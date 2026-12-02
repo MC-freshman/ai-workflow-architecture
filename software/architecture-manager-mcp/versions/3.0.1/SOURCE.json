@@ -1,0 +1,26 @@
+{
+  "schema": "ai-software-source/v1",
+  "authorSession": "workbuddy",
+  "derivedFrom": "v3.0.0. Extends 1.0.0 (unchanged); injected layer uses runtime-provided ARCH_MANAGER_ROOT, never bundled source.",
+  "supersedes": "3.0.0",
+  "releaseScope": "Recipe-only repair: adds verify.files for src/server.mjs so a platform can attest the MCP body against the release byte. Capability snapshot is inherited unchanged from 3.0.0; no tool definition was re-probed.",
+  "changes": [
+    "manifest.version 3.0.0 → 3.0.1",
+    "recipes/windows.json: softwareVersion + verify.files[0] = src/server.mjs sha256=88fb4defcbc39856d14df997307891a17d135587925ac7c087ec131148e3ee92",
+    "old release bytes untouched"
+  ],
+  "unchanged": [
+    "capabilities.snapshot.json inherited from 3.0.0 (frozen, same tools)",
+    "src/server.mjs and lib/* bytes unchanged",
+    "no shared current/tool/agent pointer touched"
+  ],
+  "openDeferred": [
+    "Platform-side nativeMcpServers registration stays a per-platform decision (BP-2, D-60)",
+    "GUI automation, cloud model calls, git push and release publishing are out of scope by red line"
+  ],
+  "releaseStatus": "published",
+  "publishedAt": "2026-11-14",
+  "publishedBy": "doubao session (user-approved D1, 2026-11-14)",
+  "pointerPolicy": "architecture-manager-mcp/current.json switches to 2.0.0; available lists 1.0.0 and 2.0.0",
+  "version": "3.0.1"
+}

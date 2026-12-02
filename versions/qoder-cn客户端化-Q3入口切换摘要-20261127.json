@@ -1,0 +1,43 @@
+{
+  "schema": "qoder-cn-clientization-q3-summary/v1",
+  "date": "2026-11-27",
+  "template": "E:\\ai\\qoder\\plugins\\ai-workflow-hub",
+  "delegatedPlugin": "E:\\ai\\qoder-cn\\plugins\\ai-workflow-hub",
+  "generator": {
+    "path": "E:\\ai\\qoder-cn\\runtime\\maintenance\\agent-import-20261118\\build-import.mjs",
+    "sha256": "bfaceb0be3ff3914589c549ae80e0b1b74734718c6335b5306ea882e50649410",
+    "backup": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\q3\\pre\\generator\\build-import.mjs",
+    "storage": "平台私有runtime，按P8不入Git；改前副本与哈希留在qoder维护目录"
+  },
+  "userSkills": {
+    "root": "<local-user-path>",
+    "before": {
+      "wf": "f3f03fdc666c746d30a305cb63e392ce367e8dcd25c401c6456086ade45304a8",
+      "wfa": "707cb636ef5a6ebcb2da56bb813263919e7f12751f21c61d90be93adfa8c0fee",
+      "wfat": "23d26a52b34dc317785423759dc51376036c0e84690217d76933470f6f282287"
+    },
+    "after": {
+      "wf": "0c33bbd4600c7baf53ce10225b653956ee7924164c5fb8309f13cd559d73bb92",
+      "wfa": "bc16ac3a48530be5bbf2c1a9d0b155e3740f7f60ca2eb0e7ca7dfc4ab45acb70",
+      "wfat": "f832d9ab6af0bd368b5f05e492cf7eaaa6266008ba77fbae4410538e0fa11071"
+    },
+    "backup": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\q3\\pre\\user-skills"
+  },
+  "pluginSha256": {
+    "plugin.json": "a01329566cf7ecf95e94a7677e150c409ded93a524630594b7c87eb132299c8a",
+    "wf": "0c33bbd4600c7baf53ce10225b653956ee7924164c5fb8309f13cd559d73bb92",
+    "wfa": "bc16ac3a48530be5bbf2c1a9d0b155e3740f7f60ca2eb0e7ca7dfc4ab45acb70",
+    "wfat": "f832d9ab6af0bd368b5f05e492cf7eaaa6266008ba77fbae4410538e0fa11071"
+  },
+  "activePrivateReferenceCount": 0,
+  "nativeAgentManifestSha256": "82b9893f3ad2e45f6193047473081931a1624224387f9d21d8b46be8d3f857e8",
+  "nativeAgentCount": 40,
+  "qoderCnRunCount": 22,
+  "qoderCnRunsUnchanged": true,
+  "smokeRuns": [
+    {"entry": "wf", "runId": "qoder-q3-wf-20261127-115125-c443d6", "status": "stopped", "platform": "qoder"},
+    {"entry": "wfa", "runId": "qoder-q3-wfa-20261127-115132-c08b21", "status": "stopped", "platform": "qoder"},
+    {"entry": "wfat", "runId": "wfat-20261127-115141-9e2ea2", "status": "stopped", "platform": "qoder"}
+  ],
+  "verify": "VERIFY_OK qoder-cn agents=40"
+}

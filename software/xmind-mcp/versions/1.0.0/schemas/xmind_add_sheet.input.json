@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    },
+    "title": {
+      "type": "string",
+      "description": "画布标题",
+      "default": "新画布"
+    },
+    "rootTitle": {
+      "type": "string",
+      "description": "中心主题",
+      "default": "中心主题"
+    }
+  },
+  "required": [
+    "docId"
+  ],
+  "additionalProperties": true
+}

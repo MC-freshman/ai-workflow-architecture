@@ -1,0 +1,26 @@
+{
+  "name": "xmind-mcp",
+  "version": "1.0.0",
+  "description": "Full-featured MCP server for local .xmind files (XMind 8 content.xml + XMind 2020+ content.json) with online discovery of public mind maps.",
+  "type": "module",
+  "main": "server.mjs",
+  "bin": {
+    "xmind-mcp": "server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "selftest": "node selftest/selftest.mjs",
+    "selftest:online": "node selftest/selftest.mjs --online"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "fast-xml-parser": "5.2.5",
+    "fflate": "0.8.2",
+    "node-html-parser": "7.0.1",
+    "undici": "7.16.0"
+  },
+  "license": "MIT"
+}

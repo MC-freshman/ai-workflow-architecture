@@ -1,0 +1,43 @@
+{
+  "schema": "qoder-cn-clientization-q1-summary/v1",
+  "capturedAt": "2026-11-27T03:17:42.833141+00:00",
+  "head": "ecfba34aabd619799053f822fe71dc951c5d92d7",
+  "fullManifest": {
+    "path": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q1-BASELINE.json",
+    "sha256": "77d7fe6819b62d703873fe860a3bf38207e0706bc007137b2d0872884c98bc1f",
+    "fileCount": 50283,
+    "totalBytes": 2012663238,
+    "storage": "qoder私有维护目录，不入Git；本文件只保存摘要与完整清单哈希"
+  },
+  "runs": {
+    "count": 22,
+    "statusCounts": {
+      "succeeded": 16,
+      "stopped": 6
+    },
+    "nonterminalCount": 0,
+    "treeSha256": "211b5bf54e2721e5d6387e6f298cae36559937584c96dbd0ef95a0872ce788bc"
+  },
+  "nativeAgents": {
+    "count": 40,
+    "manifestSha256": "82b9893f3ad2e45f6193047473081931a1624224387f9d21d8b46be8d3f857e8",
+    "treeSha256": "9eb8f719d7ec3c79602afbbb0a4bd78ad443ba91f21e44c616de685808421963"
+  },
+  "targets": [
+    {"path": "E:\\ai\\qoder-cn\\bridge.json", "fileCount": 1, "totalBytes": 932, "treeSha256": "82dbe0d71ec1cad35379dba69843180e1f89e0e7c519c680dfa51cdfba273dc8"},
+    {"path": "E:\\ai\\qoder-cn\\bridge", "fileCount": 13, "totalBytes": 623911, "treeSha256": "2501d26e715258dffaf29b0d21a4dd30efd7adedf15bf4c6326895f78239c45f"},
+    {"path": "E:\\ai\\qoder-cn\\plugins", "fileCount": 4, "totalBytes": 7822, "treeSha256": "a64ba7ddbefeaf4953abaf402d74a5d0547f11bc5c2505c7a5812cbf05521f33"},
+    {"path": "E:\\ai\\qoder-cn\\agents", "fileCount": 42, "totalBytes": 78623, "treeSha256": "9eb8f719d7ec3c79602afbbb0a4bd78ad443ba91f21e44c616de685808421963"},
+    {"path": "E:\\ai\\qoder-cn\\runtime\\maintenance", "fileCount": 49299, "totalBytes": 1989762529, "treeSha256": "7b2d5f375f9ab1c78e498669adf069d275d32529c046ffef18a58374a3a616a8"},
+    {"path": "E:\\ai\\qoder-cn\\runtime\\runs", "fileCount": 869, "totalBytes": 22032071, "treeSha256": "211b5bf54e2721e5d6387e6f298cae36559937584c96dbd0ef95a0872ce788bc"},
+    {"path": "<local-user-path>", "fileCount": 3, "totalBytes": 7532, "treeSha256": "d57aa0de8bd1f1b2534c1bd901a13282478d5abc7d9352f6cefeed19a99519c1"},
+    {"path": "E:\\ai\\qoder\\bridge.json", "fileCount": 1, "totalBytes": 1787, "treeSha256": "166c674c5a5264c7310a1fa538105c825fe70e179c1a3e14cbe18376909bf7ee"},
+    {"path": "E:\\ai\\qoder\\bridge\\qoder-config.json", "fileCount": 1, "totalBytes": 6251, "treeSha256": "e323ddf0332392d4723270aae0aed57b2f7455a902f82d3e0068dd8c46c408e5"},
+    {"path": "E:\\ai\\qoder\\bridge\\capabilities.json", "fileCount": 1, "totalBytes": 35078, "treeSha256": "dac905b18722fae02729e0c48f9b38e5b5f5d86f2a53ab109f0c1fb9784e5d69"},
+    {"path": "E:\\ai\\qoder\\plugins", "fileCount": 4, "totalBytes": 14343, "treeSha256": "09b50aebf6ed161f4bc25716f5958af588ee589dc4d0a9e63e89acf6f1c7e4de"},
+    {"path": "E:\\ai\\qoder\\agents", "fileCount": 42, "totalBytes": 78608, "treeSha256": "f2a177f53d3f80cc54e3a811a623df8f32541a99e53a1f5507ce3f4055a438cd"},
+    {"path": "<local-user-path>", "fileCount": 1, "totalBytes": 6149, "treeSha256": "a680ec840b4a574b7ba02348efe848ea272e0de6858b8a8d1c4e2178fdc16bea"},
+    {"path": "<local-user-path>", "fileCount": 1, "totalBytes": 4390, "treeSha256": "36e182be68c8ebb3d219d3fca2b561c542377612fee85950278b1109e7e60957"},
+    {"path": "<local-user-path>", "fileCount": 1, "totalBytes": 3212, "treeSha256": "bf510e68284426085c93e642a3a50df97581fc868448ac85fb868af5290d1e6e"}
+  ]
+}

@@ -1,9 +1,9 @@
 # Shared Agent Registry
 
 Canonical shared Agent registry for every integrated runtime platform
-(codex, dsh, workbuddy, zcode, doubao, qoder, and qoder-cn - registered 2026-10-28 as
-the seventh platform directory; its accession evidence belongs to that platform
-alone and is not claimed here).
+(codex, dsh, workbuddy, zcode, doubao, and qoder). The qoder-cn client install
+directory delegates /wf, /wfa and /wfat to qoder and is not a separate runtime
+platform.
 
 - Architecture basic principles (superior to this file): `E:\ai\versions\架构基本原则.md`
   — BP-1 three-repo skeleton (`tool` + `agent` + `software`) immutable and symmetric /

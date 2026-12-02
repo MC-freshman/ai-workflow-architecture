@@ -1,0 +1,111 @@
+{
+  "schema": "architecture-manager-v7-check/v1",
+  "generatedAt": "2026-11-16T08:10:01.153Z",
+  "headSha": "a78fb2c49278daf6f6f461408a4a029a8b22e28d",
+  "remoteMain": "a78fb2c49278daf6f6f461408a4a029a8b22e28d",
+  "ahead": 0,
+  "behind": 0,
+  "remoteConsistent": true,
+  "cleanStatus": false,
+  "uncommitted": [
+    "qoder/bridge/client-adapter.json",
+    "zcode/bridge/client-adapter.json",
+    "zcode/bridge/software-gateway-config.json",
+    "zcode/bridge/zcode-config.json",
+    "software/PacketTracer 8.0/"
+  ],
+  "committedBeforeChanges": true,
+  "status": "CLOSED-PUSHED",
+  "gateway": {
+    "version": "1.0.2",
+    "current": "1.0.1",
+    "available": [
+      "1.0.0",
+      "1.0.1",
+      "1.0.2"
+    ],
+    "files": {
+      "README.md": "ab4d1fd4873d66003e29240515befde99aa06382ddfa9a45a44c9bcc547ea22d",
+      "SOURCE.json": "1678cedc6808a6afce26edfc36839bd644223332255c318734f88cb2fab58157",
+      "gateway.py": "4bc01f229b2255298d6a0d3eb69d916b9d29c7ed4ef1ea6781ad23e209dade16",
+      "manifest.json": "3e1c3692966d7e26e92193ebc1609a7bae38bc113a9f0a0ffeca2b9ba320e37c"
+    }
+  },
+  "seam": {
+    "replaceable": 74,
+    "adapterSlots": 74,
+    "protected": 4,
+    "realReplacement": 0,
+    "evidence": "test/module-seam-v7.test.mjs"
+  },
+  "conform": {
+    "digest": "c3a7a0da21d6500f6970b6f07c16080bbb7bf80903d2bd64dd034c4f34383bd6",
+    "ok": true,
+    "sourceStable": true,
+    "tests": 632,
+    "pass": 627,
+    "fail": 0,
+    "skipped": 5,
+    "evidence": "qoder-cn/runtime/maintenance/20261116-v7/conform/conform.json"
+  },
+  "releaseGate": {
+    "ok": true,
+    "waiting": [],
+    "evidence": "qoder-cn/runtime/maintenance/20261116-v7/release-gate-final.json"
+  },
+  "run": {
+    "runId": "v6-trace-1794803111861",
+    "platform": "qoder-cn",
+    "workflow": "workflow:repo-lint",
+    "execPath": "kernel-sandbox",
+    "rigor": "balanced",
+    "resources": 12,
+    "status": "stopped",
+    "stateRevision": 5,
+    "stopRequested": true,
+    "exitCode": 0,
+    "processTreeEnded": true,
+    "elapsedMilliseconds": 248961,
+    "lockSha256": "e8f56e72cf51ac076ac0576d9ec344b3568dcc76b4933c111ba703ba888260a2"
+  },
+  "trace": {
+    "ok": true,
+    "spanCount": 3,
+    "sameTrace": true,
+    "parentChainOk": true,
+    "spanIds": [
+      "9b876071cc587027",
+      "12639b31bbf5b52d",
+      "04cfb1f03072a556"
+    ],
+    "parentSpanIds": [
+      null,
+      "9b876071cc587027",
+      "12639b31bbf5b52d"
+    ],
+    "sessionIds": [
+      "0123456789abcdef0123456789abcdef",
+      "v6-trace-1794803111861",
+      "0123456789abcdef0123456789abcdef"
+    ],
+    "mcp": {
+      "serverId": "architecture-manager-mcp",
+      "tool": "gate:cockpit",
+      "serverVersion": null
+    }
+  },
+  "files": {
+    "v7": "e8351c61fcef2f6c8fca91fdb419a84865cb872719d8ca4fe33627ba4a433a45",
+    "p7": "8fc9c7515e835af9e2e9084cccdd44147bb09a3b3063332dae37dee9d7503dd4",
+    "readme": "dfab8633f8dc0f36ec18d5c0407652952561a75ee7f6be01c8952eb52278c6db",
+    "closeout": "fda719bb717db7154529b18bf5e6871b0a7a0eec50d18e281b568565991eeed3"
+  },
+  "terminalConform": {
+    "digest": "c3a7a0da21d6500f6970b6f07c16080bbb7bf80903d2bd64dd034c4f34383bd6",
+    "tests": 632,
+    "pass": 627,
+    "fail": 0,
+    "skipped": 5,
+    "evidence": "<local-user-path>"
+  }
+}

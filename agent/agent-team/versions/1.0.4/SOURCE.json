@@ -1,0 +1,14 @@
+{
+  "schema": "ai-agent-source/v1",
+  "releaseScope": "专家团编排器：tool-lock锁team-group 1.0.4，peer-lock覆盖20位专家，支持六个新增wfat专家团。",
+  "authorSession": "用户授权 wfat六专家团 2026-11-27",
+  "createdAt": "2026-11-27",
+  "version": "1.0.4",
+  "derivedFrom": "agent-team@1.0.3",
+  "change": "prompt.md 追加接入规范段（补铺：单干型主责专家）",
+  "unchanged": [
+    "prompt.md角色边界不变",
+    "不复制专家正文",
+    "不改任何专家已发布版本"
+  ]
+}

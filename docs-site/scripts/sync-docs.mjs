@@ -18,8 +18,8 @@ import {
 } from './lib.mjs';
 
 const DOCS_BASE = '/docs';
-const DOCS_OUT = path.join(SITE_DIR, 'docs');
-const IMG_OUT = path.join(SITE_DIR, 'static', 'img', 'synced');
+const DOCS_OUT_FOR = (prof) => path.join(SITE_DIR, `docs.${prof}`);
+const IMG_OUT_FOR = (prof) => path.join(SITE_DIR, 'static', 'img', `synced.${prof}`);
 
 function argProfile() {
   const i = process.argv.indexOf('--profile');
@@ -78,20 +78,21 @@ const resolver = {
     if (!exists(abs) || !fs.statSync(abs).isFile()) return null;
     if (!/\.(png|jpe?g|gif|svg|webp)$/i.test(n.rel)) return null;
     const h = shortHash(sha256File(abs));
-    const out = path.join(IMG_OUT, `${h}-${path.basename(n.rel)}`);
-    fs.mkdirSync(IMG_OUT, { recursive: true });
+    const out = path.join(IMG_OUT_FOR(profile), `${h}-${path.basename(n.rel)}`);
+    fs.mkdirSync(IMG_OUT_FOR(profile), { recursive: true });
     fs.copyFileSync(abs, out);
     return `/img/synced/${path.basename(out)}`;
   },
 };
 
-resetDir(DOCS_OUT);
-fs.rmSync(IMG_OUT, { recursive: true, force: true });
+resetDir(DOCS_OUT_FOR(profile));
+fs.rmSync(IMG_OUT_FOR(profile), { recursive: true, force: true });
 
 /** @type {{origin:string|null,rel:string|null,bytes:number,sha256:string,mtime:string,slug:string,status:string,visibility:string,section:string,out:string,links:Record<string,number>,note:string|null}[]} */
 const lockEntries = [];
 
 for (const e of manifest) {
+  if (e.retired) continue; // 2026-11-30：原文已归档（inbox/archive），页面退役
   const abs = sourceAbs(e);
   if (!exists(abs)) throw new Error(`${e.id}: 找不到内容文件 ${abs}`);
   const raw = fs.readFileSync(abs, 'utf8');
@@ -124,7 +125,7 @@ for (const e of manifest) {
     ],
   });
 
-  const outRel = `docs/${e.section}/${String(e.order).padStart(3, '0')}-${e.id}.md`;
+  const outRel = `docs.${profile}/${e.section}/${String(e.order).padStart(3, '0')}-${e.id}.md`;
   const fm = frontMatter({
     id: e.id,
     title: e.title,
@@ -163,11 +164,11 @@ for (const e of manifest) {
 
 // 分类元数据（左侧分类的标题与顺序）
 for (const [key, sec] of Object.entries(SECTIONS)) {
-  const dir = path.join(DOCS_OUT, key);
+  const dir = path.join(DOCS_OUT_FOR(profile), key);
   if (!fs.existsSync(dir)) continue;
   writeText(
     path.join(dir, '_category_.json'),
-    JSON.stringify({ label: sec.label, position: sec.position, collapsible: true }, null, 1) + '\n',
+    JSON.stringify({ label: sec.label, position: sec.position, collapsible: true, link: { type: 'generated-index', slug: `/${key}/catalog`, description: sec.description } }, null, 1) + '\n',
   );
 }
 
@@ -189,8 +190,8 @@ const lock = {
   digest: shortHash(sha256Text(lockEntries.map((x) => `${x.id}:${x.sha256}`).join('|'))),
   entries: lockEntries,
 };
-writeText(path.join(SITE_DIR, 'data', 'source-lock.json'), JSON.stringify(lock, null, 2) + '\n');
+writeText(path.join(SITE_DIR, 'data', `source-lock.${profile}.json`), JSON.stringify(lock, null, 2) + '\n');
 
 console.log(`[sync-docs] profile=${profile} 同步 ${lockEntries.length} 篇（原文 ${lock.counts.source} / 撰写 ${lock.counts.authored}，${(lock.counts.bytes / 1024).toFixed(0)} KB）`);
 console.log(`[sync-docs] 链接：改写为站内页 ${lock.links.rewritten || 0}，站内绝对地址 ${lock.links.siteAbs || 0}，标注未收录 ${lock.links.uncited || 0}，外链 ${lock.links.external || 0}，锚点 ${lock.links.anchors || 0}，未定位 ${lock.links.missing || 0}`);
-console.log(`[sync-docs] 来源锁 digest=${lock.digest} → data/source-lock.json`);
+console.log(`[sync-docs] 来源锁 digest=${lock.digest} → data/source-lock.${profile}.json`);

@@ -135,20 +135,32 @@ test('lists the ledger across every base platform with totals', () => {
 test('the ledger also covers a registered extra found through its own bridge', () => {
   const { root, runsRoot } = makeWorkspace();
   writeRun(runsRoot, 'run-a', V13_LOCK);
-  mkdirSync(join(root, 'qoder-cn', 'bridge'), { recursive: true });
-  writeFileSync(join(root, 'qoder-cn', 'bridge.json'), JSON.stringify({
+  mkdirSync(join(root, 'extra-client', 'bridge'), { recursive: true });
+  writeFileSync(join(root, 'extra-client', 'bridge.json'), JSON.stringify({
     schema: 'ai-platform-bridge/v1.1',
-    platform: 'qoder-cn',
+    platform: 'extra-client',
     shared: { readOnly: true },
-    runtimeRoot: join(root, 'qoder-cn', 'runtime')
+    runtimeRoot: join(root, 'extra-client', 'runtime')
   }));
-  const extraRuns = join(root, 'qoder-cn', 'runtime', 'runs');
+  const extraRuns = join(root, 'extra-client', 'runtime', 'runs');
   mkdirSync(extraRuns, { recursive: true });
-  writeRun(extraRuns, 'cn-run', V13_LOCK);
+  writeRun(extraRuns, 'extra-run', V13_LOCK);
   const ledger = listRunLedger(root);
-  assert.ok(ledger.platforms.some((entry) => entry.platform === 'qoder-cn'));
-  assert.equal(ledger.totals['qoder-cn'], 1);
+  assert.ok(ledger.platforms.some((entry) => entry.platform === 'extra-client'));
+  assert.equal(ledger.totals['extra-client'], 1);
   assert.equal(ledger.platforms.length, PLATFORM_IDS.length + 1);
   assert.equal(ledger.totalRuns, 2);
+  rmSync(root, { recursive: true, force: true });
+});
+
+test('a retired qoder-cn client directory with historical runs is not a ledger platform', () => {
+  const { root } = makeWorkspace();
+  const historicalRuns = join(root, 'qoder-cn', 'runtime', 'runs');
+  mkdirSync(historicalRuns, { recursive: true });
+  writeRun(historicalRuns, 'historical-cn-run', V13_LOCK);
+  const ledger = listRunLedger(root);
+  assert.ok(!ledger.platforms.some((entry) => entry.platform === 'qoder-cn'));
+  assert.equal(ledger.totals['qoder-cn'], undefined);
+  assert.equal(ledger.totalRuns, 0);
   rmSync(root, { recursive: true, force: true });
 });

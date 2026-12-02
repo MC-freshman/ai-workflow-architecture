@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "图库作品 id，例如 KgzGXC"
+    },
+    "fetchPage": {
+      "type": "boolean",
+      "description": "抓取详情页",
+      "default": true
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": true
+}

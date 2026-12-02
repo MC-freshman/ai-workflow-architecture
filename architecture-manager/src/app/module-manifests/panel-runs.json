@@ -1,0 +1,65 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "panel-runs",
+  "kind": "panel",
+  "entry": "src/renderer/panels/runs.jsx",
+  "files": [
+    "src/renderer/panels/runs.jsx"
+  ],
+  "exports": [
+    "RunsPanel"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [
+        "panel-runs"
+      ],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "lazy",
+    "autoEnable": true
+  },
+  "composeMode": "ui-lazy",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [
+    "domain-runs"
+  ],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "同 fixture run 目录 → 输出逐字可比一致（P4 试点）",
+    "options": {
+      "selfWritten": "最小自写替代实现（P4 试点）",
+      "softwareIntegration": "无外部等价（数据专有）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "none",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "ui-loader",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M13",
+  "impactScope": "runs 视图"
+}

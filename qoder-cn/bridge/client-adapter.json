@@ -28,5 +28,8 @@
       "E:\\ai\\qoder-cn\\bridge\\qoder-cn-config.json"
     ],
     "moduleSha256": "3ef9d7c661dac41a8591d301511014aac002908a26ce857c82b404f194c36ff0"
-  }
+  },
+  "retired": true,
+  "retiredAt": "2026-11-27",
+  "retiredReason": "方案Q：客户端接入改由 qoder 承接，本 adapter 仅供历史回读"
 }

@@ -12,10 +12,10 @@ import { localViewPath } from '../../core/paths.mjs';
 import { inspectGit } from '../git/git.mjs';
 import { documentKind, EXTRA_DOCUMENTS, UPDATE_LOG_PATH } from '../docs/documents.mjs';
 
-// D-165: this list is the manager's own reading of the governance text, so it is kept equal to
-// it: every registered platform belongs here (qoder-cn was missing), and a directory the
-// workspace never had at top level ("ai学习笔记", moved under inbox/ on 2026-09-29) is not a
-// formal directory. test/qoder-cn-alignment.test.mjs locks both directions.
+// D-165: this list is the manager's own reading of the governance text. Every registered
+// platform belongs here; qoder-cn also belongs here as a client install directory, not a platform.
+// A directory the workspace never had at top level ("ai学习笔记", moved under inbox/ on
+// 2026-09-29) is not formal. test/qoder-cn-alignment.test.mjs locks both directions.
 export const FORMAL_TOP_LEVEL_DIRECTORIES = [
   '.workbuddy',
   '.zcode',

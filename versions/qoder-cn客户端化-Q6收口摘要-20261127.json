@@ -1,0 +1,55 @@
+{
+  "schema": "qoder-cn-clientization-q6-summary/v1",
+  "date": "2026-11-27",
+  "preCommitHead": "2fff587b90af7952fec6b5ed3d91722fd845f207",
+  "remoteMain": "ecfba34aabd619799053f822fe71dc951c5d92d7",
+  "pushAuthorized": false,
+  "closureState": "本地完成、待推送；不宣布BP-6完全收口",
+  "managerConform": {
+    "ok": true,
+    "tests": 636,
+    "pass": 631,
+    "fail": 0,
+    "skipped": 5,
+    "valid": true,
+    "digest": "973226779535b8675a52394cdc214c27dcaa09a53ca03d0c452727e0af754920"
+  },
+  "qoderConformance": {
+    "tests": 32,
+    "pass": 32,
+    "fail": 0,
+    "conformDigest": "77fcbc7716e8",
+    "capabilityItems": 36,
+    "capabilityPass": 32,
+    "declaredAbsent": 0,
+    "unverified": 4,
+    "floorReached": false
+  },
+  "docsConform": {
+    "internal": {"pass": 11, "fail": 0, "skip": 0, "digest": "e2f1240a79e8"},
+    "shareable": {"pass": 11, "fail": 0, "skip": 0, "digest": "fbb8168db900"}
+  },
+  "finalSmokeRuns": [
+    {"entry": "wf", "runId": "qoder-q6-wf-20261127-123551-e90cc5", "status": "stopped", "platform": "qoder"},
+    {"entry": "wfa", "runId": "qoder-q6-wfa-20261127-123558-ae62cc", "status": "stopped", "platform": "qoder"},
+    {"entry": "wfat", "runId": "wfat-20261127-123607-db7a18", "status": "stopped", "platform": "qoder"}
+  ],
+  "defectBook": {"rows": 179, "open": 0, "redRows": [], "ok": true, "digest": "2d509a97ae5cf668"},
+  "historicalRuns": {"count": 22, "fileCount": 869, "currentMatchesQ1": true, "deleted": 0, "migrated": 0},
+  "platformReadback": ["codex", "dsh", "workbuddy", "zcode", "doubao", "qoder"],
+  "sharedCurrentChanged": false,
+  "publishedBytesChanged": false,
+  "rollbackBeforeDestruction": {
+    "rollbackCommit": "830c724d59255691bf384e58f2a7989d2e3ac414",
+    "rollbackCommitAt": "2026-11-27T11:55:32+08:00",
+    "destructiveRegistrationRemovalRecordedIn": "64a40a5847456950f189b0e34b000ea799598725",
+    "destructiveCommitAt": "2026-11-27T12:23:34+08:00"
+  },
+  "evidence": {
+    "managerConform": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-manager-conform.log",
+    "qoderConformance": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-qoder-conformance-tests.log",
+    "docsInternal": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-docs-internal.log",
+    "docsShareable": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-docs-shareable.log",
+    "smoke": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-SMOKE.json"
+  }
+}

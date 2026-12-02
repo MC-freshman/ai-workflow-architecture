@@ -1,0 +1,32 @@
+{
+  "schema": "qoder-cn-clientization-q5-summary/v1",
+  "date": "2026-11-27",
+  "retirementManifest": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q5-RETIREMENT-MANIFEST.json",
+  "backupRegistration": "E:\\ai\\inbox\\backup\\qoder-cn\\retirement-20261127",
+  "backupManifest": "E:\\ai\\inbox\\backup\\qoder-cn\\retirement-20261127\\MANIFEST.json",
+  "restoreCommandVerified": true,
+  "restoreDrill": {
+    "pass": true,
+    "method": "从inbox备份复制到scratch→删除scratch→再次从备份复制→逐文件sha256复算",
+    "components": [
+      {"component": "bridge", "fileCount": 13, "pass": true},
+      {"component": "bridge-json", "fileCount": 1, "pass": true},
+      {"component": "plugin", "fileCount": 4, "pass": true},
+      {"component": "user-skills", "fileCount": 3, "pass": true},
+      {"component": "generator", "fileCount": 1, "pass": true}
+    ]
+  },
+  "historicalRuns": {
+    "count": 22,
+    "statusCounts": {"succeeded": 16, "stopped": 6},
+    "fileCount": 869,
+    "q1WholeTreeSha256": "211b5bf54e2721e5d6387e6f298cae36559937584c96dbd0ef95a0872ce788bc",
+    "currentMatchesQ1": true,
+    "deleted": 0,
+    "migrated": 0
+  },
+  "nativeAgents": {"count": 40, "currentMatchesQ1": true},
+  "runtimeMarker": "E:\\ai\\qoder-cn\\runtime\\RETIRED-20261127.md",
+  "managerEvidence": ["automatic.json", "state.json", "history/", "capabilities/"],
+  "credentialMaterialInBackup": false
+}

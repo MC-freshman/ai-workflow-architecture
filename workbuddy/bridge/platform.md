@@ -331,3 +331,34 @@
 - 旧待办闭合：W3「整版单条命令矩阵不可行」已于 2026-09-23 闭合，本轮再次以 96 格单条命令跑完（5m05s）复证；W1/W2（脚本隔离环境、协议守卫逐项实测）仍维持原状，不在本轮范围。
 - 权威管理台 `npm run conform` digest 须用户终端补跑（本会话 node v22.22.2 < 要求的 v24）；本轮平台侧判据已按本平台自己的 config 独立跑出，**结论不互抄**。
 - 既有 4 项未提交改动（`qoder/bridge/client-adapter.json`、`software/registry.json`、`software/PacketTracer 8.0/`、`software/xmind-mcp/`）原样保留，未纳入本轮提交。
+
+## 客户端入口统一：CodeBuddy 并入 workbuddy（2026-11-17）
+
+**结论**：CodeBuddy IDE 与 WorkBuddy 桌面是同一产品的两个客户端。本轮把 CodeBuddy 对 `/wf`、`/wfa`、`/wfat` 的调用统一到本平台已有 run 体系：**平台身份仍是 `workbuddy`，run 仍落 `runtime/runs/`，不新增平台、不新增 runsRoot、不改 `bridge.json` / `capabilities.json`**。
+
+**判定依据（字节证据）**：
+- 本平台登记的原生 CLI 就是 WorkBuddy 自带的 `codebuddy`：`bridge/native-client.json:11` 的 `cli` = `workbuddy\resources\app.asar.unpacked\cli\bin\codebuddy`；管理台 `native-profile.mjs:61-63` 也把 `productName=WorkBuddy` 识别为 `workbuddy-cli` 并取该入口。
+- 引擎在 `prepare` 要求 `payload.platform == config.platform`，且 `runsRoot` 必须在 `platformRoot` 下（`tool/wf-runner/versions/0.13.1/engine.py:576-577,983-984`）⇒ 传 `platform=codebuddy` 会被 `UNAUTHORIZED` 拒绝；正确形态只能是同一 config、同一 platform。
+- `wfat` 驱动平台无关（`tool/team-group/versions/1.0.0/wfat_driver.py:7-14` 明确 `--config` 指向平台 runner config），本平台 `peer` / `script` / `software-call` 能力均已声明。
+
+**入口落点（薄副本，不含协议实现）**：
+- 平台源件：`workbuddy/skills/{wf,wfa,wfat}/SKILL.md`（本轮新增 `wfat`；`wf`/`wfa` 的解释器改为从 config 读 `interpreters['.py']`，不再钉死 `runtime/py-env` 或环境 UUID）。
+- WorkBuddy 工作区副本：`.workbuddy/skills/{wf,wfa,wfat}/SKILL.md`（与平台源件同文）。
+- CodeBuddy 用户级副本：`<local-user-path>
+- 三份均为渲染副本，真身仍是平台源件；按根 `.gitignore` 现有白名单，`workbuddy/skills/` 与 `.workbuddy/` 不入 git，本文件是唯一入库件。
+
+**P2 三格冒烟（2026-11-17，均为 claim/step 后主动 `stop` 的可停手状态；证据 `runtime/maintenance/codebuddy-client-adoption-20261117/P2-READBACK.json`）**：
+
+| 入口 | runId | 锁内 selection | 状态 | 钉版 |
+|---|---|---|---|---|
+| `/wf` | `wb-cc-wf-20261117` | `workflow:game-sprint-plan` | `stopped` / rev 4 | runner 0.13.1 / contracts 1.6.0 / scanner 0.7.0 |
+| `/wfa` | `wb-cc-wfa-20261117` | `agent:novel-writer` → `workflow:novel-pipeline` | `stopped` / rev 4 | 同上 |
+| `/wfat` | `wfat-20261117-145630-b84691` | `agent:agent-team` → `workflow:team-group`，`scenario=research`、`rigor=fast` | `stopped` / rev 4 | 同上 |
+
+三格 `run-lock.platform` 均为 `workbuddy`，`runRoot` 均在 `workbuddy/runtime/runs/` 下；`expandedGraphSha256` 已随锁落盘可回读。本轮只证入口、协议轮转与 run 落点，**不证内容质量、不证交稿档**。
+
+**边界与未做**：
+- 未验证 CodeBuddy 新会话能否列出这三条技能（技能在会话启动时加载；需下一次新会话复核）。工作区级 `.codebuddy/skills/` 是文档给出的另一落点，但会在根级新增未登记的一级目录 `.codebuddy`，按 AGENTS.md 需用户单独授权并同步三处清单，本轮**不建**。
+- 不合并两个已存在的 run：run 无在线热迁移；跨客户端续跑只能是同一 `runId` + 同一 config + 同一钉版，且同一 run 同一时刻只由一个客户端推进（引擎的 `expectedStateRevision` 会以 `REVISION_CONFLICT` 拒绝并发写，但不会替调用方合并意图）。
+- 客户端身份不产生任何运行时能力；本平台能力面仍以 `capabilities.json` 与 `conform` 读数为准，不因 CodeBuddy 接入而增删。
+- 本轮未跑全矩阵、未改共享三仓、未翻共享 `current.json`、未改其他平台目录。

@@ -1,0 +1,3232 @@
+{
+  "schema": "ai-manager-module-contracts/v1",
+  "generatedAt": "2026-11-16T08:23:12.524Z",
+  "summary": {
+    "moduleCount": 78,
+    "replaceableCount": 74,
+    "protectedCount": 4,
+    "composeModes": {
+      "startup": 38,
+      "ui-lazy": 37,
+      "external-adapter": 3
+    },
+    "panelCount": 25,
+    "viewCount": 12,
+    "channelCount": 120
+  },
+  "modules": [
+    {
+      "id": "defect-book-surface",
+      "kind": "external",
+      "matrixRef": "M23",
+      "composeMode": "external-adapter",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "external",
+      "replacementContract": "缺陷簿 check.py 判据不变",
+      "replacementOptions": {
+        "selfWritten": "保持 JSON",
+        "softwareIntegration": "SQLite（治理判据重写）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "defect-book-surface"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "versions/缺陷状态簿.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "docs-site-surface",
+      "kind": "external",
+      "matrixRef": "M21",
+      "composeMode": "external-adapter",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "external",
+      "replacementContract": "C1–C11 源锁门禁不变",
+      "replacementOptions": {
+        "selfWritten": "自写 SSG（不推荐）",
+        "softwareIntegration": "VitePress/Astro：高成本（门禁重写）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "docs-site-surface"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "docs-site/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-audit",
+      "kind": "domain",
+      "matrixRef": "M10",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "events.jsonl 封条与完整性口径不变",
+      "replacementOptions": {
+        "selfWritten": "保持自写",
+        "softwareIntegration": "SQLite/sql.js（引依赖、迁移成本）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core",
+        "mech-transactions"
+      ],
+      "runtimeCoupling": [
+        "domain-resources",
+        "gate-check-mcp-binding",
+        "gate-conform-proof"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "audit:events",
+        "defects:read",
+        "defects:verify",
+        "gate:cockpit"
+      ],
+      "permissions": {
+        "read": [
+          "audit:events",
+          "defects:read",
+          "gate:cockpit"
+        ],
+        "write": [
+          "defects:verify"
+        ]
+      },
+      "entry": "src/domains/audit/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-certification",
+      "kind": "domain",
+      "matrixRef": "M08",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "锚定代与对齐判据不变",
+      "replacementOptions": {
+        "selfWritten": "共享 platform-conformance 判据（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions"
+      ],
+      "runtimeCoupling": [
+        "domain-git",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "anchor:post-align-check",
+        "anchor:report"
+      ],
+      "permissions": {
+        "read": [
+          "anchor:report"
+        ],
+        "write": [
+          "anchor:post-align-check"
+        ]
+      },
+      "entry": "src/domains/certification/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-docs",
+      "kind": "domain",
+      "matrixRef": "M12",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "文档读写与源锁联动不变",
+      "replacementOptions": {
+        "selfWritten": "可重写",
+        "softwareIntegration": "无等价"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core",
+        "mech-infrastructure"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "docs:build",
+        "docs:conform",
+        "document:diff",
+        "document:read"
+      ],
+      "permissions": {
+        "read": [
+          "document:diff",
+          "document:read"
+        ],
+        "write": [
+          "docs:build",
+          "docs:conform"
+        ]
+      },
+      "entry": "src/domains/docs/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-git",
+      "kind": "domain",
+      "matrixRef": "M09",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "git 计划/敏感扫描/事务语义不变",
+      "replacementOptions": {
+        "selfWritten": "保持自写计划层",
+        "softwareIntegration": "isomorphic-git（Windows 凭据/GPG/性能局限）或 simple-git"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "git:inspect",
+        "git:sensitive-scan"
+      ],
+      "permissions": {
+        "read": [
+          "git:inspect",
+          "git:sensitive-scan"
+        ],
+        "write": []
+      },
+      "entry": "src/domains/git/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-intake",
+      "kind": "domain",
+      "matrixRef": "M05",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "发布计划语义与只读旧版约束不变",
+      "replacementOptions": {
+        "selfWritten": "手动 CLI 发布（release_tool 路径）可作降级",
+        "softwareIntegration": "无等价"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions"
+      ],
+      "runtimeCoupling": [
+        "domain-certification",
+        "domain-onboarding",
+        "domain-platforms",
+        "domain-resources",
+        "domain-software"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "inbox:inspect",
+        "intake:agent-skill-plan",
+        "intake:automatic-suggestions",
+        "intake:body-editor",
+        "intake:body-smoke",
+        "intake:dependencies",
+        "intake:history",
+        "intake:journal",
+        "intake:platform-body",
+        "intake:revert-plan",
+        "intake:runtime-bodies",
+        "intake:scan-source",
+        "intake:select-source",
+        "intake:software-binding",
+        "intake:software-body",
+        "intake:software-placement",
+        "intake:tool-editor",
+        "intake:tool-plan",
+        "releases:references",
+        "releases:registry-baseline"
+      ],
+      "permissions": {
+        "read": [
+          "inbox:inspect",
+          "intake:automatic-suggestions",
+          "intake:body-editor",
+          "intake:dependencies",
+          "intake:history",
+          "intake:journal",
+          "intake:runtime-bodies",
+          "intake:scan-source",
+          "intake:tool-editor",
+          "releases:references",
+          "releases:registry-baseline"
+        ],
+        "write": [
+          "intake:agent-skill-plan",
+          "intake:body-smoke",
+          "intake:platform-body",
+          "intake:revert-plan",
+          "intake:select-source",
+          "intake:software-binding",
+          "intake:software-body",
+          "intake:software-placement",
+          "intake:tool-plan"
+        ]
+      },
+      "entry": "src/domains/intake/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-onboarding",
+      "kind": "domain",
+      "matrixRef": "M03",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "11 步口径与 readAdoptionCompletion 语义不变",
+      "replacementOptions": {
+        "selfWritten": "契约不变、实现可重写",
+        "softwareIntegration": "无等价外部软件（厂商专有）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions"
+      ],
+      "runtimeCoupling": [
+        "domain-certification",
+        "domain-git",
+        "domain-plans",
+        "domain-platforms",
+        "domain-software"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "onboarding:cancel",
+        "onboarding:capability-probe",
+        "onboarding:card",
+        "onboarding:client-probe",
+        "onboarding:config",
+        "onboarding:draft",
+        "onboarding:native-ai-probe",
+        "onboarding:native-probe",
+        "onboarding:native-status",
+        "onboarding:pipeline",
+        "onboarding:recorded",
+        "onboarding:runtime-detect",
+        "onboarding:select-file",
+        "onboarding:state"
+      ],
+      "permissions": {
+        "read": [
+          "onboarding:card",
+          "onboarding:config",
+          "onboarding:draft",
+          "onboarding:native-status",
+          "onboarding:state"
+        ],
+        "write": [
+          "onboarding:cancel",
+          "onboarding:capability-probe",
+          "onboarding:client-probe",
+          "onboarding:native-ai-probe",
+          "onboarding:native-probe",
+          "onboarding:pipeline",
+          "onboarding:recorded",
+          "onboarding:runtime-detect",
+          "onboarding:select-file"
+        ]
+      },
+      "entry": "src/domains/onboarding/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-plans",
+      "kind": "domain",
+      "matrixRef": "M11",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "planKinds 路由语义不变",
+      "replacementOptions": {
+        "selfWritten": "可重写",
+        "softwareIntegration": "无等价"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core"
+      ],
+      "runtimeCoupling": [
+        "domain-resources"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "plan:anchor-generation",
+        "plan:automatic-software",
+        "plan:automatic-text-body",
+        "plan:defect-book-edit",
+        "plan:document",
+        "plan:git",
+        "plan:integration",
+        "plan:platform-anchor-alignment",
+        "plan:platform-attestation",
+        "plan:platform-backend",
+        "plan:platform-client",
+        "plan:platform-configuration",
+        "plan:platform-finalize",
+        "plan:platform-governance",
+        "plan:platform-native-client",
+        "plan:platform-onboarding",
+        "plan:platform-providers",
+        "plan:platform-resource-default",
+        "plan:platform-runtime",
+        "plan:platform-scaffold",
+        "plan:platform-view",
+        "plan:registry",
+        "plan:release",
+        "plan:resource-pointer",
+        "plan:software",
+        "plan:software-binding-migration",
+        "plan:software-command",
+        "plan:software-import",
+        "plan:software-launch",
+        "plan:software-recipe",
+        "plan:software-revert",
+        "plan:workspace-clone",
+        "plans:parse"
+      ],
+      "permissions": {
+        "read": [
+          "plans:parse"
+        ],
+        "write": [
+          "plan:anchor-generation",
+          "plan:automatic-software",
+          "plan:automatic-text-body",
+          "plan:defect-book-edit",
+          "plan:document",
+          "plan:git",
+          "plan:integration",
+          "plan:platform-anchor-alignment",
+          "plan:platform-attestation",
+          "plan:platform-backend",
+          "plan:platform-client",
+          "plan:platform-configuration",
+          "plan:platform-finalize",
+          "plan:platform-governance",
+          "plan:platform-native-client",
+          "plan:platform-onboarding",
+          "plan:platform-providers",
+          "plan:platform-resource-default",
+          "plan:platform-runtime",
+          "plan:platform-scaffold",
+          "plan:platform-view",
+          "plan:registry",
+          "plan:release",
+          "plan:resource-pointer",
+          "plan:software",
+          "plan:software-binding-migration",
+          "plan:software-command",
+          "plan:software-import",
+          "plan:software-launch",
+          "plan:software-recipe",
+          "plan:software-revert",
+          "plan:workspace-clone"
+        ]
+      },
+      "entry": "src/domains/plans/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-platforms",
+      "kind": "domain",
+      "matrixRef": "M04",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "三层状态签口径不变",
+      "replacementOptions": {
+        "selfWritten": "契约不变、实现可重写",
+        "softwareIntegration": "无等价"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions"
+      ],
+      "runtimeCoupling": [
+        "domain-certification",
+        "domain-git",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-resources"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "global-update:cancelGlobalUpdate",
+        "global-update:previewGlobalUpdate",
+        "global-update:previewGlobalUpdateRestore",
+        "global-update:readGlobalUpdateHistory",
+        "integration:read",
+        "integration:targets",
+        "native-mcp:discoverNativeMcp",
+        "native-mcp:previewMcpBody",
+        "native-mcp:previewNativeCredential",
+        "native-mcp:previewNativeCredentialProvider",
+        "native-mcp:readMcpConfiguration",
+        "platform:check",
+        "platform:check-preview",
+        "platform:connection",
+        "platform:inspect",
+        "platform:refresh",
+        "platform:resource-versions",
+        "platform:suggest-bridge"
+      ],
+      "permissions": {
+        "read": [
+          "global-update:readGlobalUpdateHistory",
+          "integration:read",
+          "integration:targets",
+          "native-mcp:readMcpConfiguration",
+          "platform:check-preview",
+          "platform:connection",
+          "platform:inspect",
+          "platform:resource-versions",
+          "platform:suggest-bridge"
+        ],
+        "write": [
+          "global-update:cancelGlobalUpdate",
+          "global-update:previewGlobalUpdate",
+          "global-update:previewGlobalUpdateRestore",
+          "native-mcp:discoverNativeMcp",
+          "native-mcp:previewMcpBody",
+          "native-mcp:previewNativeCredential",
+          "native-mcp:previewNativeCredentialProvider",
+          "platform:check",
+          "platform:refresh"
+        ]
+      },
+      "entry": "src/domains/platforms/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-resources",
+      "kind": "domain",
+      "matrixRef": "M07",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "registry/contracts 读面结构不变",
+      "replacementOptions": {
+        "selfWritten": "直读三仓 registry（已如此）",
+        "softwareIntegration": "无必要"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core"
+      ],
+      "runtimeCoupling": [
+        "domain-docs",
+        "domain-git",
+        "domain-onboarding",
+        "domain-platforms",
+        "domain-software"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "catalog:read",
+        "catalog:select",
+        "resources:module-shelf",
+        "skill:read"
+      ],
+      "permissions": {
+        "read": [
+          "catalog:read",
+          "resources:module-shelf",
+          "skill:read"
+        ],
+        "write": [
+          "catalog:select"
+        ]
+      },
+      "entry": "src/domains/resources/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-runs",
+      "kind": "domain",
+      "matrixRef": "M13",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "同 fixture run 目录 → 输出逐字可比一致（P4 试点）",
+      "replacementOptions": {
+        "selfWritten": "最小自写替代实现（P4 试点）",
+        "softwareIntegration": "无外部等价（数据专有）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core"
+      ],
+      "runtimeCoupling": [
+        "domain-audit"
+      ],
+      "closure": [
+        "domain-runs",
+        "gate-verify",
+        "mech-app",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 7,
+      "channels": [
+        "runs:detail",
+        "runs:ledger",
+        "runs:start"
+      ],
+      "permissions": {
+        "read": [
+          "runs:detail",
+          "runs:ledger"
+        ],
+        "write": [
+          "runs:start"
+        ]
+      },
+      "entry": "src/domains/runs/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-software",
+      "kind": "domain",
+      "matrixRef": "M06",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "ai-software/v1 配方契约不变",
+      "replacementOptions": {
+        "selfWritten": "简化直读配方",
+        "softwareIntegration": "MCP 直连（09-22 登记方向，D-60 落差另案）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions"
+      ],
+      "runtimeCoupling": [
+        "domain-intake",
+        "domain-onboarding",
+        "domain-platforms",
+        "domain-resources"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "software:body-actions",
+        "software:health",
+        "software:intakes",
+        "software:open-location",
+        "software:recoveries",
+        "software:select-source"
+      ],
+      "permissions": {
+        "read": [
+          "software:body-actions",
+          "software:intakes",
+          "software:recoveries"
+        ],
+        "write": [
+          "software:health",
+          "software:open-location",
+          "software:select-source"
+        ]
+      },
+      "entry": "src/domains/software/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "domain-workspace",
+      "kind": "domain",
+      "matrixRef": "M14",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "克隆校验与首扫语义不变",
+      "replacementOptions": {
+        "selfWritten": "可重写",
+        "softwareIntegration": "无等价"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "domain-workspace",
+        "mech-app",
+        "panel-cockpit",
+        "view-governance"
+      ],
+      "closureSize": 4,
+      "channels": [
+        "workspace:clone",
+        "workspace:default",
+        "workspace:scan",
+        "workspace:select",
+        "workspace:select-directory"
+      ],
+      "permissions": {
+        "read": [
+          "workspace:default",
+          "workspace:scan"
+        ],
+        "write": [
+          "workspace:clone",
+          "workspace:select",
+          "workspace:select-directory"
+        ]
+      },
+      "entry": "src/domains/workspace/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "entry-cli",
+      "kind": "entry",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "domain-resources"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "entry-cli"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/cli.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "entry-main",
+      "kind": "entry",
+      "matrixRef": "M01",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "entry-main"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/main.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "entry-preload",
+      "kind": "entry",
+      "matrixRef": "M02",
+      "composeMode": "startup",
+      "replaceable": false,
+      "adapterSlot": false,
+      "runtimeSeam": "protected",
+      "replacementContract": null,
+      "replacementOptions": {
+        "selfWritten": "注册表派生校验（P2），声明源不变",
+        "softwareIntegration": "electron-trpc：不推荐（重写 116 通道模型）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "entry-preload"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/preload.cjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-audit-workspace",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "domain-audit"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-audit-workspace"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/audit-workspace.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-build-management-bridge",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-build-management-bridge"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/build-management-bridge.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-check-governance-drift",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-check-governance-drift"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/check-governance-drift.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-check-mcp-binding",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-check-mcp-binding",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 27,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/check-mcp-binding.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-check-runtime-drift",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-check-runtime-drift"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/check-runtime-drift.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-collect-seed",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-collect-seed"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/collect-seed.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-conform",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "gate-conform-proof"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-conform"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/conform.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-conform-proof",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-conform",
+        "gate-conform-proof",
+        "gate-release-gate",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 29,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/conform-proof.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-export-governance-public",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-export-governance-public"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/export-governance-public.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-generate-module-registry",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-generate-module-registry"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/generate-module-registry.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-generate-preload",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-generate-preload"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/generate-preload.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-release-gate",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "gate-conform-proof",
+        "gate-release-gate-waiting"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-release-gate"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/release-gate.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-release-gate-waiting",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-release-gate",
+        "gate-release-gate-waiting"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/release-gate-waiting.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-release-proof",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "domain-resources",
+        "mech-core"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-release-proof"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/release-proof.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-verify",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "domain-audit",
+        "domain-git",
+        "domain-intake",
+        "domain-runs"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-verify"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/verify.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-verify-onboarding",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "domain-onboarding"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-verify-onboarding"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/verify-onboarding.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "mcp-recipe-surface",
+      "kind": "external",
+      "matrixRef": "M20",
+      "composeMode": "external-adapter",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "external",
+      "replacementContract": "MCP 工具面与确认写语义不变",
+      "replacementOptions": {
+        "selfWritten": "保持自包含 stdio（零依赖硬优点）",
+        "softwareIntegration": "@modelcontextprotocol/sdk（钉版；配方安装需 npm 依赖）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "mcp-recipe-surface"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "software/architecture-manager-mcp/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "mech-app",
+      "kind": "mechanism",
+      "matrixRef": "M02",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "operations.json 单一声明源 + 三方一致边界测试",
+      "replacementOptions": {
+        "selfWritten": "注册表派生校验（P2），声明源不变",
+        "softwareIntegration": "electron-trpc：不推荐（重写 116 通道模型）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "mech-transactions"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "mech-app",
+        "panel-cockpit",
+        "view-governance"
+      ],
+      "closureSize": 3,
+      "channels": [
+        "task:cancel",
+        "ui:confirm",
+        "ui:version"
+      ],
+      "permissions": {
+        "read": [
+          "ui:version"
+        ],
+        "write": [
+          "task:cancel",
+          "ui:confirm"
+        ]
+      },
+      "entry": "src/app/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "mech-core",
+      "kind": "mechanism",
+      "matrixRef": "M16",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "哈希/路径输出逐字节一致",
+      "replacementOptions": {
+        "selfWritten": "保持 node:crypto",
+        "softwareIntegration": "外部 sha256sum（无必要）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [
+        "domain-certification"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/core/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "mech-infrastructure",
+      "kind": "mechanism",
+      "matrixRef": "M15",
+      "composeMode": "startup",
+      "replaceable": false,
+      "adapterSlot": false,
+      "runtimeSeam": "protected",
+      "replacementContract": null,
+      "replacementOptions": {
+        "selfWritten": "不推荐替换（恢复语义是安全核心）",
+        "softwareIntegration": "无等价"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core"
+      ],
+      "runtimeCoupling": [
+        "domain-platforms"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/infrastructure/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "mech-transactions",
+      "kind": "mechanism",
+      "matrixRef": "M15",
+      "composeMode": "startup",
+      "replaceable": false,
+      "adapterSlot": false,
+      "runtimeSeam": "protected",
+      "replacementContract": null,
+      "replacementOptions": {
+        "selfWritten": "不推荐替换（恢复语义是安全核心）",
+        "softwareIntegration": "无等价"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "mech-core"
+      ],
+      "runtimeCoupling": [
+        "domain-audit",
+        "domain-certification",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-software"
+      ],
+      "closure": [
+        "domain-audit",
+        "domain-certification",
+        "domain-docs",
+        "domain-git",
+        "domain-intake",
+        "domain-onboarding",
+        "domain-plans",
+        "domain-platforms",
+        "domain-resources",
+        "domain-runs",
+        "domain-software",
+        "domain-workspace",
+        "entry-cli",
+        "gate-audit-workspace",
+        "gate-collect-seed",
+        "gate-release-proof",
+        "gate-verify",
+        "gate-verify-onboarding",
+        "mech-app",
+        "mech-core",
+        "mech-infrastructure",
+        "mech-transactions",
+        "panel-cockpit",
+        "panel-runs",
+        "view-governance",
+        "view-runs"
+      ],
+      "closureSize": 26,
+      "channels": [
+        "transaction:apply",
+        "transaction:verify"
+      ],
+      "permissions": {
+        "read": [],
+        "write": [
+          "transaction:apply",
+          "transaction:verify"
+        ]
+      },
+      "entry": "src/transactions/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "packaging-config",
+      "kind": "mechanism",
+      "matrixRef": "M19",
+      "composeMode": "startup",
+      "replaceable": false,
+      "adapterSlot": false,
+      "runtimeSeam": "protected",
+      "replacementContract": null,
+      "replacementOptions": {
+        "selfWritten": "—",
+        "softwareIntegration": "Tauri：本轮不可行（整体重写）；electron-forge 收益低"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "packaging-config"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "package.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-anchor",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-anchor",
+        "view-platform"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/anchor.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-audit",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-audit",
+        "view-audit"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/audit.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-body-intake-panel",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-body-intake-panel",
+        "view-intake"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/features/intake/BodyIntakePanel.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-catalog",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-catalog",
+        "view-resources"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/catalog.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-clone",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-clone",
+        "view-platform"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/clone.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-cockpit",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "domain-audit",
+        "mech-app"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-cockpit",
+        "view-governance"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/cockpit.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-documents",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-documents",
+        "view-documents"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/documents.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-git",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-git",
+        "view-git"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/git.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-global-update",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-global-update",
+        "view-platform"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/global-update.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-governance",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-governance",
+        "view-governance"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/governance.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-inbox",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-inbox",
+        "view-inbox"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/inbox.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-integration",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-integration",
+        "view-platform"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/integration.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-onboard",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-onboard",
+        "view-platform"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/onboard.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-plan-preview",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-plan-preview"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/plan-preview.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-plancenter",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-plancenter",
+        "view-dashboard"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/plancenter.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-platform",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-platform",
+        "view-platform"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/platform.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-platform-resource-versions",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-platform-resource-versions",
+        "panel-resources",
+        "view-resources"
+      ],
+      "closureSize": 3,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/platform-resource-versions.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-pulse",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-pulse",
+        "view-dashboard"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/pulse.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-releases",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-releases",
+        "view-resources"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/releases.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-resources",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-platform-resource-versions"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-resources",
+        "view-resources"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/resources.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-run-timeline",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-run-timeline",
+        "view-runs"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/run-timeline.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-runs",
+      "kind": "panel",
+      "matrixRef": "M13",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "同 fixture run 目录 → 输出逐字可比一致（P4 试点）",
+      "replacementOptions": {
+        "selfWritten": "最小自写替代实现（P4 试点）",
+        "softwareIntegration": "无外部等价（数据专有）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "domain-runs"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-runs",
+        "view-runs"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/runs.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-safety",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-safety",
+        "view-safety"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/safety.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-software",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-software",
+        "view-software"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/software.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-stats",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-stats",
+        "view-dashboard"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/stats.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "runtime-probes",
+      "kind": "runtime",
+      "matrixRef": "M17",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "runtime",
+      "replacementContract": "探针回执结构不变",
+      "replacementOptions": {
+        "selfWritten": "部分探针 Node 化（逐项评估，另案）",
+        "softwareIntegration": "保持 Python（BP-1 §1.6③ 平台 runtime）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "runtime-probes"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/runtime/",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "schema-validation-dep",
+      "kind": "mechanism",
+      "matrixRef": "M22",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "composition",
+      "replacementContract": "schema 校验结论一致",
+      "replacementOptions": {
+        "selfWritten": "自写校验器（不推荐）",
+        "softwareIntegration": "保持 ajv；fast-uri 漏洞经升级 ajv 修（另决）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "schema-validation-dep"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "package.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-audit",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-audit"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-audit"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-dashboard",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-plancenter",
+        "panel-pulse",
+        "panel-stats"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-dashboard"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-documents",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-documents"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-documents"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-git",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-git"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-git"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-governance",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-cockpit",
+        "panel-governance"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-governance"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-inbox",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-inbox"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-inbox"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-intake",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-body-intake-panel"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-intake"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-platform",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-anchor",
+        "panel-clone",
+        "panel-global-update",
+        "panel-integration",
+        "panel-onboard",
+        "panel-platform"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-platform"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-resources",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-catalog",
+        "panel-releases",
+        "panel-resources"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-resources"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-runs",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-run-timeline",
+        "panel-runs"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-runs"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-safety",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-safety"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-safety"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-software",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-software"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-software"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    }
+  ]
+}

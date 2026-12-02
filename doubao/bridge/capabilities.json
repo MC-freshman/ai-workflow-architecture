@@ -1,7 +1,7 @@
 {
   "schema": "ai-platform-capabilities/v1",
   "platform": "doubao",
-  "attestedAt": "2026-09-23",
+  "attestedAt": "2026-11-14T04:22:14.266Z",
   "checks": {
     "python-runtime": true,
     "runner-dependency-resolution": true,
@@ -13,14 +13,29 @@
     "prompt-stage-submit": true,
     "terminal-stop-with-evidence": true,
     "context-skill-injection": true,
-    "scenario-expansion": true
+    "scenario-expansion": true,
+    "script-environment-isolation-jail": true,
+    "peerDispatch": true,
+    "software-call": true
   },
   "permissionAdapters": [
     {
       "filesystem": "project-scoped",
       "network": "deny",
       "process": "allowlisted-only",
-      "evidence": "doubao 自证（2026-09-23，3.1-D 接入轮）：prompt 阶段由本会话执行，运行产物只落 runsRoot（引擎强制 runsRoot ⊂ platformRoot）。口径——network=deny、process=allowlisted-only、filesystem=project-scoped 在 prompt 面是会话自律（enforcement=advisory），Doubao 会话本身具备网络与命令能力，不要把自律读作内核强制；脚本面本平台无密封环境，action:script 派发回答 CAPABILITY_UNAVAILABLE。可调用性以 invocation 矩阵实测为准。"
+      "evidence": "Target-platform jail probe E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json sha256=feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
+    },
+    {
+      "filesystem": "platform-runtime-write-shared-read-only",
+      "network": "deny",
+      "process": "isolated-python",
+      "evidence": "Target-platform jail probe E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json sha256=feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
+    },
+    {
+      "filesystem": "shared-read-only-platform-report-write",
+      "network": "deny",
+      "process": "none",
+      "evidence": "Target-platform jail probe E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json sha256=feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
     }
   ],
   "profiles": {
@@ -58,23 +73,27 @@
     "actions": {
       "prompt": {
         "supported": true,
-        "enforcement": "advisory",
-        "note": "prompt 阶段由会话执行并 claim；矩阵全 workflow/agent claim+stop 实测通过。advisory＝会话自律，非内核强制。"
+        "enforcement": "mediated",
+        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
       },
       "script": {
-        "supported": false,
-        "enforcement": "none",
-        "note": "本平台无 WSL/容器密封脚本环境，config 不声明 scriptEnvironmentRungs；action:script 派发按 D-27 回答 CAPABILITY_UNAVAILABLE，prompt-only 工作流不受影响。"
+        "supported": true,
+        "enforcement": "kernel",
+        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
       },
       "peer": {
-        "supported": false,
-        "enforcement": "none",
-        "note": "未声明 peerDispatcherModule/peerChildExecutor，委派不可用。"
+        "supported": true,
+        "enforcement": "mediated",
+        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
       },
       "software-call": {
-        "supported": false,
-        "enforcement": "none",
-        "note": "按用户 2026-09-23 授权，software 软件仓问题默认忽视，本平台不声明 softwareRoot/gateway。"
+        "supported": true,
+        "enforcement": "mediated",
+        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
       }
     },
     "profiles": {
@@ -97,6 +116,21 @@
         ],
         "evidencePath": "E:\\ai\\doubao\\runtime\\manager-resources\\1e285e69-8293-4171-af8a-6aa1735dccb3\\RESTORE-VERIFIED.json",
         "evidenceSha256": "9609f8c78b3061270baf72dbbd0b83088fcb6aa3279bd1a5bac38f35f277c4f5"
+      },
+      "administrator": {
+        "declared": true,
+        "adapters": [
+          "per-call-connector-consent"
+        ],
+        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "elevatedDuringProbe": false
+      },
+      "python>=3.8": {
+        "declared": true,
+        "adapters": [
+          "verified-platform-python"
+        ],
+        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json"
       }
     },
     "enforcement": "advisory",
@@ -119,30 +153,11 @@
     "matrix": "全量 invocation 矩阵结果见 runtime/matrix-smoke/ 与 runtime/maintenance/3.1-adoption/（本轮读数）。",
     "renderer-selftest": "venv 内 matplotlib Agg 出图成功，renderer profile 可兑现（隔离沙箱渲染未做，见 action:script 缺口）。"
   },
-  "declaredAbsent": {
-    "action:script": "无密封脚本隔离环境（无 WSL/容器），config 不声明 scriptEnvironmentRungs；协议内 action:script 阶段与 --tool render-figure/record-visual-review 不可执行，引擎回答 CAPABILITY_UNAVAILABLE。",
-    "action:peer": "未声明 peerDispatcherModule，peer 委派不可用。"
-  },
+  "declaredAbsent": {},
   "gapPlan": {
-    "action:script": {
-      "path": "按 BP-1 §1.6 在 doubao/runtime 建平台内密封脚本环境（platform-venv）或接入 WSL2 executionBackend，并在 config.scriptEnvironmentRungs 声明后重跑矩阵脚本格",
-      "costMinutes": 120
-    },
-    "action:peer": {
-      "path": "实现 doubao 平台 peer_dispatcher，在 config 声明 peerDispatcherModule/peerContentRoot 并跑 peer 电池后翻转",
-      "costMinutes": 90
-    },
     "union-source-gap:software": {
       "path": "经用户 2026-09-23 授权留待；后续按连接器/MCP 方向接入 software 仓、声明 softwareRoot 与 gateway 后重算 conform",
       "costMinutes": 120
-    },
-    "permission-triple:platform-runtime-write-shared-read-only/deny/isolated-python": {
-      "path": "wf-runner 为引擎自身（设计上 invocable=false、不作为 /wf 可调用资源，已被矩阵按类型排除）；若要在本平台兑现该三元组，需随密封脚本环境一并建 isolated-python 适配器，见 action:script 计划",
-      "costMinutes": 120
-    },
-    "permission-triple:shared-read-only-platform-report-write/deny/none": {
-      "path": "接入 D04 共享仓只读绑定（或平台只读挂载 tool/agent）并声明对应 permissionAdapter，使 repo-lint 可在本平台 live 扫描；需与脚本环境/只读挂载一起做",
-      "costMinutes": 90
     },
     "python-package:pymupdf": {
       "path": "按 BP-1 §1.6 在 doubao venv 钉装 pymupdf（math-modeling-programmer 1.7.2 的 PDF 链环境锁需要）；可随脚本环境/数模能力一并补齐",
@@ -152,13 +167,39 @@
   "unverified": {
     "crash-recovery": "未实测（需 Engine(config, fault=...) 故障注入，CLI 不暴露）",
     "process-gates": "未实测（无脚本环境，process 门禁格不可达）",
-    "command-registration-A1A2": "/wf /wfa 命令注册与插件安装未实测",
-    "mcp-tool-surface": "未注册指向共享仓的本地 MCP 服务；传输面以 CLI 成立"
+    "command-registration-A1A2": "/wf /wfa 命令注册与插件安装未实测"
   },
   "permissions": {
     "network": "deny",
     "process": "allowlisted-only",
     "filesystem": "project-scoped"
   },
-  "notes": "doubao 平台自证（2026-09-23，采纳架构 3.1.0，3.1-D 接入轮）。checks 只登记实证项，负面能力一律进 declaredAbsent/unverified，每条非 pass 项在 gapPlan 带补齐路径与整数分钟成本。数模自 2026-09-22 起与其它工作流等同（math-solver-chain 不再是能力项，故不再单列）。software 软件仓按用户授权本轮不接入。旧代字节备份于 runtime/maintenance/3.1-adoption/checkpoint/。"
+  "notes": "doubao 平台自证（2026-09-23，采纳架构 3.1.0，3.1-D 接入轮）。checks 只登记实证项，负面能力一律进 declaredAbsent/unverified，每条非 pass 项在 gapPlan 带补齐路径与整数分钟成本。数模自 2026-09-22 起与其它工作流等同（math-solver-chain 不再是能力项，故不再单列）。software 软件仓按用户授权本轮不接入。旧代字节备份于 runtime/maintenance/3.1-adoption/checkpoint/。",
+  "resolvedLegacyGaps": {
+    "action:script": {
+      "resolvedAt": "2026-11-14T04:22:14.266Z",
+      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+      "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
+    },
+    "action:peer": {
+      "resolvedAt": "2026-11-14T04:22:14.266Z",
+      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+      "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
+    },
+    "mcp-tool-surface": {
+      "resolvedAt": "2026-11-14T04:22:14.266Z",
+      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\client-latest.json",
+      "evidenceSha256": "6755f16ab9b0d94216fe8ac9bc604233a1f496d44837aeb6b1dd78a4b5bcae02"
+    },
+    "permission-triple:platform-runtime-write-shared-read-only/deny/isolated-python": {
+      "resolvedAt": "2026-11-14T04:22:14.266Z",
+      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+      "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
+    },
+    "permission-triple:shared-read-only-platform-report-write/deny/none": {
+      "resolvedAt": "2026-11-14T04:22:14.266Z",
+      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+      "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
+    }
+  }
 }

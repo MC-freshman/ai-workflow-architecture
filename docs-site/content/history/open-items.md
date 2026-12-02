@@ -6,11 +6,12 @@
 
 | 事项 | 现状 | 出处 |
 |---|---|---|
-| 七平台现行钉版 | 七个平台目录（codex / dsh / workbuddy / zcode / doubao / qoder / qoder-cn）的 `bridge.json` 均钉 runner `0.13.1`，平台 config 的 contracts/scanner 均为 `1.6.0/0.7.0` | [平台接入清单 §8.33](/docs/architecture/platform-checklist) |
-| qoder-cn 入驻 | journal **11/11 步 complete**（native 为 auxiliary），矩阵 **92 PASS / 0 FAIL** | [平台接入清单 §8.33](/docs/architecture/platform-checklist) |
-| workbuddy / doubao | workbuddy `configured-pending`（native 待补）；doubao `waiting-user` | [平台接入清单 §8.33](/docs/architecture/platform-checklist) |
+| 六平台现行钉版 | 六个运行平台目录（codex / dsh / workbuddy / zcode / doubao / qoder）的 `bridge.json` 均钉 runner `0.13.1`，平台 config 的 contracts/scanner 均为 `1.6.0/0.7.0` | [平台接入清单 §8.36](/docs/architecture/platform-checklist) |
+| workbuddy / doubao | workbuddy `configured-pending`（native 待补）；doubao `waiting-user` | [平台接入清单 §8.36](/docs/architecture/platform-checklist) |
 | 其余平台旧 journal | codex / dsh / zcode / qoder 的旧 journal（9 步或更早）属 pre-criteria，不按 10-28 新口径映射为完成 | [平台接入清单 §8.33](/docs/architecture/platform-checklist) |
 | `profile:administrator` | **有意保留**的唯一 declaredAbsent：常驻提权属红线，带 90 分钟路径与"每次调用当次同意"的闭合形态，不为凑零而声明 | [3.0-Q 实施表](/docs/architecture/qoder-3.0-q) |
+
+> **qoder-cn客户端化（2026-11-27）**：独立平台注册已注销，三入口委托qoder；历史journal 11/11与矩阵92 PASS仍可回读，但不再是开放平台接入项。见[平台接入清单§8.36](/docs/architecture/platform-checklist)。
 
 ## 二、框架侧待补
 
@@ -25,7 +26,7 @@
 
 | 事项 | 现状 | 出处 |
 |---|---|---|
-| 跨平台资源仲裁 | **已撤销为必需项（2026-09-22）**：平台中立状态层 / 跨平台互斥 / 并行一等能力不再要求；锁表作用域如实声明为同一平台内。同一项目被两个客户端同时开工不会被发现，会互相覆盖 | [运行契约速览](/docs/runtime/orientation)、[基本原则 BP-4](/docs/architecture/basic-principles) |
+| 跨平台资源仲裁 | **已撤销为必需项（2026-09-22）**：平台中立状态层 / 跨平台互斥 / 并行一等能力不再要求；锁表作用域如实声明为同一平台内。同一项目被两个客户端同时开工不会被发现，会互相覆盖。**另（2026-11-18）**：BP-4 的「可回读的带 sha256 交接载体」由必需降为**可选**，剩余必需项只有「续跑版本一致性校验」 | [运行契约速览](/docs/runtime/orientation)、[基本原则 BP-4](/docs/architecture/basic-principles) |
 | 共享侧旧版本删除（Wave 1） | 2026-10-30 直接删除 62 个未引用内容层旧版本 / 9,550 文件，不迁入 `inbox`；29 个架构引擎/治理旧版本保留；回滚依赖根仓 git raw blob | [平台接入清单 §8.33](/docs/architecture/platform-checklist) |
 | 不可入库件的备份演练（BP-7） | 可入库件已做过一次真实恢复演练并留证；密封脚本环境这类件**没演练过就按未备份处理** | [基本原则 BP-7](/docs/architecture/basic-principles) |
 | `inbox` 终局（U5）与 `claude code` 目录（U4） | 仍按登记项处理：`inbox` 不自动发现、不执行、不直接删除；`claude code` 未自动纳入正式平台接入面 | [工作区规则](/docs/quick-start/workspace-rules) |

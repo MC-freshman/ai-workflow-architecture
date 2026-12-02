@@ -27,6 +27,11 @@
 !/agent/
 !/software/
 
+# ── 测试集（2026-11-30 经用户授权设立）：架构相关测试脚本与说明，只放文本；
+#    二进制仍被下方全局规则（__pycache__ / *.pyc / *.exe 等）排除
+!/测试集/
+!/测试集/**
+
 # ── 六个运行平台目录：runtime 与本体仍整体排除，bridge/ 接入面文本层自 2026-09-19 起放行
 #    理由 1：平台配置、凭据、缓存、日志、运行产物按 BP-4 划界属于"归平台"的内容（runtime/ 不入仓）；
 #    理由 2：本仓在根级，任何平台都不得用 git 操作回滚**别的平台**的文件（红线 8 不变）——
@@ -75,6 +80,9 @@
 # 已于 2026-09-19 实勘灭失、09-22 二次确认（见 架构3.0.0-文件地图.md 附2 KNOWN_ABSENT）；
 # 规则保留仅为防止旧副本回流进版本历史——绝不入库。
 software/phpStudy_64/
+
+# 第三方软件本体不进共享仓；只留配方、快照与来源文本
+software/PacketTracer 8.0/
 
 # 任何位置的字节码缓存与临时产物
 **/__pycache__/
@@ -190,9 +198,9 @@ software/phpStudy_64/
 /architecture-manager/*.log
 
 # architecture-manager platform qoder-cn
+# 方案Q（2026-11-27）：qoder-cn 为客户端安装位；仅跟踪客户端 agents/plugins 与历史 bridge 文本，runtime 仍不入库。
 !/qoder-cn/
 /qoder-cn/*
-!/qoder-cn/bridge.json
 !/qoder-cn/bridge/
 /qoder-cn/bridge/**
 !/qoder-cn/bridge/**/
@@ -203,6 +211,31 @@ software/phpStudy_64/
 /qoder-cn/bridge/**/credentials*
 /qoder-cn/bridge/**/secrets*
 /qoder-cn/bridge/**/.env*
+!/qoder-cn/agents/
+/qoder-cn/agents/**
+!/qoder-cn/agents/**/
+!/qoder-cn/agents/**/*.json
+!/qoder-cn/agents/**/*.md
+!/qoder-cn/plugins/
+/qoder-cn/plugins/**
+!/qoder-cn/plugins/**/
+!/qoder-cn/plugins/**/*.json
+!/qoder-cn/plugins/**/*.md
+
+# architecture-manager platform doubao
+!/doubao/
+/doubao/*
+!/doubao/bridge.json
+!/doubao/bridge/
+/doubao/bridge/**
+!/doubao/bridge/**/
+!/doubao/bridge/**/*.json
+!/doubao/bridge/**/*.md
+!/doubao/bridge/**/*.py
+!/doubao/bridge/**/*.mjs
+/doubao/bridge/**/credentials*
+/doubao/bridge/**/secrets*
+/doubao/bridge/**/.env*
 
 # Public export metadata
 !/LICENSE

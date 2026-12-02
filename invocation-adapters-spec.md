@@ -228,7 +228,7 @@ doctor 能力探测与适配器生成曾实现于 `zcode\workspaces\agentic-work
 **（2026-09-18，按 BP-1 / BP-2 / BP-3 补充三条口径）**
 
 1. **三仓对称是必须项而非可选项**：`software` 曾"不在本节接口之内"，那只是**框架尚未实现**（不是设计把它排除在共享面之外）。**3.0 已实现（2026-09-21）**：上表新增的六行 `（3.0）` 就是 `softwareRoot` / `softwareGateway` / `softwareGatewayConfig` / `softwareRuntimeRoot` / `softwareEnvironment` / `softwareProfiles` 与 jail 内 `/shared/software` 进入本节接口表的落地，三根**同一套只读绑定**且在本平台控制器上实测（写拒绝＝EROFS）。在此之前各平台"只接到两根内容根"的状态按**接入未完成**登记进待补台账，不得表述为设计如此或平台自愿。
-2. **接入完成有两个判据**：① 接口面 = 本平台配置下矩阵 FAIL 0（本节现有口径）；② 能力面 = 对共享侧从三仓 registry 集中算出的能力并集 **0 个 `declaredAbsent`**（BP-2 conformance floor）。只满足 ① 不得写成本平台功能已齐；核 ② 的时刻只有两个——平台声称接入完成、目录新增能力，**不是每 run 税**。
+2. **接入完成有两个判据**：① 接口面 = 本平台配置下矩阵 FAIL 0（本节现有口径）；② 能力面 = 对共享侧从三仓 registry 集中算出的能力并集 **0 个 `declaredAbsent`**（BP-2 conformance floor）。只满足 ① 不得写成本平台功能已齐；核 ② 的时刻只有两个——平台声称接入完成、目录新增能力，**不是每 run 税**。（2026-11-30 起按正本 BP-2 两级口径：①② 合为接入完成，另出业务能力覆盖按端实测清单，未测记 `unverified`，两分母不合并。）
 3. **本节接口表的一次性属性**：上表要求的是**首次接入**时的声明。之后新增 agent / tool / 配方，只要其所需能力（Profile）已被本平台声明过，就是**零本节改动**——索引追加 + `--only <id>` 单格冒烟即可（BP-3）。引入全新 Profile 才补 1 条声明并只核那一格。
 
 **引擎硬编码（2026-09-15 已修复）**：profile 白名单、`game-code-review@2.0.1` 特例、契约版本字面量、唯一权限三元组——四项已在 `engine 0.6.0` 内全部改为平台/资源**声明**驱动（实测 grep 归零；profile 与权限策略改由平台 capabilities 声明）。**平台侧钉版属平台自决**：zcode 现钉 `repo-lint 0.2.1`；codex 仍钉 `0.1.1` 且其能力声明尚缺 `profiles` / `permissionAdapters`，**不可直接升 0.6.0**（否则每次调用都会被拒）；dsh 尚未接入；workbuddy 已接入（2026-09-16，钉 0.6.0 / 0.2.1，见 2.6）。接入步骤见 `versions/平台接入清单.md`。

@@ -5,7 +5,7 @@ import hashlib, json, sys, re
 from pathlib import Path
 
 BOOK = Path(__file__).parent / "缺陷状态簿.json"
-ALLOWED = {"open", "closed", "absorbed", "ruled", "unverified-registration"}
+ALLOWED = {"open", "closed", "absorbed", "ruled", "unverified-registration", "not-planned"}
 RED = {"open", "unverified-registration"}
 ROOT = Path(__file__).parent.parent
 

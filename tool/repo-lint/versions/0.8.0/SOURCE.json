@@ -1,0 +1,9 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "repo-lint",
+  "version": "0.8.0",
+  "derivedFrom": "repo-lint@0.7.0",
+  "change": "V5 non-destructive lint closure: allow optional verify.files[].note so a published recipe shape can pass SW5 without modifying the published recipe bytes",
+  "author": "workspace maintainer",
+  "license": "existing release terms for unchanged bytes; new operational implementation by workspace maintainer"
+}

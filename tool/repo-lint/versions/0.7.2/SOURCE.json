@@ -1,0 +1,10 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "repo-lint",
+  "version": "0.7.2",
+  "derivedFrom": "repo-lint@0.7.1",
+  "change": "修 R2 definition-mismatch：workflow.yaml 的 version 随 manifest 升版",
+  "author": "workspace maintainer",
+  "license": "existing release terms for unchanged bytes; new operational implementation by workspace maintainer",
+  "authorSession": "收尾轮 C1 2026-11-28"
+}

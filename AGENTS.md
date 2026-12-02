@@ -4,19 +4,19 @@
 
 **架构基本原则（上位，全文与判据见 `versions/架构基本原则.md`；本文件其余条款与它冲突时以它为准并回改本文件）**
 
-- **BP-1 三仓骨架不可变**：`tool`+`agent`+`software` 三共享仓的存在、职责划分与**同构形态**（`current.json` 指针 / 语义化 `versions/` 目录 / 逐版本 `SHA256SUMS` / 依赖锁钉版 / 一句话切默认）不得被任何版本升级、平台接入或工具整合取消、合并、降级，也不得在平台目录内另建平行功能面绕过它。仓内只放可冻结、可跨平台共享的文本；本体、凭据、运行产物、平台状态不入仓（`software/phpStudy_64/` 曾为唯一已登记存量例外——**该例外对象已不在盘上：2026-09-19 实勘灭失、2026-09-22 读盘二次确认不存在**，登记见 `versions/架构3.0.0-文件地图.md` 附 2 第 5 条及其 `KNOWN_ABSENT` 白名单；条款本身保留，但**自此无任何对象，不得据以新增任何仓内本体**）。**环境需求只有三条归属路（1.6，2026-09-22）**：某个 skill / 工作流 / 场景跑起来需要的解释器、库、外部程序，只能装在 ① agent 里（随专家 `dependencies`/`requiredProfiles` 钉版）、② skill 里（只声明 profile 键或 `dependencies.software` 钉版，仓内不放真实字节）、③ 所属 platform 的 `runtime/` 里（按 recipe / `scriptEnvironmentRungs` 装，按 BP-7 隔离登记）——三选一**并写明选了哪条**；不得为某个领域在根级另建永久专用环境。
-- **BP-2 平台对等**：所有已接入平台在能力面上对等。能力并集由共享侧从三仓 registry **集中算出一次**、对所有平台逐字相同；平台"接入完成"的判据 = 对该并集 **0 个 `declaredAbsent`**。作者、搭建者、发布者、定稿会话的身份**不产生任何运行时能力**。未达到的差异只能是**时间差**并列待补台账，不得写成永久分层或"本平台不支持"。共享代码/契约/配方中禁止平台专有常量、venv 路径、发行版名、release 特例；每平台用自己的 config 独立复验，**结论不互抄**。功能不得被固定开销封顶——"更严谨"不是让功能用不了的理由，档位只管开销、永不管"能不能用"。
+- **BP-1 三仓骨架不可变**：`tool`+`agent`+`software` 三共享仓的存在与职责划分不得被任何版本升级、平台接入或工具整合取消、合并、降级，也不得在平台目录内另建平行功能面绕过它。**仓的数量可变（2026-11-18 修订）**：允许新增共享仓以承载新能力品类，须同时满足①通过审计（职责边界 / 是否重复现有职责 / 与既有仓的边界 / 依赖方向是否成环，四项逐条出结论）②经用户本人明示授权；未过两条不入本文件的一级目录清单、不得被任何平台绑定。**同构五项**（`current.json` 指针 / 语义化 `versions/` 目录 / 逐版本 `SHA256SUMS` / 依赖锁钉版 / 一句话切默认）**自 2026-11-18 起降为功能完善后的次选保障**，不再作为准入条件——功能优先，形态与密封后补，但须登记待补；四项未齐时仍守三个底线：资源可按 id + 版本查到、已发布版本不得原地覆盖（覆盖须留旧副本与变更说明）、新增或改动有审计记录。仓内只放可冻结、可跨平台共享的文本；本体、凭据、运行产物、平台状态不入仓（`software/phpStudy_64/` 曾为唯一已登记存量例外——**该例外对象已不在盘上：2026-09-19 实勘灭失、2026-09-22 读盘二次确认不存在**，登记见 `versions/架构3.0.0-文件地图.md` 附 2 第 5 条及其 `KNOWN_ABSENT` 白名单；条款本身保留，但**自此无任何对象，不得据以新增任何仓内本体**）。**环境需求只有三条归属路（1.6，2026-09-22）**：某个 skill / 工作流 / 场景跑起来需要的解释器、库、外部程序，只能装在 ① agent 里（随专家 `dependencies`/`requiredProfiles` 钉版）、② skill 里（只声明 profile 键或 `dependencies.software` 钉版，仓内不放真实字节）、③ 所属 platform 的 `runtime/` 里（按 recipe / `scriptEnvironmentRungs` 装，按 BP-7 隔离登记）——三选一**并写明选了哪条**；不得为某个领域在根级另建永久专用环境。
+- **BP-2 平台对等**：所有已接入平台在能力面上对等。能力并集由共享侧从三仓 registry **集中算出一次**、对所有平台逐字相同；平台"接入完成"的判据 = 协议层对该并集 **0 个 `declaredAbsent`**；业务能力覆盖按端已实测清单另报，两级不得合并（2026-11-30 修订）。作者、搭建者、发布者、定稿会话的身份**不产生任何运行时能力**。未达到的差异只能是**时间差**并列待补台账，不得写成永久分层或"本平台不支持"。共享代码/契约/配方中禁止平台专有常量、venv 路径、发行版名、release 特例；每平台用自己的 config 独立复验，**结论不互抄**。功能不得被固定开销封顶——"更严谨"不是让功能用不了的理由，档位只管开销、永不管"能不能用"。
 - **BP-3 验收与接入最小量**：三仓的目的是**共享**。除必要的时间和 token 消耗外，验收、接入、认证、演练一律最小量（"更严谨"本身不构成正当理由）。五条硬约束：风险比例、内容哈希增量优先、机器可判项收敛成**单条 `conform` 命令出 pass/fail digest**、只留能抓真失败的检查、全矩阵只在**首次平台接入**与**引擎/契约大版本升级**两个时刻跑。新增/升级一个复用已声明能力 Profile 的资源 = 索引追加 + `--only <id>` 单格冒烟，**零平台改动、零全矩阵、零逐平台重认证**。新增任何验收或接入步骤前先过三问：① 抓的是不是真失败？② 能不能增量？③ 能不能并进同一条 `conform`？三问不过不得写入方案。
-- **BP-4 跨平台同一项目语义**：一个项目拆成多个 run、分布在多平台/多会话执行时，功能面、版本语义与操作方式必须与在单一平台连续执行**等价**。"无缝"的定义域是 **run 粒度的续跑等价**（一次交接即可在另一平台接着干，零手工拼装、前后钉版一致）；进行中的单个 run 不做在线热迁移（设计边界，非缺口）。**两项**机制缺一即视为未满足本条（2026-09-22 由三项裁减）：① **续跑版本一致性校验**（不一致须明确警告或拒绝，不得静默换版）；② **可回读的带 sha256 交接载体**（`handoff-bundle/v1` 或用户指定的共享路径；任何平台不得直读别平台 `runtime/`）。**并行与跨平台资源仲裁自 2026-09-22 起不再是必需项**：原"必须建一个不属于任何平台的中立状态层目录""互斥键须在所有平台之间有效""并行是一等能力（共享编排模板）"三项**撤销**，已实现的机制（交接包、不一致即拒、3.0 网关锁表）作用域如实声明为**同一平台内**。**明写的代价**：同一项目副本被两个客户端同时开工时不会被任何机制发现或阻止，两边会互相覆盖——不得写成"已提供跨平台互斥"。
+- **BP-4 跨平台同一项目语义**：一个项目拆成多个 run、分布在多平台/多会话执行时，功能面、版本语义与操作方式必须与在单一平台连续执行**等价**。"无缝"的定义域是 **run 粒度的续跑等价**（一次交接即可在另一平台接着干，零手工拼装、前后钉版一致）；进行中的单个 run 不做在线热迁移（设计边界，非缺口）。**一项必需机制 + 一项可选保障（2026-11-18 修订，由两项减为一项）**：① **续跑版本一致性校验**（不一致须明确警告或拒绝，不得静默换版）——**缺失即视为未满足本条**；② **可回读的带 sha256 交接载体**（`handoff-bundle/v1` 或用户指定的共享路径）——**降为可选**，可用人工拷贝、共享目录或会话内转述过渡，缺失只登记待补、不阻断项目推进；任何平台不得直读别平台 `runtime/` 这一条不变。**并行与跨平台资源仲裁自 2026-09-22 起不再是必需项**：原"必须建一个不属于任何平台的中立状态层目录""互斥键须在所有平台之间有效""并行是一等能力（共享编排模板）"三项**撤销**，已实现的机制（交接包、不一致即拒、3.0 网关锁表）作用域如实声明为**同一平台内**。**明写的代价**：同一项目副本被两个客户端同时开工时不会被任何机制发现或阻止，两边会互相覆盖——不得写成"已提供跨平台互斥"。
 - **BP-5 分步实施与完成判定**：任何架构更新、迁移、平台接入、发布或修复方案，**进入执行前必须给出有序 P 步表**（`P1…Pn`）；没有 P 表的方案只是议题，**不构成实施授权**。单个 P 控制在 **2–3 小时墙钟**、内部再分 **2–4 个子块**，每个子块结束时必须处于**可安全停手**状态（不留半截写入、不留在途 run、结论与产物已落盘且可回读）；**切块的正当理由是人的作息，不是任务的逻辑边界**。批准后一律照案执行：不即兴扩范围、不顺手重构、不中途改设计，执行期新发现的**非阻断缺陷只做登记**（现象 / 复现条件 / 影响面 / 初步定位 / 建议处置），项目收口后统一另出一份修复方案（另立 P 表）。**P 表全部按其预先写明的判据跑完即＝该次更新完成**：同一轮内不得追加验收项、不得提高判据门槛、不得出现"跑完了还不算完成"（加码的唯一合法时点是方案定稿之前，等待型观察项归完成后的维护期）。完成＝判据满足 + 既有产物（`run-lock.json`、事件流、产物哈希）本来就在写并可回读，**红线不因本条削减**。
 - **BP-6 入库先行**：任何架构更新 / 平台接入 / 发布 / 修复，在宣布完成前必须把治理文本与平台配置面提交进根仓 git，且**破坏性动作之前必须先有可回滚的 commit**；推送前过凭据 / 本体 / 大文件扫描，禁止强推，无共同祖先的导出仓不得强推。收口报告必带四项读数（HEAD sha、白名单内 `git status` 为空、远端与本地一致、入库时间早于破坏时间）。没有入库读数的「完成」按谎报处理。
 - **BP-7 不可入库件隔离与备份**：进不了 git 的东西（venv、密封脚本环境、软件本体、真机数据目录、大缓存）必须①按平台隔离在 `<platform>/runtime/` 内（共享件不得出现其绝对路径，一台坏不波及其他台）；②在 `inbox/backup/<platform>/` 留登记——可重建件交「重建配方 + 逐文件 sha256 + 一条重建命令」，不可重建件留完整副本，含凭据者显式标注且不出库；③**经一次真实恢复演练才算备份**，没演练过的按未备份处理。`inbox` 自此分为 `backup/`（备份）· `archive/`（归档）· `trash/`（垃圾桶），仍不自动发现、不执行、不删除。
 
 **与平台隔离的关系（BP-4 的划界裁定）**：平台隔离不被废除，但按内容类型划界——**归平台**：平台配置、凭据、缓存、日志、run 私有一手证据、本体安装位、**网关的平台内锁表**；**必须可跨平台读回**（经带 sha256 的交接载体，不直读别平台 `runtime/`）：续跑所需的项目可写状态、跨 run 版本锁、已完成阶段的结论与产物摘要。即"运行**私有**产物只写本平台目录；被声明为**项目状态**的内容以带哈希的交接包或用户指定路径承载，其他平台只经交接接口访问"。红线（已发布版本只读、run 必钉版、哈希可回读、不谎报、未授权不写共享仓/不建一级目录、**档位口径全工作流统一**、主机执行降级须当次同意）不因最小量、对等或无缝而削减。
 
-已纳入正式架构的一级目录为 `codex`、`dsh`、`workbuddy`、`zcode`、`doubao`、`tool`、`agent`、`software`、`inbox`、`qoder`、`qoder-cn`、`versions`、`.zcode`，另含 2026-09-22 设立的 `docs-site` 与 2026-09-27 登记的 `architecture-manager`（前两项此前漏列本句、2026-09-29 补齐；`qoder-cn` 于 2026-10-28 经图形化入驻登记，同日补入本句）。**`ai学习笔记` 不再是根级一级目录**：它从未在根级建出实体（差异登记见 `versions/更新日志.md`），2026-09-29 由用户迁入 `inbox/ai学习笔记/`，按 `inbox` 三区职责作用户内容区对待。其中 `versions` 存放**架构版本文档**（**上位原则 `versions/架构基本原则.md`（BP-1~BP-7，BP-1~BP-4 于 2026-09-18、BP-5 于 2026-09-19、BP-6 与 BP-7 由用户 2026-09-20 深夜授权、2026-09-21 落笔确立，全部治理文档从属于它）**；当前命名基线 **`versions/架构3.7.0.md`**（2026-11-05 定稿，治理基线收编与工程化闭环；`versions/架构3.6.0.md` 为历史基线，原文不改），**`versions/架构3.0.0.md`** 为软件第三仓与三仓同构基线（2026-09-21 定稿，登记框架侧实测；其"只覆盖 qoder 一个平台"的定稿口径已于同日由 codex、workbuddy 两平台的采纳超出，三家读数见 `versions/平台接入清单.md` §8.18–§8.19 与 `versions/架构3.0.0-文件地图.md` 表 B），其下 **`versions/架构2.0.0.md`**（2026-09-18 定稿，配套 `架构2.0.0-迁移指南.md`、`架构2.0.0-恢复手册.md`；**其 §9 平台表与 §10 归属表仍是平台状态的现行载体**，3.0 不改写它），2.1.0 增量的账在 `versions/平台接入清单.md` §8.15，3.0.0 增量的账在 §8.17 与 `versions/架构3.0.0-定稿实施表-20260920.md`；`versions/架构1.0.0.md` 为**冻结历史基线**，原文不改），既不是运行平台，也不作为工作流/专家资源。其中 `.zcode` 是 **ZCode 客户端的工作区级配置目录**（2026-09-14 经用户授权登记），只放命令与技能的工作区副本，不放运行输出、凭据或平台状态。其中 `.workbuddy` 是 WorkBuddy 客户端的工作区级状态目录（2026-10-10 经用户授权登记），只放客户端工作区 memory 等状态与 wf/wfa 入口技能的工作区副本（2026-10-14 经用户授权扩展；客户端从 `.workbuddy/skills/` 加载已实测确认；技能副本为渲染产物不入 git，真身是 architecture-manager 的 entry-skills 模板），不放共享件、不放运行产物、不含凭据；`antigravity/` 空目录已于同日移除。其中 `software` 是 **架构 3.0 第三共享仓库**（2026-09-18 经用户授权设立），存软件配方（manifest/能力快照/schema/recipe/selftest/说明书），**不存软件本体**；本体由各平台按 recipe 装进自己的 `runtime/software/`。其中 `qoder-cn` 是 2026-10-28 经图形化入驻登记的第 7 个平台目录（配置入口 `qoder-cn/bridge.json`，平台章 `qoder-cn/bridge/platform.md`），**其运行平台升格出证由该平台自行完成，本句只登记目录、不代其申报已接入**。不得未经授权创建清单之外的一级目录。`claude code` 仍仅作现状登记，未自动纳入正式平台接入面。
+已纳入正式架构的一级目录为 `codex`、`dsh`、`workbuddy`、`zcode`、`doubao`、`tool`、`agent`、`software`、`inbox`、`qoder`、`qoder-cn`、`versions`、`.zcode`，另含 2026-09-22 设立的 `docs-site` 与 2026-09-27 登记的 `architecture-manager`（前两项此前漏列本句、2026-09-29 补齐；`qoder-cn` 于 2026-10-28 经图形化入驻登记，同日补入本句；`测试集` 于 2026-11-30 经用户授权设立，作为架构相关测试的集中存放处，只放测试脚本与说明，不放运行产物与凭据）。**`ai学习笔记` 不再是根级一级目录**：它从未在根级建出实体（差异登记见 `versions/更新日志.md`），2026-09-29 由用户迁入 `inbox/ai学习笔记/`，按 `inbox` 三区职责作用户内容区对待。其中 `versions` 存放**架构版本文档**（**上位原则 `versions/架构基本原则.md`（BP-1~BP-7，BP-1~BP-4 于 2026-09-18、BP-5 于 2026-09-19、BP-6 与 BP-7 由用户 2026-09-20 深夜授权、2026-09-21 落笔确立，全部治理文档从属于它）**；当前命名基线 **`versions/架构3.7.0.md`**（2026-11-05 定稿，治理基线收编与工程化闭环；`versions/架构3.6.0.md` 为历史基线，原文不改），**`versions/架构3.0.0.md`** 为软件第三仓与三仓同构基线（2026-09-21 定稿，登记框架侧实测；其"只覆盖 qoder 一个平台"的定稿口径已于同日由 codex、workbuddy 两平台的采纳超出，三家读数见 `versions/平台接入清单.md` §8.18–§8.19 与 `versions/架构3.0.0-文件地图.md` 表 B），其下 **`versions/架构2.0.0.md`**（2026-09-18 定稿，配套 `架构2.0.0-迁移指南.md`、`架构2.0.0-恢复手册.md`；**其 §9 平台表与 §10 归属表仍是平台状态的现行载体**，3.0 不改写它），2.1.0 增量的账在 `versions/平台接入清单.md` §8.15，3.0.0 增量的账在 §8.17 与 `versions/架构3.0.0-定稿实施表-20260920.md`；`versions/架构1.0.0.md` 为**冻结历史基线**，原文不改），既不是运行平台，也不作为工作流/专家资源。其中 `.zcode` 是 **ZCode 客户端的工作区级配置目录**（2026-09-14 经用户授权登记），只放命令与技能的工作区副本，不放运行输出、凭据或平台状态。其中 `.workbuddy` 是 WorkBuddy 客户端的工作区级状态目录（2026-10-10 经用户授权登记），只放客户端工作区 memory 等状态与 wf/wfa 入口技能的工作区副本（2026-10-14 经用户授权扩展；客户端从 `.workbuddy/skills/` 加载已实测确认；技能副本为渲染产物不入 git，真身是 architecture-manager 的 entry-skills 模板），不放共享件、不放运行产物、不含凭据；`antigravity/` 空目录已于同日移除。其中 `software` 是 **架构 3.0 第三共享仓库**（2026-09-18 经用户授权设立），存软件配方（manifest/能力快照/schema/recipe/selftest/说明书），**不存软件本体**；本体由各平台按 recipe 装进自己的 `runtime/software/`。其中 `qoder-cn` 是 **Qoder CN客户端安装位**（2026-10-28曾登记为第7个平台目录；2026-11-27按方案Q注销独立平台注册，`bridge.json`已移除），保留 `qoder-cn/agents/`、`qoder-cn/plugins/ai-workflow-hub` 与历史 `runtime/`；`/wf`、`/wfa`、`/wfat` 统一委托qoder，新run只写 `qoder/runtime/runs`。历史11/11与92 PASS保留为历史证据，不再占运行平台分母。不得未经授权创建清单之外的一级目录。`claude code` 仍仅作现状登记，未自动纳入正式平台接入面。
 
-`codex`、`dsh`、`workbuddy`、`zcode`、`qoder`、`doubao`、`qoder-cn` 是相互隔离的**运行平台目录**（`qoder` 于 2026-09-15 按 `invocation-adapters-spec.md` §9 八项接口接入、以 `ops/invocation_matrix.py` 的 FAIL 0 为判据升格，平台章见 `qoder/bridge/platform.md`；`doubao` 于 2026-09-16 按同一判据升格，矩阵 `PASS 38 / EXPECTED 2 / FAIL 0`，平台章见 `doubao/bridge/platform.md`；`workbuddy` 于 2026-09-16 按同一判据升格为运行平台，矩阵 r3 `PASS 38 / NEEDS-INPUT 0 / EXPECTED 2 / FAIL 0`，因会话沙箱子进程限制按 `--only` 分片执行后机械合并、provenance 留档，平台章见 `workbuddy/bridge/platform.md`；`qoder-cn` 于 2026-10-29 完成入驻 11/11 步（native auxiliary），矩阵 `92 PASS / 0 FAIL`，其运行平台升格由该平台自行出证）。平台配置、凭据、缓存、日志、运行输出和工作区只能写入所属平台目录；一个平台不得修改另一个平台的配置、状态或工作区。总框架与分章入口见 `HANDOFF.md`。
+`codex`、`dsh`、`workbuddy`、`zcode`、`qoder`、`doubao` 是相互隔离的**运行平台目录**（`qoder` 于 2026-09-15 按 `invocation-adapters-spec.md` §9 八项接口接入、以 `ops/invocation_matrix.py` 的 FAIL 0 为判据升格，平台章见 `qoder/bridge/platform.md`；`doubao` 于 2026-09-16 按同一判据升格，矩阵 `PASS 38 / EXPECTED 2 / FAIL 0`，平台章见 `doubao/bridge/platform.md`；`workbuddy` 于 2026-09-16 按同一判据升格为运行平台，矩阵 r3 `PASS 38 / NEEDS-INPUT 0 / EXPECTED 2 / FAIL 0`，因会话沙箱子进程限制按 `--only` 分片执行后机械合并、provenance 留档，平台章见 `workbuddy/bridge/platform.md`）。`qoder-cn` 于2026-11-27按方案Q注销独立平台注册，仅保留客户端安装位；历史11/11与92 PASS见 `versions/平台接入清单.md`。平台配置、凭据、缓存、日志、运行输出和工作区只能写入所属平台目录；一个平台不得修改另一个平台的配置、状态或工作区。总框架与分章入口见 `HANDOFF.md`。
 
 `tool` 是共享工作流仓库，`agent` 是共享专家仓库，`software` 是共享软件配方仓库（架构 3.0）。已发布版本只读且不可覆盖。新版本必须创建新的语义化版本目录，并通过 `current.json` 切换。software 仓库只存配方文本，不存软件本体；本体由平台按 recipe 获取/校验/启动。
 
@@ -116,10 +116,9 @@
 - 平台配置入口：`zcode/bridge.json`；平台章：`zcode/bridge/platform.md`。
 - 本平台接入记录位于自己的 runtime/maintenance/manager-onboarding；配置、环境、矩阵、客户端回环和 Git 读数全部通过才算完成。
 - 标准 CLI 入口无需维护型 AI 会话；业务模型输出与厂商原生客户端注册各自验证，不由目录存在推定。
-- 本轮钉版：runner 0.13.1 / contracts 1.6.0 / scanner 0.7.0 / matrix 1.5.2（2026-10-12 按配置逐字段更正；2026-10-09 提交 718f6513/8d432fad/1c44db84 已实切）。
+- 本轮钉版：0.13.1 / 1.6.0 / 0.7.0。
 
 <!-- /architecture-manager-platform:zcode -->
-
 <!-- architecture-manager-platform:workbuddy -->
 
 ### 管理台登记：workbuddy
@@ -141,11 +140,57 @@
 
 <!-- architecture-manager-platform:qoder-cn -->
 
-### 管理台登记：qoder-cn
+### 管理台登记：qoder-cn客户端目录（历史平台证据）
 
-- 平台配置入口：`qoder-cn/bridge.json`；平台章：`qoder-cn/bridge/platform.md`。
+- 2026-11-27按方案Q注销独立平台注册；`qoder-cn/bridge.json`已移除，不再进入`allPlatformIds`、runs ledger或onboarding。
+- `/wf`、`/wfa`、`/wfat`由`qoder-cn/plugins/ai-workflow-hub`委托qoder；新run只写`qoder/runtime/runs`。
+- 历史入驻journal 11/11与矩阵92 PASS保留在`qoder-cn/runtime/maintenance/manager-onboarding`，不再列为当前运行平台。
+
+<!-- /architecture-manager-platform:qoder-cn -->
+
+<!-- architecture-manager-platform:doubao -->
+
+### 管理台登记：doubao
+
+- 平台配置入口：`doubao/bridge.json`；平台章：`doubao/bridge/platform.md`。
 - 本平台接入记录位于自己的 runtime/maintenance/manager-onboarding；配置、环境、矩阵、客户端回环和 Git 读数全部通过才算完成。
 - 标准 CLI 入口无需维护型 AI 会话；业务模型输出与厂商原生客户端注册各自验证，不由目录存在推定。
 - 本轮钉版：0.13.1 / 1.6.0 / 0.7.0。
 
-<!-- /architecture-manager-platform:qoder-cn -->
+<!-- /architecture-manager-platform:doubao -->
+
+# 2026-11-27 运行状态（本段起为准；此前各段按日期为历史快照）
+
+- **方案Q已注销qoder-cn独立平台接入**：现行运行平台为6个（codex/dsh/workbuddy/zcode/qoder/doubao）；qoder-cn仅保留客户端安装位，`bridge.json`已移除，三入口委托qoder。
+- **旧数据零迁移**：qoder-cn现有22个终态run与40个原生智能体保留原址；历史11/11与92 PASS仍可回读，但不占当前平台分母。
+- **共享current未变**：wf-runner 0.13.2 / runtime-contracts 1.6.0 / repo-lint 0.7.1 / architecture-ops 1.5.2 / platform-conformance 1.6.3；team-group 1.0.4 / agent-team 1.0.3；管理台源码0.9.1。
+- **六个wfat专家团已上线**：架构评审、大模型应用研发、技术调研、数据科学、安全审计、游戏制作；团名与角色展示全中文，内部agent ID不变。六团起停与前三团完整闭环均通过。
+- **qoder宿主面已复验**：conformance 32项通过；/wf、/wfa、/wfat冒烟均生成`platform=qoder`的run。
+
+# 2026-11-26 运行状态（历史快照）
+
+共享 current：**wf-runner 0.13.2 / runtime-contracts 1.6.0 / repo-lint 0.7.1 / architecture-ops 1.5.2 / platform-conformance 1.6.3**；`team-group` **1.0.3**、`agent-team` **1.0.2**；管理台源码 0.9.1。
+
+- **P10–P13 已执行**（BP-P表 补充段）：`team-group 1.0.3` 修 REVIEW 放行与 close 丢证据、`start_team` 版本改按 current 解析；四个指针已抬并实测（`agent-team@1.0.2` → `team-group@1.0.3`）。
+- **七台 `bridge/*config.json` 未动**：仍钉 runner 0.13.1 / contracts 1.6.0 / scanner 0.7.0；采纳须各平台自己的会话重跑并自证（结论不互抄）。
+- **缺陷簿**：179 行，open **0**（closed 157 / ruled 13 / absorbed 3 / not-planned 6）。
+- 未执行：P6 docs-site、P7 兼容矩阵、P8 WSL、三期候选池；`doubao` / `qoder` / `qoder-cn` 三份 wfat 技能副本。
+
+## 2026-11-28 运行状态补充（三件套 / 双档闭环 / 铺开 / 补丁版）
+
+- **三件套**：`spec-first 1.0.1`（+gotcha 落点四形态）、`context-pack 1.0.0`、`task-triage 1.0.0`；30 个 agent 已接入 prompt 指针并抬针（head 250–716 / coreMax 2500），抽样 `resolved` 新版本。
+- **docs-site 双档闭环**：六处共用面按 profile 分离，internal / shareable 各自 `PASS 11/0`，正反序交叉均绿。
+- **补丁版**：`repo-lint 0.7.2`、`wf-runner 0.13.3`（修 workflow.yaml 版本滞后的 R2 definition-mismatch）；workbuddy 已采纳（runner 0.13.3 / scanner 0.7.2）。
+- **软件配方**：`nmap 1.0.2`（删 verify.files[].note，修 SW5×3；current.available 同步）。
+- **lint**：errors 5 → **1**；仅剩 `repo-lint 0.7.1` 的历史 definition-mismatch（已发布只读，随各平台采纳 0.7.2 消失）。
+- **口径**：在途 run 中 37 个历史 run 因 BP-4 版本钉定无法用当前引擎停止（`VERSION_CONFLICT`），已登记不强行处理。
+
+## 2026-11-29 共享侧版本接入与清理
+
+- **共享 current 抬到最高已发布版本**：`repo-lint 0.8.0`、`expert-task 1.2.0`、`framework-pipeline 1.2.0`、`research-analyst-pipeline 1.2.0`、`_connector 1.0.8`、`_gateway 1.0.2`、`research-analyst 1.2.0`；其余指针不变（`wf-runner 0.13.3` / `runtime-contracts 1.6.0` / `architecture-ops 1.5.2` / `platform-conformance 1.6.3` / `team-group 1.0.4` / `agent-team 1.0.4`）。
+- **两条明写偏差**：`repo-lint 0.8.0` 派生自 0.7.0，缺 0.7.2 的 `bytecode_check.py` 与 `entry_skill_check.py`；`_gateway 1.0.2` 的 SOURCE 原写 current 保持 1.0.1，本次按用户裁决覆盖。`research-analyst 1.2.0` 为 qoder-only 变体，其他平台需各自验证。
+- **旧版本只归档不删除**：136 个非 current 版本 / 7,625 文件 / 85.7 MB 打包到 `inbox/archive/shared-old-versions-20261129/`，逐文件复算 `bad=0`，原目录保留。
+- **文档归档**：86 份从存活治理文本不可达的旧文档移入 `inbox/archive/versions-history-20261129/`，索引见 `versions/索引-20261129.md`。
+- **终态 run 归档**：`succeeded` / `failed` / `stopped` 的 run 移入 `inbox/archive/<platform>-runs-20261129/`；非终态 run 原地保留。
+- **读数**：`repo-lint 0.8.0 --scope snapshot` 为 `errors 6`（0.7.1 历史 R2 一条 + 0.8.0 新启用的 5 条 R16 治理漂移）；`conform 1502ecf5e13c`，`pass=32 / declaredAbsent=0 / unverified=4`。
+- **P 表与基线**：`versions/共享侧版本接入与清理-P表-20261129.md`、`versions/共享侧清理基线-20261129.json`。

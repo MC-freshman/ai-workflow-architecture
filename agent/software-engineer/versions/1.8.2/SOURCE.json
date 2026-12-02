@@ -1,0 +1,14 @@
+{
+  "schema": "ai-resource-source/v1",
+  "id": "software-engineer",
+  "kind": "agent",
+  "reason": "Approved P1-P4: actionable guidance and consistent UI quality, bounded task-selected skills",
+  "createdAt": "2026-11-28",
+  "previousVersion": "1.7.0",
+  "upstream": [],
+  "changes": "Workspace adaptation; added task triggers, domain boundaries, scoped delivery and evidence requirements; upstream launchers and auto-install flows excluded.",
+  "version": "1.8.2",
+  "derivedFrom": "software-engineer@1.8.1",
+  "authorSession": "接入实验：prompt 指针试点 2026-11-28",
+  "change": "prompt.md gains a 15-line trigger-rules block (pointer to skills, self-exemption for trivial tasks). tool-lock unchanged from 1.8.1."
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "domain-runs",
+  "kind": "domain",
+  "entry": "src/domains/runs/",
+  "files": [
+    "src/domains/runs/execute.mjs",
+    "src/domains/runs/run-diff.mjs",
+    "src/domains/runs/runs.mjs"
+  ],
+  "exports": [
+    "diffRuns",
+    "inspectRunDirectory",
+    "inspectRunTimeline",
+    "listPlatformRuns",
+    "listRunLedger",
+    "startRun",
+    "summarizeRunLock"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [
+      "runs:detail",
+      "runs:ledger"
+    ],
+    "commands": [
+      "runs:start"
+    ],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [
+      "runs:detail",
+      "runs:ledger"
+    ],
+    "write": [
+      "runs:start"
+    ],
+    "channels": [
+      "runs:detail",
+      "runs:ledger",
+      "runs:start"
+    ]
+  },
+  "dependsOn": [
+    "mech-core"
+  ],
+  "runtimeCoupling": [
+    "domain-audit"
+  ],
+  "replacement": {
+    "replaceable": true,
+    "contract": "同 fixture run 目录 → 输出逐字可比一致（P4 试点）",
+    "options": {
+      "selfWritten": "最小自写替代实现（P4 试点）",
+      "softwareIntegration": "无外部等价（数据专有）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M13",
+  "impactScope": "runs 视图"
+}

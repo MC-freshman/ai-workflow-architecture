@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    },
+    "ref": {
+      "type": "string",
+      "description": "要复制的主题"
+    },
+    "toParent": {
+      "type": "string",
+      "description": "目标父主题"
+    },
+    "position": {
+      "type": "number",
+      "description": "插入位置"
+    },
+    "branch": {
+      "type": "string",
+      "description": "attached | detached | callout"
+    },
+    "keepIds": {
+      "type": "boolean",
+      "description": "保留原 id（一般不要）"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "autoSave": {
+      "type": "boolean",
+      "description": "立即写回"
+    }
+  },
+  "required": [
+    "docId",
+    "ref",
+    "toParent"
+  ],
+  "additionalProperties": true
+}

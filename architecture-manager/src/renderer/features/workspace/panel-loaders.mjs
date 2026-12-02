@@ -35,8 +35,10 @@ export const panelLoaders = {
 // Prop aliases for panels whose historical prop names differ from the controller model.
 export const panelPropAdapters = {
   'panel-anchor': (model) => ({ report: model.anchorReport }),
+  'panel-cockpit': (model) => ({ platforms: model.inventory?.platforms }),
   'panel-git': (model) => ({ platforms: model.inventory?.platforms }),
-  'panel-plancenter': (model) => ({ onOpenDocument: (path) => { model.setView('documents'); model.openDocument(path); } }),
+  'panel-plancenter': (model) => ({ onOpenDocument: (path) => { model.setView('documents'); model.openDocument(path); }, onOpenAudit: (planId) => { model.setAuditPlanId(planId); model.setView('audit'); }, onOpenTrace: () => model.setView('governance') }),
+  'panel-audit': (model) => ({ initialPlanId: model.auditPlanId }),
   'panel-clone': (model) => ({ onCloned: (root) => model.scan(root) })
 };
 

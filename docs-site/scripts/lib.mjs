@@ -43,10 +43,10 @@ export const GENERATED_SECTIONS = {
   meta: { label: '关于本目录', position: 9 },
 };
 
-/** 平台清单（顺序固定，供目录页与平台页复用） */
-// qoder-cn 于 2026-10-28 登记为第 7 个平台目录：管理台常量与三处治理清单均已含该项，
-// 参考页若保留六平台副本就会与新登记的平台脱节，故此处补齐（G-5 真根因）。
-export const PLATFORMS = ['codex', 'qoder', 'zcode', 'workbuddy', 'doubao', 'dsh', 'qoder-cn'];
+/** 运行平台清单（顺序固定，供目录页与平台页复用） */
+// 方案Q（2026-11-27）：qoder-cn已客户端化，不再占运行平台分母；仅保留客户端目录登记。
+export const PLATFORMS = ['codex', 'qoder', 'zcode', 'workbuddy', 'doubao', 'dsh'];
+export const CLIENT_DIRECTORIES = ['qoder-cn'];
 
 export const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 

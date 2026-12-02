@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "_gateway",
+ "version": "1.0.3",
+ "derivedFrom": "1.0.2",
+ "reason": "P10 成功面：cli-wrapper live 探测改用配方 versionCall（D-60 修法），探测异常收敛为 TRANSPORT_UNREACHABLE（D-3 族修法）。1.0.2 字节零改动。（候选内修订：verify 增加 recipes/windows.json 回退读取，未对外发布前完成）",
+ "date": "2026-11-30"
+}

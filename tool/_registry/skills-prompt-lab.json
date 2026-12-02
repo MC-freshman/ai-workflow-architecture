@@ -1,0 +1,28 @@
+{
+  "schema": "ai-skill-catalog/v1",
+  "sourceId": "prompt-lab",
+  "snapshot": "2026-11-27",
+  "skills": [
+    {
+      "id": "spec-first",
+      "version": "1.0.1",
+      "sourceId": "prompt-lab",
+      "sourcePath": "SKILL.md",
+      "category": "skill"
+    },
+    {
+      "id": "context-pack",
+      "version": "1.0.0",
+      "sourceId": "prompt-lab",
+      "sourcePath": "SKILL.md",
+      "category": "skill"
+    },
+    {
+      "id": "task-triage",
+      "version": "1.0.0",
+      "sourceId": "prompt-lab",
+      "sourcePath": "SKILL.md",
+      "category": "skill"
+    }
+  ]
+}

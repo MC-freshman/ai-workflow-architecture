@@ -143,5 +143,9 @@
       "evidenceSha256": "134d5ea59dad23247fef42bd897d4c7d053818c5c0fc94d94510f98c80b62778"
     }
   },
-  "attestedAt": "2026-10-29T09:21:55.678Z"
+  "attestedAt": "2026-10-29T09:21:55.678Z",
+  "retired": true,
+  "retiredAt": "2026-11-27",
+  "retiredReason": "方案Q：不再作为运行平台；仅保留历史证据（11/11、92 PASS、22 个终态 run 零迁移）",
+  "retiredNote": "本文件不再进入平台并集与 runs ledger；/wf、/wfa、/wfat 由 qoder 承接"
 }

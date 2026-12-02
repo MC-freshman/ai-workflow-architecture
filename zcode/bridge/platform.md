@@ -1,8 +1,39 @@
 # ZCode 平台章：2026-09-17 卸载后重新接入
 
 
+> **2026-11-17 现行状态：按 2026-10-28 接入口径完全接入（11/11，`current-criteria`）**——机器来源 `readAdoptionCompletion() = complete / current-criteria / missingSteps=[]`；下文《架构现行代完全接入》为本轮出证，更早段落按日期为历史读数。
 > **2026-10-30 读盘现行钉版**：`wf-runner 0.13.1` / `runtime-contracts 1.6.0` / `repo-lint 0.7.0`（本平台 `zcode/bridge/zcode-config.json` 实测）。下方早期段落按日期为历史读数。
 > **2026-11-05 现行命名基线**：`versions/架构3.7.0.md`；本页下方早期段落按日期为历史读数。
+
+## 架构现行代完全接入（2026-11-14 → 11-17，zcode 会话）
+
+> 授权：用户 2026-11-14「全面了解架构概况，将zcode完全接入最新架构」＋三项裁定（外轮遗留原样保留 / 授权 xmind-mcp 1.0.1 发布 / 授权 BP-7 演练）；11-16 追授权「两候选补发布戳」。判据载体 `versions/七台11步口径出证-共享侧判据-20261105.md` §5 + `versions/接入口径裁定-20261028.md` §1；P 表与台账 `zcode/runtime/maintenance/20261114-full-adoption/`（P-TABLE.md，runtime 不入 git）。本轮是**出证轮**（配置面钉版 0.13.1/1.6.0/0.7.0/0.9.1 全程未动），不是切代轮。
+
+### 结论（不谎报）
+
+- **journal 11/11 `complete`**（`automatic.json`，completedAt 2026-11-17T03:44Z）：configuration / backend / environment / client / l1-dual-cell / providers / capabilities / **native=auxiliary**（D-152 口径如实标注，不充当门槛）/ certification / governance / git。`readAdoptionCompletion() = complete=true / pipelineEra=current-criteria / missingSteps=[] / blockedSteps=[] / pendingSoftware=0`。
+- **认证矩阵（full，分母 96）`PASS 96 / NEEDS-INPUT 0 / EXPECTED 0 / FAIL 0`**（`state.json.firstCertification`，matrixPath 可回读）——连历史上的 repo-lint live NEEDS-INPUT 格也在本台 jail 下转绿。
+- **`conform --strict`：items 36 / pass 36 / declaredAbsent 0 / unverified 0 / remediationMissing 0 / floorReached=True**（digest `8a571866…`，平台无关 `unionSha256=5e71d658…`）。
+- **`verification-digest.json ok=true`**（八项全真：currentBindings / firstMatrix / capabilityFloor / clientLoop / restoredArchives / configurationCommitted / privateBytesExcluded / recordedComplete；digest `083f4574…`）。
+- **L1 双格真跑收据**：`workflow:automation-engineer-pipeline@1.0.0` + `agent:automation-engineer@1.0.0` 各一格 prepare→next→stop 全 PASS。
+- 入驻 git 步自提交 **`e9a3b382`**（治理三件套 + 平台接入清单 + 更新日志 + capabilities/native-client 随配置面入库）。
+
+### 本轮修复的三处机判红源（全部先定位后动手）
+
+1. **BP-7 备份缺位**：`inbox/backup/zcode/manager-environments/<uuid>/` 此前不存在（restoredArchives=false）。本轮建 sealed/host 两包 + RESTORE.json（逐文件 sha256 + 一条恢复命令）+ **空 scratch 目录删除级还原演练**（5295 件逐哈希对登记与活环境双 0 失配）→ RESTORE-VERIFIED.json → `restoredArchives=true`。
+2. **密封环境封条列了不存在的 pyc**：manifest 3831 行中 1386 行是盘上不存在的 `.pyc`（guest 校验按 listed-but-gone 判 mismatch ⇒ 探针 `action:script` 红）。处置：WSL 侧全量 diff 证实 **2442 实体文件 + 3 符号链接全部一致、非 pyc 零漂移**后，manifest 去 pyc 行（3831→2445，对齐 D-33/D-46「字节码不入封条」纪律），引擎 guest 校验器 full pass **2445/2445、0 mismatch**；RESTORE.json 登记同步。**本平台此前所有轮次的 pyc-in-seal 形态为共享侧生成器问题，登记待共享侧修复轮统一裁定**（生成器产物含 pyc 行，见 onboarding-runtime 构建链）。
+3. **软件面 4 个新 MCP 配方无本体**（union 扩到 36 项后）：四个 mcp-stdio 释放按各自 recipe `install.location=${platformRuntime}/software/<id>` 装进本平台 runtime（xmind 另带 node_modules，与 1.0.0 锁逐字同版）、逐文件 survey 对配方 verify.files 与释放封条双 0 失配（`baseline/body-survey-mcp.json`）、gateway bodies + software-environment 双面绑定、四本体真探针（initialize+tools/list：arch 21 / novel 31 / vmware 21 / xmind 41 工具）+ 连接器 `software.health` **十项全 dispatchable**。
+
+### 对共享仓的两笔授权写入（随本轮收口入库）
+
+- **novel-mcp@3.2.0 / architecture-manager-mcp@3.1.0 补发布戳**（用户 11-16 授权）：两份 SOURCE.json 原为 candidate 且无发布戳，管理台冻结资源校验按设计拒绝（`RESOURCE_VERSION_CANDIDATE`）⇒ 补 `releaseStatus: published / publishedAt: 2026-11-17` + 本轮实证（封条 0 失配、frozen 快照、真探针、verify.files 对上），并重算两份 SHA256SUMS（SOURCE.json 字节变更后封条必须再生；逐项复扫三仓全部现行释放确认无其他肇事者）。
+- **xmind-mcp 1.0.1 发布为外轮已完成**（`66f69ade`，frozen:true、verify.files 修形）：本轮只做复核与单格证实，未重复发布。
+
+### 维护期移交
+
+- `native=auxiliary` 维持（厂商原生三仓回执缺位如实登记，D-152 口径；不伪造 passed）。
+- 48h 观察窗口自 2026-11-17 本轮收口起算（BP-5 §5.6，非完成门槛）。
+- 本轮登记的共享侧事项归统一修复轮：环境清单生成器产物含 pyc 行（上节第 2 条）；`qoder/plugins/ai-workflow-hub/skills/wfat/SKILL.md` 一处未提交改动属外轮，原样保留。
 > **〔2026-09-22 治理口径更正（由 qoder 会话依用户「连平台章一起校订」的一次性授权代为登记；本章任何机检读数一字未改）〕** 三条复述型条款在本章的旧措辞请按此读法：① 凡「数模求解链（`math-solver-chain`）不承接」「交稿级须先确认目标平台已声明并验证」「不要默认转 zcode 交稿」一类句子，保留为**当时的实测快照**，不再是调用规则——用户 09-22 裁决**数模与其它 agentic workflow 等同**，`math-solver-chain` 不再是各平台需声明的能力项，环境需求按 BP-1 §1.6 三选一归属（见 `versions/架构基本原则.md` §9 第 11 条、`invocation-adapters-spec.md` §3.1）。② 凡「跨平台资源仲裁未满足 / 需用户单独授权」，该项自同日起**已从必需项中撤销**：续跑只需「版本一致性校验 + 带 sha256 的可回读交接载体」两项，平台内锁表即正确形态；代价明写在条文里（同一项目被两客户端同时开工不会被发现、会互相覆盖）。③ 判据 harness 的现行合法路径是 `tool/architecture-ops/versions/1.2.0/architecture_ops/invocation_matrix.py`（或本平台自己 `bridge/ops/` 那份）——旧 `zcode\workspaces\agentic-workflow-implementation\` 工作区 2026-09-17 已删除，任何指向它的命令行都跑不通。本节不改动本章任何 baseline 数字；如与本节冲突，**以本平台 baseline 件为准并回改本节**。
 
 ## 当前结论
@@ -68,23 +99,23 @@
 
 **维护期移交**：48h 观察窗口自 2026-09-26 本轮收口起算；`credentialProvider`（Windows 凭据管理器 + reference:mysql-local 语义，约 45 分钟）与 MCP 工具面（约 240 分钟）待后续轮；Z-D1/Z-D2/Z-D3 归共享侧统一修复方案。
 
-## 执行器落地 P5 轮登记（2026-10-28）
-
-本段由「AgenticWorkflow 共享执行器落地」P 表 P5 轮登记。读数来源 `workbuddy/runtime/maintenance/20261027-executor-adoption/p5-readback.json`（只读扫描：只判存在性与文件自身 sha256，**不跑业务、不跨读别平台 runtime 私有项**）。
-
-### 阶梯三件读数
-
-- 阶梯档位：`execPath=kernel-sandbox`，`requiresSealedEnvironment=True`
-  - backend `zcode/bridge/backends/manager-sealed.json`：**存在**（kind=`wsl2`，sha256 前 16 位 `79d606bef6ff2b63`）
-  - 密封环境 `zcode/runtime/manager-environments/1247c7a9-da10-4227-a9a3-ff41b6110a6e/sealed`：**存在**
-- 环境清单 `zcode/runtime/manager-environments/1247c7a9-da10-4227-a9a3-ff41b6110a6e/script-environment.json`：存在（`files` = 3831 条）
-- 钉版解释器 `.py`：`zcode/runtime/manager-environments/1247c7a9-da10-4227-a9a3-ff41b6110a6e/host/Scripts/python.exe`（存在）
-
-### 脚本 stage 真跑状态
-
-未验证：本轮只做阶梯三件只读回读，**未在本平台跑任何脚本 stage**；不得据此写成「支持」。
-
-### 边界声明（BP-2）
-
-本段的回读读数是本轮统一扫描产出，**不等同于本平台自己发起的复验**；本平台自己的结论必须由本平台用自己的 config 独立跑出，结论不互抄。未验证的平台一律如实记「未验证」，不写成「支持」。
-
+## 执行器落地 P5 轮登记（2026-10-28）
+
+本段由「AgenticWorkflow 共享执行器落地」P 表 P5 轮登记。读数来源 `workbuddy/runtime/maintenance/20261027-executor-adoption/p5-readback.json`（只读扫描：只判存在性与文件自身 sha256，**不跑业务、不跨读别平台 runtime 私有项**）。
+
+### 阶梯三件读数
+
+- 阶梯档位：`execPath=kernel-sandbox`，`requiresSealedEnvironment=True`
+  - backend `zcode/bridge/backends/manager-sealed.json`：**存在**（kind=`wsl2`，sha256 前 16 位 `79d606bef6ff2b63`）
+  - 密封环境 `zcode/runtime/manager-environments/1247c7a9-da10-4227-a9a3-ff41b6110a6e/sealed`：**存在**
+- 环境清单 `zcode/runtime/manager-environments/1247c7a9-da10-4227-a9a3-ff41b6110a6e/script-environment.json`：存在（`files` = 3831 条）
+- 钉版解释器 `.py`：`zcode/runtime/manager-environments/1247c7a9-da10-4227-a9a3-ff41b6110a6e/host/Scripts/python.exe`（存在）
+
+### 脚本 stage 真跑状态
+
+未验证：本轮只做阶梯三件只读回读，**未在本平台跑任何脚本 stage**；不得据此写成「支持」。
+
+### 边界声明（BP-2）
+
+本段的回读读数是本轮统一扫描产出，**不等同于本平台自己发起的复验**；本平台自己的结论必须由本平台用自己的 config 独立跑出，结论不互抄。未验证的平台一律如实记「未验证」，不写成「支持」。
+

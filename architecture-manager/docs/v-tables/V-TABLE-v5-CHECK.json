@@ -1,0 +1,219 @@
+{
+  "schema": "v5-table-review/v1",
+  "ok": true,
+  "table": "E:\\ai\\qoder-cn\\runtime\\maintenance\\20261113-v-round\\V-TABLE-v5.md",
+  "tableSha256": "71e3117aea48bccf1c1fb85ee0d1f5fd4944c82bc22872c739eddbc5b7fda2fe",
+  "matrix": "E:\\ai\\qoder-cn\\runtime\\maintenance\\20261113-v-round\\V-TABLE-v5-MODULE-MATRIX.md",
+  "matrixSha256": "82db3ed0ceafa2b4d7183198d677da31dd588d5591d87cb179e2fb4fd5e2d943",
+  "git": {
+    "head": "0f89eacabc3330d88dab15e92594babf9fac27e2",
+    "remoteMain": "0f89eacabc3330d88dab15e92594babf9fac27e2",
+    "headEqualsRemote": true,
+    "statusShort": [
+      "M architecture-manager/docs/v-tables/V-TABLE-v5-CHECK.json",
+      " M architecture-manager/docs/v-tables/V-TABLE-v5-MODULE-MATRIX.csv",
+      " M architecture-manager/docs/v-tables/V-TABLE-v5-MODULE-MATRIX.md",
+      " M architecture-manager/docs/v-tables/V-TABLE-v5-PHASE-STATUS.md",
+      " M architecture-manager/docs/v-tables/V-TABLE-v5-REMAINING.md",
+      " M architecture-manager/docs/v-tables/V-TABLE-v5-view.html",
+      " M architecture-manager/docs/v-tables/V-TABLE-v5.md",
+      " M architecture-manager/scripts/baselines/mcp-exports.json",
+      " M architecture-manager/scripts/electron-operation-trace-check.mjs",
+      " M architecture-manager/scripts/generate-module-registry.mjs",
+      " M architecture-manager/src/app/command-api.mjs",
+      " M architecture-manager/src/app/module-contracts.json",
+      " M architecture-manager/src/app/module-manifests/domain-runs.json",
+      " M architecture-manager/src/app/module-manifests/mech-app.json",
+      " M architecture-manager/src/app/module-registry.json",
+      " M architecture-manager/src/app/module-replacement-status.json",
+      " M architecture-manager/src/app/operations.json",
+      " M architecture-manager/src/electron/ipc-router.mjs",
+      " M architecture-manager/src/electron/operation-trace.mjs",
+      " M architecture-manager/src/electron/register-operations.mjs",
+      " M architecture-manager/src/preload.cjs",
+      " M architecture-manager/src/renderer/panels/runs.jsx",
+      " M architecture-manager/src/runtime/platform_defaults.mjs",
+      " M architecture-manager/test/ipc-sender-guard.test.mjs",
+      " M architecture-manager/test/module-boundaries.test.mjs",
+      " M architecture-manager/test/module-manifest.test.mjs",
+      " M architecture-manager/test/module-replacement-status.test.mjs",
+      " M codex/bridge/manager-client/platform_defaults.mjs",
+      " M doubao/bridge/manager-client/platform_defaults.mjs",
+      " M dsh/bridge/manager-client/platform_defaults.mjs",
+      " M qoder-cn/bridge/manager-client/platform_defaults.mjs",
+      " M qoder/bridge/client-adapter.json",
+      " M qoder/bridge/manager-client/platform_defaults.mjs",
+      " M workbuddy/bridge/manager-client/platform_defaults.mjs",
+      " M zcode/bridge/manager-client/platform_defaults.mjs",
+      " M zcode/bridge/software-gateway-config.json",
+      "?? architecture-manager/docs/v-tables/PROJECT-CLOSEOUT.md",
+      "?? architecture-manager/docs/v-tables/README.md",
+      "?? architecture-manager/docs/v-tables/V-TABLE-v5-V9-V10-REGISTER.md",
+      "?? architecture-manager/docs/v-tables/V-TABLE-v5-view.png",
+      "?? architecture-manager/scripts/v3-pilot.mjs",
+      "?? architecture-manager/src/app/pilot-adapters.mjs",
+      "?? architecture-manager/src/domains/runs/execute.mjs",
+      "?? architecture-manager/test/ipc-router-trace.test.mjs",
+      "?? architecture-manager/test/module-replacement-pilot-runtime.test.mjs",
+      "?? \"software/PacketTracer 8.0/\""
+    ],
+    "statusShortCount": 46
+  },
+  "manager": {
+    "packageVersion": "0.9.1",
+    "moduleCount": 78,
+    "replaceableCount": 74,
+    "protectedCount": 4,
+    "protected": [
+      "entry-preload",
+      "mech-infrastructure",
+      "mech-transactions",
+      "packaging-config"
+    ],
+    "protectedMatchesExpected": true,
+    "registryModules": 78,
+    "registryViews": 12,
+    "statusContractTested": 74,
+    "statusRealReplacement": 0,
+    "statusProtected": 4,
+    "statusPilotReplacement": 3,
+    "statusPilotReplacementIds": [
+      "domain-runs",
+      "panel-runs",
+      "domain-git"
+    ],
+    "statusPilotEvidence": "qoder-cn/runtime/maintenance/20261113-v-round/execution-v2/CLOSURE/PHASE5/v3-pilot.json"
+  },
+  "v5": {
+    "nmapNoteCount": 3,
+    "nmapNotePaths": [
+      "nmap.exe",
+      "ncat.exe",
+      "nping.exe"
+    ],
+    "liveLint3Errors": true,
+    "liveLintActual": 0,
+    "liveLintV5Final": true,
+    "v5GateOk": true,
+    "conformV5Ok": true,
+    "sw9AbsentClaim": true,
+    "currentArch": "3.1.0",
+    "currentNovel": "3.2.0",
+    "repoLintCurrent": "0.7.0",
+    "repoLint080Exists": true
+  },
+  "tableClaims": {
+    "requiredFieldsPerV": {
+      "V1": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V2": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V3": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V4": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V5": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V6": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V7": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V8": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V9": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V10": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      },
+      "V11": {
+        "目标": true,
+        "现状差距": true,
+        "优先级/依赖": true,
+        "分步实施": true,
+        "验收标准": true,
+        "可行性/风险": true
+      }
+    },
+    "allVHaveAllFields": true,
+    "vCount": 11,
+    "markers": {
+      "INFEASIBLE-WITHIN-BUDGET": 16,
+      "INFEASIBLE-BY-POLICY": 2,
+      "EXCLUDED-BY-POLICY": 0,
+      "BLOCKED-AUTH": 11,
+      "BLOCKED-BY-SHARED-LINT-VERSION": 1
+    },
+    "matrixRowCount": 78
+  },
+  "reviewRounds": [
+    "R1 technical",
+    "R2 contract",
+    "R3 authorization/environment",
+    "R4 review",
+    "R5 convergence"
+  ],
+  "notes": [
+    "Read-only check; no shared release, platform config, or source was modified.",
+    "The table is a plan/review artifact; it does not claim 74 real replacements.",
+    "V5 0.8.0 已在 tool/repo-lint/versions/0.8.0 创建并以真实 jail 出证；共享 tool/repo-lint/current.json 仍为 0.7.0。"
+  ]
+}

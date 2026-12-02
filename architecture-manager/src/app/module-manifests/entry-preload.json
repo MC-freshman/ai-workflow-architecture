@@ -1,0 +1,59 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "entry-preload",
+  "kind": "entry",
+  "entry": "src/preload.cjs",
+  "files": [
+    "src/preload.cjs"
+  ],
+  "exports": [],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": false,
+    "contract": null,
+    "options": {
+      "selfWritten": "注册表派生校验（P2），声明源不变",
+      "softwareIntegration": "electron-trpc：不推荐（重写 116 通道模型）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "refuse",
+  "adapterSlot": false,
+  "runtimeSeam": "protected",
+  "protectedReason": "generated preload is the IPC whitelist and context-isolation boundary",
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M02",
+  "impactScope": "116 IPC 通道、preload、register"
+}

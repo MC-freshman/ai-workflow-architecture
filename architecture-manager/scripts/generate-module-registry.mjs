@@ -4,6 +4,7 @@
 // Usage: node scripts/generate-module-registry.mjs [--check]
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,7 +40,7 @@ const DOMAIN_MATRIX = { onboarding: 'M03', platforms: 'M04', intake: 'M05', soft
 const CHANNEL_PREFIX_MODULE = {
   intake: 'domain-intake', plan: 'domain-plans', software: 'domain-software', ui: 'mech-app',
   workspace: 'domain-workspace', platform: 'domain-platforms', anchor: 'domain-certification',
-  catalog: 'domain-resources', skill: 'domain-resources', document: 'domain-docs', git: 'domain-git',
+  catalog: 'domain-resources', skill: 'domain-resources', resources: 'domain-resources', document: 'domain-docs', git: 'domain-git',
   integration: 'domain-platforms', runs: 'domain-runs', defects: 'domain-audit', inbox: 'domain-intake',
   audit: 'domain-audit', releases: 'domain-intake', plans: 'domain-plans', docs: 'domain-docs',
   onboarding: 'domain-onboarding', transaction: 'mech-transactions', task: 'mech-app',
@@ -69,6 +70,17 @@ function parseExports(rel) {
   });
   return [...new Set(names)].sort();
 }
+function dirFiles(relDir) {
+  return walkMjs(path.join(ROOT, relDir)).map((file) => path.relative(ROOT, file).replaceAll('\\', '/'));
+}
+function dirExports(files) {
+  return [...new Set(files.flatMap((file) => parseExports(file)))].sort();
+}
+function moduleFiles(rel) {
+  const abs = path.join(ROOT, rel);
+  if (!fs.existsSync(abs)) return [];
+  return fs.statSync(abs).isDirectory() ? dirFiles(rel) : [rel];
+}
 function loadViewDefinitions() {
   const defs = JSON.parse(read('src/app/view-definitions.json'));
   if (defs.schema !== 'ai-manager-views/v1' || !Array.isArray(defs.views) || defs.views.length === 0) {
@@ -91,6 +103,8 @@ function moduleEntry(id, kind, entry, matrixRef, extra = {}) {
     replaceable: meta.replaceable,
     replacementContract: meta.contract,
     replacementOptions: { selfWritten: meta.self, softwareIntegration: meta.soft },
+    adapterSlot: meta.replaceable,
+    runtimeSeam: !meta.replaceable ? 'protected' : kind === 'panel' || kind === 'view' ? 'ui-loader' : kind === 'gate' ? 'gate-script' : kind === 'external' ? 'external' : kind === 'runtime' ? 'runtime' : 'composition',
     impactScope: meta.impact,
     healthCheck: extra.healthCheck ?? 'test/module-registry.test.mjs',
     matrixRef,
@@ -124,7 +138,7 @@ export function generateRegistry() {
   const panelIds = new Set(allPanels.map((rel) => panelId(rel)));
   for (const rel of allPanels) {
     const id = panelId(rel);
-    modules.push(moduleEntry(id, 'panel', rel, id === 'panel-runs' ? 'M13' : 'M01', { exports: parseExports(rel) }));
+    modules.push(moduleEntry(id, 'panel', rel, id === 'panel-runs' ? 'M13' : 'M01', { files: [rel], exports: parseExports(rel) }));
   }
   const views = viewDefs.map((v, order) => {
     for (const p of v.panels) {
@@ -140,25 +154,41 @@ export function generateRegistry() {
   const runtimeFiles = fs.readdirSync(path.join(ROOT, 'src/runtime')).filter((f) => f.endsWith('.py')).sort().map((f) => 'src/runtime/' + f);
   modules.push(moduleEntry('runtime-probes', 'runtime', 'src/runtime/', 'M17', { files: runtimeFiles, dependsOn: ['mech-core'] }));
   for (const s of fs.readdirSync(path.join(ROOT, 'scripts')).filter((f) => f.endsWith('.mjs')).sort()) {
-    modules.push(moduleEntry('gate-' + s.replace(/\.mjs$/, ''), 'gate', 'scripts/' + s, 'M18'));
+    // Opt-in Electron verification harnesses and the one-off V3 pilot driver are test-only
+    // drivers, not product gate modules.
+    if (/^electron-.*-check\.mjs$/.test(s) || s === 'v3-pilot.mjs') continue;
+    const file = 'scripts/' + s;
+    modules.push(moduleEntry('gate-' + s.replace(/\.mjs$/, ''), 'gate', file, 'M18', { files: [file], exports: parseExports(file) }));
   }
-  modules.push(moduleEntry('entry-main', 'entry', 'src/main.mjs', 'M01'));
-  modules.push(moduleEntry('entry-cli', 'entry', 'src/cli.mjs', 'M18'));
-  modules.push(moduleEntry('entry-preload', 'entry', 'src/preload.cjs', 'M02'));
-  modules.push(moduleEntry('mech-core', 'mechanism', 'src/core/', 'M16'));
-  modules.push(moduleEntry('mech-infrastructure', 'mechanism', 'src/infrastructure/', 'M15'));
-  modules.push(moduleEntry('mech-transactions', 'mechanism', 'src/transactions/', 'M15', { channels: channelsByModule['mech-transactions'] || [] }));
-  modules.push(moduleEntry('mech-app', 'mechanism', 'src/app/', 'M02', { channels: channelsByModule['mech-app'] || [] }));
+  const mainFiles = moduleFiles('src/main.mjs');
+  modules.push(moduleEntry('entry-main', 'entry', 'src/main.mjs', 'M01', { files: mainFiles, exports: dirExports(mainFiles) }));
+  const cliFiles = moduleFiles('src/cli.mjs');
+  modules.push(moduleEntry('entry-cli', 'entry', 'src/cli.mjs', 'M18', { files: cliFiles, exports: dirExports(cliFiles) }));
+  const preloadFiles = moduleFiles('src/preload.cjs');
+  modules.push(moduleEntry('entry-preload', 'entry', 'src/preload.cjs', 'M02', { files: preloadFiles }));
+  for (const [id, entry, ref] of [
+    ['mech-core', 'src/core/', 'M16'],
+    ['mech-infrastructure', 'src/infrastructure/', 'M15'],
+    ['mech-transactions', 'src/transactions/', 'M15'],
+    ['mech-app', 'src/app/', 'M02']
+  ]) {
+    const files = moduleFiles(entry);
+    modules.push(moduleEntry(id, 'mechanism', entry, ref, {
+      files,
+      exports: dirExports(files.filter((file) => file.endsWith('.mjs'))),
+      channels: id === 'mech-app' || id === 'mech-transactions' ? channelsByModule[id] || [] : []
+    }));
+  }
   // Configuration surfaces (M19/M22) and external governance/product surfaces (M20/M21/M23).
   // External entries are workspace-root-relative; they are referenced by the matrix, not owned by manager src.
-  modules.push(moduleEntry('packaging-config', 'mechanism', 'package.json', 'M19'));
-  modules.push(moduleEntry('schema-validation-dep', 'mechanism', 'package.json', 'M22'));
+  modules.push(moduleEntry('packaging-config', 'mechanism', 'package.json', 'M19', { files: ['package.json'] }));
+  modules.push(moduleEntry('schema-validation-dep', 'mechanism', 'package.json', 'M22', { files: ['package.json'] }));
   modules.push(moduleEntry('mcp-recipe-surface', 'external', 'software/architecture-manager-mcp/', 'M20', { healthCheck: null }));
   modules.push(moduleEntry('docs-site-surface', 'external', 'docs-site/', 'M21', { healthCheck: null }));
-  modules.push(moduleEntry('defect-book-surface', 'external', 'versions/缺陷状态簿.json', 'M23', { healthCheck: null }));
+  modules.push(moduleEntry('defect-book-surface', 'external', 'versions/缺陷状态簿.json', 'M23', { healthCheck: null, files: ['versions/缺陷状态簿.json'] }));
   // entry-preload is a generated artifact: not independently replaceable.
   const preload = modules.find((m) => m.id === 'entry-preload');
-  preload.replaceable = false; preload.replacementContract = null;
+  preload.replaceable = false; preload.adapterSlot = false; preload.runtimeSeam = 'protected'; preload.replacementContract = null;
   // Declarative detach/replace switches (P4). Registry stays a derived view.
   const overrides = JSON.parse(read('src/app/module-overrides.json'));
   if (overrides.schema !== 'ai-manager-module-overrides/v1' || !overrides.overrides || typeof overrides.overrides !== 'object' || Array.isArray(overrides.overrides)) {
@@ -211,7 +241,12 @@ if (isMain) {
     if (JSON.stringify(withoutTimestamp(committed)) !== JSON.stringify(withoutTimestamp(registry))) {
       throw Error('MODULE_REGISTRY_DRIFT');
     }
+    const manifestCheck = spawnSync(process.execPath, [path.join(ROOT, 'scripts/module-tools/generate-module-manifests.mjs'), '--check'], {cwd: ROOT, encoding: 'utf8'});
+    if (manifestCheck.status !== 0) {
+      throw Error('MODULE_MANIFEST_CHECK_FAILED:' + (manifestCheck.stderr || manifestCheck.stdout).trim());
+    }
     console.log('module-registry fresh:', registry.summary.moduleCount, 'modules /', registry.summary.channelCount, 'channels');
+    console.log(manifestCheck.stdout.trim());
   } else {
     fs.writeFileSync(output, serialize(registry));
     console.log('module-registry written:', registry.summary.moduleCount, 'modules /', registry.summary.channelCount, 'channels');

@@ -1,0 +1,229 @@
+{
+ "schema": "ai-run-stop-log/v1",
+ "createdAt": "2026-11-28",
+ "reason": "B3 收尾：历史在途 run 统一停止",
+ "rows": [
+  {
+   "runId": "20261027-executor-adoption-run-01",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "20261027-executor-adoption-run-02",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "20261028-p4-idem-01",
+   "before": "running",
+   "after": "running",
+   "ok": false
+  },
+  {
+   "runId": "wb-flowsteer-260511514-reader-20261113",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-130107-ce8a25",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-135830-7c02f0",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-135830-7c02f0-research",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-135923-6c64d5",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-135923-6c64d5-research",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-140010-af31eb",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-140010-af31eb-research",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-140308-1b4511",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-140356-a54ca3",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-140447-e34b25",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-140541-09f0f5",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-140628-88b978",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-142006-28f629",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-143935-912bc1",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261117-144002-22279c",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261121-120102-9d153c",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261122-120908-3cdac2",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261122-120908-3cdac2-fanout_1-2",
+   "before": "running",
+   "after": "running",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261122-120908-3cdac2-fanout_2-1",
+   "before": "prepared",
+   "after": "prepared",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261122-120908-3cdac2-fanout_2-2",
+   "before": "prepared",
+   "after": "prepared",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261123-132111-d1e526",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261123-132111-d1e526-fanout_2-1",
+   "before": "prepared",
+   "after": "prepared",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261123-132111-d1e526-fanout_2-2",
+   "before": "prepared",
+   "after": "prepared",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261124-170435-afb672-fanout_1-1",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-20261124-170435-afb672-fanout_1-2",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-fanout-182230",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-v2-192955-541",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-v2-193030-689",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-v2-193133-914",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-v2-193209-842",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-v2-193311-248",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "wfat-v2-193349-968",
+   "before": "waiting-for-input",
+   "after": "waiting-for-input",
+   "ok": false
+  },
+  {
+   "runId": "workbuddy-probe-mbb-20260916",
+   "before": "prepared",
+   "after": "prepared",
+   "ok": false
+  }
+ ]
+}

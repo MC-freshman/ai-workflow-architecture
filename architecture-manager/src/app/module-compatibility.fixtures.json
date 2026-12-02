@@ -1,0 +1,122 @@
+{
+  "schema": "ai-manager-schema-compatibility-fixtures/v1",
+  "note": "Consumer-facing evolution. compatible means the change is mechanically safe for the declared direction; warning means manual review; breaking means it must not be auto-accepted.",
+  "cases": [
+    {
+      "name": "identical output",
+      "direction": "output",
+      "previous": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
+      "next": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
+      "expectedStatus": "compatible"
+    },
+    {
+      "name": "optional output field added",
+      "direction": "output",
+      "previous": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
+      "next": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "label": { "type": "string" } },
+        "required": ["id"]
+      },
+      "expectedStatus": "compatible"
+    },
+    {
+      "name": "output field removed",
+      "direction": "output",
+      "previous": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "label": { "type": "string" } },
+        "required": ["id", "label"]
+      },
+      "next": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
+      "expectedStatus": "breaking"
+    },
+    {
+      "name": "output field type changed",
+      "direction": "output",
+      "previous": {
+        "type": "object",
+        "properties": { "count": { "type": "integer" } }
+      },
+      "next": {
+        "type": "object",
+        "properties": { "count": { "type": "string" } }
+      },
+      "expectedStatus": "breaking"
+    },
+    {
+      "name": "input required field added",
+      "direction": "input",
+      "previous": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
+      "next": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "token": { "type": "string" } },
+        "required": ["id", "token"]
+      },
+      "expectedStatus": "breaking"
+    },
+    {
+      "name": "output enum widened",
+      "direction": "output",
+      "previous": { "type": "string", "enum": ["ready", "failed"] },
+      "next": { "type": "string", "enum": ["ready", "failed", "degraded"] },
+      "expectedStatus": "warning"
+    },
+    {
+      "name": "object restriction added",
+      "direction": "input",
+      "previous": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } }
+      },
+      "next": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "additionalProperties": false
+      },
+      "expectedStatus": "breaking"
+    },
+    {
+      "name": "composition keyword changed",
+      "direction": "input",
+      "previous": { "type": "string" },
+      "next": { "oneOf": [{ "type": "string" }, { "type": "number" }] },
+      "expectedStatus": "warning"
+    },
+    {
+      "name": "optional input field added",
+      "direction": "input",
+      "previous": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
+      "next": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "note": { "type": "string" } },
+        "required": ["id"]
+      },
+      "expectedStatus": "compatible"
+    }
+  ]
+}

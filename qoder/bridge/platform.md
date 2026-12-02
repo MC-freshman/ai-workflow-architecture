@@ -191,3 +191,14 @@ Qoder 用户级配置与凭据在 `<local-user-path> `mcp-router.json` 密钥）
 
 本段的回读读数是本轮统一扫描产出，**不等同于本平台自己发起的复验**；本平台自己的结论必须由本平台用自己的 config 独立跑出，结论不互抄。未验证的平台一律如实记「未验证」，不写成「支持」。
 
+## 2026-11-18 原生智能体与专家团同构导入
+
+> 用户 2026-11-18 指令：把 qoder 的 agent 与智能体团队改成和 qoder-cn 一样，**模型选择默认跟随系统**。
+
+- **来源（只读）**：`agent/registry.json`（36 条，排除 `agent-team` 编排器——由 `/wfat` 承担）与 `tool/team-group/versions/1.0.0/teams/{sw-dev,research,novel}.yaml`（角色与描述）。与 qoder-cn 完全同构：40 件（写软件团 5 / 文献研究团 4 / 小说创作团 4 角色 + 27 独立专家），文件尾部带来源 `id@version` 与 prompt sha256。
+- **生成物（平台自有，勿手改）**：`qoder/agents/`（40 .md + manifest.json + README）；生成器与 install/verify 同 `qoder-cn/runtime/maintenance/agent-import-20261118/build-import.mjs`（`--platform qoder`）。插件 `qoder/plugins/ai-workflow-hub`（wf/wfa/wfat）**保持原样未改写**；用户级技能 `~/.qoder/skills/{wf,wfa,wfat}` 已在位。
+- **默认配置**：**模型跟随系统（不写 model 字段）**；`permissionMode: auto`；`skills` 6 项（wf/wfa/wfat/office-docx:docx/office-excel:excel/Presentations:pptx）；`plugins` 3 个 marketplace 引用（尝试写入，客户端档案为准）。
+- **旧件迁移（可回滚）**：`~/.qoder/agents/` 原有 29 个旧式英文 slug 智能体（此前旧导入，非用户自建中文智能体）已备份至 `qoder/runtime/maintenance/agent-import-20261118/backup/legacy/` 并在用户目录移出，使集合与 qoder-cn 对齐；备份逐文件保留原字节。
+- **实测读数（2026-11-18）**：`build --platform qoder` 40 件 OK；`install` 40 件、legacyMoved 29；`verify` = `VERIFY_OK qoder agents=40`（frontmatter/无 model 字段/来源哈希/清单哈希/安装一致性/平台配置键全过）；用户目录现 40 件。
+- **边界**：共享仓零写入；不改 `bridge.json` / 平台选版；客户端 UI 是否即时刷新与档案缓存（执行位置/生效范围/插件勾选）须用户肉眼确认，不谎报。
+

@@ -1,11 +1,12 @@
 {
   "schema": "public-release-provenance/v1",
+  "frozenRedactedNote": "New frozen releases that contained personal-home paths were redacted at export time; private canonical bytes differ from public export for these files.",
   "note": "Earlier public exports redacted some frozen software recipes. This consolidation preserves their existing public bytes and records that they differ from canonical private releases; it does not silently rewrite their seals.",
   "releases": [
     {
       "release": "software/burp-suite/versions/1.0.0",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/burp-suite/versions/1.0.0/README.md",
         "software/burp-suite/versions/1.0.0/recipes/windows.json"
@@ -15,7 +16,7 @@
     {
       "release": "software/burp-suite/versions/1.0.1",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/burp-suite/versions/1.0.1/recipes/windows.json"
       ],
@@ -24,7 +25,7 @@
     {
       "release": "software/mysql-cli/versions/1.0.0",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/mysql-cli/versions/1.0.0/README.md",
         "software/mysql-cli/versions/1.0.0/recipes/windows.json"
@@ -34,7 +35,7 @@
     {
       "release": "software/mysql-cli/versions/1.0.1",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/mysql-cli/versions/1.0.1/README.md",
         "software/mysql-cli/versions/1.0.1/SOURCE.json",
@@ -46,7 +47,7 @@
     {
       "release": "software/mysql-cli/versions/1.0.2",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/mysql-cli/versions/1.0.2/README.md",
         "software/mysql-cli/versions/1.0.2/capabilities.snapshot.json",
@@ -57,7 +58,7 @@
     {
       "release": "software/nmap/versions/1.0.0",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/nmap/versions/1.0.0/README.md",
         "software/nmap/versions/1.0.0/recipes/windows.json"
@@ -67,7 +68,7 @@
     {
       "release": "software/nmap/versions/1.0.1",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/nmap/versions/1.0.1/README.md",
         "software/nmap/versions/1.0.1/recipes/windows.json"
@@ -77,7 +78,7 @@
     {
       "release": "software/veracrypt/versions/1.0.0",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/veracrypt/versions/1.0.0/README.md",
         "software/veracrypt/versions/1.0.0/recipes/windows.json"
@@ -87,7 +88,7 @@
     {
       "release": "software/veracrypt/versions/1.0.1",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/veracrypt/versions/1.0.1/README.md",
         "software/veracrypt/versions/1.0.1/recipes/windows.json"
@@ -97,7 +98,7 @@
     {
       "release": "software/wireshark-cli/versions/1.0.0",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/wireshark-cli/versions/1.0.0/README.md",
         "software/wireshark-cli/versions/1.0.0/recipes/windows.json"
@@ -107,7 +108,7 @@
     {
       "release": "software/wireshark-cli/versions/1.0.1",
       "source": "previous-public-export",
-      "sourceHead": "fbf3e341cba357014c9ff89b7e0f85600582fbd9",
+      "sourceHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
       "filesDifferentFromPrivate": [
         "software/wireshark-cli/versions/1.0.1/README.md",
         "software/wireshark-cli/versions/1.0.1/SOURCE.json",

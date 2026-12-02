@@ -44,7 +44,7 @@ const NAVBAR_ITEMS = [
       { label: '文档站说明', to: '/docs/quick-start/site-intro' },
       { label: '当前架构概览', to: '/docs/quick-start/overview' },
       { label: '管理台操作手册', to: '/docs/quick-start/manager-operations' },
-      { label: '报错排查与恢复', to: '/docs/quick-start/manager-errors' },
+      // 2026-11-30：manager-errors 原文已归档（docs-manifest retired），页面与导航同步退役
     ],
   },
   {
@@ -197,7 +197,7 @@ const config = {
       /** @type {import('@docusaurus/plugin-content-docs').Options} */
       ({
         id: 'default',
-        path: 'docs',
+        path: `docs.${PROFILE}`,
         routeBasePath: '/docs',
         showLastUpdateTime: false,
         showLastUpdateAuthor: false,
@@ -209,7 +209,7 @@ const config = {
       /** @type {import('@docusaurus/plugin-content-docs').Options} */
       ({
         id: 'reference',
-        path: 'generated',
+        path: `generated.${PROFILE}`,
         routeBasePath: '/reference',
         showLastUpdateTime: false,
         remarkPlugins: [remarkCjkFriendly],

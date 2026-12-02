@@ -1,0 +1,14 @@
+{
+  "schema": "ai-agent-source/v1",
+  "releaseScope": "专家团编排器：tool-lock锁team-group 1.0.4，peer-lock覆盖20位专家，支持六个新增wfat专家团。",
+  "authorSession": "用户授权 wfat六专家团 2026-11-27",
+  "createdAt": "2026-11-27",
+  "version": "1.0.3",
+  "derivedFrom": "agent-team@1.0.2",
+  "change": "展示名改为中文；peer-lock新增game-builder、mastermind-bug-bounty、frontend-engineer、data-engineer、data-analyst、ml-engineer、visualization-engineer、ui-ux-designer、game-designer共9位；tool-lock升至team-group 1.0.4。",
+  "unchanged": [
+    "prompt.md角色边界不变",
+    "不复制专家正文",
+    "不改任何专家已发布版本"
+  ]
+}

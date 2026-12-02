@@ -1,0 +1,26 @@
+{
+ "schema": "ai-shared-cleanup-baseline/v1",
+ "capturedAt": "2026-11-29T10:45:04.896691+08:00",
+ "gitHead": "66ba76f13a34e1a2aa4c458696d05c3e1664d619",
+ "pointers": {
+  "tool/repo-lint": "0.7.2",
+  "tool/expert-task": "1.1.0",
+  "tool/framework-pipeline": "1.1.0",
+  "tool/research-analyst-pipeline": "1.0.0",
+  "software/_connector": "1.0.7",
+  "software/_gateway": "1.0.1",
+  "agent/research-analyst": "1.0.1"
+ },
+ "targets": {
+  "tool/repo-lint": "0.8.0",
+  "tool/expert-task": "1.2.0",
+  "tool/framework-pipeline": "1.2.0",
+  "tool/research-analyst-pipeline": "1.2.0",
+  "software/_connector": "1.0.8",
+  "software/_gateway": "1.0.2",
+  "agent/research-analyst": "1.2.0"
+ },
+ "pointerBackup": "E:/ai/inbox/backup/shared-pointers-20261129",
+ "nonTerminalRuns": 82,
+ "notes": "封条已逐文件复算 bad=0；repo-lint 0.8.0 派生自 0.7.0，缺 0.7.2 的 bytecode_check/entry_skill_check；_gateway 1.0.2 覆盖其 pointerPolicy；research-analyst 1.2.0 为 qoder-only 变体。"
+}

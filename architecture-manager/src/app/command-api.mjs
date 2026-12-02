@@ -45,6 +45,7 @@ export { buildWorkspaceClonePlan, applyWorkspaceClone } from '../domains/workspa
 
 // Probes and pipelines execute programs or write evidence; never export as queries.
 export { healthSoftware } from '../domains/software/software.mjs';
+export { startRun } from '../domains/runs/execute.mjs';
 export { runOnboardingPipeline } from '../domains/onboarding/onboarding.mjs';
 export { detectRuntime } from '../domains/onboarding/onboarding-runtime.mjs';
 

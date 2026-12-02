@@ -1,0 +1,104 @@
+{
+ "schema": "ai-workflow-definition/v3",
+ "id": "team-novel",
+ "version": "1.0.0",
+ "mode": "pipeline",
+ "maxParallel": 1,
+ "roles": [
+  "orchestrator",
+  "worldbuilder",
+  "plotter",
+  "writer",
+  "critic"
+ ],
+ "outputWorker": "orchestrator",
+ "gateDefinitions": {
+  "gate-synthesis": {
+   "type": "output-schema",
+   "schema": "schemas/synthesis.schema.json"
+  },
+  "gate-review": {
+   "type": "output-schema",
+   "schema": "schemas/critique.schema.json"
+  }
+ },
+ "stages": [
+  {
+   "id": "INTAKE",
+   "action": "prompt",
+   "worker": "worldbuilder",
+   "dependsOn": [],
+   "promptRef": "workflow.md#stage:INTAKE",
+   "outputs": "schemas/intake.schema.json"
+  },
+  {
+   "id": "FANOUT_1",
+   "action": "prompt",
+   "worker": "orchestrator",
+   "dependsOn": [
+    "INTAKE"
+   ],
+   "promptRef": "workflow.md#stage:FANOUT_1",
+   "outputs": "schemas/fanout.schema.json"
+  },
+  {
+   "id": "SYNTHESIS",
+   "action": "prompt",
+   "worker": "worldbuilder",
+   "dependsOn": [
+    "FANOUT_1"
+   ],
+   "promptRef": "workflow.md#stage:SYNTHESIS",
+   "outputs": "schemas/synthesis.schema.json",
+   "gates": [
+    "gate-synthesis"
+   ]
+  },
+  {
+   "id": "DRAFT",
+   "action": "prompt",
+   "worker": "writer",
+   "dependsOn": [
+    "SYNTHESIS"
+   ],
+   "promptRef": "workflow.md#stage:DRAFT",
+   "outputs": "schemas/peer-result.schema.json"
+  },
+  {
+   "id": "REVIEW",
+   "action": "prompt",
+   "worker": "critic",
+   "dependsOn": [
+    "DRAFT"
+   ],
+   "promptRef": "workflow.md#stage:REVIEW",
+   "outputs": "schemas/critique.schema.json",
+   "onFail": "repair",
+   "maxIterations": 10,
+   "repairPromptRef": "workflow.md#stage:REPAIR_HINT",
+   "gates": [
+    "gate-review"
+   ]
+  },
+  {
+   "id": "CLOSURE",
+   "action": "prompt",
+   "worker": "worldbuilder",
+   "dependsOn": [
+    "REVIEW"
+   ],
+   "promptRef": "workflow.md#stage:CLOSURE",
+   "outputs": "schemas/closure.schema.json"
+  }
+ ],
+ "defaultScenario": "default",
+ "requiredStages": [
+  "INTAKE",
+  "CLOSURE"
+ ],
+ "scenarios": {
+  "default": {
+   "summary": "compiled from team novel"
+  }
+ }
+}

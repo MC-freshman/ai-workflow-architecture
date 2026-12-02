@@ -1,0 +1,66 @@
+{
+  "schema": "architecture-manager-v6-check/v1",
+  "generatedAt": "2026-11-16T03:50:08.800Z",
+  "headSha": "cbaace26190ea67c1a2c56d74aef26d6aababc54",
+  "remoteMain": "0f89eacabc3330d88dab15e92594babf9fac27e2",
+  "ahead": 1,
+  "behind": 0,
+  "remoteConsistent": false,
+  "cleanStatus": false,
+  "uncommitted": [
+    "qoder/bridge/client-adapter.json",
+    "zcode/bridge/client-adapter.json",
+    "zcode/bridge/software-gateway-config.json",
+    "zcode/bridge/zcode-config.json",
+    "software/PacketTracer 8.0/"
+  ],
+  "committedBeforeChanges": true,
+  "status": "PUSH-PENDING",
+  "conform": {
+    "digest": "298ca5a83d78882489aefb9f302d1f5d02bebfeff7c73b4fa6c31742ad5928a0",
+    "ok": true,
+    "sourceStable": true,
+    "tests": 628,
+    "pass": 623,
+    "fail": 0,
+    "skipped": 5,
+    "evidence": "qoder-cn/runtime/maintenance/20261116-v6/conform-v6/conform.json"
+  },
+  "releaseGate": {
+    "ok": true,
+    "waiting": [
+      "P6c 推送（需代理可用）"
+    ],
+    "evidence": "qoder-cn/runtime/maintenance/20261116-v6/release-gate-v6.json"
+  },
+  "run": {
+    "runId": "v6-trace-1794799742329",
+    "platform": "qoder-cn",
+    "workflow": "workflow:repo-lint",
+    "execPath": "kernel-sandbox",
+    "rigor": "balanced",
+    "resources": 12,
+    "status": "stopped",
+    "stateRevision": 5,
+    "stopRequested": true,
+    "exitCode": 0,
+    "processTreeEnded": true,
+    "elapsedMilliseconds": 291832,
+    "lockSha256": "678654f40d12fcceccc6ac8ba7266dc4d94f4458c1b56fcfa6ff20f7b219456f",
+    "traceOk": true,
+    "spanCount": 3,
+    "sameTrace": true,
+    "parentSpanIds": [
+      null,
+      null,
+      null
+    ]
+  },
+  "files": {
+    "v6": "eed783520f300fee7d6ef3089c40705932e62ba974abbdb557bd6685d9f76a1b",
+    "pTable": "f79b0845431bde46f88184f805a78958729931167e1c2cf28cce0c533cb1a6d0",
+    "gap": "05241c35d2f364a521656ce2a1239dac6f38e6c8c33d976b2e7c825efce183f7",
+    "modular": "e4619e6a57a0585466351fcdf43dd05993f87e523e9a8018d977a958597f7b8e",
+    "readme": "6be9af477ff0d34336b0ee4d76f58a3ea24ef39b09768afd0faa682aef8b9881"
+  }
+}

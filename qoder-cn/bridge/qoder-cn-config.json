@@ -8,7 +8,7 @@
   "runner": "E:\\ai\\tool\\wf-runner\\versions\\0.13.1",
   "contracts": "E:\\ai\\tool\\runtime-contracts\\versions\\1.6.0",
   "scannerRelease": "E:\\ai\\tool\\repo-lint\\versions\\0.7.0",
-  "bridge": "E:\\ai\\qoder-cn\\bridge.json",
+  "bridge": "E:\\ai\\qoder\\bridge.json",
   "capabilities": "E:\\ai\\qoder-cn\\bridge\\capabilities.json",
   "softwareRuntimeRoot": "E:\\ai\\qoder-cn\\runtime\\software",
   "projectWriteRoots": [
@@ -39,5 +39,9 @@
   "softwareEnvironment": "E:\\ai\\qoder-cn\\runtime\\software\\software-environment.json",
   "peerDispatcherModule": "E:\\ai\\qoder-cn\\bridge\\manager-providers\\peer_dispatcher.py",
   "peerContentRoot": "E:\\ai\\qoder-cn\\runtime\\peer-content",
-  "resourceEnvironmentManifest": "E:\\ai\\qoder-cn\\runtime\\manager-resources\\daac5c84-4247-4cca-ae61-3a33edbf9e13\\resource-environment.json"
+  "resourceEnvironmentManifest": "E:\\ai\\qoder-cn\\runtime\\manager-resources\\daac5c84-4247-4cca-ae61-3a33edbf9e13\\resource-environment.json",
+  "deprecated": true,
+  "deprecatedAt": "2026-11-27",
+  "deprecatedReason": "方案Q：本平台不再有独立运行身份；运行改由 qoder 承接",
+  "bridgeNote": "指向 qoder 的 bridge；本文件仅供历史回读，不得用于启动新 run"
 }

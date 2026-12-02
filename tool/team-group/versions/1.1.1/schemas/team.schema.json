@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "wfat team definition",
+  "description": "一个专家团的完整定义：角色、工具包、控制流图、门、预算。换团队只换本文件。",
+  "type": "object",
+  "required": ["schema", "id", "version", "roles", "graph", "budget"],
+  "properties": {
+    "schema": {
+      "const": "ai-team/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,32}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["name", "agent", "tools"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          },
+          "agent": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,40}$"
+          },
+          "tools": {
+            "type": "array",
+            "minItems": 0,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "repo-read",
+                "fs-write",
+                "test-run",
+                "doc-search",
+                "dep-query",
+                "draw",
+                "pdf-extract",
+                "web-search"
+              ]
+            }
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "graph": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "properties": {
+          "stage": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,31}$"
+          },
+          "group": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,31}$"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "stages": {
+      "type": "object",
+      "description": "stageId -> 执行参数；未声明的阶段从模板推断。",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["worker"],
+        "properties": {
+          "worker": {
+            "type": "string"
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outputs": {
+            "type": "string"
+          },
+          "onFail": {
+            "enum": ["stop", "repair"]
+          },
+          "maxIterations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "type"],
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "type": {
+            "enum": ["process", "output-schema", "file", "pattern-scan"]
+          },
+          "argv": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expectExit": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "schema": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": ["perStage", "total", "maxRepair"],
+      "properties": {
+        "perStage": {
+          "type": "integer",
+          "minimum": 1000
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 5000
+        },
+        "maxRepair": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "warnAtPercent": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 95
+        }
+      },
+      "additionalProperties": false
+    },
+    "synthesis": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "mustReport": {
+          "type": "array",
+          "items": {
+            "enum": ["conflicts", "gaps", "overlaps", "citations"]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "critique": {
+      "type": "object",
+      "required": ["dimensions"],
+      "properties": {
+        "dimensions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["fact", "citation", "completeness", "source-quality", "tool-efficiency", "test-coverage"]
+          }
+        },
+        "maxRounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "repeatLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

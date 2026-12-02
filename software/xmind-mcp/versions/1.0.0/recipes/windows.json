@@ -1,0 +1,42 @@
+{
+ "schema": "ai-software-recipe/v1",
+ "id": "xmind-mcp",
+ "version": "1.0.0",
+ "platform": "windows",
+ "transport": {
+  "protocol": "mcp-stdio",
+  "command": "node",
+  "args": [
+   "server.mjs"
+  ],
+  "cwd": ".",
+  "protocolVersion": "2025-06-18",
+  "capabilityAttestation": "server-tools-list",
+  "runtime": "node>=20"
+ },
+ "install": [
+  "npm install --no-audit --no-fund"
+ ],
+ "verify": [
+  "node selftest/selftest.mjs",
+  "node selftest/selftest.mjs --online"
+ ],
+ "env": {
+  "XMIND_WORKDIR": "~/Documents/xmind-mcp (runtime output, outside the shared repo)",
+  "XMIND_EXE": "E:/电子取证软件/软件包/02 常用软件工具/07 流程图工具/Xmind/XMind/XMind.exe",
+  "XMIND_PROXY": "inherit HTTPS_PROXY",
+  "GITHUB_TOKEN": "optional, raises GitHub rate limit and enables code search"
+ },
+ "clientConfig": {
+  "type": "stdio",
+  "command": "node",
+  "args": [
+   "E:/ai/software/xmind-mcp/versions/1.0.0/server.mjs"
+  ]
+ },
+ "notes": [
+  "stdout is reserved for JSON-RPC; all diagnostics go to stderr",
+  "async detached spawn is used for xmind_launch because spawnSync is blocked inside agent process trees",
+  "host-injected CODEBUDDY_/SERVER__/CLAUDE_/WB_ env vars are stripped before launching XMind.exe"
+ ]
+}

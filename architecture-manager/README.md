@@ -2,6 +2,8 @@
 
 Architecture Manager 是 Windows 本地工作区管理工具。它读取使用者的 tool、agent、software 三仓，先盘点和生成可核对的计划，再执行获准更新、接入、发布、备份和 Git 收口。0.8.7 起，安装包自带三仓当前版本的种子（seed），新空工作区在接入时自动铺放；模型账号、厂商客户端和第三方软件由使用者准备；EXE 启动成功不等于平台完整接入。
 
+> **方案Q（2026-11-27）**：现行运行平台为6个（codex/dsh/workbuddy/zcode/qoder/doubao）；`qoder-cn` 仅保留客户端安装位，三入口委托qoder。下文版本历史中的“第七个平台”“qoder-cn入驻11/11、92 PASS”均保留为历史证据，不再代表当前平台分母。
+
 ## 第一次使用
 
 1. 运行安装版 setup（或便携 EXE），把工作区指向包含 `AGENTS.md` 的根目录。安装包自带三仓 seed：全新空工作区接入时自动铺放 tool/agent/software 当前版本（逐文件 SHA-256 校验，非空工作区只读评估、绝不覆盖）。

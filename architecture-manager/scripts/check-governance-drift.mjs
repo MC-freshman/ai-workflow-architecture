@@ -55,13 +55,13 @@ const siteReadme = text('docs-site/README.md');
 add('manager:version', !!pkg && siteReadme.includes(`现行管理台为 ${pkg.version}`),
   pkg ? `package.json=${pkg.version}` : 'package.json missing');
 
-// 4. Platform count from disk must be seven.
+// 4. Platform count from disk must be six; qoder-cn is a client directory without bridge.json.
 const platforms = fs.existsSync(root)
   ? fs.readdirSync(root, { withFileTypes: true })
       .filter(e => e.isDirectory() && fs.existsSync(path.join(root, e.name, 'bridge.json')))
       .map(e => e.name)
   : [];
-add('platforms:count', platforms.length === 7, platforms.join(','));
+add('platforms:count', platforms.length === 6, platforms.join(','));
 
 // 5. No stale readouts left in the release gate doc.
 const gate = text('architecture-manager/docs/发布门禁.md');

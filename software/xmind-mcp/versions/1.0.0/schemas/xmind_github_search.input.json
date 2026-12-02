@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "关键词"
+    },
+    "limit": {
+      "type": "number",
+      "description": "返回条数",
+      "default": 10
+    },
+    "token": {
+      "type": "string",
+      "description": "GitHub token（也可用环境变量 GITHUB_TOKEN）"
+    },
+    "deep": {
+      "type": "boolean",
+      "description": "展开仓库文件树找 .xmind 文件"
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

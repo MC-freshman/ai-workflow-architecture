@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "wf-kernel",
+ "version": "1.0.0",
+ "derivedFrom": "测试集/4.0.0/kernel（P5/P6/P7/K1-K6/K15-K19 收敛，逐字节复制并哈希一致）",
+ "reason": "P22 打包发布：内核候选固化为语义化版本。源文件继续留在测试集作为历史快照。",
+ "date": "2026-11-30"
+}

@@ -1,0 +1,536 @@
+{
+  "schema": "qoder-cn-native-agents/v1",
+  "generatedAt": "2026-11-27T02:48:29.777Z",
+  "platform": "qoder-cn",
+  "sourceRegistry": "agent/registry.json",
+  "excluded": [
+    "agent-team"
+  ],
+  "teams": {
+    "sw-dev": {
+      "display": "写软件团（5 人）",
+      "filePrefix": "写软件团",
+      "roles": {
+        "research": {
+          "name": "写软件团 · 调研员",
+          "agent": "research-analyst",
+          "file": "写软件团 · 调研员.md"
+        },
+        "product": {
+          "name": "写软件团 · 产品经理",
+          "agent": "product-manager",
+          "file": "写软件团 · 产品经理.md"
+        },
+        "architect": {
+          "name": "写软件团 · 架构师",
+          "agent": "software-architect",
+          "file": "写软件团 · 架构师.md"
+        },
+        "implement": {
+          "name": "写软件团 · 实现工程师",
+          "agent": "software-engineer",
+          "file": "写软件团 · 实现工程师.md"
+        },
+        "audit": {
+          "name": "写软件团 · 审计员",
+          "agent": "qa-engineer",
+          "file": "写软件团 · 审计员.md"
+        }
+      }
+    },
+    "research": {
+      "display": "文献研究团（4 人）",
+      "filePrefix": "文献研究团",
+      "roles": {
+        "scout": {
+          "name": "文献研究团 · 检索员",
+          "agent": "research-analyst",
+          "file": "文献研究团 · 检索员.md"
+        },
+        "analyst": {
+          "name": "文献研究团 · 分析师",
+          "agent": "research-analyst",
+          "file": "文献研究团 · 分析师.md"
+        },
+        "writer": {
+          "name": "文献研究团 · 成稿写作",
+          "agent": "paper-author",
+          "file": "文献研究团 · 成稿写作.md"
+        },
+        "audit": {
+          "name": "文献研究团 · 评审员",
+          "agent": "qa-engineer",
+          "file": "文献研究团 · 评审员.md"
+        }
+      }
+    },
+    "novel": {
+      "display": "小说创作团（4 人）",
+      "filePrefix": "小说创作团",
+      "roles": {
+        "worldbuilder": {
+          "name": "小说创作团 · 世界观",
+          "agent": "story-architect",
+          "file": "小说创作团 · 世界观.md"
+        },
+        "plotter": {
+          "name": "小说创作团 · 剧情结构",
+          "agent": "story-architect",
+          "file": "小说创作团 · 剧情结构.md"
+        },
+        "writer": {
+          "name": "小说创作团 · 正文写作",
+          "agent": "novel-writer",
+          "file": "小说创作团 · 正文写作.md"
+        },
+        "critic": {
+          "name": "小说创作团 · 一致性评审",
+          "agent": "qa-engineer",
+          "file": "小说创作团 · 一致性评审.md"
+        }
+      }
+    }
+  },
+  "agents": [
+    {
+      "file": "写软件团 · 调研员.md",
+      "name": "写软件团 · 调研员",
+      "kind": "team",
+      "team": "sw-dev",
+      "role": "research",
+      "agentId": "research-analyst",
+      "agentVersion": "1.0.0",
+      "promptSha256": "d782c89a992c3a07ceb669f88dfb7519443ac170387ecf76630490f04e7bae45",
+      "fileSha256": "15a46c2a225ac384fcb1ed4ae4e0365e2ca62156c20209b0667a79916ad3a6f7"
+    },
+    {
+      "file": "写软件团 · 产品经理.md",
+      "name": "写软件团 · 产品经理",
+      "kind": "team",
+      "team": "sw-dev",
+      "role": "product",
+      "agentId": "product-manager",
+      "agentVersion": "1.0.0",
+      "promptSha256": "6fdbca63cdb7cf142a60cadd449fab3c5f2333d0766ca8b8e7277ee14feea644",
+      "fileSha256": "cf65f0c09ebe1adf8830eee8181853e050e0c39ffbf8c7228226dd5a94ce43dc"
+    },
+    {
+      "file": "写软件团 · 架构师.md",
+      "name": "写软件团 · 架构师",
+      "kind": "team",
+      "team": "sw-dev",
+      "role": "architect",
+      "agentId": "software-architect",
+      "agentVersion": "1.0.0",
+      "promptSha256": "71590a7afaa8215fbc409a9d5d906a8cb388c2222754f235ad49865cbf5873fc",
+      "fileSha256": "8435fdb9e1359c374da92792f4955bbbc52695f2e191e569fb946b935f4689af"
+    },
+    {
+      "file": "写软件团 · 实现工程师.md",
+      "name": "写软件团 · 实现工程师",
+      "kind": "team",
+      "team": "sw-dev",
+      "role": "implement",
+      "agentId": "software-engineer",
+      "agentVersion": "1.8.0",
+      "promptSha256": "b99bb7f7fdcaa01945d87bd41bf17bf62f77c4c0a8ecba85f617c2ea48c63c4f",
+      "fileSha256": "790f5b353b35518ff6abda1315381326de7757b3bc480203fe0f01578199819a"
+    },
+    {
+      "file": "写软件团 · 审计员.md",
+      "name": "写软件团 · 审计员",
+      "kind": "team",
+      "team": "sw-dev",
+      "role": "audit",
+      "agentId": "qa-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "7c795d04ed5a623b9a6c6611b6b741bfb22ab416805a367ca38930d237e086b0",
+      "fileSha256": "f44c8131dbd253dd28ed8ccd51a2afb36c731db83aebdddc27ee5a0da4c44909"
+    },
+    {
+      "file": "文献研究团 · 检索员.md",
+      "name": "文献研究团 · 检索员",
+      "kind": "team",
+      "team": "research",
+      "role": "scout",
+      "agentId": "research-analyst",
+      "agentVersion": "1.0.0",
+      "promptSha256": "d782c89a992c3a07ceb669f88dfb7519443ac170387ecf76630490f04e7bae45",
+      "fileSha256": "421254ae7d374a5941c8b24ae559dfd3e2006a462bf7d437c1f7d1d2da00e046"
+    },
+    {
+      "file": "文献研究团 · 分析师.md",
+      "name": "文献研究团 · 分析师",
+      "kind": "team",
+      "team": "research",
+      "role": "analyst",
+      "agentId": "research-analyst",
+      "agentVersion": "1.0.0",
+      "promptSha256": "d782c89a992c3a07ceb669f88dfb7519443ac170387ecf76630490f04e7bae45",
+      "fileSha256": "039832bee18f6454b9f8fe7ae868b46649f55e09d8dc818f5ab656e64f5812bd"
+    },
+    {
+      "file": "文献研究团 · 成稿写作.md",
+      "name": "文献研究团 · 成稿写作",
+      "kind": "team",
+      "team": "research",
+      "role": "writer",
+      "agentId": "paper-author",
+      "agentVersion": "1.1.0",
+      "promptSha256": "22523aa0c6fb1e3ccf541d715519f27a76f9bd6204f94c485cc1687d57300bc5",
+      "fileSha256": "537804a194fc047e7cf4c5d5d22fa422427a18ed15eb3c578b7a70eae2a2df01"
+    },
+    {
+      "file": "文献研究团 · 评审员.md",
+      "name": "文献研究团 · 评审员",
+      "kind": "team",
+      "team": "research",
+      "role": "audit",
+      "agentId": "qa-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "7c795d04ed5a623b9a6c6611b6b741bfb22ab416805a367ca38930d237e086b0",
+      "fileSha256": "1de68cbce9badab0deb9fb4f0c029c2ec2d0aa4a340e2a125269d66a36c1b357"
+    },
+    {
+      "file": "小说创作团 · 世界观.md",
+      "name": "小说创作团 · 世界观",
+      "kind": "team",
+      "team": "novel",
+      "role": "worldbuilder",
+      "agentId": "story-architect",
+      "agentVersion": "1.0.0",
+      "promptSha256": "480f87576fc1f29ed0dd0aee9708980c4abf945bf6e5532d163c99a5d7446806",
+      "fileSha256": "7b5c83fb58ab886754c1d5cdf47a9378adc498b8a91cd9e50be52b1f0cd64086"
+    },
+    {
+      "file": "小说创作团 · 剧情结构.md",
+      "name": "小说创作团 · 剧情结构",
+      "kind": "team",
+      "team": "novel",
+      "role": "plotter",
+      "agentId": "story-architect",
+      "agentVersion": "1.0.0",
+      "promptSha256": "480f87576fc1f29ed0dd0aee9708980c4abf945bf6e5532d163c99a5d7446806",
+      "fileSha256": "a63c859e755a124600291ba2d624cc2dcf2413647a637ea5d81a21cd72a81289"
+    },
+    {
+      "file": "小说创作团 · 正文写作.md",
+      "name": "小说创作团 · 正文写作",
+      "kind": "team",
+      "team": "novel",
+      "role": "writer",
+      "agentId": "novel-writer",
+      "agentVersion": "1.7.0",
+      "promptSha256": "0aa967b3f01751d99ecd7f4dbf5a46c89ae9d9a7092f39ba21cf307e1889d963",
+      "fileSha256": "99c17e3af489e575c2678e475f9d1d9cc45688936c04f8fed0f44019661de659"
+    },
+    {
+      "file": "小说创作团 · 一致性评审.md",
+      "name": "小说创作团 · 一致性评审",
+      "kind": "team",
+      "team": "novel",
+      "role": "critic",
+      "agentId": "qa-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "7c795d04ed5a623b9a6c6611b6b741bfb22ab416805a367ca38930d237e086b0",
+      "fileSha256": "2a30d6be414af4ceaedeb5d4de40bae1345345f3af772658a8cedb6fa3eded2e"
+    },
+    {
+      "file": "游戏构建专家.md",
+      "name": "游戏构建专家",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "game-builder",
+      "agentVersion": "1.11.0",
+      "promptSha256": "fd6df702032b9245e57ae7da21e4e077e25d61e88dd088bf952769cd7f74260c",
+      "fileSha256": "44faaa2997a663090a4a3ffc6e3c1f483b8d132285fddab75647ea8856d871ee"
+    },
+    {
+      "file": "安全验证专家（API）.md",
+      "name": "安全验证专家（API）",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "mastermind-api-validation",
+      "agentVersion": "1.1.0",
+      "promptSha256": "5f2d4dfec3e4d87c014a66f8614a915ae453aa55bc5d8cb3b020bfa6aef41b34",
+      "fileSha256": "f43b00d8e565234c851021c26ea44bab5c299644bdeddd63bde2a4e686797e36"
+    },
+    {
+      "file": "安全研究专家（赏金）.md",
+      "name": "安全研究专家（赏金）",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "mastermind-bug-bounty",
+      "agentVersion": "4.2.0",
+      "promptSha256": "92849d7b36c347cb5a564fdebfaa6ce9088367c02604c5a8dd9bb14957a33b49",
+      "fileSha256": "eae1c87e0e032c96d3dd5506f40e98d2941497d430774d638c1f3a1c081fd130"
+    },
+    {
+      "file": "安全研究专家（密码分析）.md",
+      "name": "安全研究专家（密码分析）",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "mastermind-crypto-analysis",
+      "agentVersion": "1.1.0",
+      "promptSha256": "66c128a1ec37aa86ef76573b2b43e54a1fc3213728c2088370d567388e18c43f",
+      "fileSha256": "0bf1af1617e21566ecfef64731c0776b4eddcdc4b45f26418b67e17c460fc271"
+    },
+    {
+      "file": "安全研究专家（JS 分析）.md",
+      "name": "安全研究专家（JS 分析）",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "mastermind-js-analysis",
+      "agentVersion": "1.1.0",
+      "promptSha256": "9ed6b8a82e0ad55943fe575dbcfb3f4343a031962155bffa491e69e37d9cf6f6",
+      "fileSha256": "752a76ea078cf84c4a7f50f865858da08731930b42f35e57e5adf4fe7c465cc3"
+    },
+    {
+      "file": "安全研究专家（侦察）.md",
+      "name": "安全研究专家（侦察）",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "mastermind-recon",
+      "agentVersion": "1.1.0",
+      "promptSha256": "4fc604bbd043980e90bd8014f15a638efdee2a3ba73953a1b0a6b72ce32532cf",
+      "fileSha256": "67952353764704ef7b910fc8b692f5a4e2f777e5f4aa71d6ecb4ef58a6bff4d3"
+    },
+    {
+      "file": "安全研究专家（报告）.md",
+      "name": "安全研究专家（报告）",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "mastermind-reporting",
+      "agentVersion": "1.1.0",
+      "promptSha256": "66ba86817fbe3912c70aee9f285652a87cdd1183836898919f1f078f42c38bc0",
+      "fileSha256": "c63f8e3aa90298a63dd0ca87971df5720dce37946b2aee70219001bd208c7963"
+    },
+    {
+      "file": "安全研究专家（分诊）.md",
+      "name": "安全研究专家（分诊）",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "mastermind-triage",
+      "agentVersion": "1.1.0",
+      "promptSha256": "822efcb74ede2654ef1bed64846c949d3bf38270c524871848560da3d74362e8",
+      "fileSha256": "8f9f32f325866977200d1de5740848d4d83f0949fcd96279fc59b7a6fa68c95c"
+    },
+    {
+      "file": "数模编程专家.md",
+      "name": "数模编程专家",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "math-modeling-programmer",
+      "agentVersion": "1.10.0",
+      "promptSha256": "806e4384992cbfbb1aa709f635ed7dee306fe52b8db470dd402715157f412d4a",
+      "fileSha256": "7747963b5ed73d5b6e71c3c8661e63cf35935cc628ef6286c37c7907289f692c"
+    },
+    {
+      "file": "安全研究专家.md",
+      "name": "安全研究专家",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "security-researcher",
+      "agentVersion": "1.4.0",
+      "promptSha256": "5b1ce80df43107ab346d0a9b53e77bc05c2b77657a916bd1e87c237fa35a02b9",
+      "fileSha256": "4db61f44216eabcfce540aed197f8dd681edb2402e3832b2beca1dadca531ec5"
+    },
+    {
+      "file": "可视化工程师.md",
+      "name": "可视化工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "visualization-engineer",
+      "agentVersion": "1.8.0",
+      "promptSha256": "ff63fc3f1d015759e7a6fc055e6deca38af6261f8d2af0847ac326170556c6bd",
+      "fileSha256": "6f25da4c9b27b7bf7dc2f51e7e6c6b446055c597b2f8e0936d64685751453089"
+    },
+    {
+      "file": "框架作者.md",
+      "name": "框架作者",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "framework-author",
+      "agentVersion": "1.1.0",
+      "promptSha256": "5f5beaf602b90f922aa935c243a31e93175486e05d0f83d14462fa2e4e0ec69c",
+      "fileSha256": "99b61ee0142d3258ec8990a8ff13d09e8a1a1d4efb82b39866d9d49d7e4b6935"
+    },
+    {
+      "file": "前端工程师.md",
+      "name": "前端工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "frontend-engineer",
+      "agentVersion": "1.1.0",
+      "promptSha256": "eae84079cfc8cf197bd64bdd5ee91803622bd5754b3ae2a1ae50c7e2decab09b",
+      "fileSha256": "ef65dd4b8a6b925a8aad90bef39e6ff8c92c0ee68e173a829a50a06c9afdbde0"
+    },
+    {
+      "file": "数据库工程师.md",
+      "name": "数据库工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "database-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "5d4804307a1d866c7c8f52f1c5087d04ae949c6ce714f9babdb77e8d315b3839",
+      "fileSha256": "46dc3e11379995e6e72c7f560b2868496fbe39fcca03809a6b4bea55887b2411"
+    },
+    {
+      "file": "DevOps 工程师.md",
+      "name": "DevOps 工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "devops-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "4fa5163618431a25d352eeb273d24adb16f90e40c32159d29d19f9a6102dd9f4",
+      "fileSha256": "5da20cbae4cf6da4c9846bc5dddf49eb05e07e4922e987bde7f258491a79f5b0"
+    },
+    {
+      "file": "自动化工程师.md",
+      "name": "自动化工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "automation-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "367cbff6c32bbacc0d165ecc83a0b892e67e34e1650d1d48140888dbd0d5f9a9",
+      "fileSha256": "ceca46f815b572779aea96cc42a20696e2467dfccdca9a2dd0f4d4dacbe6b61d"
+    },
+    {
+      "file": "数据工程师.md",
+      "name": "数据工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "data-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "66b747156cd602407909e723f75a2ad2481e1e7d68d608f84748fd4a71b5b134",
+      "fileSha256": "f168063c403f87ee0b312cb608e353c93ee14fee3ae8e9b7b06caa006d704ed4"
+    },
+    {
+      "file": "数据分析师.md",
+      "name": "数据分析师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "data-analyst",
+      "agentVersion": "1.0.0",
+      "promptSha256": "f77386743f7e608ed063a2b93cb13ff16c9e6abd46e6b3fb38e3eb338d0ee181",
+      "fileSha256": "dd5454e0442cd0b9f8ab506fcb78605bd0c98b0d5d0b13cab0a948b7ccba8e64"
+    },
+    {
+      "file": "机器学习工程师.md",
+      "name": "机器学习工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "ml-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "d087f4df48f2d247ccc52d2314642624d92747de82ed186f66d28b45036dc8c7",
+      "fileSha256": "776607e9a4fc88c8095bf0b7082fa984915261f9d7b25c0365e07064d666f0d4"
+    },
+    {
+      "file": "LLM 工程师.md",
+      "name": "LLM 工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "llm-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "d8f9d0859c314d085c39c71bb2173fe39a945694dfe293917131fa5dc2d9cc00",
+      "fileSha256": "9cf481da49c650da8218c36c183a3f3f2d7d87ae55169a355f2c1dda6b4edb13"
+    },
+    {
+      "file": "建模分析师.md",
+      "name": "建模分析师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "modeling-analyst",
+      "agentVersion": "1.0.0",
+      "promptSha256": "26405c226e5633b6999bc99ee0e06e96808f638d3796d22145451ab27c8a2b98",
+      "fileSha256": "3a7bd31e42bc90307d07acb6155c7731197da51fb8daab3bb32c9f0d386d6849"
+    },
+    {
+      "file": "UI-UX 设计师.md",
+      "name": "UI-UX 设计师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "ui-ux-designer",
+      "agentVersion": "1.1.0",
+      "promptSha256": "0bcb57a961a4f4039cac8ed70a8e353807985f23c879e434f127c99a803f2a45",
+      "fileSha256": "a637e168069e0781fa7f07ceda3e87371a55c708929a73fe398d6411501a33db"
+    },
+    {
+      "file": "游戏设计师.md",
+      "name": "游戏设计师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "game-designer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "f6d6745a2493cf6ef19afd1e9acd2207125c4aba0e7bb623523db4dd5799b01d",
+      "fileSha256": "44eb4e307c8e13cce5c0a7e1bf309f534e9cc6de4b2dac384f2e3735ebf41f68"
+    },
+    {
+      "file": "内容策略师.md",
+      "name": "内容策略师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "content-strategist",
+      "agentVersion": "1.0.0",
+      "promptSha256": "de26f21287b658bb0b09c19273f841a1864c8d266ae83a123f1d851c01e8bd33",
+      "fileSha256": "27a048f5fa9577132c58c860a18c164d7eb562686fbd4157f062475f5f65afad"
+    },
+    {
+      "file": "文档工程师.md",
+      "name": "文档工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "document-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "6d359ddec9557163085a32a2fa5b6a1c10a46b40364eafcf325a2ec938163eb2",
+      "fileSha256": "c138e766218c758b544e743f700c59ff35a11be027657b733e6a5926fd2bf4da"
+    },
+    {
+      "file": "表格工程师.md",
+      "name": "表格工程师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "spreadsheet-engineer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "cabbd5a8e2319b8a89ee1e194bbc1a18572cef768a8dab413fa061b981f8215d",
+      "fileSha256": "170beab1cdcd7391c17b44520c4515f06775af4fe1e2d6666942dcfddb64e7d0"
+    },
+    {
+      "file": "演示设计师.md",
+      "name": "演示设计师",
+      "kind": "standalone",
+      "team": null,
+      "role": null,
+      "agentId": "presentation-designer",
+      "agentVersion": "1.0.0",
+      "promptSha256": "1dfea81889c819826807d0a22a42a81b67a1c73019c46e445bf89174a18ad1da",
+      "fileSha256": "00b25f4f65df19c6523c1c093c6371adaf6794215131a7ab9ab7eab57b1f61dc"
+    }
+  ]
+}

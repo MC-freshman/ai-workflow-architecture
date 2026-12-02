@@ -1,0 +1,22 @@
+{
+ "schema": "ai-tool/v1",
+ "id": "wf-kernel",
+ "displayName": "4.0 unified kernel (selection/state/handoff/dispatch/claim/submit/gates/fanout/peer/status)",
+ "version": "1.0.2",
+ "entry": "kernel.py",
+ "requires": [
+  "project_state.py"
+ ],
+ "dependencies": {
+  "runner": "tool/wf-runner (per-end config)",
+  "contracts": "tool/runtime-contracts 1.6.0",
+  "teamGroup": "tool/team-group >=1.1.0",
+  "agentTeam": "agent/agent-team 1.0.4 peer-lock"
+ },
+ "permissions": {
+  "network": "deny",
+  "process": "allowlisted-only",
+  "filesystem": "project-scoped"
+ },
+ "note": "策略文件 policy.json 属平台 runtime 状态（workbuddy/runtime/tmp/4.0.0-p12/policy.json），不随本包冻结"
+}

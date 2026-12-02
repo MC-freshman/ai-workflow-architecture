@@ -13,6 +13,8 @@ import { plannedFiles, applyGeneratedFiles, verifyFiles } from '../../transactio
 import { runtimeFile } from '../../core/runtime-path.mjs';
 import { runOwnedProcess } from '../../core/owned-process.mjs';
 import {clientBinding,validateClientReceipt} from './onboarding-client.mjs';
+import {environmentBinding} from '../certification/binding.mjs';
+import {readProbeCache,writeProbeCache,probeCacheReusable} from './probe-cache.mjs';
 import {clearProvenLegacyGaps} from '../platforms/capability-evidence.mjs';
 const run = promisify(execFile);
 const json = (data) => `${JSON.stringify(data, null, 2)}\n`;
@@ -29,15 +31,41 @@ function verifiedClientEvidence(workspaceRoot,platformId) {
   } catch {return null;}
 }
 
-export async function probeOnboardingCapabilities({ workspaceRoot, platformId }, { onProgress = () => {}, registerCancel = () => {} } = {}) {
+function capabilityProbeBinding(workspaceRoot,platformId) {
+  const binding=clientBinding(workspaceRoot,platformId);
+  const registryPath=targetPath(workspaceRoot,'software/registry.json');
+  return {
+    configSha256:binding.configSha256,
+    versionsSha256:binding.versionsSha256,
+    adapterSha256:binding.adapterSha256,
+    environmentSha256:environmentBinding(workspaceRoot,platformId),
+    probeSha256:sha256(readFileSync(runtimeFile('capability_probe.py'))),
+    resourceSha256:existsSync(registryPath)?sha256(readFileSync(registryPath)):sha256('software-registry-missing')
+  };
+}
+
+export async function probeOnboardingCapabilities({ workspaceRoot, platformId }, { onProgress = () => {}, registerCancel = () => {}, probeRunner = runOwnedProcess } = {}) {
   const snapshot = readOnboardingConfig({ workspaceRoot, platformId });
   if(!providerTemplateStatus(workspaceRoot,platformId).current)throw Error('PROVIDER_UPDATE_REQUIRED');
+  const binding=capabilityProbeBinding(workspaceRoot,platformId);
+  const cached=probeCacheReusable({root:workspaceRoot,platformId,cache:readProbeCache(workspaceRoot,platformId),binding});
+  if(cached.reusable){
+    try {
+      const proof=load(cached.evidencePath);
+      if(proof.platformId===platformId && proof.configSha256===binding.configSha256){
+        onProgress({ platformId, phase: '复用六键未变的隔离、调用、委派与软件边界证据', reused: true });
+        return {...proof, evidencePath:cached.evidencePath, evidenceSha256:cached.evidenceSha256, writePerformed:false, reused:true};
+      }
+    } catch {}
+  }
   const directory = targetPath(workspaceRoot, `${platformId}/runtime/maintenance/manager-onboarding/capabilities/${randomUUID()}`); mkdirSync(directory, { recursive: true });
   const output = join(directory, 'probe.json'); onProgress({ platformId, phase: '验证隔离、调用、委派与软件边界' });
-  const process = await runOwnedProcess({ python: snapshot.fields.pythonExecutable, args: ['-B', runtimeFile('capability_probe.py'), targetPath(workspaceRoot, snapshot.configPath), output], cwd: directory, timeout: 1800000, registerCancel });
+  const process = await probeRunner({ python: snapshot.fields.pythonExecutable, args: ['-B', runtimeFile('capability_probe.py'), targetPath(workspaceRoot, snapshot.configPath), output], cwd: directory, timeout: 1800000, registerCancel });
   if (process.cancelled) throw new Error('ONBOARDING_CANCELLED');
   if (process.exitCode !== 0 || !existsSync(output)) throw new Error('ONBOARDING_CAPABILITY_PROBE_FAILED');
-  return { ...load(output), evidencePath: output, evidenceSha256: sha256(readFileSync(output)), writePerformed: true };
+  const proof={...load(output), evidencePath: output, evidenceSha256: sha256(readFileSync(output)), writePerformed: true, reused:false};
+  try { writeProbeCache(workspaceRoot,platformId,{platformId,binding,evidencePath:proof.evidencePath,evidenceSha256:proof.evidenceSha256,checkedAt:new Date().toISOString()}); } catch {}
+  return proof;
 }
 
 export function buildOnboardingAttestationPlan({ workspaceRoot, platformId, evidencePath, now = new Date().toISOString() }) {

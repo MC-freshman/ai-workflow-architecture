@@ -1,0 +1,9 @@
+{
+  "schema": "ai-agent-source/v1",
+  "releaseScope": "团队编排专家：主 tool-lock 精确锁 team-group@1.0.1，peer-lock 精确锁五个场景涉及的 11 个专家版本。不复制专家正文。",
+  "authorSession": "BP-P表 P4 (2026-11-26)",
+  "createdAt": "2026-11-26",
+  "version": "1.0.1",
+  "derivedFrom": "agent-team@1.0.0",
+  "change": "BP-P表 P4 / D-181: tool-lock raised from team-group 1.0.0 to 1.0.1 so the orchestrator stops locking the driver that still carries the D-179 defect. peer-lock and prompt unchanged."
+}

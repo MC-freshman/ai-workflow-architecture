@@ -1,0 +1,150 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "domain-software",
+  "kind": "domain",
+  "entry": "src/domains/software/",
+  "files": [
+    "src/domains/software/actions.mjs",
+    "src/domains/software/credentials.mjs",
+    "src/domains/software/gateway-binding.mjs",
+    "src/domains/software/gateway-migration.mjs",
+    "src/domains/software/health.mjs",
+    "src/domains/software/mcp-config.mjs",
+    "src/domains/software/mcp-discovery.mjs",
+    "src/domains/software/mcp-promotion.mjs",
+    "src/domains/software/software-intake.mjs",
+    "src/domains/software/software-launch.mjs",
+    "src/domains/software/software-publish.mjs",
+    "src/domains/software/software-recovery.mjs",
+    "src/domains/software/software.mjs"
+  ],
+  "exports": [
+    "applyGatewayMigration",
+    "applyNativeCredential",
+    "applyNativeCredentialProvider",
+    "applySoftwareCommand",
+    "applySoftwareImport",
+    "applySoftwareLaunch",
+    "applySoftwareRecipe",
+    "assertGatewaySelection",
+    "buildGatewayMigrationPlan",
+    "buildNativeCredentialPlan",
+    "buildNativeCredentialProviderPlan",
+    "buildSoftwareCommandPlan",
+    "buildSoftwareConnectorLaunchPlan",
+    "buildSoftwareImportPlan",
+    "buildSoftwareLaunchPlan",
+    "buildSoftwareRecipePlan",
+    "buildSoftwareRevertPlan",
+    "checkMcpServer",
+    "connectorHealth",
+    "discoverNativeMcp",
+    "evaluateMcpPromotion",
+    "gatewayBinding",
+    "gatewayDifferences",
+    "healthSoftware",
+    "listSoftware",
+    "listSoftwareIntakes",
+    "listSoftwareRecoveries",
+    "mcpCredentialReferences",
+    "mcpSemanticTools",
+    "nativeCredentialBinding",
+    "readMcpConfiguration",
+    "readNativeMcpDiscovery",
+    "resolveMcpServer",
+    "resolveRecipeVersion",
+    "revertSoftwareTransaction",
+    "runnerConfig",
+    "softwareConnectorStatus",
+    "validateMcpSchemas",
+    "verifyGatewayMigration",
+    "verifyNativeCredential",
+    "verifyNativeCredentialProvider",
+    "verifySoftwareCommand",
+    "verifySoftwareImport",
+    "verifySoftwareLaunch",
+    "verifySoftwareRecipe",
+    "verifySoftwareRevert"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [
+      "software:body-actions",
+      "software:intakes",
+      "software:recoveries"
+    ],
+    "commands": [
+      "software:health",
+      "software:open-location",
+      "software:select-source"
+    ],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [
+      "software:body-actions",
+      "software:intakes",
+      "software:recoveries"
+    ],
+    "write": [
+      "software:health",
+      "software:open-location",
+      "software:select-source"
+    ],
+    "channels": [
+      "software:body-actions",
+      "software:health",
+      "software:intakes",
+      "software:open-location",
+      "software:recoveries",
+      "software:select-source"
+    ]
+  },
+  "dependsOn": [
+    "mech-core",
+    "mech-infrastructure",
+    "mech-transactions"
+  ],
+  "runtimeCoupling": [
+    "domain-intake",
+    "domain-onboarding",
+    "domain-platforms",
+    "domain-resources"
+  ],
+  "replacement": {
+    "replaceable": true,
+    "contract": "ai-software/v1 配方契约不变",
+    "options": {
+      "selfWritten": "简化直读配方",
+      "softwareIntegration": "MCP 直连（09-22 登记方向，D-60 落差另案）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M06",
+  "impactScope": "软件接入、健康、恢复"
+}

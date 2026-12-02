@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "content": {
+      "type": "string",
+      "description": "源文本"
+    },
+    "path": {
+      "type": "string",
+      "description": "或直接读源文件"
+    },
+    "from": {
+      "type": "string",
+      "description": "markdown | outline | opml | freemind | csv | json",
+      "default": "markdown"
+    },
+    "output": {
+      "type": "string",
+      "description": "输出 .xmind 路径"
+    },
+    "rootTitle": {
+      "type": "string",
+      "description": "中心主题"
+    },
+    "sheetTitle": {
+      "type": "string",
+      "description": "画布标题"
+    },
+    "format": {
+      "type": "string",
+      "description": "both | modern | xmind8",
+      "default": "both"
+    },
+    "open": {
+      "type": "boolean",
+      "description": "同时作为会话文档返回 docId",
+      "default": true
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

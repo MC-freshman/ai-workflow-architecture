@@ -1,0 +1,6 @@
+# Local install / runtime artifacts — never commit into the shared software repo.
+node_modules/
+workspace/
+*.tmp
+*.bak
+.DS_Store

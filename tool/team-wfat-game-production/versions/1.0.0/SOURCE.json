@@ -1,0 +1,6 @@
+{
+ "schema": "ai-workflow-source/v1",
+ "derivedFrom": "teams/wfat-game-production.yaml",
+ "workflowSha256": "802a8483155c15b55acf89b32629209dad99d07f9fd0e9f6d57fe59a127154e9",
+ "note": "编译产物；源在 tool/team-group 的 teams/ 下，改团队需重新编译并升版本"
+}

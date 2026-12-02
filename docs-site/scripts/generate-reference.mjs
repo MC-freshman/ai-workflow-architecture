@@ -12,7 +12,7 @@ import {
   nowStamp, readJson, rewriteLinks, sha256File, sha256Text, shortHash, walkFiles, writeText, globToRe, PLATFORMS,
 } from './lib.mjs';
 
-const OUT = path.join(SITE_DIR, 'generated');
+const OUT_FOR = (prof) => path.join(SITE_DIR, `generated.${prof}`);
 const REF_BASE = '/reference';
 
 function argProfile() {
@@ -93,7 +93,7 @@ function page(file, fm, body, sources) {
   // slug 在这里写的是站内绝对地址；plugin-content-docs 把它当 routeBasePath 的相对值，故剥掉前缀
   const rel = { ...fm, sidebar_key: 'reference' };
   if (rel.slug) rel.slug = String(rel.slug).replace(/^\/reference/, '') || '/';
-  writeText(path.join(OUT, file), frontMatter(rel) + '\n' + note + '\n\n' + body + '\n');
+  writeText(path.join(OUT_FOR(profile), file), frontMatter(rel) + '\n' + note + '\n\n' + body + '\n');
 }
 
 function cardPages(list, opts) {
@@ -202,11 +202,11 @@ function indexPage(dir, label, list, opts) {
 
 function category(dir) {
   const sec = GENERATED_SECTIONS[dir] || { label: dir, position: 99 };
-  writeText(path.join(OUT, dir, '_category_.json'), JSON.stringify({ label: sec.label, position: sec.position, collapsible: true }, null, 1) + '\n');
+  writeText(path.join(OUT_FOR(profile), dir, '_category_.json'), JSON.stringify({ label: sec.label, position: sec.position, collapsible: true, link: { type: 'generated-index', slug: `/${dir}/catalog`, description: `${sec.label}的自动分类索引；条目由注册表、current.json 与源锁复算。` } }, null, 1) + '\n');
 }
 
 // —— 开始生成 ————————————————————————————————————————————————
-fs.rmSync(OUT, { recursive: true, force: true });
+fs.rmSync(OUT_FOR(profile), { recursive: true, force: true });
 
 const toolReg = readJson(path.join(AI_ROOT, 'tool/registry.json'));
 const agentReg = readJson(path.join(AI_ROOT, 'agent/registry.json'));
@@ -224,7 +224,7 @@ const built = { repos: {}, platforms: [], counts: {} };
 // workflows / packs / governance / software
 for (const [key, g] of Object.entries(groups)) {
   const list = g.items.map((it) => inspectItem(g.repo, it));
-  fs.mkdirSync(path.join(OUT, g.dir), { recursive: true });
+  fs.mkdirSync(path.join(OUT_FOR(profile), g.dir), { recursive: true });
   category(g.dir);
   cardPages(list, { dir: g.dir, positionBase: 1, sources: g.sources, extra: key === 'software' ? softwareExtra : undefined });
   indexPage(g.dir, g.label, list, { sources: g.sources, note: key === 'software' ? softwareIndexNote(list) : undefined });
@@ -235,7 +235,7 @@ for (const [key, g] of Object.entries(groups)) {
 // agents
 {
   const list = agentReg.agents.map((it) => inspectItem('agent', it));
-  fs.mkdirSync(path.join(OUT, 'agents'), { recursive: true });
+  fs.mkdirSync(path.join(OUT_FOR(profile), 'agents'), { recursive: true });
   category('agents');
   cardPages(list, { dir: 'agents', positionBase: 1, sources: ['agent/registry.json', 'agent/<id>/current.json'] });
   indexPage('agents', '专家目录', list, { sources: ['agent/registry.json', 'agent/<id>/current.json'] });
@@ -246,7 +246,7 @@ for (const [key, g] of Object.entries(groups)) {
 // 契约：runtime-contracts 当前版本的契约文本同步进 generated/contracts
 {
   const rc = inspectItem('tool', toolReg.contracts[0]);
-  fs.mkdirSync(path.join(OUT, 'contracts'), { recursive: true });
+  fs.mkdirSync(path.join(OUT_FOR(profile), 'contracts'), { recursive: true });
   category('contracts');
   cardPages([rc], { dir: 'contracts', positionBase: 1, sources: ['tool/registry.json', 'tool/runtime-contracts/current.json'] });
   const contractFiles = rc.versionDirRel
@@ -298,7 +298,7 @@ for (const [key, g] of Object.entries(groups)) {
       j?.schema || '—',
     ];
   });
-  fs.mkdirSync(path.join(OUT, 'skills'), { recursive: true });
+  fs.mkdirSync(path.join(OUT_FOR(profile), 'skills'), { recursive: true });
   category('skills');
   indexPage('skills', '技能目录快照', items.map((s, i) => ({ ...inspectItem('tool', s), id: s.id })), {
     sources: ['tool/registry.json', 'tool/_registry/*.json'],
@@ -334,7 +334,7 @@ for (const [key, g] of Object.entries(groups)) {
 
 // 平台状态页（读各平台 bridge/capabilities.json，结论不互抄）——shareable 档不发布平台自证细节
 if (profile !== 'shareable') {
-  fs.mkdirSync(path.join(OUT, 'platforms'), { recursive: true });
+  fs.mkdirSync(path.join(OUT_FOR(profile), 'platforms'), { recursive: true });
   category('platforms');
   const overview = [];
   let pos = 1;
@@ -398,7 +398,7 @@ if (profile !== 'shareable') {
 // 参考目录首页
 {
   const rows = Object.entries(built.counts).filter(([k]) => !k.startsWith('contract-')).map(([k, v]) => [`[打开](/reference/${k})`, GENERATED_SECTIONS[k]?.label || k, v]);
-  writeText(path.join(OUT, 'meta', '_category_.json'), JSON.stringify({ label: '关于本目录', position: 9, collapsible: true }, null, 1) + '\n');
+  writeText(path.join(OUT_FOR(profile), 'meta', '_category_.json'), JSON.stringify({ label: '关于本目录', position: 9, collapsible: true, link: { type: 'generated-index', slug: '/meta/catalog', description: '参考目录的生成边界、源锁与自动索引。' } }, null, 1) + '\n');
   page('meta/index.md', {
     id: 'ref-index',
     title: '参考目录（自动生成）',
@@ -463,7 +463,7 @@ function softwareIndexNote(list) {
 }
 
 const genDigest = shortHash(sha256Text(JSON.stringify(built)));
-writeText(path.join(SITE_DIR, 'data', 'generated-report.json'), JSON.stringify({
+writeText(path.join(SITE_DIR, 'data', `generated-report.${profile}.json`), JSON.stringify({
   schema: 'ai-docs-generated/v1',
   generatedAt: nowStamp(),
   profile,
@@ -473,4 +473,4 @@ writeText(path.join(SITE_DIR, 'data', 'generated-report.json'), JSON.stringify({
 
 const total = Object.keys(built.counts).length;
 console.log(`[generate-reference] 生成目录 ${total} 类：workflows ${built.counts.workflows} / agents ${built.counts.agents} / software ${built.counts.software} / platforms ${built.counts.platforms} / contracts 当前 ${built.repos.contracts?.[0]?.version}`);
-console.log(`[generate-reference] 摘要 digest=${genDigest} → data/generated-report.json`);
+console.log(`[generate-reference] 摘要 digest=${genDigest} → data/generated-report.${profile}.json`);

@@ -1,0 +1,12 @@
+{
+  "schema": "ai-software-gateway-source/v1",
+  "authorSession": "qoder-cn (V6 P9)",
+  "derivedFrom": "software/_gateway/versions/1.0.1 (byte-identical baseline except the declared changes below)",
+  "supersedes": "1.0.1",
+  "releaseScope": "P9 security subset: third-party body subprocesses get a declared minimal environment (DEFAULT_ENV_ALLOW plus config.environmentAllow), explicit body-parent cwd, gatewayVersion/runId/traceId/requestId audit fields in request.json, and gatewayVersion/requestSha256 in response.json. No OS sandbox, no egress enforcement, no pointer switch.",
+  "releaseStatus": "published",
+  "publishedAt": "2026-11-16",
+  "publishedBy": "qoder-cn V6 execution session",
+  "pointerPolicy": "1.0.2 is published as an evidence/candidate version; _gateway/current.json remains 1.0.1. Platform adoption is a separate decision.",
+  "version": "1.0.2"
+}

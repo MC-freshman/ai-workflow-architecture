@@ -73,6 +73,14 @@
    "kind": "mcp-stdio",
    "invocable": false,
    "transports": []
+  },
+  {
+   "id": "xmind-mcp",
+   "current": "xmind-mcp/current.json",
+   "enabled": true,
+   "kind": "mcp-stdio",
+   "invocable": false,
+   "transports": []
   }
  ],
  "compatibility": {

@@ -1,0 +1,115 @@
+{
+ "schema": "wfat-stage-map/v1",
+ "team": "wfat-architecture-review",
+ "teamVersion": "1.0.0",
+ "workflowId": "team-wfat-architecture-review",
+ "workflowVersion": "1.0.0",
+ "order": [
+  "INTAKE",
+  "FANOUT_1",
+  "SYNTHESIS",
+  "REVIEW",
+  "CLOSURE"
+ ],
+ "fanout": {
+  "FANOUT_1": [
+   {
+    "stage": "ARCHITECT",
+    "worker": "architect",
+    "outputs": "schemas/peer-result.schema.json"
+   },
+   {
+    "stage": "FRAMEWORK",
+    "worker": "framework",
+    "outputs": "schemas/peer-result.schema.json"
+   },
+   {
+    "stage": "DEVOPS",
+    "worker": "devops",
+    "outputs": "schemas/peer-result.schema.json"
+   }
+  ]
+ },
+ "teamBudget": {
+  "perStage": 8000,
+  "total": 120000,
+  "maxRepair": 10,
+  "warnAtPercent": 80
+ },
+ "synthesis": {
+  "enabled": true,
+  "mustReport": [
+   "conflicts",
+   "gaps",
+   "overlaps"
+  ]
+ },
+ "critique": {
+  "dimensions": [
+   "fact",
+   "completeness",
+   "tool-efficiency"
+  ],
+  "maxRounds": 10,
+  "repeatLimit": 3
+ },
+ "canWrite": {
+  "product": false,
+  "architect": false,
+  "framework": false,
+  "devops": false,
+  "audit": false
+ },
+ "agents": {
+  "product": "product-manager",
+  "architect": "software-architect",
+  "framework": "framework-author",
+  "devops": "devops-engineer",
+  "audit": "qa-engineer"
+ },
+ "teamDisplayName": "wfat 架构评审专家团",
+ "roleDisplayNames": {
+  "product": "产品经理",
+  "architect": "架构师",
+  "framework": "框架治理",
+  "devops": "运维工程师",
+  "audit": "审计员"
+ },
+ "roleDetails": [
+  {
+   "name": "product",
+   "displayName": "产品经理",
+   "agent": "product-manager",
+   "description": "收敛评审目标、验收标准与风险边界。",
+   "canWrite": false
+  },
+  {
+   "name": "architect",
+   "displayName": "架构师",
+   "agent": "software-architect",
+   "description": "审模块边界、接口契约与依赖方向。",
+   "canWrite": false
+  },
+  {
+   "name": "framework",
+   "displayName": "框架治理",
+   "agent": "framework-author",
+   "description": "审版本、契约、红线与共享边界。",
+   "canWrite": false
+  },
+  {
+   "name": "devops",
+   "displayName": "运维工程师",
+   "agent": "devops-engineer",
+   "description": "审启动、回滚、可观测与交付风险。",
+   "canWrite": false
+  },
+  {
+   "name": "audit",
+   "displayName": "审计员",
+   "agent": "qa-engineer",
+   "description": "独立核对证据与验收标准，只出缺陷。",
+   "canWrite": false
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "关键词（本地过滤标题/描述/作者）"
+    },
+    "lang": {
+      "type": "string",
+      "description": "all | zh | en | de | fr | jp",
+      "default": "all"
+    },
+    "limit": {
+      "type": "number",
+      "description": "返回条数",
+      "default": 20
+    },
+    "featured": {
+      "type": "boolean",
+      "description": "只搜精选"
+    },
+    "maxPages": {
+      "type": "number",
+      "description": "最多翻页数",
+      "default": 6
+    },
+    "sortBy": {
+      "type": "string",
+      "description": "views | downloads | newest | relevance",
+      "default": "views"
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

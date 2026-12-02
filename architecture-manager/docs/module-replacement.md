@@ -40,6 +40,14 @@
 同一规程适用于第三方软件经适配器接入：适配器实现同契约 → 注册装载器/域适配 → 契约测试 → overrides 启用。
 矩阵见 `versions/架构与管理台模块化更新P表-20261111.md` §4：如 M09 git 域 → isomorphic-git（局限：Windows 凭据管理器/GPG/性能）、M20 MCP 协议层 → @modelcontextprotocol/sdk（代价：配方安装需 npm 依赖）。**任何实际接入另立 P 表与授权。**
 
+## 4.1 2026-11-16 生产接线（V6 P6/P7）
+
+- 模块 manifest 新增 `ai-manager-module-contract/v2` 字段：`contractVersion`、`lifecycle`、`dataOwnership`、`failureMode`、`protectedReason`、`contractTest`；旧字段保持。
+- 生产 `application.mjs` 已注入 `src/app/production-adapters.mjs`，但 `module-overrides.json` 仍为空；默认行为与 baseline 等价。
+- `src/app/module-dispatcher.mjs` 只路由 `readRegistryBaseline` 到 `domain-resources`；只有显式 override 指向 `domain-resources-alt` 时才走真实 adapter。缺 adapter、拆卸状态均 fail-closed。
+- 4 个 protected 核心由 composition root + 计划器 + 依赖闭包共同拒绝；测试见 `test/module-dispatch-v6.test.mjs`。
+- 这仍是**单操作试点**，不是 `domain-resources` 整模块真实替换；`module-replacement-status.json` 仍记 `contract-tested` + `pilot`，`realReplacement` 保持 0。
+
 ## 5. 试点读数（2026-11-11 真机）
 
 - 拆卸：`screenshots/p4-detached.png`（空态「模块已拆卸」，0 行）。

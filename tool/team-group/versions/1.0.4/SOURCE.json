@@ -1,0 +1,15 @@
+{
+  "schema": "ai-workflow-source/v1",
+  "releaseScope": "在1.0.3五场景基础上新增六个wfat中文专家团：架构评审、大模型应用研发、技术调研、数据科学、安全审计、游戏制作。",
+  "authorSession": "用户授权 wfat六专家团 2026-11-27",
+  "createdAt": "2026-11-27",
+  "version": "1.0.4",
+  "derivedFrom": "team-group@1.0.3",
+  "change": "新增6个teams/yaml与workflows/map；编译器输出中文团展示名和角色展示名；发布器生成中文README。内部role key与agent ID保持ASCII，旧版本字节不变。",
+  "unchanged": [
+    "不复制专家正文",
+    "不改wf-runner/runtime-contracts字节",
+    "不声明software-call阶段",
+    "wfat_driver协议不变"
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "mech-transactions",
+  "kind": "mechanism",
+  "entry": "src/transactions/",
+  "files": [
+    "src/transactions/audit-content.mjs",
+    "src/transactions/audit-context.mjs",
+    "src/transactions/integration.mjs",
+    "src/transactions/kernel.mjs",
+    "src/transactions/onboarding-files.mjs",
+    "src/transactions/operation-audit.mjs",
+    "src/transactions/recovery-journal.mjs",
+    "src/transactions/recovery.mjs",
+    "src/transactions/router.mjs"
+  ],
+  "exports": [
+    "applyGeneratedFiles",
+    "applyIntegration",
+    "applyPlan",
+    "atomicWrite",
+    "auditContext",
+    "auditEventHash",
+    "auditPlanOperation",
+    "completeRecovery",
+    "makeId",
+    "output",
+    "plannedFiles",
+    "prepareRecovery",
+    "redactAuditText",
+    "removeOwnedDirectory",
+    "requirePlan",
+    "restoreOwnedFiles",
+    "resumePendingRecoveries",
+    "resumeRecovery",
+    "sanitizeAuditEvent",
+    "saveCheckpoint",
+    "verifyFiles",
+    "verifyPlanTarget",
+    "writeAudit"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [
+      "transaction:apply",
+      "transaction:verify"
+    ],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [],
+    "write": [
+      "transaction:apply",
+      "transaction:verify"
+    ],
+    "channels": [
+      "transaction:apply",
+      "transaction:verify"
+    ]
+  },
+  "dependsOn": [
+    "mech-core"
+  ],
+  "runtimeCoupling": [
+    "domain-audit",
+    "domain-certification",
+    "domain-git",
+    "domain-intake",
+    "domain-onboarding",
+    "domain-plans",
+    "domain-platforms",
+    "domain-resources",
+    "domain-software"
+  ],
+  "replacement": {
+    "replaceable": false,
+    "contract": null,
+    "options": {
+      "selfWritten": "不推荐替换（恢复语义是安全核心）",
+      "softwareIntegration": "无等价"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "refuse",
+  "adapterSlot": false,
+  "runtimeSeam": "protected",
+  "protectedReason": "transaction, audit and rollback semantics are a security core",
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M15",
+  "impactScope": "全部写路径"
+}

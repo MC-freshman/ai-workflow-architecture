@@ -1,0 +1,93 @@
+schema: ai-team/v1
+id: wfat-tech-research
+version: 1.0.0
+displayName: wfat 技术调研专家团
+description: 技术调研与框架边界并行，合成证据后形成研究报告并独立核查引用。
+
+roles:
+  - name: research
+    displayName: 技术调研员
+    agent: research-analyst
+    tools: [repo-read, dep-query, web-search, doc-search]
+    canWrite: false
+    description: 只做检索与摘录，给出可定位证据。
+  - name: framework
+    displayName: 框架治理
+    agent: framework-author
+    tools: [repo-read]
+    canWrite: false
+    description: 审技术边界、版本与治理约束。
+  - name: writer
+    displayName: 研究报告作者
+    agent: paper-author
+    tools: [repo-read]
+    canWrite: false
+    description: 按合成证据成稿，不引入新材料。
+  - name: audit
+    displayName: 核查员
+    agent: qa-engineer
+    tools: [repo-read]
+    canWrite: false
+    description: 核查事实、引用与证据强度。
+
+graph:
+  - stage: INTAKE
+  - group: [RESEARCH, FRAMEWORK]
+  - stage: SYNTHESIS
+  - stage: PAPER
+  - stage: REVIEW
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: research
+    outputs: schemas/intake.schema.json
+  RESEARCH:
+    worker: research
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  FRAMEWORK:
+    worker: framework
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  SYNTHESIS:
+    worker: research
+    dependsOn: [RESEARCH, FRAMEWORK]
+    outputs: schemas/synthesis.schema.json
+  PAPER:
+    worker: writer
+    dependsOn: [SYNTHESIS]
+    outputs: schemas/peer-result.schema.json
+  REVIEW:
+    worker: audit
+    dependsOn: [PAPER]
+    onFail: repair
+    maxIterations: 10
+    outputs: schemas/critique.schema.json
+  CLOSURE:
+    worker: research
+    dependsOn: [REVIEW]
+    outputs: schemas/closure.schema.json
+
+gates:
+  - stage: SYNTHESIS
+    type: output-schema
+    schema: schemas/synthesis.schema.json
+  - stage: REVIEW
+    type: output-schema
+    schema: schemas/critique.schema.json
+
+budget:
+  perStage: 8000
+  total: 100000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps, citations]
+
+critique:
+  dimensions: [fact, citation, completeness, source-quality]
+  maxRounds: 10
+  repeatLimit: 3

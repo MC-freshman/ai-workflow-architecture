@@ -11,7 +11,7 @@ export function ownNativePath(root,id,path) {
     // decision, not a broken path. Name the directory that owns it and give both ways out;
     // borrowing another platform's program stays refused either way.
     const inside=relative(fs.realpathSync(root),absolute).replaceAll('\\','/');
-    if(!inside.startsWith('../')&&!/^[A-Za-z]:/.test(inside))throw Error(`NATIVE_BODY_OUTSIDE_PLATFORM:path=${inside};owner=${inside.split('/')[0]};要么把本体迁入 ${id} 平台目录，要么就"外部本体例外"单独治理裁定后登记（当前未开放）`);
+    if(!inside.startsWith('../')&&!/^[A-Za-z]:/.test(inside))throw Error(`NATIVE_BODY_OUTSIDE_PLATFORM:path=${inside};owner=${inside.split('/')[0]};要么把本体迁入 ${id} 客户端目录，要么就"外部本体例外"单独治理裁定后登记（当前未开放）`);
     throw Error('NATIVE_CLIENT_PLATFORM_PATH_REQUIRED');
   }
   if(!own)throw Error('NATIVE_CLIENT_PLATFORM_PATH_REQUIRED');
@@ -35,8 +35,9 @@ export function discoverNativeBodies(root,id) {
 
 // D-163: the CN edition of the vendor ships a different package name ("qoder-cn", verified on
 // disk: E:\ai\qoder\qoder-cn\Qoder CN\resources\app.asar, version 0.4.8) and an executable with a
-// space in it. The vendor stays "Qoder" so registration, session proof and config keys behave
-// exactly as for the international edition; only the label names the edition.
+// space in it. Since 方案Q (2026-11-27), qoder-cn is a client install directory, not a platform;
+// this mapping remains only to identify the Qoder CN client edition. The vendor stays "Qoder"
+// so registration, session proof and config keys behave exactly as for the international edition.
 export const WORKSPACE_MCP_EDITIONS = Object.freeze({
   'qoder': { vendor: 'Qoder', edition: null },
   'qoder-cn': { vendor: 'Qoder', edition: 'CN' },

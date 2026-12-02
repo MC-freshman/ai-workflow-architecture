@@ -5,6 +5,7 @@
 import React, { Component, Suspense, lazy } from 'react';
 import registry from '../../../app/module-registry.json';
 import { panelLoaders, replacementLoaders, panelPropAdapters } from './panel-loaders.mjs';
+import { viewStateProps } from '../../shared/view-state.mjs';
 
 const LOADERS = { ...panelLoaders, ...replacementLoaders };
 const LAZY = {};
@@ -14,11 +15,12 @@ for (const [id, wiring] of Object.entries(LOADERS)) {
   }
 }
 
-export function ModuleEmptyState({ title, detail }) {
+export function ModuleEmptyState({ title, detail, kind = 'empty' }) {
+  const state = viewStateProps({kind, title, detail});
   return (
-    <div className="module-empty-state" role="note">
-      <div className="module-empty-state-title">{title}</div>
-      {detail ? <div className="module-empty-state-detail">{detail}</div> : null}
+    <div className={state.className} role={state.role} aria-live={state.ariaLive}>
+      <div className="module-empty-state-title">{state.title}</div>
+      {state.detail ? <div className="module-empty-state-detail">{state.detail}</div> : null}
     </div>
   );
 }
@@ -28,7 +30,7 @@ class PanelErrorBoundary extends Component {
   static getDerivedStateFromError(error) { return { error }; }
   render() {
     if (this.state.error) {
-      return <ModuleEmptyState title="模块加载失败" detail={String(this.state.error?.message || this.state.error)} />;
+      return <ModuleEmptyState kind="error" title="模块加载失败" detail={String(this.state.error?.message || this.state.error)} />;
     }
     return this.props.children;
   }
@@ -36,18 +38,18 @@ class PanelErrorBoundary extends Component {
 
 function PanelSlot({ panelId, model }) {
   const module = registry.modules.find((entry) => entry.id === panelId);
-  if (!module) return <ModuleEmptyState title="模块未注册" detail={panelId} />;
+  if (!module) return <ModuleEmptyState kind="error" title="模块未注册" detail={panelId} />;
   if (module.enabled === false) {
-    return <ModuleEmptyState title="模块已拆卸" detail={`${module.id} · 注册表 enabled=false；恢复启用后重建即可重组`} />;
+    return <ModuleEmptyState kind="detached" title="模块已拆卸" detail={`${module.id} · 注册表 enabled=false；恢复启用后重建即可重组`} />;
   }
   const target = module.replacement || panelId;
   const wiring = LOADERS[target];
-  if (!wiring) return <ModuleEmptyState title="替换实现未注册" detail={`${target} · 先在 panel-loaders 注册并通过契约测试`} />;
+  if (!wiring) return <ModuleEmptyState kind="error" title="替换实现未注册" detail={`${target} · 先在 panel-loaders 注册并通过契约测试`} />;
   const adapter = panelPropAdapters[target] || panelPropAdapters[panelId];
   const extra = adapter ? adapter(model) : {};
   return (
     <PanelErrorBoundary>
-      <Suspense fallback={<div className="panel-loading">模块载入中…</div>}>
+      <Suspense fallback={<ModuleEmptyState kind="loading" title="模块载入中…" detail="正在加载本地模块，不会远程拉取代码。" />}>
         {wiring.pick.map((name) => {
           const LazyComponent = LAZY[target + ':' + name];
           return <LazyComponent key={name} {...model} {...extra} />;

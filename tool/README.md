@@ -2,8 +2,8 @@
 
 Canonical shared registry for reusable Skills, capability packs, and Workflows
 used by every integrated runtime platform (codex, dsh, workbuddy, zcode, doubao,
-qoder, and qoder-cn - registered 2026-10-28 as the seventh platform directory; its
-accession evidence belongs to that platform alone and is not claimed here). Per BP-2 no platform has extra runtime privilege from authorship or
+and qoder). The qoder-cn client install directory delegates /wf, /wfa and /wfat
+to qoder and is not a separate runtime platform. Per BP-2 no platform has extra runtime privilege from authorship or
 session identity; per BP-1 `tool` is one of three symmetric shared repositories
 (`tool` + `agent` + `software`) and none of the three may be dropped or bypassed.
 

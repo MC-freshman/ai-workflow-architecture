@@ -1,7 +1,7 @@
 {
   "schema": "ai-software-pointer/v1",
   "id": "_connector",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "available": [
     "1.0.0",
     "1.0.1",
@@ -10,7 +10,8 @@
     "1.0.4",
     "1.0.5",
     "1.0.6",
-    "1.0.7"
+    "1.0.7",
+    "1.0.8"
   ],
   "hashManifest": "SHA256SUMS"
 }

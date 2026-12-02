@@ -19,7 +19,7 @@ export function InboxPanel({ api, workspace }) {
       {inbox.bp7Ledger && <div className="muted">BP-7 备份账：{inbox.bp7Ledger.present ? (inbox.bp7Ledger.corrupt ? '存在但不可读' : `${inbox.bp7Ledger.entryCount} 条登记（${inbox.bp7Ledger.generatedAt || '时间未知'}）`) : '未找到'}</div>}
       {inbox.zones.map((zone) => <div key={zone.zone}>
         <div className="panel-subtitle">{zone.zone} · {zone.present ? `${zone.entryCount} 项` : '分区不存在'}</div>
-        {zone.present && zone.entries.length > 0 && <div className="rows">{zone.entries.map((entry) => <div className="row" key={entry.name}>
+        {zone.present && zone.entries.length > 0 && <div className="rows" tabIndex={0} role="region" aria-label={`${zone.zone} 条目`}>{zone.entries.map((entry) => <div className="row" key={entry.name}>
           <div><span className="row-name">{entry.name}</span><div className="path-line">{entry.kind === 'directory' ? '目录' : '文件'}</div></div>
         </div>)}</div>}
         {zone.present && zone.entries.length === 0 && <div className="empty">空分区。</div>}

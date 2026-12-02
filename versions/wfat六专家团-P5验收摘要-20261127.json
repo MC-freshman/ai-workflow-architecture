@@ -1,0 +1,44 @@
+{
+  "schema": "wfat-six-teams-p5-summary/v1",
+  "date": "2026-11-27",
+  "startStop": {
+    "pass": true,
+    "runs": [
+      {"team": "wfat 架构评审专家团", "runId": "wfat-20261127-173201-0bfb69", "status": "stopped", "stageMapApplied": true},
+      {"team": "wfat 大模型应用研发专家团", "runId": "wfat-20261127-173209-611819", "status": "stopped", "stageMapApplied": true},
+      {"team": "wfat 技术调研专家团", "runId": "wfat-20261127-173216-a92d22", "status": "stopped", "stageMapApplied": true},
+      {"team": "wfat 数据科学专家团", "runId": "wfat-20261127-173222-ba37c7", "status": "stopped", "stageMapApplied": true},
+      {"team": "wfat 安全审计专家团", "runId": "wfat-20261127-173229-c65ee4", "status": "stopped", "stageMapApplied": true},
+      {"team": "wfat 游戏制作专家团", "runId": "wfat-20261127-173236-ef15d9", "status": "stopped", "stageMapApplied": true}
+    ]
+  },
+  "fullClosure": {
+    "pass": true,
+    "runs": [
+      {"team": "wfat 架构评审专家团", "runId": "wfat-20261127-174225-a5964d", "status": "succeeded", "closureStatus": "ok", "childRunCount": 3},
+      {"team": "wfat 大模型应用研发专家团", "runId": "wfat-20261127-174352-66d8da", "status": "succeeded", "closureStatus": "ok", "childRunCount": 3},
+      {"team": "wfat 技术调研专家团", "runId": "wfat-20261127-174516-9b9859", "status": "succeeded", "closureStatus": "ok", "childRunCount": 3}
+    ]
+  },
+  "releaseIntegrity": {
+    "teamGroup": "1.0.4",
+    "agentTeam": "1.0.3",
+    "teamWorkflowCount": 6,
+    "allSealsPass": true
+  },
+  "docsConform": {
+    "internal": {"pass": 11, "fail": 0, "skip": 0, "digest": "2339b9469092"},
+    "shareable": {"pass": 11, "fail": 0, "skip": 0, "digest": "73e927938610"}
+  },
+  "observations": [
+    "完整闭环使用fast档机械冒烟输出，不构成业务内容。",
+    "编译团队的close()当前只在peerRuns中汇总fanout子run；IMPLEMENT/PAPER等非fanout peer-result子run的handoff证据保留在对应阶段evidence中。此为非阻断观察项，本轮不改driver。",
+    "运行前发现runtime-contracts 1.6.0、wf-runner 0.13.1、repo-lint 0.7.0存在未跟踪__pycache__，已只清缓存；发布文件字节未改。"
+  ],
+  "evidence": {
+    "startStop": "E:\\ai\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-START-STOP.json",
+    "architecture": "E:\\ai\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-FULL-team-wfat-architecture-review.json",
+    "llmApp": "E:\\ai\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-FULL-team-wfat-llm-app.json",
+    "techResearch": "E:\\ai\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-FULL-team-wfat-tech-research.json"
+  }
+}

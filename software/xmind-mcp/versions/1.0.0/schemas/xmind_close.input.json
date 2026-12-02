@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    }
+  },
+  "required": [
+    "docId"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    },
+    "path": {
+      "type": "string",
+      "description": "另存为路径（可选）"
+    },
+    "format": {
+      "type": "string",
+      "description": "both | modern | xmind8"
+    },
+    "backup": {
+      "type": "boolean",
+      "description": "写前备份 .bak",
+      "default": true
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

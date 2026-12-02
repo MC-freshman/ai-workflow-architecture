@@ -2,5 +2,5 @@
   "schema": "ai-workflow-pointer/v1",
   "id": "research-analyst-pipeline",
   "hashManifest": "SHA256SUMS",
-  "version": "1.0.0"
+  "version": "1.2.0"
 }

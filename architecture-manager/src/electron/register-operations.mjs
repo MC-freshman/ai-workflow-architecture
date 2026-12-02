@@ -67,7 +67,9 @@ import {
   inspectRegistration,
   listIntegrationTargets,
   listResourceReferences,
+  listModuleShelf,
   listRunLedger,
+  startRun,
   listSoftwareIntakes,
   listSoftwareRecoveries,
   readAuditEvents,
@@ -88,6 +90,7 @@ import {
 } from '../app/api.mjs';
 
 import { createOperationRouter } from './ipc-router.mjs';
+import { createOperationTrace } from './operation-trace.mjs';
 import { cancelDomainTask } from '../infrastructure/tasks.mjs';
 
 export function registerOperations(options) {
@@ -95,7 +98,9 @@ export function registerOperations(options) {
   const preferences = options.preferences;
   const rememberWorkspace = options.rememberWorkspace;
   const defaultWorkspace = options.defaultWorkspace;
-  const handleOperation = createOperationRouter({ipcMain, lifecycle, rememberWorkspace});
+  const operationTrace = options.traceRoot ? createOperationTrace({traceRoot: options.traceRoot, traceId: options.traceId, serverCatalog: options.serverCatalog}) : null;
+  const rawHandleOperation = createOperationRouter({ipcMain, lifecycle, rememberWorkspace, senderGuard: options.senderGuard, onGuardFailure: options.onGuardFailure, trace: operationTrace});
+  const handleOperation = rawHandleOperation;
   handleOperation('task:cancel',(_event,input)=>cancelDomainTask(input));
   handleOperation('global-update:previewGlobalUpdate',(_event,input)=>buildGlobalUpdatePlan(input));
   handleOperation('global-update:previewGlobalUpdateRestore',(_event,input)=>buildGlobalUpdateRestorePlan(input));
@@ -202,12 +207,14 @@ export function registerOperations(options) {
   handleOperation('integration:read', (_event, input) => readIntegrationTarget(input));
   handleOperation('platform:suggest-bridge', (_event, input) => suggestPlatformBridge(input));
   handleOperation('plan:integration', (_event, input) => buildIntegrationPlan(input));
+  handleOperation('resources:module-shelf', (_event, input) => listModuleShelf(input));
   handleOperation('runs:ledger', (_event, root) => listRunLedger(root));
   handleOperation('runs:detail', (_event, input) => inspectRunTimeline(input));
+  handleOperation('runs:start', (event, input) => lifecycle.track(() => startRun(input, { onProgress: (progress) => event.sender.send('transaction:progress', progress) })));
   handleOperation('defects:read', (_event, root) => readDefectBook(root));
   handleOperation('defects:verify', (_event, root) => verifyDefectBook(root));
   handleOperation('inbox:inspect', (_event, root) => inspectInbox(root));
-  handleOperation('audit:events', (_event, input) => readAuditEvents({ limit: input?.limit }));
+  handleOperation('audit:events', (_event, input) => readAuditEvents(input || {}));
   handleOperation('gate:cockpit', (_event, input) => readGateCockpit(input || {}));
   handleOperation('plan:defect-book-edit', (_event, input) => buildDefectBookEditPlan(input));
   handleOperation('plan:release', (_event, input) => buildReleasePlan(input));

@@ -1,0 +1,107 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "domain-audit",
+  "kind": "domain",
+  "entry": "src/domains/audit/",
+  "files": [
+    "src/domains/audit/audit.mjs",
+    "src/domains/audit/cockpit.mjs",
+    "src/domains/audit/defects.mjs",
+    "src/domains/audit/trace-exporter.mjs",
+    "src/domains/audit/trace-view.mjs",
+    "src/domains/audit/trace-waterfall.mjs",
+    "src/domains/audit/trace.mjs",
+    "src/domains/audit/workspace.mjs"
+  ],
+  "exports": [
+    "TraceExporter",
+    "auditWorkspace",
+    "buildDefectBookEditPlan",
+    "buildTraceWaterfall",
+    "createOtlpAdapter",
+    "createTraceScope",
+    "filterTraceSpans",
+    "isValidSpanId",
+    "isValidTraceId",
+    "readAuditEvents",
+    "readDefectBook",
+    "readGateCockpit",
+    "readTraceWaterfall",
+    "sanitizeTraceAttributes",
+    "traceIdFor",
+    "verifyDefectBook"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [
+      "audit:events",
+      "defects:read",
+      "gate:cockpit"
+    ],
+    "commands": [
+      "defects:verify"
+    ],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [
+      "audit:events",
+      "defects:read",
+      "gate:cockpit"
+    ],
+    "write": [
+      "defects:verify"
+    ],
+    "channels": [
+      "audit:events",
+      "defects:read",
+      "defects:verify",
+      "gate:cockpit"
+    ]
+  },
+  "dependsOn": [
+    "mech-core",
+    "mech-transactions"
+  ],
+  "runtimeCoupling": [
+    "domain-resources",
+    "gate-check-mcp-binding",
+    "gate-conform-proof"
+  ],
+  "replacement": {
+    "replaceable": true,
+    "contract": "events.jsonl 封条与完整性口径不变",
+    "options": {
+      "selfWritten": "保持自写",
+      "softwareIntegration": "SQLite/sql.js（引依赖、迁移成本）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M10",
+  "impactScope": "审计与缺陷读面"
+}

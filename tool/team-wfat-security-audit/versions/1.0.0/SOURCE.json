@@ -1,0 +1,6 @@
+{
+ "schema": "ai-workflow-source/v1",
+ "derivedFrom": "teams/wfat-security-audit.yaml",
+ "workflowSha256": "c37ea8e45b625a943f57d64bdb220fad8f4c7e0cdfca1e41eb1d9fb02edd57d6",
+ "note": "编译产物；源在 tool/team-group 的 teams/ 下，改团队需重新编译并升版本"
+}

@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "root": {
+      "type": "string",
+      "description": "起始目录"
+    },
+    "max": {
+      "type": "number",
+      "description": "最多文件数",
+      "default": 100
+    },
+    "depth": {
+      "type": "number",
+      "description": "最大递归深度",
+      "default": 6
+    },
+    "summarize": {
+      "type": "boolean",
+      "description": "读取每个文件的摘要",
+      "default": false
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

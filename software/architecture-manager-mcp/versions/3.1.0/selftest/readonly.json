@@ -1,0 +1,21 @@
+{
+  "schema": "ai-software-selftest/v1",
+  "mode": "readonly",
+  "checks": [
+    {
+      "id": "readonly-tool",
+      "capability": "arch_software_list",
+      "arguments": {},
+      "expectedExitCode": 0,
+      "expectedOutputContains": "arch-software-list/v3"
+    },
+    {
+      "id": "persistent-plan-metadata",
+      "capability": "arch_capabilities",
+      "arguments": {},
+      "expectedExitCode": 0,
+      "expectedOutputContains": "ai-mcp-plan/v1"
+    }
+  ],
+  "notes": "Read-only checks only. arch_capabilities must advertise the 3.1 persistent plan schema; plan lifecycle behavior is covered by the V5-P1 persistent-plan test, not by this readonly recipe."
+}

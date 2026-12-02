@@ -70,8 +70,8 @@ const summary = {
   builtAt: nowStamp(),
   profile,
   baseUrl,
-  sourceLock: safeRead('data/source-lock.json'),
-  generated: safeRead('data/generated-report.json'),
+  sourceLock: safeRead(`data/source-lock.${profile}.json`),
+  generated: safeRead(`data/generated-report.${profile}.json`),
   build: buildInfo,
 };
 summary.digest = shortHash(sha256Text(JSON.stringify({

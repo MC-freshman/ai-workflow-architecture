@@ -1,0 +1,23 @@
+{
+  "schema": "ai-workflow-source/v1",
+  "releaseScope": "团队父图：5 场景（research / software-development / architecture-application / architecture-framework / novel-writing），每场景只 add 领域阶段，intake 与 closure 为必存公共阶段。首版不写 action:delegate，peer 阶段由平台适配器转为精确钉版的专家子 run。",
+  "authorSession": "BP-P表 P10 (2026-11-26)",
+  "derivedFrom": "team-group@1.0.2",
+  "unchanged": [
+    "不复制专家正文；专家由其自身 prompt 与 tool-lock 定义",
+    "不改 wf-runner / runtime-contracts 字节",
+    "不声明 software-call 阶段（领域流无软件调用）"
+  ],
+  "createdAt": "2026-11-26",
+  "fixedDefect": "D-179",
+  "changes_1_0_1": "2026-11-23：修复 D-179。step() 与 submit() 共用 work_order_digest()，签名排除集由 {workOrderSha256} 扩为 {workOrderSha256, workOrderPath}；workOrderPath 是 step 签发后注入的本地导航字段，纳入签名会使宿主回传 step 返回值必被判 HASH_MISMATCH。1.0.0 字节零改写，已有磁盘 work-order 签名保持有效。回归见 tests/test_p5.py。",
+  "changedFiles": [
+    "wfat_driver.py",
+    "manifest.json",
+    "SOURCE.json",
+    "tests/test_p5.py",
+    "SHA256SUMS"
+  ],
+  "version": "1.0.3",
+  "change": "D-183/D-184 fix: REVIEW with status=blocked and defects is refused (REVIEW_BLOCKED) so the repair loop cannot be skipped; close() keeps contextSkills/scriptEvidence/softwareEvidence/humanApprovals from the CLOSURE output instead of writing empty arrays; start_team() resolves the agent-team target version from current.json instead of hardcoding 1.0.0."
+}

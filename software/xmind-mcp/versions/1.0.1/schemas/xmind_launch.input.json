@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Or a .xmind file path (auto-opened, read-only unless autoSave is set)"
+    },
+    "docId": {
+      "type": "string",
+      "description": "Session docId returned by xmind_open"
+    },
+    "exe": {
+      "type": "string",
+      "description": "显式指定 XMind.exe 路径"
+    },
+    "autoSave": {
+      "type": "boolean",
+      "description": "启动前先把会话修改写回"
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

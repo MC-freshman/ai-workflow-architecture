@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "team-group input",
+  "type": "object",
+  "required": [
+    "objective"
+  ],
+  "properties": {
+    "objective": {
+      "type": "string",
+      "minLength": 8
+    },
+    "brief": {
+      "type": "string"
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "profile": {
+      "enum": [
+        "application",
+        "framework"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

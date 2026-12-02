@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "team-group",
+ "version": "1.1.1",
+ "derivedFrom": "1.1.0",
+ "reason": "D-2 修复：complete-fanout 前置全部分支 completed，否则 Rejected(BRANCH_NOT_SUCCEEDED) 并点名子 run；不再把未完成分支封存进父证据。1.1.0 字节零改动。",
+ "date": "2026-11-30"
+}

@@ -11,6 +11,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { computeWaiting } from './release-gate-waiting.mjs';
 import { sourceSnapshot } from './conform-proof.mjs';
+import { runProductionAudit } from './supply-chain/audit.mjs';
 
 const managerRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const root = path.resolve(managerRoot, '..');
@@ -55,8 +56,8 @@ const ahead = Number(git(['rev-list', '--count', 'origin/main..HEAD']));
 const remoteConsistent = ahead === 0;
 
 // P7a (approved P-table 20261111): manual optional supply-chain steps.
-// SBOM is offline-capable (npm built-in, CycloneDX); audit needs registry network and
-// is honestly marked skipped-offline when unreachable. high/critical block the gate.
+// SBOM is offline-capable (npm built-in, CycloneDX). Requested audits use the
+// allowlisted fallback records every endpoint; overall audit failure blocks green.
 const evidenceDir = outFile ? path.dirname(outFile) : path.join(os.tmpdir(), 'architecture-manager-conform');
 let supplyChain = null;
 if (process.argv.includes('--with-sbom') || process.argv.includes('--with-audit')) {
@@ -74,25 +75,32 @@ if (process.argv.includes('--with-sbom') || process.argv.includes('--with-audit'
     }
   }
   if (process.argv.includes('--with-audit')) {
-    const run = spawnSync('npm', ['audit', '--omit=dev', '--json'], { cwd: managerRoot, encoding: 'utf8', shell: true, maxBuffer: 64 * 1024 * 1024, timeout: 120000 });
-    try {
-      const report = JSON.parse(run.stdout);
-      const counts = report.metadata?.vulnerabilities || {};
-      const file = path.join(evidenceDir, 'audit.json');
-      fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
-      supplyChain.audit = {
-        file,
-        counts,
-        names: Object.keys(report.vulnerabilities || {}),
-        blocking: (counts.high || 0) + (counts.critical || 0) > 0,
-        offline: false
-      };
-    } catch {
-      supplyChain.audit = { offline: true, skipped: 'skipped-offline', detail: String(run.stderr || '').slice(0, 300) };
-    }
+    const configured = spawnSync('npm', ['config', 'get', 'registry'], {
+      cwd: managerRoot, encoding: 'utf8', shell: true, windowsHide: true, timeout: 30000
+    });
+    const audit = runProductionAudit({ cwd: managerRoot, configuredRegistry: String(configured.stdout || '').trim() });
+    const file = path.join(evidenceDir, 'audit.json');
+    const attemptsFile = path.join(evidenceDir, 'audit-attempts.json');
+    const evidence = audit.report || {
+      schema: 'manager-production-audit-error/v1', ok: false, error: audit.error, attempts: audit.attempts
+    };
+    fs.writeFileSync(file, JSON.stringify(evidence, null, 2) + '\n');
+    fs.writeFileSync(attemptsFile, JSON.stringify({ schema: 'manager-production-audit-attempts/v1', attempts: audit.attempts }, null, 2) + '\n');
+    supplyChain.audit = {
+      file,
+      attemptsFile,
+      ok: audit.ok,
+      counts: audit.counts,
+      names: audit.names,
+      blocking: audit.blocking,
+      offline: audit.offline,
+      endpoint: audit.endpoint ?? null,
+      error: audit.error ?? null,
+      attempts: audit.attempts
+    };
   }
 }
-const supplyChainBlocking = !!supplyChain?.audit?.blocking || !!supplyChain?.sbom?.error;
+const supplyChainBlocking = !!supplyChain?.audit?.blocking || supplyChain?.audit?.ok === false || !!supplyChain?.sbom?.error;
 
 const draft = {
   schema: 'architecture-manager-release-gate/v1',

@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "wf-kernel",
+ "version": "1.0.2",
+ "derivedFrom": "1.0.1",
+ "reason": "ENDS 六端 runner 钉版随各端采纳 0.13.4 同步（配置已切换并有逐端冒烟）。1.0.1 字节零改动。",
+ "date": "2026-11-30"
+}

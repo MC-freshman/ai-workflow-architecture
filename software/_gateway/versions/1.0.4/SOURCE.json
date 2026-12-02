@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "_gateway",
+ "version": "1.0.4",
+ "derivedFrom": "1.0.3",
+ "reason": "D-3 修复：mcp-stdio/mcp-http 的 invoke 网络层异常与无结构响应收敛为 TRANSPORT_UNREACHABLE 并记 dispatched-uncertain。1.0.3 字节零改动。",
+ "date": "2026-11-30"
+}

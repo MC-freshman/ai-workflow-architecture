@@ -103,3 +103,35 @@
 
 本段的回读读数是本轮统一扫描产出，**不等同于本平台自己发起的复验**；本平台自己的结论必须由本平台用自己的 config 独立跑出，结论不互抄。未验证的平台一律如实记「未验证」，不写成「支持」。
 
+## 客户端入口：Trae CN 并入 doubao（2026-11-17）
+
+**结论**：按平台所有者 2026-11-17 裁定（豆包与 Trae 同属字节生态），Trae CN 作为本平台的**第二客户端入口**接入：`platform` 仍是 `doubao`，run 仍落 `runtime/runs/`，不新增平台、不新增 runsRoot、不改 `bridge.json` / `capabilities.json`。客户端身份不产生任何运行时能力。
+
+**入口落点（薄副本）**：
+- 平台源件：`doubao/skills/{wf,wfa,wfat}/SKILL.md`（本轮新建；config 指向 `bridge/doubao-config.json`，解释器从 `interpreters['.py']` 读，不钉死 venv）。
+- Trae 全局技能副本：`<local-user-path> 官方全局技能目录；用户级客户端状态，不入仓）。
+- 三对文件的 sha256 逐项相等：wf `fd94f6da…`、wfa `84938ecd…`、wfat `72d7d544…`；证据 `runtime/maintenance/trae-client-adoption-20261117/P1-SKILL-HASHES.json`。
+- 按根 `.gitignore` 白名单，`doubao/skills/` 与 Trae 用户目录不入 git；本文件是唯一入库件。
+
+**P2 三格冒烟（2026-11-17，均为 claim/step 后主动 `stop` 的可停手状态；证据 `runtime/maintenance/trae-client-adoption-20261117/P2-READBACK.json`）**：
+
+| 入口 | runId | 锁内 selection | 状态 | 钉版 |
+|---|---|---|---|---|
+| `/wf` | `doubao-trae-wf-20261117` | `workflow:game-sprint-plan` | `stopped` / rev 4 | runner 0.13.1 / contracts 1.6.0 / scanner 0.7.0 |
+| `/wfa` | `doubao-trae-wfa-20261117` | `agent:novel-writer` → `workflow:novel-pipeline` | `stopped` / rev 4 | 同上 |
+| `/wfat` | `wfat-20261117-161110-22be42` | `agent:agent-team` → `workflow:team-group`，`scenario=research`、`rigor=fast` | `stopped` / rev 4 | 同上 |
+
+三格 `run-lock.platform` 均为 `doubao`，`runRoot` 均在 `doubao/runtime/runs/` 下；`expandedGraphSha256` 随锁落盘可回读。本轮只证入口、协议轮转与 run 落点，**不证内容质量、不证交稿档**。
+
+**边界与未做**：
+- 未验证 Trae 新会话能否列出这三条技能（技能在客户端启动时加载；需下一次 Trae 会话复核）。
+- `E:\ai\trae\Trae CN` 是 AGENTS.md 清单之外的根级一级目录、且是客户端本体（8,479 文件）。本轮未移动、未登记为平台；按 BP-1/BP-7 需单独裁定“登记 `trae/` 为客户端安装位”或“移出仓内”，在裁定前不改动运行中的程序。
+- `bridge/invocation-manual.md` 的钉版表仍是 `0.10.0 / 1.4.0 / 0.5.1` 与 `runtime/py-env` 的历史读数；本轮入口按 config 读实际值，未改 manual（另行登记，不阻塞本轮）。
+- 不合并已存在的 run；同一 run 同一时刻只由一个客户端推进（引擎 `expectedStateRevision` 以 `REVISION_CONFLICT` 拒绝并发写，但不替调用方合并意图）。
+- 本轮未跑全矩阵、未改共享三仓、未翻共享 `current.json`、未改其他平台目录。
+
+## 2026-11-26 既定限制（用户裁决，BP-P表 P1-1c）
+
+- **原生自建 MCP**：本平台不提供、不再追（D-124 已标 ot-planned\）。
+- **能力面**：仅 CLI 与 Trae CN 入口可用；\state.json\ 缺失属本平台自身状态，**不再以 native 作阻塞理由**。
+- **native**：一律记 \uxiliary\ 并注明「厂商侧不做」。

@@ -22,7 +22,7 @@ export function AnchorPanel({ api, workspace, report, inspectAnchor, previewAnch
       <div className="marker-list">{(report.refusal.rejected || []).map((row) => <span className="marker missing" key={`${row.axis}:${row.version}`}>{row.axis} {row.version} · {row.reason}</span>)}</div>
     </div>}
     {anchor && <>
-      <div className="rows anchor-axes">
+      <div className="rows anchor-axes" tabIndex={0} role="region" aria-label="锚定代版本轴">
         {axis('引擎', anchor.engine?.version)}{axis('契约', anchor.contracts?.version)}{axis('检查器', anchor.checker?.version)}
         {axis('调用判据', anchor.judge?.version)}{axis('能力判据', anchor.conformance?.version)}
         {axis('连接器', anchor.software?.connector)}{axis('网关', anchor.software?.gateway)}

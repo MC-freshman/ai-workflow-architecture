@@ -1,0 +1,1636 @@
+{
+  "schema": "ai-mcp-capabilities/v1",
+  "id": "xmind-mcp",
+  "version": "1.0.1",
+  "capturedAt": "2026-11-08T12:26:27.186Z",
+  "attestation": "server-tools-list",
+  "toolCount": 41,
+  "digest": "c8fc35a60c257040073d05e1453b9293fd324f2ff8c5dcfc6da89672b995a415",
+  "groups": {
+    "file-and-sheet": [
+      "xmind_open",
+      "xmind_create",
+      "xmind_save",
+      "xmind_close",
+      "xmind_list_docs",
+      "xmind_info",
+      "xmind_validate",
+      "xmind_list_sheets",
+      "xmind_add_sheet",
+      "xmind_rename_sheet",
+      "xmind_delete_sheet"
+    ],
+    "topic-editing": [
+      "xmind_get_topic",
+      "xmind_add_topic",
+      "xmind_update_topic",
+      "xmind_delete_topic",
+      "xmind_move_topic",
+      "xmind_copy_topic",
+      "xmind_add_relationship",
+      "xmind_add_boundary",
+      "xmind_add_summary",
+      "xmind_remove_relation"
+    ],
+    "query-and-analysis": [
+      "xmind_find",
+      "xmind_outline",
+      "xmind_stats",
+      "xmind_diff",
+      "xmind_merge",
+      "xmind_batch"
+    ],
+    "import-export": [
+      "xmind_convert_format",
+      "xmind_import",
+      "xmind_export"
+    ],
+    "local-integration": [
+      "xmind_locate",
+      "xmind_launch",
+      "xmind_scan_local"
+    ],
+    "online-discovery": [
+      "xmind_gallery_search",
+      "xmind_gallery_detail",
+      "xmind_gallery_download",
+      "xmind_templates_search",
+      "xmind_github_search",
+      "xmind_web_search",
+      "xmind_fetch_url",
+      "xmind_search_all"
+    ]
+  },
+  "tools": [
+    {
+      "name": "xmind_open",
+      "description": "打开本地 .xmind 文件并返回一个 docId。自动识别新版 content.json 与 XMind 8 content.xml。view 可选 summary/tree/outline/flat/stats/json。",
+      "group": "file-and-sheet",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_open.input.json"
+    },
+    {
+      "name": "xmind_create",
+      "description": "新建思维导图。可从 Markdown/大纲/JSON 内容创建，或只建空白中心主题；给 path 则立即写盘。",
+      "group": "file-and-sheet",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_create.input.json"
+    },
+    {
+      "name": "xmind_save",
+      "description": "把会话中的修改写回 .xmind 文件（原子替换，可选备份）。",
+      "group": "file-and-sheet",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_save.input.json"
+    },
+    {
+      "name": "xmind_close",
+      "description": "关闭一个会话文档（不写盘）。",
+      "group": "file-and-sheet",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_close.input.json"
+    },
+    {
+      "name": "xmind_list_docs",
+      "description": "列出当前会话中已打开/新建的文档。",
+      "group": "file-and-sheet",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_list_docs.input.json"
+    },
+    {
+      "name": "xmind_info",
+      "description": "查看 .xmind 包内文件清单、格式、版本元数据、资源列表（不修改文件）。",
+      "group": "file-and-sheet",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_info.input.json"
+    },
+    {
+      "name": "xmind_validate",
+      "description": "校验 .xmind 包：ZIP、content.json / content.xml、ID 唯一性、关系引用、XML 合法性。",
+      "group": "file-and-sheet",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_validate.input.json"
+    },
+    {
+      "name": "xmind_list_sheets",
+      "description": "列出所有画布及统计。",
+      "group": "file-and-sheet",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_list_sheets.input.json"
+    },
+    {
+      "name": "xmind_add_sheet",
+      "description": "新增画布。",
+      "group": "file-and-sheet",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_add_sheet.input.json"
+    },
+    {
+      "name": "xmind_rename_sheet",
+      "description": "重命名画布。",
+      "group": "file-and-sheet",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_rename_sheet.input.json"
+    },
+    {
+      "name": "xmind_delete_sheet",
+      "description": "删除画布（至少保留一个）。",
+      "group": "file-and-sheet",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_delete_sheet.input.json"
+    },
+    {
+      "name": "xmind_get_topic",
+      "description": "按 id / 索引路径 / 标题路径 / 标题查询单个主题及其子树。ref 语法：\"#<id>\"、\"@0.2.1\"、\"/中心/分支\"、或标题文本。",
+      "group": "topic-editing",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_get_topic.input.json"
+    },
+    {
+      "name": "xmind_add_topic",
+      "description": "在指定父主题下添加一个或多个子主题（支持嵌套 children）。topic 可为字符串、对象或数组。",
+      "group": "topic-editing",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_add_topic.input.json"
+    },
+    {
+      "name": "xmind_update_topic",
+      "description": "修改主题：title / notes / labels / markers / href / image / folded 等，也支持透传原生 XMind 字段。",
+      "group": "topic-editing",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_update_topic.input.json"
+    },
+    {
+      "name": "xmind_delete_topic",
+      "description": "删除主题及其子树，并自动清理引用它的关联线。",
+      "group": "topic-editing",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_delete_topic.input.json"
+    },
+    {
+      "name": "xmind_move_topic",
+      "description": "把主题（连同子树）移动到另一个父主题下，自动阻止成环。",
+      "group": "topic-editing",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_move_topic.input.json"
+    },
+    {
+      "name": "xmind_copy_topic",
+      "description": "复制主题子树到另一个父主题下（默认重新生成所有 id）。",
+      "group": "topic-editing",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_copy_topic.input.json"
+    },
+    {
+      "name": "xmind_add_relationship",
+      "description": "在两个主题间添加关联线。",
+      "group": "topic-editing",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_add_relationship.input.json"
+    },
+    {
+      "name": "xmind_add_boundary",
+      "description": "为一段同级主题添加外框。",
+      "group": "topic-editing",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_add_boundary.input.json"
+    },
+    {
+      "name": "xmind_add_summary",
+      "description": "为一段主题添加摘要。",
+      "group": "topic-editing",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_add_summary.input.json"
+    },
+    {
+      "name": "xmind_remove_relation",
+      "description": "删除关联线 / 外框 / 摘要。",
+      "group": "topic-editing",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_remove_relation.input.json"
+    },
+    {
+      "name": "xmind_find",
+      "description": "全文搜索主题（标题/备注/标签/标记/链接），支持正则与字段筛选。",
+      "group": "query-and-analysis",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_find.input.json"
+    },
+    {
+      "name": "xmind_outline",
+      "description": "以缩进大纲形式查看导图，可保存为 txt。",
+      "group": "query-and-analysis",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_outline.input.json"
+    },
+    {
+      "name": "xmind_stats",
+      "description": "统计：主题数、深度、备注/标签/标记/链接/关联线数量与 marker 分布。",
+      "group": "query-and-analysis",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_stats.input.json"
+    },
+    {
+      "name": "xmind_diff",
+      "description": "比对两个 .xmind（路径或 docId）的结构差异：新增/删除/改字/移动。",
+      "group": "query-and-analysis",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_diff.input.json"
+    },
+    {
+      "name": "xmind_merge",
+      "description": "把另一个 .xmind 的一级分支合并进当前文档（按标题去重可选）。",
+      "group": "query-and-analysis",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_merge.input.json"
+    },
+    {
+      "name": "xmind_batch",
+      "description": "在一次调用里顺序执行多条编辑操作（add_topic / update_topic / delete_topic / move_topic / copy_topic / add_relationship / add_boundary）。",
+      "group": "query-and-analysis",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_batch.input.json"
+    },
+    {
+      "name": "xmind_convert_format",
+      "description": "在新版 content.json / XMind 8 content.xml / 双兼容包之间转换并另存。",
+      "group": "import-export",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_convert_format.input.json"
+    },
+    {
+      "name": "xmind_import",
+      "description": "从 Markdown / 缩进大纲 / OPML / FreeMind .mm / CSV / JSON 导入并生成 .xmind。",
+      "group": "import-export",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_import.input.json"
+    },
+    {
+      "name": "xmind_export",
+      "description": "导出为 Markdown / 缩进大纲 / OPML / FreeMind / CSV / Mermaid / HTML / SVG / JSON。给 output 则写文件，否则直接返回文本。",
+      "group": "import-export",
+      "sideEffects": "filesystem-write",
+      "inputSchemaRef": "schemas/xmind_export.input.json"
+    },
+    {
+      "name": "xmind_locate",
+      "description": "探测本机 XMind 安装位置、版本与其支持的文件格式（XMind 8 / 2020+）。",
+      "group": "local-integration",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_locate.input.json"
+    },
+    {
+      "name": "xmind_launch",
+      "description": "用本机 XMind 桌面程序打开指定 .xmind 文件（异步脱离式启动）。",
+      "group": "local-integration",
+      "sideEffects": "process-spawn",
+      "inputSchemaRef": "schemas/xmind_launch.input.json"
+    },
+    {
+      "name": "xmind_scan_local",
+      "description": "扫描本机目录下的 .xmind 文件（可附带快速摘要：画布数、主题数、格式）。",
+      "group": "local-integration",
+      "sideEffects": "none",
+      "inputSchemaRef": "schemas/xmind_scan_local.input.json"
+    },
+    {
+      "name": "xmind_gallery_search",
+      "description": "联网搜索 XMind 官方图库里别人公开分享的思维导图（真实 API /_api/share/maps）。返回标题、作者、浏览量、下载量、预览图与详情链接。",
+      "group": "online-discovery",
+      "sideEffects": "network-read",
+      "inputSchemaRef": "schemas/xmind_gallery_search.input.json"
+    },
+    {
+      "name": "xmind_gallery_detail",
+      "description": "查看图库某个作品的详情：公开页面标题、描述、预览图、作者与可用下载地址。",
+      "group": "online-discovery",
+      "sideEffects": "network-read",
+      "inputSchemaRef": "schemas/xmind_gallery_detail.input.json"
+    },
+    {
+      "name": "xmind_gallery_download",
+      "description": "下载图库中别人公开分享的 .xmind，并直接解析成大纲查看（\"看别人的成果\"）；可保存到本地。",
+      "group": "online-discovery",
+      "sideEffects": "network-read",
+      "inputSchemaRef": "schemas/xmind_gallery_download.input.json"
+    },
+    {
+      "name": "xmind_templates_search",
+      "description": "联网搜索 XMind 官方模板市集（templates.xmind.com）的公开模板，返回模板链接与标题。",
+      "group": "online-discovery",
+      "sideEffects": "network-read",
+      "inputSchemaRef": "schemas/xmind_templates_search.input.json"
+    },
+    {
+      "name": "xmind_github_search",
+      "description": "联网搜索 GitHub 上公开的思维导图仓库 / .xmind 文件。匿名可搜仓库；设置 GITHUB_TOKEN 后可搜代码并展开文件树。",
+      "group": "online-discovery",
+      "sideEffects": "network-read",
+      "inputSchemaRef": "schemas/xmind_github_search.input.json"
+    },
+    {
+      "name": "xmind_web_search",
+      "description": "联网通用网页搜索（Bing → DuckDuckGo → Google → 百度 自动降级），用于找别人分享的思维导图案例 / 教程 / 下载页。",
+      "group": "online-discovery",
+      "sideEffects": "network-read",
+      "inputSchemaRef": "schemas/xmind_web_search.input.json"
+    },
+    {
+      "name": "xmind_fetch_url",
+      "description": "联网抓取任意 URL：若是 .xmind/ZIP 则直接解析成大纲查看；若是网页则提取标题、正文、链接并生成大纲；也可保存到本地。",
+      "group": "online-discovery",
+      "sideEffects": "network-read",
+      "inputSchemaRef": "schemas/xmind_fetch_url.input.json"
+    },
+    {
+      "name": "xmind_search_all",
+      "description": "一次搜全部来源：XMind 官方图库 + 模板市集 + GitHub + 网页搜索，聚合去重返回。",
+      "group": "online-discovery",
+      "sideEffects": "network-read",
+      "inputSchemaRef": "schemas/xmind_search_all.input.json"
+    }
+  ],
+  "resourceTemplates": [
+    "xmind://file/{path}",
+    "xmind://gallery/{id}"
+  ],
+  "prompts": [
+    "xmind_brainstorm",
+    "xmind_summarize_map",
+    "xmind_research_topic"
+  ],
+  "frozen": true,
+  "capabilities": [
+    {
+      "name": "xmind_open",
+      "nativeName": "xmind_open",
+      "inputSchemaRef": "schemas/xmind_open.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_open",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_create",
+      "nativeName": "xmind_create",
+      "inputSchemaRef": "schemas/xmind_create.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_create",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_save",
+      "nativeName": "xmind_save",
+      "inputSchemaRef": "schemas/xmind_save.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_save",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_close",
+      "nativeName": "xmind_close",
+      "inputSchemaRef": "schemas/xmind_close.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_close",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_list_docs",
+      "nativeName": "xmind_list_docs",
+      "inputSchemaRef": "schemas/xmind_list_docs.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_list_docs",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_info",
+      "nativeName": "xmind_info",
+      "inputSchemaRef": "schemas/xmind_info.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_info",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_validate",
+      "nativeName": "xmind_validate",
+      "inputSchemaRef": "schemas/xmind_validate.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_validate",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_list_sheets",
+      "nativeName": "xmind_list_sheets",
+      "inputSchemaRef": "schemas/xmind_list_sheets.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_list_sheets",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_add_sheet",
+      "nativeName": "xmind_add_sheet",
+      "inputSchemaRef": "schemas/xmind_add_sheet.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_add_sheet",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_rename_sheet",
+      "nativeName": "xmind_rename_sheet",
+      "inputSchemaRef": "schemas/xmind_rename_sheet.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_rename_sheet",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_delete_sheet",
+      "nativeName": "xmind_delete_sheet",
+      "inputSchemaRef": "schemas/xmind_delete_sheet.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_delete_sheet",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_get_topic",
+      "nativeName": "xmind_get_topic",
+      "inputSchemaRef": "schemas/xmind_get_topic.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_get_topic",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_add_topic",
+      "nativeName": "xmind_add_topic",
+      "inputSchemaRef": "schemas/xmind_add_topic.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_add_topic",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_update_topic",
+      "nativeName": "xmind_update_topic",
+      "inputSchemaRef": "schemas/xmind_update_topic.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_update_topic",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_delete_topic",
+      "nativeName": "xmind_delete_topic",
+      "inputSchemaRef": "schemas/xmind_delete_topic.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_delete_topic",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_move_topic",
+      "nativeName": "xmind_move_topic",
+      "inputSchemaRef": "schemas/xmind_move_topic.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_move_topic",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_copy_topic",
+      "nativeName": "xmind_copy_topic",
+      "inputSchemaRef": "schemas/xmind_copy_topic.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_copy_topic",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_add_relationship",
+      "nativeName": "xmind_add_relationship",
+      "inputSchemaRef": "schemas/xmind_add_relationship.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_add_relationship",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_add_boundary",
+      "nativeName": "xmind_add_boundary",
+      "inputSchemaRef": "schemas/xmind_add_boundary.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_add_boundary",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_add_summary",
+      "nativeName": "xmind_add_summary",
+      "inputSchemaRef": "schemas/xmind_add_summary.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_add_summary",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_remove_relation",
+      "nativeName": "xmind_remove_relation",
+      "inputSchemaRef": "schemas/xmind_remove_relation.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_remove_relation",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_find",
+      "nativeName": "xmind_find",
+      "inputSchemaRef": "schemas/xmind_find.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_find",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_outline",
+      "nativeName": "xmind_outline",
+      "inputSchemaRef": "schemas/xmind_outline.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_outline",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_stats",
+      "nativeName": "xmind_stats",
+      "inputSchemaRef": "schemas/xmind_stats.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_stats",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_diff",
+      "nativeName": "xmind_diff",
+      "inputSchemaRef": "schemas/xmind_diff.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_diff",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_merge",
+      "nativeName": "xmind_merge",
+      "inputSchemaRef": "schemas/xmind_merge.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_merge",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_batch",
+      "nativeName": "xmind_batch",
+      "inputSchemaRef": "schemas/xmind_batch.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_batch",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_convert_format",
+      "nativeName": "xmind_convert_format",
+      "inputSchemaRef": "schemas/xmind_convert_format.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_convert_format",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_import",
+      "nativeName": "xmind_import",
+      "inputSchemaRef": "schemas/xmind_import.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_import",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_export",
+      "nativeName": "xmind_export",
+      "inputSchemaRef": "schemas/xmind_export.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "local-write",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_export",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_locate",
+      "nativeName": "xmind_locate",
+      "inputSchemaRef": "schemas/xmind_locate.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_locate",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_launch",
+      "nativeName": "xmind_launch",
+      "inputSchemaRef": "schemas/xmind_launch.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "external",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "children",
+        "credentials": "none"
+      },
+      "consent": "confirm-call",
+      "idempotent": false,
+      "safeForSelftest": false,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_launch",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_scan_local",
+      "nativeName": "xmind_scan_local",
+      "inputSchemaRef": "schemas/xmind_scan_local.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "none",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "none",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": true,
+      "safeForSelftest": true,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_scan_local",
+        "timeout": 60,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_gallery_search",
+      "nativeName": "xmind_gallery_search",
+      "inputSchemaRef": "schemas/xmind_gallery_search.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "external",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "public",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": false,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_gallery_search",
+        "timeout": 120,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_gallery_detail",
+      "nativeName": "xmind_gallery_detail",
+      "inputSchemaRef": "schemas/xmind_gallery_detail.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "external",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "public",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": false,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_gallery_detail",
+        "timeout": 120,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_gallery_download",
+      "nativeName": "xmind_gallery_download",
+      "inputSchemaRef": "schemas/xmind_gallery_download.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "external",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "public",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": false,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_gallery_download",
+        "timeout": 120,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_templates_search",
+      "nativeName": "xmind_templates_search",
+      "inputSchemaRef": "schemas/xmind_templates_search.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "external",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "public",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": false,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_templates_search",
+        "timeout": 120,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_github_search",
+      "nativeName": "xmind_github_search",
+      "inputSchemaRef": "schemas/xmind_github_search.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "external",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "public",
+        "process": "none",
+        "credentials": "reference:GITHUB_TOKEN"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": false,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_github_search",
+        "timeout": 120,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_web_search",
+      "nativeName": "xmind_web_search",
+      "inputSchemaRef": "schemas/xmind_web_search.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "external",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "public",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": false,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_web_search",
+        "timeout": 120,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_fetch_url",
+      "nativeName": "xmind_fetch_url",
+      "inputSchemaRef": "schemas/xmind_fetch_url.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "external",
+      "permissionRequests": {
+        "filesystem": "workspace",
+        "network": "public",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": false,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_fetch_url",
+        "timeout": 120,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    },
+    {
+      "name": "xmind_search_all",
+      "nativeName": "xmind_search_all",
+      "inputSchemaRef": "schemas/xmind_search_all.input.json",
+      "outputSchemaRef": "schemas/result.output.json",
+      "sideEffects": "external",
+      "permissionRequests": {
+        "filesystem": "read",
+        "network": "public",
+        "process": "none",
+        "credentials": "none"
+      },
+      "consent": "auto",
+      "idempotent": false,
+      "safeForSelftest": false,
+      "invocation": {
+        "transport": "mcp-stdio",
+        "endpoint": "server.mjs",
+        "mcpMethod": "tools/call",
+        "toolNameParam": "params.name",
+        "argumentsParam": "params.arguments",
+        "frozenToolName": "xmind_search_all",
+        "timeout": 120,
+        "notes": "Explicit whitelist only; no shell and no arbitrary function passthrough."
+      },
+      "frozen": true,
+      "observation": {
+        "definitionObserved": true,
+        "functionExecuted": false
+      }
+    }
+  ]
+}

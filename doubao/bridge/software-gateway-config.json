@@ -5,34 +5,45 @@
   "softwareRoot": "E:\\ai\\software",
   "lockRoot": "E:\\ai\\doubao\\runtime\\software\\locks",
   "evidenceRoot": "E:\\ai\\doubao\\runtime\\software\\evidence",
-  "bodies": {},
+  "bodies": {
+    "nmap": "E:/ai/doubao/runtime/software/nmap/nmap.exe",
+    "dirsearch": "E:/ai/doubao/runtime/software/dirsearch/dirsearch.py",
+    "mysql-cli": "E:/ai/doubao/runtime/software/mysql-cli/mysql.exe",
+    "wireshark-cli": "E:/ai/doubao/runtime/software/wireshark-cli/tshark.exe",
+    "veracrypt": "E:/ai/doubao/runtime/software/veracrypt/VeraCrypt.exe",
+    "burp-suite": "E:/ai/doubao/runtime/software/burp-suite/jre/bin/java.exe",
+    "architecture-manager-mcp": "E:/ai/doubao/runtime/software/architecture-manager-mcp/src/server.mjs",
+    "ai-novel-platform-mcp": "E:/ai/doubao/runtime/software/ai-novel-platform-mcp/src/server.mjs",
+    "vmware-workstation": "E:/ai/doubao/runtime/software/vmware-workstation/src/server.mjs",
+    "xmind-mcp": "E:/ai/doubao/runtime/software/xmind-mcp/server.mjs"
+  },
   "interpreters": {
-    ".py": "D:/Various_programming_languages/PPython/python.exe"
+    ".py": "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe"
   },
   "interpreterAliases": {},
   "credentialProvider": [
-    "D:/Various_programming_languages/PPython/python.exe",
+    "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
     "-B",
     "E:\\ai\\doubao\\bridge\\manager-providers\\platform_provider.py",
     "credential",
     "E:\\ai\\doubao\\runtime\\software\\provider-state"
   ],
   "sessionLaunch": [
-    "D:/Various_programming_languages/PPython/python.exe",
+    "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
     "-B",
     "E:\\ai\\doubao\\bridge\\manager-providers\\platform_provider.py",
     "launch",
     "E:\\ai\\doubao\\runtime\\software\\provider-state"
   ],
   "sessionLiveness": [
-    "D:/Various_programming_languages/PPython/python.exe",
+    "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
     "-B",
     "E:\\ai\\doubao\\bridge\\manager-providers\\platform_provider.py",
     "liveness",
     "E:\\ai\\doubao\\runtime\\software\\provider-state"
   ],
   "sessionTerminate": [
-    "D:/Various_programming_languages/PPython/python.exe",
+    "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
     "-B",
     "E:\\ai\\doubao\\bridge\\manager-providers\\platform_provider.py",
     "terminate",

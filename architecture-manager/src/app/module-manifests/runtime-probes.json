@@ -1,0 +1,77 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "runtime-probes",
+  "kind": "runtime",
+  "entry": "src/runtime/",
+  "files": [
+    "src/runtime/capability_probe.py",
+    "src/runtime/cli_client.py",
+    "src/runtime/credential_store.py",
+    "src/runtime/guest_controller.py",
+    "src/runtime/host_snapshot.py",
+    "src/runtime/job_controller.py",
+    "src/runtime/matrix_cleanup.py",
+    "src/runtime/matrix_driver.py",
+    "src/runtime/mcp_probe.py",
+    "src/runtime/mcp_service.py",
+    "src/runtime/native_client.py",
+    "src/runtime/native_mcp.py",
+    "src/runtime/native_workbuddy.py",
+    "src/runtime/owned_guest.py",
+    "src/runtime/peer_dispatcher.py",
+    "src/runtime/platform_provider.py",
+    "src/runtime/provision.py",
+    "src/runtime/resource_env.py",
+    "src/runtime/restore_env.py"
+  ],
+  "exports": [],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "探针回执结构不变",
+    "options": {
+      "selfWritten": "部分探针 Node 化（逐项评估，另案）",
+      "softwareIntegration": "保持 Python（BP-1 §1.6③ 平台 runtime）"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "runtime",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M17",
+  "impactScope": "环境与能力探针"
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "domain-git",
+  "kind": "domain",
+  "entry": "src/domains/git/",
+  "files": [
+    "src/domains/git/backup.mjs",
+    "src/domains/git/git-executor.mjs",
+    "src/domains/git/git.mjs",
+    "src/domains/git/sensitive.mjs",
+    "src/domains/git/state.mjs"
+  ],
+  "exports": [
+    "applyGitTransaction",
+    "assertConfiguredRemote",
+    "assertSelectedIndex",
+    "buildGitPlan",
+    "createGitBackup",
+    "inspectBytes",
+    "inspectGit",
+    "parseGitStatus",
+    "scanIndex",
+    "scanOutgoing",
+    "scanPaths",
+    "scanSensitiveFiles",
+    "scanSensitivePaths",
+    "selectedPath",
+    "validateStagedPaths",
+    "verifyGitBackup",
+    "verifyGitTransaction"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [
+      "git:inspect",
+      "git:sensitive-scan"
+    ],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [
+      "git:inspect",
+      "git:sensitive-scan"
+    ],
+    "write": [],
+    "channels": [
+      "git:inspect",
+      "git:sensitive-scan"
+    ]
+  },
+  "dependsOn": [
+    "mech-core",
+    "mech-infrastructure",
+    "mech-transactions"
+  ],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "git 计划/敏感扫描/事务语义不变",
+    "options": {
+      "selfWritten": "保持自写计划层",
+      "softwareIntegration": "isomorphic-git（Windows 凭据/GPG/性能局限）或 simple-git"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M09",
+  "impactScope": "commit/push/备份计划"
+}

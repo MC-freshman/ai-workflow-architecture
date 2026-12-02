@@ -1,0 +1,28 @@
+{
+ "schema": "ai-shared-cleanup-run-archive/v1",
+ "createdAt": "2026-11-29T10:57:20.912540+08:00",
+ "platforms": {
+  "codex-runs-20261129": {
+   "count": 12,
+   "bytes": 500380762,
+   "errors": 0
+  },
+  "workbuddy-runs-20261129": {
+   "count": 51,
+   "bytes": 9023392,
+   "errors": 0
+  }
+ },
+ "totalCount": 63,
+ "totalBytes": 509404154,
+ "kept": {
+  "codex": 57,
+  "dsh": 7,
+  "workbuddy": 43,
+  "zcode": 14,
+  "qoder": 23,
+  "doubao": 1,
+  "qoder-cn": 0
+ },
+ "note": "仅归档 succeeded/failed/stopped 与带 completedAt/finishedAt 且无 activeAttempt 的 completed；waiting-for-input/prepared/running/completed-awaiting-instruction 与无 state.json 目录全部保留；当前 wfat 审计 run 排除。"
+}

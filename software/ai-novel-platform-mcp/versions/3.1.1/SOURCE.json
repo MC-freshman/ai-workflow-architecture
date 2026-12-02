@@ -1,0 +1,27 @@
+{
+  "schema": "ai-software-source/v1",
+  "authorSession": "workbuddy",
+  "derivedFrom": "v3.0.0 (new version directory; 3.0.0 bytes untouched). Upstream AI Novel Writing Platform 0.3.9 planning boards.",
+  "supersedes": "3.1.0",
+  "releaseScope": "Recipe-only repair: adds verify.files for src/server.mjs so a platform can attest the MCP body against the release byte. Capability snapshot is inherited unchanged from 3.1.0; no tool definition was re-probed.",
+  "changes": [
+    "manifest.version 3.1.0 → 3.1.1",
+    "recipes/windows.json: softwareVersion + verify.files[0] = src/server.mjs sha256=ce9ec29552ffb5d0b20bd08cf11c2dd5ae6e0a07b4cb56341759de4b327ef065",
+    "old release bytes untouched"
+  ],
+  "unchanged": [
+    "capabilities.snapshot.json inherited from 3.1.0 (frozen, same tools)",
+    "src/server.mjs and lib/* bytes unchanged",
+    "no shared current/tool/agent pointer touched"
+  ],
+  "openDeferred": [
+    "Platform-side nativeMcpServers registration stays a per-platform decision (BP-2, D-60)",
+    "A running desktop app keeps its own in-memory draft; use the in-app refresh control after an external MCP write",
+    "XMind relationship/boundary/marker decorations are not converted by the upstream parser"
+  ],
+  "releaseStatus": "published",
+  "publishedAt": "2026-11-14",
+  "publishedBy": "doubao session (user-approved D1, 2026-11-14)",
+  "pointerPolicy": "ai-novel-platform-mcp/current.json switches to 3.1.0; available lists all four version directories",
+  "version": "3.1.1"
+}

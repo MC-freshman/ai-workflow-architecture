@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "description": "MCP tools/call result. content[0].text is a JSON string: {ok:true,result,...} or {ok:false,error:{code,message,details}}.",
+  "properties": {
+    "content": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "text"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ]
+      }
+    },
+    "isError": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "content"
+  ]
+}

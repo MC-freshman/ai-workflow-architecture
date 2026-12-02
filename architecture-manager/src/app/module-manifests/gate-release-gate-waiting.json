@@ -1,0 +1,63 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "gate-release-gate-waiting",
+  "kind": "gate",
+  "entry": "scripts/release-gate-waiting.mjs",
+  "files": [
+    "scripts/release-gate-waiting.mjs"
+  ],
+  "exports": [
+    "computeWaiting"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [],
+    "commands": [],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [
+      "gate-release-gate-waiting"
+    ],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [],
+    "write": [],
+    "channels": []
+  },
+  "dependsOn": [],
+  "runtimeCoupling": [],
+  "replacement": {
+    "replaceable": true,
+    "contract": "conform 五段与 digest 语义不变",
+    "options": {
+      "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+      "softwareIntegration": "同左"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "gate-script",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M18",
+  "impactScope": "门禁 digest"
+}

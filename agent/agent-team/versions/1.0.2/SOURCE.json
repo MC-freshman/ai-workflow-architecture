@@ -1,0 +1,9 @@
+{
+  "schema": "ai-agent-source/v1",
+  "releaseScope": "团队编排专家：主 tool-lock 精确锁 team-group@1.0.1，peer-lock 精确锁五个场景涉及的 11 个专家版本。不复制专家正文。",
+  "authorSession": "BP-P表 P11 (2026-11-26)",
+  "createdAt": "2026-11-26",
+  "version": "1.0.2",
+  "derivedFrom": "agent-team@1.0.1",
+  "change": "Lock alignment: tool-lock raised to team-group 1.0.3 so the exact lock matches the shared current after the P11 pointer raise. No prompt or peer-lock change."
+}

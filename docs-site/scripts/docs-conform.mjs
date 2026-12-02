@@ -70,14 +70,14 @@ const missing = manifest.filter((e) => !exists(e.kind === 'authored' ? path.join
 add('C2', '白名单源文件全部存在', missing.length === 0, missing.length ? missing.join(', ') : `${manifest.length}/${manifest.length}`);
 
 // —— C3 来源锁 ————————————————————————————————————————————————
-const lockPath = path.join(SITE_DIR, 'data', 'source-lock.json');
+const lockPath = path.join(SITE_DIR, 'data', `source-lock.${profile}.json`);
 let lock = null;
 try {
   lock = readJson(lockPath);
 } catch { /* 记 FAIL */ }
 const drift = [];
 if (!lock) {
-  add('C3', '来源锁存在且哈希一致', false, 'data/source-lock.json 缺失，先跑 node scripts/sync-docs.mjs');
+  add('C3', '来源锁存在且哈希一致', false, `data/source-lock.${profile}.json 缺失，先跑 node scripts/sync-docs.mjs`);
 } else {
   for (const e of lock.entries) {
     if (!e.repoRelative && e.kind !== 'authored') { drift.push(`${e.id}: 无来源路径`); continue; }
@@ -94,12 +94,12 @@ if (!lock) {
 // —— C4 生成物无手改残留 / C5 来源不碰禁区 ————————————————
 const wlIds = new Set(manifest.map((e) => e.id));
 const orphans = [];
-for (const f of md('docs')) {
+for (const f of md(`docs.${profile}`)) {
   const fm = fmOf(f.abs);
   if (!fm.id) { orphans.push(`${f.rel}（无 front-matter id，疑似手写进生成目录）`); continue; }
   if (!wlIds.has(fm.id)) orphans.push(`${f.rel}（id=${fm.id} 不在白名单）`);
 }
-add('C4', 'docs/ 里没有白名单之外的文件', orphans.length === 0, orphans.length ? orphans.slice(0, 6).join(' | ') : `${md('docs').length} 篇全部可追溯到白名单`);
+add('C4', 'docs.<profile>/ 里没有白名单之外的文件', orphans.length === 0, orphans.length ? orphans.slice(0, 6).join(' | ') : `${md(`docs.${profile}`).length} 篇全部可追溯到白名单`);
 
 const badSources = [];
 for (const e of manifest) {
@@ -110,13 +110,13 @@ for (const e of manifest) {
 add('C5', '同步来源不命中排除清单', badSources.length === 0, badSources.length ? badSources.join(' | ') : `${patterns.length} 条排除规则零命中`);
 
 // —— C6 生成页与注册表一致 ————————————————————————————————
-const genPath = path.join(SITE_DIR, 'data', 'generated-report.json');
+const genPath = path.join(SITE_DIR, 'data', `generated-report.${profile}.json`);
 let gen = null;
 try {
   gen = readJson(genPath);
 } catch { /* FAIL */ }
 if (!gen) {
-  add('C6', '参考页与注册表一致', false, 'data/generated-report.json 缺失，先跑 node scripts/generate-reference.mjs');
+  add('C6', '参考页与注册表一致', false, `data/generated-report.${profile}.json 缺失，先跑 node scripts/generate-reference.mjs --profile ${profile}`);
 } else {
   const live = {
     workflows: readJson(path.join(AI_ROOT, 'tool/registry.json')).workflows,
@@ -145,7 +145,7 @@ if (!gen) {
 
 // —— C7 站内链接可解析 ——————————————————————————————————————
 // front-matter 里的 slug 是"相对各自 plugin base"的，这里还原成站内绝对路由
-const allMd = [...md('docs').map((f) => ({ ...f, base: '/docs' })), ...md('generated').map((f) => ({ ...f, base: '/reference' }))];
+const allMd = [...md(`docs.${profile}`).map((f) => ({ ...f, base: '/docs' })), ...md(`generated.${profile}`).map((f) => ({ ...f, base: '/reference' }))];
 const knownRoutes = new Set(['/']);
 for (const f of allMd) {
   const fm = fmOf(f.abs);

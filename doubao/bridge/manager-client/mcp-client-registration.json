@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "architecture": {
-      "command": "D:/Various_programming_languages/PPython/python.exe",
+      "command": "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
       "args": [
         "-B",
         "E:\\ai\\doubao\\bridge\\manager-client\\mcp_service.py",

@@ -52,6 +52,15 @@ progress::-webkit-progress-value { border-radius: var(--r-full); background: lin
 .row:last-child { border-bottom: 0; }
 .row-name { font-weight: 600; }
 
+/* V7-P3：只读 trace 瀑布，时间条使用语义色，不引入新的网络/编辑能力 */
+.trace-waterfall { margin-top: var(--sp-3); max-height: 420px; overflow: auto; border-top: 1px solid var(--line); }
+.trace-line { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(220px, 2fr); gap: var(--sp-3); align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.trace-label { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-12); }
+.trace-track { position: relative; height: 10px; border-radius: var(--r-full); background: color-mix(in srgb, var(--muted) 12%, var(--panel)); overflow: hidden; }
+.trace-bar { position: absolute; top: 0; bottom: 0; min-width: 2px; border-radius: var(--r-full); background: var(--accent); }
+.trace-bar.error { background: var(--bad); }
+.trace-bar.cancelled { background: var(--warn); }
+
 /* 全局更新平台状态表（D-155 后续 UI 整理：固定三列对齐） */
 .global-update-panel .rows .row { display: grid; grid-template-columns: 128px 208px minmax(0, 1fr); gap: 4px 16px; align-items: start; justify-content: start; padding: 11px 2px; }
 .global-update-panel .rows .row strong { font-weight: 600; padding-top: 1px; }
@@ -566,6 +575,15 @@ fieldset.git-action-form legend { color: var(--muted); font-weight: 600; font-si
 }
 .module-empty-state-title { font-weight: 650; color: var(--warn); font-size: 14px; }
 .module-empty-state-detail { color: var(--muted); font-size: 12.5px; margin-top: 6px; word-break: break-all; }
+/* V8-P1：所有注册表视图共享 loading / empty / detached / error 语义；
+   颜色只表达状态，不替代文字；错误用 alert，加载用 polite status。 */
+.view-state { min-height: 58px; }
+.view-state-error { border-style: solid; border-color: color-mix(in srgb, var(--bad) 42%, var(--line)); }
+.view-state-error .module-empty-state-title { color: var(--bad); }
+.view-state-loading .module-empty-state-title { color: var(--accent); }
+.view-state-empty .module-empty-state-title { color: var(--muted); }
+.view-state-detached .module-empty-state-title { color: var(--warn); }
+.view-container[aria-busy="true"] { cursor: progress; }
 
 /* ── run 时间线（P5，20261111）────────────────────────────────── */
 .timeline-stages { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }

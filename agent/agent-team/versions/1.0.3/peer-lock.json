@@ -1,0 +1,26 @@
+{
+  "schema": "ai-peer-lock/v1",
+  "peers": {
+    "research-analyst": "1.0.0",
+    "paper-author": "1.1.0",
+    "product-manager": "1.0.0",
+    "software-architect": "1.0.0",
+    "software-engineer": "1.8.0",
+    "qa-engineer": "1.0.0",
+    "framework-author": "1.1.0",
+    "llm-engineer": "1.0.0",
+    "devops-engineer": "1.0.0",
+    "story-architect": "1.0.0",
+    "novel-writer": "1.7.0",
+    "game-builder": "1.11.0",
+    "mastermind-bug-bounty": "4.2.0",
+    "frontend-engineer": "1.1.0",
+    "data-engineer": "1.0.0",
+    "data-analyst": "1.0.0",
+    "ml-engineer": "1.0.0",
+    "visualization-engineer": "1.8.0",
+    "ui-ux-designer": "1.1.0",
+    "game-designer": "1.0.0"
+  },
+  "notes": "v1.3：覆盖原有11位专家与数据科学、安全审计、游戏制作三团新增9位专家，共20位；与 agent/*/current.json 逐一核对相等。"
+}

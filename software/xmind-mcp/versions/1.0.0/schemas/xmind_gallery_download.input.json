@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "图库作品 id"
+    },
+    "dest": {
+      "type": "string",
+      "description": "保存路径（文件或目录），不填则只查看不落盘"
+    },
+    "save": {
+      "type": "boolean",
+      "description": "保存到默认工作目录"
+    },
+    "outline": {
+      "type": "boolean",
+      "description": "返回大纲与统计",
+      "default": true
+    },
+    "maxOutlineChars": {
+      "type": "number",
+      "description": "大纲截断长度",
+      "default": 20000
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": true
+}

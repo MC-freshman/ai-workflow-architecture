@@ -1,0 +1,259 @@
+{
+ "schema": "ai-agent-rollout/v1",
+ "createdAt": "2026-11-28",
+ "segmentSha256": "94afd9ea89771dcc956120503394b6bb092b08e443ca0a8080440a77e36ce101",
+ "rows": [
+  {
+   "agent": "data-analyst",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 250,
+   "headAfter": 451,
+   "coreMax": 2500
+  },
+  {
+   "agent": "data-engineer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 249,
+   "headAfter": 450,
+   "coreMax": 2500
+  },
+  {
+   "agent": "devops-engineer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 253,
+   "headAfter": 454,
+   "coreMax": 2500
+  },
+  {
+   "agent": "framework-author",
+   "old": "1.1.0",
+   "new": "1.1.1",
+   "headBefore": 246,
+   "headAfter": 448,
+   "coreMax": 2500
+  },
+  {
+   "agent": "frontend-engineer",
+   "old": "1.1.0",
+   "new": "1.1.1",
+   "headBefore": 311,
+   "headAfter": 512,
+   "coreMax": 2500
+  },
+  {
+   "agent": "game-builder",
+   "old": "1.11.0",
+   "new": "1.11.1",
+   "headBefore": 251,
+   "headAfter": 452,
+   "coreMax": 2500
+  },
+  {
+   "agent": "game-designer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 250,
+   "headAfter": 451,
+   "coreMax": 2500
+  },
+  {
+   "agent": "llm-engineer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 246,
+   "headAfter": 447,
+   "coreMax": 2500
+  },
+  {
+   "agent": "mastermind-bug-bounty",
+   "old": "4.2.0",
+   "new": "4.2.1",
+   "headBefore": 257,
+   "headAfter": 459,
+   "coreMax": 2500
+  },
+  {
+   "agent": "ml-engineer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 246,
+   "headAfter": 448,
+   "coreMax": 2500
+  },
+  {
+   "agent": "novel-writer",
+   "old": "1.7.0",
+   "new": "1.7.1",
+   "headBefore": 251,
+   "headAfter": 452,
+   "coreMax": 2500
+  },
+  {
+   "agent": "paper-author",
+   "old": "1.1.0",
+   "new": "1.1.1",
+   "headBefore": 251,
+   "headAfter": 453,
+   "coreMax": 2500
+  },
+  {
+   "agent": "product-manager",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 251,
+   "headAfter": 453,
+   "coreMax": 2500
+  },
+  {
+   "agent": "qa-engineer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 250,
+   "headAfter": 452,
+   "coreMax": 2500
+  },
+  {
+   "agent": "research-analyst",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 251,
+   "headAfter": 452,
+   "coreMax": 2500
+  },
+  {
+   "agent": "software-architect",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 251,
+   "headAfter": 453,
+   "coreMax": 2500
+  },
+  {
+   "agent": "story-architect",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 251,
+   "headAfter": 452,
+   "coreMax": 2500
+  },
+  {
+   "agent": "ui-ux-designer",
+   "old": "1.1.0",
+   "new": "1.1.1",
+   "headBefore": 306,
+   "headAfter": 507,
+   "coreMax": 2500
+  },
+  {
+   "agent": "visualization-engineer",
+   "old": "1.8.0",
+   "new": "1.8.1",
+   "headBefore": 253,
+   "headAfter": 455,
+   "coreMax": 2500
+  },
+  {
+   "agent": "software-engineer",
+   "old": "1.8.0",
+   "new": "1.8.2",
+   "headBefore": 309,
+   "headAfter": 508,
+   "coreMax": 2500,
+   "note": "样板版，登记时补抬针"
+  },
+  {
+   "agent": "automation-engineer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 254,
+   "headAfter": 455,
+   "coreMax": 2500,
+   "batch": "补铺"
+  },
+  {
+   "agent": "content-strategist",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 259,
+   "headAfter": 460,
+   "coreMax": 2500,
+   "batch": "补铺"
+  },
+  {
+   "agent": "database-engineer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 250,
+   "headAfter": 452,
+   "coreMax": 2500,
+   "batch": "补铺"
+  },
+  {
+   "agent": "document-engineer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 255,
+   "headAfter": 456,
+   "coreMax": 2500,
+   "batch": "补铺"
+  },
+  {
+   "agent": "math-modeling-programmer",
+   "old": "1.10.0",
+   "new": "1.10.1",
+   "headBefore": 279,
+   "headAfter": 480,
+   "coreMax": 2500,
+   "batch": "补铺"
+  },
+  {
+   "agent": "modeling-analyst",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 252,
+   "headAfter": 454,
+   "coreMax": 2500,
+   "batch": "补铺"
+  },
+  {
+   "agent": "presentation-designer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 260,
+   "headAfter": 461,
+   "coreMax": 2500,
+   "batch": "补铺"
+  },
+  {
+   "agent": "security-researcher",
+   "old": "1.4.0",
+   "new": "1.4.1",
+   "headBefore": 130,
+   "headAfter": 332,
+   "coreMax": null,
+   "batch": "补铺"
+  },
+  {
+   "agent": "spreadsheet-engineer",
+   "old": "1.0.0",
+   "new": "1.0.1",
+   "headBefore": 257,
+   "headAfter": 458,
+   "coreMax": 2500,
+   "batch": "补铺"
+  },
+  {
+   "agent": "agent-team",
+   "old": "1.0.3",
+   "new": "1.0.4",
+   "headBefore": 514,
+   "headAfter": 716,
+   "coreMax": null,
+   "batch": "补铺"
+  }
+ ],
+ "failures": []
+}

@@ -47,6 +47,8 @@
           "channels": { "type": "array", "items": { "type": "string" } },
           "dependsOn": { "type": "array", "items": { "type": "string" } },
           "replaceable": { "type": "boolean" },
+          "adapterSlot": { "type": "boolean" },
+          "runtimeSeam": { "enum": ["composition", "ui-loader", "gate-script", "external", "runtime", "protected"] },
           "replacementContract": { "type": ["string", "null"] },
           "replacementOptions": {
             "type": "object",

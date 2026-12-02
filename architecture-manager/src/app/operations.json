@@ -312,9 +312,20 @@
       "argumentsStyle": "input",
       "taskMode": "owned"
     },
+    "listModuleShelf": {
+      "channel": "resources:module-shelf",
+      "phase": "query"
+    },
     "listRunLedger": {
       "channel": "runs:ledger",
       "phase": "query"
+    },
+    "startRun": {
+      "channel": "runs:start",
+      "phase": "command",
+      "backend": "startRun",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
     },
     "getRunDetail": {
       "channel": "runs:detail",

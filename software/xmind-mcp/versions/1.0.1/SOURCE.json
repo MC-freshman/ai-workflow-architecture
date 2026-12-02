@@ -1,0 +1,79 @@
+{
+  "schema": "ai-software-source/v1",
+  "id": "xmind-mcp",
+  "version": "1.0.1",
+  "origin": "local-authored",
+  "authoredAt": "2026-11-08",
+  "runtime": {
+    "engine": "node>=20",
+    "transport": "mcp-stdio",
+    "entry": "server.mjs",
+    "dependencies": {
+      "@modelcontextprotocol/sdk": "1.32.2",
+      "fflate": "0.8.2",
+      "fast-xml-parser": "5.2.5",
+      "node-html-parser": "7.0.1",
+      "undici": "7.16.0"
+    },
+    "localArtifacts": [
+      "node_modules/"
+    ],
+    "note": "node_modules is produced by npm install on the host and is deliberately excluded from SHA256SUMS / git."
+  },
+  "targetApplication": {
+    "path": "E:/电子取证软件/软件包/02 常用软件工具/07 流程图工具/Xmind/XMind/XMind.exe",
+    "generation": "XMind 8 (2018, Eclipse RCP)",
+    "nativeFormat": "content.xml + META-INF/manifest.xml",
+    "compatibility": "default output is a dual package with real content.json AND real content.xml"
+  },
+  "verifiedOnlineSources": [
+    {
+      "id": "xmind-gallery",
+      "endpoint": "https://xmind.app/_api/share/maps?limit=&offset=&lang=",
+      "single": "https://xmind.app/_api/share/maps/<id>",
+      "status": "200 application/json (verified 2026-11-08)"
+    },
+    {
+      "id": "xmind-template-marketplace",
+      "endpoint": "https://templates.xmind.com/sitemap_index.xml -> __sitemap__/templates-0.xml",
+      "status": "200, 33981 public template URLs (verified 2026-11-08)"
+    },
+    {
+      "id": "github",
+      "endpoint": "https://api.github.com/search/repositories | /git/trees | /contents",
+      "status": "200 verified; anonymous search rate-limited to ~10/min; raw.githubusercontent.com auto-routed through /contents"
+    },
+    {
+      "id": "web-search",
+      "endpoint": "bing -> duckduckgo -> google -> baidu",
+      "status": "bing 200 verified; duckduckgo blocked by local proxy (502), fallback works"
+    },
+    {
+      "id": "xmind-gallery-original-file",
+      "endpoint": "https://share.xmind.app/files/* , https://xmindshare.xmind.com/files/*",
+      "status": "403/404 verified 2026-11-08; tool reports GALLERY_ORIGINAL_FILE_UNAVAILABLE with alternatives instead of faking success"
+    }
+  ],
+  "verification": {
+    "offline": "node selftest/selftest.mjs",
+    "online": "node selftest/selftest.mjs --online",
+    "attestation": "capabilities.snapshot.json is generated from a live MCP tools/list handshake"
+  },
+  "supersedes": "1.0.0",
+  "releaseStatus": "published",
+  "publishedAt": "2026-11-14",
+  "publishedBy": "doubao session (user-approved xmind repair, 2026-11-14)",
+  "releaseScope": "Contract repair of xmind-mcp 1.0.0: manifest 3.x required fields + snapshot frozen marker + schema-valid recipe + JSON selftest. Server bytes unchanged; tools/list digest re-probed 2026-11-14 and identical.",
+  "changes": [
+    "manifest.version 1.0.0 → 1.0.1; added upstreamVersion/concurrency/platformSupport/requiredProfiles/snapshot/integrity/docs; removed resources/prompts/generatedFrom (schema forbids them here; the snapshot keeps them)",
+    "capabilities.snapshot.json: version 1.0.1 + frozen:true (same capture, digest c8fc35a6… re-verified against a live tools/list on 2026-11-14)",
+    "recipes/windows.json: replaced the ad-hoc `verify` array with ai-software-recipe/v1 acquire/install/launch/verify; verify.files pins server.mjs",
+    "selftest/readonly.json added (xmind_info, read-only)",
+    "node_modules removed from the release (body, BP-1); install step is npm ci"
+  ],
+  "unchanged": [
+    "server.mjs and lib/* bytes",
+    "41 tools / 2 resource templates / 3 prompts",
+    "1.0.0 release directory"
+  ]
+}

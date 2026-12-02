@@ -1,0 +1,36 @@
+{
+ "schema": "ai-software-source/v1",
+ "authorSession": "doubao session",
+ "derivedFrom": "v3.0.1. Persistent plan/audit extension; all 21 tool names and the injected whitelist remain compatible with 3.0.1.",
+ "supersedes": "3.0.1",
+ "releaseScope": "V5-P1/P2 candidate: persistent plan store, canonical argument hash, one-shot atomic consume, TTL pruning, client binding, hash-chain audit, four-protocol initialize matrix. No pointer switch.",
+ "changes": [
+  "manifest.version 3.0.1 -> 3.1.0",
+  "lib/confirm.mjs: workspace-persisted plan/audit adapter with atomic consume and hash chain",
+  "lib/handlers.mjs: plan/confirm receives client context; no unhashed audit line",
+  "src/server.mjs: serverVersion 3.1.0 and clientInfo identity",
+  "recipes/windows.json: softwareVersion 3.1.0 and server body hash"
+ ],
+ "unchanged": [
+  "21 tool names and input schemas",
+  "read-only and write whitelists",
+  "shared current pointer and all release bytes below 3.1.0",
+  "no absolute path or credential is stored in the shared recipe"
+ ],
+ "openDeferred": [
+  "Pointer switch requires explicit user approval",
+  "Platform-side nativeMcpServers registration remains a per-platform decision (BP-2, D-60)",
+  "GUI automation, cloud model calls, git push and release publishing are out of scope by red line"
+ ],
+ "releaseStatus": "published",
+ "publishedAt": "2026-11-17",
+ "publishedBy": null,
+ "pointerPolicy": "no current.json switch until user approves the reviewed candidate",
+ "version": "3.1.0",
+ "releaseEvidence": {
+  "sealRecheck": "0 mismatch (body-survey-mcp.json)",
+  "snapshotFrozen": true,
+  "liveProbe": "initialize+tools/list passed (arch 21 tools / novel 31 tools)",
+  "verifiedBy": "zcode 2026-11-17 full-adoption P6b-1, user-authorized stamp"
+ }
+}

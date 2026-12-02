@@ -1,0 +1,176 @@
+{
+  "schema": "ai-manager-module-manifest/v1",
+  "id": "domain-plans",
+  "kind": "domain",
+  "entry": "src/domains/plans/",
+  "files": [
+    "src/domains/plans/plans-center.mjs",
+    "src/domains/plans/plans.mjs"
+  ],
+  "exports": [
+    "assertPublishedVersion",
+    "buildPlatformViewPlan",
+    "buildResourcePointerPlan",
+    "createAnchorPlan",
+    "parseImplementationTables",
+    "replaceConfigPlan",
+    "validatePointerTransition"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "contributes": {
+    "queries": [
+      "plans:parse"
+    ],
+    "commands": [
+      "plan:anchor-generation",
+      "plan:automatic-software",
+      "plan:automatic-text-body",
+      "plan:defect-book-edit",
+      "plan:document",
+      "plan:git",
+      "plan:integration",
+      "plan:platform-anchor-alignment",
+      "plan:platform-attestation",
+      "plan:platform-backend",
+      "plan:platform-client",
+      "plan:platform-configuration",
+      "plan:platform-finalize",
+      "plan:platform-governance",
+      "plan:platform-native-client",
+      "plan:platform-onboarding",
+      "plan:platform-providers",
+      "plan:platform-resource-default",
+      "plan:platform-runtime",
+      "plan:platform-scaffold",
+      "plan:platform-view",
+      "plan:registry",
+      "plan:release",
+      "plan:resource-pointer",
+      "plan:software",
+      "plan:software-binding-migration",
+      "plan:software-command",
+      "plan:software-import",
+      "plan:software-launch",
+      "plan:software-recipe",
+      "plan:software-revert",
+      "plan:workspace-clone"
+    ],
+    "ui": {
+      "panels": [],
+      "views": []
+    },
+    "gates": [],
+    "external": []
+  },
+  "activation": {
+    "mode": "startup",
+    "autoEnable": true
+  },
+  "composeMode": "startup",
+  "permissions": {
+    "read": [
+      "plans:parse"
+    ],
+    "write": [
+      "plan:anchor-generation",
+      "plan:automatic-software",
+      "plan:automatic-text-body",
+      "plan:defect-book-edit",
+      "plan:document",
+      "plan:git",
+      "plan:integration",
+      "plan:platform-anchor-alignment",
+      "plan:platform-attestation",
+      "plan:platform-backend",
+      "plan:platform-client",
+      "plan:platform-configuration",
+      "plan:platform-finalize",
+      "plan:platform-governance",
+      "plan:platform-native-client",
+      "plan:platform-onboarding",
+      "plan:platform-providers",
+      "plan:platform-resource-default",
+      "plan:platform-runtime",
+      "plan:platform-scaffold",
+      "plan:platform-view",
+      "plan:registry",
+      "plan:release",
+      "plan:resource-pointer",
+      "plan:software",
+      "plan:software-binding-migration",
+      "plan:software-command",
+      "plan:software-import",
+      "plan:software-launch",
+      "plan:software-recipe",
+      "plan:software-revert",
+      "plan:workspace-clone"
+    ],
+    "channels": [
+      "plan:anchor-generation",
+      "plan:automatic-software",
+      "plan:automatic-text-body",
+      "plan:defect-book-edit",
+      "plan:document",
+      "plan:git",
+      "plan:integration",
+      "plan:platform-anchor-alignment",
+      "plan:platform-attestation",
+      "plan:platform-backend",
+      "plan:platform-client",
+      "plan:platform-configuration",
+      "plan:platform-finalize",
+      "plan:platform-governance",
+      "plan:platform-native-client",
+      "plan:platform-onboarding",
+      "plan:platform-providers",
+      "plan:platform-resource-default",
+      "plan:platform-runtime",
+      "plan:platform-scaffold",
+      "plan:platform-view",
+      "plan:registry",
+      "plan:release",
+      "plan:resource-pointer",
+      "plan:software",
+      "plan:software-binding-migration",
+      "plan:software-command",
+      "plan:software-import",
+      "plan:software-launch",
+      "plan:software-recipe",
+      "plan:software-revert",
+      "plan:workspace-clone",
+      "plans:parse"
+    ]
+  },
+  "dependsOn": [
+    "mech-core"
+  ],
+  "runtimeCoupling": [
+    "domain-resources"
+  ],
+  "replacement": {
+    "replaceable": true,
+    "contract": "planKinds 路由语义不变",
+    "options": {
+      "selfWritten": "可重写",
+      "softwareIntegration": "无等价"
+    }
+  },
+  "contractVersion": "ai-manager-module-contract/v2",
+  "lifecycle": {
+    "activate": true,
+    "deactivate": true,
+    "health": true,
+    "dispose": true
+  },
+  "dataOwnership": "workspace",
+  "failureMode": "fallback",
+  "adapterSlot": true,
+  "runtimeSeam": "composition",
+  "protectedReason": null,
+  "contractTest": "test/module-registry.test.mjs",
+  "healthCheck": "test/module-registry.test.mjs",
+  "matrixRef": "M11",
+  "impactScope": "计划中心"
+}
