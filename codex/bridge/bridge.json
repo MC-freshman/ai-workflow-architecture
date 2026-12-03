@@ -19,7 +19,7 @@
   },
   "defaults": {
     "workflowVersions": {
-      "repo-lint": "0.7.0"
+      "repo-lint": "0.8.1"
     },
     "agentVersions": {}
   },
@@ -29,11 +29,11 @@
   ],
   "runner": {
     "enabled": true,
-    "version": "0.13.1",
+    "version": "0.13.4",
     "python": "E:\\ai\\codex\\runtime\\manager-environments\\231fdee7-dcaf-45db-9ba8-cd9cfbe81cd5\\host\\Scripts\\python.exe",
     "adapter": "E:/ai/codex/bridge/runner_adapter.py",
     "config": "E:\\ai\\codex\\bridge\\runner-config.json",
-    "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.1"
+    "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.4"
   },
   "displayName": "codex",
   "runtimeComponentVersion": "0.9.1"

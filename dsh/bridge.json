@@ -17,13 +17,13 @@
   "enabled": true,
   "version": "0.13.4",
   "config": "E:\\ai\\dsh\\bridge\\runner-config.json",
-  "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.1",
+  "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.4",
   "python": "E:\\ai\\dsh\\runtime\\manager-environments\\b6b90a56-2e47-42fc-84eb-a9f52e9be577\\host\\Scripts\\python.exe"
  },
  "displayName": "dsh",
  "defaults": {
   "workflowVersions": {
-   "repo-lint": "0.7.0"
+   "repo-lint": "0.8.1"
   },
   "agentVersions": {}
  },

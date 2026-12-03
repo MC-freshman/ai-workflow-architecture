@@ -5,7 +5,7 @@
  "agentRoot": "E:\\ai\\agent",
  "bridge": "E:\\ai\\zcode\\bridge.json",
  "runner": "E:\\ai\\tool\\wf-runner\\versions\\0.13.4",
- "scannerRelease": "E:\\ai\\tool\\repo-lint\\versions\\0.7.0",
+ "scannerRelease": "E:\\ai\\tool\\repo-lint\\versions\\0.8.1",
  "peerDispatcherModule": "E:\\ai\\zcode\\bridge\\manager-providers\\peer_dispatcher.py",
  "peerContentRoot": "E:\\ai\\zcode\\runtime\\maintenance\\2.0-unlock\\v6\\content",
  "environmentManifest": "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\script-environment.json",

@@ -12,7 +12,7 @@
  "runner": {
   "enabled": true,
   "config": "E:\\ai\\doubao\\bridge\\doubao-config.json",
-  "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.1",
+  "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.4",
   "version": "0.13.4",
   "python": "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe"
  },
@@ -23,7 +23,7 @@
  "displayName": "Doubao",
  "defaults": {
   "workflowVersions": {
-   "repo-lint": "0.7.0"
+   "repo-lint": "0.8.1"
   },
   "agentVersions": {}
  },

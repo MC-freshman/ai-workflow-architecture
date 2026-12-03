@@ -1,7 +1,7 @@
 {
  "platform": "dsh",
  "contracts": "E:\\ai\\tool\\runtime-contracts\\versions\\1.6.0",
- "scannerRelease": "E:\\ai\\tool\\repo-lint\\versions\\0.7.0",
+ "scannerRelease": "E:\\ai\\tool\\repo-lint\\versions\\0.8.1",
  "toolRoot": "E:\\ai\\tool",
  "agentRoot": "E:\\ai\\agent",
  "runner": "E:\\ai\\tool\\wf-runner\\versions\\0.13.4",

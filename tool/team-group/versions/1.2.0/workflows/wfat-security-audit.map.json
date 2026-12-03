@@ -1,0 +1,111 @@
+{
+ "schema": "wfat-stage-map/v1",
+ "team": "wfat-security-audit",
+ "teamVersion": "1.0.0",
+ "workflowId": "team-wfat-security-audit",
+ "workflowVersion": "1.0.0",
+ "order": [
+  "INTAKE",
+  "FANOUT_1",
+  "SYNTHESIS",
+  "FIX",
+  "REVIEW",
+  "CLOSURE"
+ ],
+ "fanout": {
+  "FANOUT_1": [
+   {
+    "stage": "SECURITY",
+    "worker": "security",
+    "outputs": "schemas/peer-result.schema.json"
+   },
+   {
+    "stage": "ARCHITECT",
+    "worker": "architect",
+    "outputs": "schemas/peer-result.schema.json"
+   }
+  ]
+ },
+ "teamBudget": {
+  "perStage": 8000,
+  "total": 140000,
+  "maxRepair": 10,
+  "warnAtPercent": 80
+ },
+ "synthesis": {
+  "enabled": true,
+  "mustReport": [
+   "conflicts",
+   "gaps",
+   "overlaps"
+  ]
+ },
+ "critique": {
+  "dimensions": [
+   "fact",
+   "completeness",
+   "test-coverage"
+  ],
+  "maxRounds": 10,
+  "repeatLimit": 3
+ },
+ "canWrite": {
+  "product": false,
+  "security": false,
+  "architect": false,
+  "fix": true,
+  "audit": false
+ },
+ "agents": {
+  "product": "product-manager",
+  "security": "mastermind-bug-bounty",
+  "architect": "software-architect",
+  "fix": "software-engineer",
+  "audit": "qa-engineer"
+ },
+ "teamDisplayName": "wfat 安全审计专家团",
+ "roleDisplayNames": {
+  "product": "产品经理",
+  "security": "安全研究员",
+  "architect": "架构师",
+  "fix": "修复工程师",
+  "audit": "复验员"
+ },
+ "roleDetails": [
+  {
+   "name": "product",
+   "displayName": "产品经理",
+   "agent": "product-manager",
+   "description": "定义授权范围、风险门槛与发布边界。",
+   "canWrite": false
+  },
+  {
+   "name": "security",
+   "displayName": "安全研究员",
+   "agent": "mastermind-bug-bounty",
+   "description": "只读审计并给出可复现证据。",
+   "canWrite": false
+  },
+  {
+   "name": "architect",
+   "displayName": "架构师",
+   "agent": "software-architect",
+   "description": "审安全边界、信任面与契约。",
+   "canWrite": false
+  },
+  {
+   "name": "fix",
+   "displayName": "修复工程师",
+   "agent": "software-engineer",
+   "description": "只修点名缺陷并自跑回归。",
+   "canWrite": true
+  },
+  {
+   "name": "audit",
+   "displayName": "复验员",
+   "agent": "qa-engineer",
+   "description": "独立复验修复与残留风险。",
+   "canWrite": false
+  }
+ ]
+}

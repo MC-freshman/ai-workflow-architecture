@@ -1,3 +1,6 @@
 {
- "version": "0.8.1"
+ "schema": "ai-workflow-pointer/v1",
+ "id": "repo-lint",
+ "version": "0.8.1",
+ "hashManifest": "SHA256SUMS"
 }

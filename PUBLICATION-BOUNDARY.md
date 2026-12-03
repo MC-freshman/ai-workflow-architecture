@@ -1,6 +1,6 @@
 # Publication boundary
 
-This is a file export from private governance HEAD `99b5ef0b4e41932b2b40eb5c44e832f50429f209`. Private Git ancestors are not imported.
+This is a file export from private governance HEAD `da1178aa60d0f0d327302aec7de324801e18d797`. Private Git ancestors are not imported.
 
 Included: governance text, tool/agent/software registries and immutable resources, reviewed platform bridge text, docs-site sources, architecture-manager source and the historical Apache-2.0 reference snapshot.
 

@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "wf-kernel",
+ "version": "1.0.5",
+ "derivedFrom": "1.0.4",
+ "reason": "修复 D-187（ENDS 硬编码 scanner 与平台 config 漂移，改为从六端 config 读取）、D-188（项目 id 路径穿越，增加单段校验与状态根内断言）、D-189（memory-check index 越界路径）、D-190（孤儿页面漏报）、D-191（index 结构错误抛栈）、D-192（损坏 state 抛 JSONDecodeError）。1.0.4 字节未动；ADV 对抗层与 repro 脚本转为通过/未复现即验证。",
+ "date": "2026-12-02"
+}

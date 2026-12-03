@@ -1902,10 +1902,106 @@
       "source": "E:\\ai\\tool\\team-group\\versions\\1.0.3\\wfat_driver.py",
       "evidence": "wfat-20261125-203926 与 wfat-20261126-105456 两次 close 输出 scriptEvidence 均为 []，而 CLOSURE 提交里写了值。1.0.3 增加 stage_output() 并改为「阶段输出非空优先」合并；单测对真实 run 的 CLOSURE 输出回放，取到 1 条 scriptEvidence。",
       "suggestedHandling": "已在 1.0.3 闭合；后续若 CLOSURE 未提供，则回落空数组并在 notes 说明。"
+    },
+    {
+      "id": "D-185",
+      "title": "wfat_driver 1.1.1 peer() 直接把阶段 worker 当 peer-lock 键，非 fanout 专家阶段（ARCHITECT worker=architect）被 UNAUTHORIZED 拒绝",
+      "status": "closed",
+      "owner": "team-group 1.2.0（2026-12-02）",
+      "costMinutes": 45,
+      "location": "tool/team-group/versions/1.1.1/wfat_driver.py:523-549（peer()）；对照 fanout() :359-401 有 stage-map agents 映射",
+      "source": "E:\\ai\\tool\\team-group\\versions\\1.1.1\\wfat_driver.py",
+      "evidence": "2026-12-02 run wfat-20261202-134835-2ebf8d：sw-dev 团队 ARCHITECT 阶段 step 返回 work-order 后，peer --run 返回 UNAUTHORIZED: worker is not covered by peer-lock: architect；agent/agent-team/versions/1.0.4/peer-lock.json 的键是 software-architect 1.0.0，而 plan.json 的 ARCHITECT worker 是角色名 architect。fanout() 用 stage-map.agents 把 research/product 映射到 research-analyst/product-manager 后才通过；peer() 无此映射。另：start-team 走 workflow target，run-lock.selection.agent=null，step() 的 is_team 分支不生效，专家阶段不会自动走 peer，需宿主显式调用 peer。",
+      "suggestedHandling": "在 peer() 里按 stage-map agents 或 team 定义把角色名映射为 agent id 后再查 peer-lock；或在编译 team 时把 worker 写成 agent id。未修前，非 fanout 专家阶段不能用 peer() 起子 run。",
+      "correctionNote": "2026-12-02 闭合：team-group 1.2.0 的 peer() 先经 stage-map agents 映射 worker→agent id（architect→software-architect），再查 peer-lock、取版本并作为 prepare target.id；test_peer_fix.py T1 覆盖；1.1.1 字节未动。"
+    },
+    {
+      "id": "D-186",
+      "title": "wfat_driver 1.1.1 complete-peer 写 ai-team-handoff/v1 信封，但父阶段 ARCHITECT 输出 schema 是 arch.schema.json，submit 被 GATE_FAILED 拒",
+      "status": "closed",
+      "owner": "team-group 1.2.0（2026-12-02）",
+      "costMinutes": 45,
+      "location": "tool/team-group/versions/1.1.1/wfat_driver.py:551-605（complete_peer）与 tool/team-sw-dev/versions/1.0.0/workflow.json:59-67（ARCHITECT outputs=schemas/arch.schema.json）",
+      "source": "E:\\ai\\tool\\team-group\\versions\\1.1.1\\wfat_driver.py",
+      "evidence": "2026-12-02 同一 run：software-architect 1.0.0 子 run（wfat-20261202-134835-2ebf8d-architect-1）三阶段 succeeded 后，complete-peer --run 父 --stage ARCHITECT 返回 GATE_FAILED: Stage output does not satisfy its schema。complete_peer 写的是 ai-team-handoff/v1 信封（schema/parentRunId/...），而父阶段要求 components/interfaces/dataFlow/decisions 的 arch.schema.json。临时处置：由软件架构子 run 的产物合成 arch.schema.json，直接 submit 到父 ARCHITECT work-order，父 run 在方案阶段后 stopped；未改已发布字节。",
+      "suggestedHandling": "complete_peer 应识别父阶段 outputSchema：若是 peer-result.schema.json 则写信封，若是具体产物 schema（如 arch.schema.json）则把子 run 的最终产物映射/拷贝为该 schema 的 output；或在编译 team 时把 peer 阶段的 outputs 统一为 peer-result.schema.json。未修前，非 fanout peer 阶段的团队闭包不可用。",
+      "correctionNote": "2026-12-02 闭合：team-group 1.2.0 的 complete_peer 按父阶段 outputs 分流——peer-result.schema.json 仍提交 ai-team-handoff/v1 信封；其余 schema 从子 run 最终产物的 parentOutput（顶层或 findings/items/deliverables）取父 body，缺失抛 PEER_RESULT_MISSING 且不落半截 output.json；信封恒另写 peer-envelope.json。test_peer_fix.py T2/T3/T4 覆盖。"
+    },
+    {
+      "id": "D-187",
+      "title": "wf-kernel 1.0.4 ENDS 硬编码 scanner 版本与六端 config 实钉 0.8.1 漂移，select 预检仍用旧 repo-lint",
+      "status": "closed",
+      "owner": "wf-kernel 1.0.5（2026-12-02）",
+      "costMinutes": 45,
+      "location": "tool/wf-kernel/versions/1.0.4/kernel.py:37-44（ENDS）与六端 <端>/bridge/<端>-config.json 的 scannerRelease",
+      "source": "E:\\ai\\tool\\wf-kernel\\versions\\1.0.4\\kernel.py",
+      "evidence": "ADV-01（2026-12-02）：codex/dsh/zcode/qoder/doubao 的 ENDS scanner=0.7.0、workbuddy=0.7.2，而六端 config scannerRelease=0.8.1；kernel select 预检仍用旧 scanner。证据 E:\\ai\\workbuddy\\runtime\\tmp\\4.0.0-adv-20261202\\ADV\\ADV-01.json",
+      "suggestedHandling": "kernel 下一版把 ENDS 的 runner/contracts/scanner 改为从 <end> config 读取（或增加 --config），并加六端对比单测；未修前不得用 kernel select 的 scanner 读数代表平台采纳。",
+      "correctionNote": "2026-12-02 闭合：wf-kernel 1.0.5 的 _end() 从六端 config 读取 runner/contracts/scannerRelease；ADV-01 转 pass，repro_D187 退出 1（drift=[]）。"
+    },
+    {
+      "id": "D-188",
+      "title": "project_state 未校验项目 id，../ 可越出状态根创建 state.json",
+      "status": "closed",
+      "owner": "wf-kernel 1.0.5（2026-12-02）",
+      "costMinutes": 30,
+      "location": "tool/wf-kernel/versions/1.0.4/project_state.py:68-69（state_path）与 83-88（init）",
+      "source": "E:\\ai\\tool\\wf-kernel\\versions\\1.0.4\\project_state.py",
+      "evidence": "ADV-02（2026-12-02）：临时状态根下 init('../escape-<stamp>','doubao') 在状态根之外创建 state.json，未拒。证据 E:\\ai\\workbuddy\\runtime\\tmp\\4.0.0-adv-20261202\\ADV\\ADV-02.json",
+      "suggestedHandling": "项目 id 白名单（^[A-Za-z0-9._-]+$ 且不含 ..、路径分隔符与盘符），非法拒 INVALID_PROJECT_ID；state_path resolve 后再断言仍在 ROOT 内。",
+      "correctionNote": "2026-12-02 闭合：project_state 增加 PID_RE 单段校验与 ROOT 内断言，非法 id 拒 INVALID_PROJECT_ID；ADV-02 转 pass，repro_D188 三种探针均拒。"
+    },
+    {
+      "id": "D-189",
+      "title": "memory-check 允许 index 路径 ../ 读取库外文件并返回 OK",
+      "status": "closed",
+      "owner": "wf-kernel 1.0.5（2026-12-02）",
+      "costMinutes": 30,
+      "location": "tool/wf-kernel/versions/1.0.4/kernel.py:644-652（cmd_memcheck 的 target = root / rel）",
+      "source": "E:\\ai\\tool\\wf-kernel\\versions\\1.0.4\\kernel.py",
+      "evidence": "ADV-03（2026-12-02）：index pages[0].path='../outside-secret.txt'，memory-check 读到库外文件且 status=OK。证据 E:\\ai\\workbuddy\\runtime\\tmp\\4.0.0-adv-20261202\\ADV\\ADV-03.json",
+      "suggestedHandling": "解析 path 后 resolve，必须位于 memory root 内；越界拒 PATH_OUTSIDE_ROOT（结构化 JSON、非 0 退出）。",
+      "correctionNote": "2026-12-02 闭合：memory-check 对 index path resolve 后断言在 memory root 内，越界报 INDEX_MISMATCH/outside_root；ADV-03 转 pass。"
+    },
+    {
+      "id": "D-190",
+      "title": "memory-check 不检测未登记进 index 的额外页面（索引漂移漏报）",
+      "status": "closed",
+      "owner": "wf-kernel 1.0.5（2026-12-02）",
+      "costMinutes": 30,
+      "location": "tool/wf-kernel/versions/1.0.4/kernel.py:641-653（只遍历 index pages，不扫盘面）",
+      "source": "E:\\ai\\tool\\wf-kernel\\versions\\1.0.4\\kernel.py",
+      "evidence": "ADV-04（2026-12-02）：index 只登记 global.md，另加 notes/orphan.md，memory-check 仍 status=OK。证据 E:\\ai\\workbuddy\\runtime\\tmp\\4.0.0-adv-20261202\\ADV\\ADV-04.json",
+      "suggestedHandling": "memory-check 同时枚举 root 下 global/wiki/notes 的 md，与 index pages 双向比对；多出或缺失都报 INDEX_MISMATCH。",
+      "correctionNote": "2026-12-02 闭合：memory-check 枚举 global.md/wiki/notes 与 index 双向比对，orphan 报 INDEX_MISMATCH；ADV-04 转 pass。"
+    },
+    {
+      "id": "D-191",
+      "title": "memory-check 在 index.json 结构错误（pages 非数组）时抛 AttributeError 栈",
+      "status": "closed",
+      "owner": "wf-kernel 1.0.5（2026-12-02）",
+      "costMinutes": 20,
+      "location": "tool/wf-kernel/versions/1.0.4/kernel.py:641-645",
+      "source": "E:\\ai\\tool\\wf-kernel\\versions\\1.0.4\\kernel.py",
+      "evidence": "ADV-05（2026-12-02）：index pages 写成对象，memory-check traceback AttributeError: 'str' object has no attribute 'get'。证据 E:\\ai\\workbuddy\\runtime\\tmp\\4.0.0-adv-20261202\\ADV\\ADV-05.json",
+      "suggestedHandling": "先校验 data 与 pages 结构，非数组报 INVALID_INDEX（结构化 JSON、exit 2），不抛栈。",
+      "correctionNote": "2026-12-02 闭合：index 非对象或 pages 非数组报 INVALID_INDEX（exit 2，结构化 JSON）；ADV-05 转 pass。"
+    },
+    {
+      "id": "D-192",
+      "title": "kernel status 在项目 state.json 损坏时抛 JSONDecodeError 栈",
+      "status": "closed",
+      "owner": "wf-kernel 1.0.5（2026-12-02）",
+      "costMinutes": 20,
+      "location": "tool/wf-kernel/versions/1.0.4/project_state.py:72-76（load）与 kernel.py status 路径",
+      "source": "E:\\ai\\tool\\wf-kernel\\versions\\1.0.4\\project_state.py",
+      "evidence": "ADV-06（2026-12-02）：临时 state root 写 '{not-json'，kernel status traceback JSONDecodeError。证据 E:\\ai\\workbuddy\\runtime\\tmp\\4.0.0-adv-20261202\\ADV\\ADV-06.json",
+      "suggestedHandling": "load 捕获 JSONDecodeError 转 Reject('INVALID_STATE', ...)；kernel status 输出结构化 JSON、exit 2。",
+      "correctionNote": "2026-12-02 闭合：load 捕获 JSONDecodeError/非对象转 INVALID_STATE；status 输出结构化 JSON、exit 2；ADV-06 转 pass。"
     }
   ],
-  "updatedAt": "2026-11-27T12:30:45+08:00",
-  "lastUpdatedAt": "2026-11-23T14:11:59+08:00",
+  "updatedAt": "2026-12-02T22:30:00+08:00",
+  "lastUpdatedAt": "2026-12-02T22:30:00+08:00",
   "activeRepairPlan": null,
   "completedRepairPlan": "versions/缺陷簿修复与全量验收转绿-实施P表-20261010.md",
   "notes_20261010": "缺陷簿修复轮收口：closed +18（AUD-D-001..012/014/015/017/019 + D-144 + 新增 D-145），ruled +4（AUD-D-013/016/018 + D-112），open 剩 D-123/D-124/D-127（A 簇：五家平台原生回执待补，用户 2026-10-10 指令明确除外）。checker 已扩展 AUD-D 号段（连续性校验同 D 段）。",
@@ -1914,5 +2010,8 @@
   "notes_20261030": "2026-10-30 文档现状校正：补记 D-174–D-177（平台副本漂移/备份膨胀/LX 链接残留/缺脚本化重建入口）。编号按连续号段修正：10-29 曾把 D-173/174/175 顺延为 D-176/177/178，但 D-174/175 实际为空，导致缺陷簿检查器跳号；现统一回 D-174–D-177。",
   "notes_20261123": "按用户指令登记 D-179（后转 closed）：wfat team-group 1.0.0 的 step()/submit() work-order 字段集合不一致，宿主回传 step 返回值即 HASH_MISMATCH，致 run wfat-20261123-132111-d1e526 卡在 SYNTHESIS 且 repair/stop/close 连锁阻断。用户批准 P1–P3 后发 team-group 1.0.1（1.0.0 字节零改写），step/submit 共用 work_order_digest() 并排除 workOrderPath；current 已切 1.0.1；实测该 run submit accepted、rev 8→9、SYNTHESIS 完成。执行期另发现并登记：D-180（共享仓已发布目录被 cpython-312 __pycache__ 污染，致 contracts verify_package 失败，已清三处缓存但根因未修）、D-181（agent-team@1.0.0 tool-lock 仍锁 team-group@1.0.0，不阻断 wfat 但需抬版）。",
   "notes_20261126": "BP-P表 P1：6 条厂商侧项标 not-planned。BP-P表 P12：D-182 抬针后闭合；新增 D-183（REVIEW blocked 被放行）、D-184（close 丢证据）并随 team-group 1.0.3 闭合。",
-  "notes_20261127": "方案Q：D-162/D-163保持not-planned，只补planQTakeover引用；qoder-cn客户端化后不再占运行平台分母，三入口委托qoder，旧22个run与40个智能体原址保留。"
+  "notes_20261127": "方案Q：D-162/D-163保持not-planned，只补planQTakeover引用；qoder-cn客户端化后不再占运行平台分母，三入口委托qoder，旧22个run与40个智能体原址保留。",
+  "notes_20261202": "用户指令：4.0 sw-dev 执行发现的入口缺陷先登记、后续再改；L4 不做。新增 D-185（peer 角色映射：worker=architect 不在 peer-lock 键内，UNAUTHORIZED）、D-186（complete-peer 写 ai-team-handoff/v1 信封与父阶段 arch.schema.json 不匹配，GATE_FAILED）。本轮零测试新增、零共享仓字节改动；run wfat-20261202-134835-2ebf8d 在 ARCHITECT 后 stopped，方案产物在 workbuddy/runtime/tmp/4.0.0-wfat-trae 与 run evidence。4.0.0 测试集范围改为 L0-L3，L4 入口与平台层不做。",
+  "notes_20261202b": "2026-12-02 收口轮：D-185/D-186 随 team-group 1.2.0 闭合（peer 角色映射 + parentOutput 约定 + peer-envelope 旁挂；1.1.1 字节未动，1.2.0 SHA256SUMS 50/50 复算一致，test_peer_fix 15/15 与既有测试全 PASS）。六端 config/bridge 已对齐 repo-lint 0.8.1；repo-lint 0.8.1 snapshot 剩 3 条已发布字节的 definition-mismatch（0.8.1/0.13.4 各一条 + 0.7.1 历史一条），按已发布只读不原地修。",
+  "notes_20261202c": "2026-12-02 修复轮：发布 wf-kernel 1.0.5（1.0.4 字节未动），D-187–D-192 全部闭合。修法：ENDS 从六端 config 读取；project id 单段校验 + ROOT 内断言；load 把无效 JSON/非对象转 INVALID_STATE；memory-check 越界 outside_root、孤儿 orphan、结构错误 INVALID_INDEX。验证：ADV 8/8 pass（原 2/8），repro 0/6（原 6/6），L0-L3 全 PASS，真实 share/memory OK(7)，repo-lint 仍仅 3 条已发布 definition-mismatch。证据 workbuddy/runtime/tmp/4.0.0-adv-after-fix 与 4.0.0-repro-after-fix。"
 }

@@ -1,0 +1,198 @@
+{
+  "schema": "ai-workflow-definition/v3",
+  "id": "team-group",
+  "version": "1.2.0",
+  "mode": "pipeline",
+  "maxParallel": 1,
+  "roles": [
+    "orchestrator",
+    "research-analyst",
+    "paper-author",
+    "product-manager",
+    "software-architect",
+    "software-engineer",
+    "qa-engineer",
+    "framework-author",
+    "llm-engineer",
+    "devops-engineer",
+    "story-architect",
+    "novel-writer"
+  ],
+  "outputWorker": "orchestrator",
+  "gateDefinitions": {},
+  "stages": [
+    {
+      "id": "INTAKE",
+      "action": "prompt",
+      "worker": "orchestrator",
+      "dependsOn": [],
+      "promptRef": "workflow.md#stage:INTAKE",
+      "outputs": "schemas/intake.schema.json"
+    },
+    {
+      "id": "CLOSURE",
+      "action": "prompt",
+      "worker": "orchestrator",
+      "dependsOn": [],
+      "promptRef": "workflow.md#stage:CLOSURE",
+      "outputs": "schemas/closure.schema.json"
+    }
+  ],
+  "defaultScenario": "research",
+  "requiredStages": [
+    "INTAKE",
+    "CLOSURE"
+  ],
+  "scenarios": {
+    "research": {
+      "summary": "科研：研究分析 → 论文成稿 → 独立闭包",
+      "add": [
+        {
+          "id": "RESEARCH",
+          "action": "prompt",
+          "worker": "research-analyst",
+          "dependsOn": ["INTAKE"],
+          "promptRef": "workflow.md#stage:RESEARCH",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "PAPER",
+          "action": "prompt",
+          "worker": "paper-author",
+          "dependsOn": ["RESEARCH"],
+          "promptRef": "workflow.md#stage:PAPER",
+          "outputs": "schemas/peer-result.schema.json"
+        }
+      ],
+      "order": ["INTAKE", "RESEARCH", "PAPER", "CLOSURE"]
+    },
+    "software-development": {
+      "summary": "软件开发：产品 → 架构 → 实现 → 独立 QA",
+      "add": [
+        {
+          "id": "PRODUCT",
+          "action": "prompt",
+          "worker": "product-manager",
+          "dependsOn": ["INTAKE"],
+          "promptRef": "workflow.md#stage:PRODUCT",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "ARCHITECT",
+          "action": "prompt",
+          "worker": "software-architect",
+          "dependsOn": ["PRODUCT"],
+          "promptRef": "workflow.md#stage:ARCHITECT",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "IMPLEMENT",
+          "action": "prompt",
+          "worker": "software-engineer",
+          "dependsOn": ["ARCHITECT"],
+          "promptRef": "workflow.md#stage:IMPLEMENT",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "QA",
+          "action": "prompt",
+          "worker": "qa-engineer",
+          "dependsOn": ["IMPLEMENT"],
+          "promptRef": "workflow.md#stage:QA",
+          "outputs": "schemas/peer-result.schema.json"
+        }
+      ],
+      "order": ["INTAKE", "PRODUCT", "ARCHITECT", "IMPLEMENT", "QA", "CLOSURE"]
+    },
+    "architecture-application": {
+      "summary": "应用架构：架构设计 → 独立 QA",
+      "add": [
+        {
+          "id": "ARCHITECT",
+          "action": "prompt",
+          "worker": "software-architect",
+          "dependsOn": ["INTAKE"],
+          "promptRef": "workflow.md#stage:ARCHITECT",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "QA",
+          "action": "prompt",
+          "worker": "qa-engineer",
+          "dependsOn": ["ARCHITECT"],
+          "promptRef": "workflow.md#stage:QA",
+          "outputs": "schemas/peer-result.schema.json"
+        }
+      ],
+      "order": ["INTAKE", "ARCHITECT", "QA", "CLOSURE"]
+    },
+    "architecture-framework": {
+      "summary": "框架治理：框架主责 → 架构 → LLM → DevOps → 独立 QA",
+      "add": [
+        {
+          "id": "FRAMEWORK",
+          "action": "prompt",
+          "worker": "framework-author",
+          "dependsOn": ["INTAKE"],
+          "promptRef": "workflow.md#stage:FRAMEWORK",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "ARCHITECT",
+          "action": "prompt",
+          "worker": "software-architect",
+          "dependsOn": ["FRAMEWORK"],
+          "promptRef": "workflow.md#stage:ARCHITECT",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "LLM",
+          "action": "prompt",
+          "worker": "llm-engineer",
+          "dependsOn": ["ARCHITECT"],
+          "promptRef": "workflow.md#stage:LLM",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "DEVOPS",
+          "action": "prompt",
+          "worker": "devops-engineer",
+          "dependsOn": ["LLM"],
+          "promptRef": "workflow.md#stage:DEVOPS",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "QA",
+          "action": "prompt",
+          "worker": "qa-engineer",
+          "dependsOn": ["DEVOPS"],
+          "promptRef": "workflow.md#stage:QA",
+          "outputs": "schemas/peer-result.schema.json"
+        }
+      ],
+      "order": ["INTAKE", "FRAMEWORK", "ARCHITECT", "LLM", "DEVOPS", "QA", "CLOSURE"]
+    },
+    "novel-writing": {
+      "summary": "小说：故事结构 → 正文 → 独立闭包",
+      "add": [
+        {
+          "id": "STORY",
+          "action": "prompt",
+          "worker": "story-architect",
+          "dependsOn": ["INTAKE"],
+          "promptRef": "workflow.md#stage:STORY",
+          "outputs": "schemas/peer-result.schema.json"
+        },
+        {
+          "id": "NOVEL",
+          "action": "prompt",
+          "worker": "novel-writer",
+          "dependsOn": ["STORY"],
+          "promptRef": "workflow.md#stage:NOVEL",
+          "outputs": "schemas/peer-result.schema.json"
+        }
+      ],
+      "order": ["INTAKE", "STORY", "NOVEL", "CLOSURE"]
+    }
+  }
+}

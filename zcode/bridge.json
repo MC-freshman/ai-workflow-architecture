@@ -12,7 +12,7 @@
  "runner": {
   "enabled": true,
   "config": "E:\\ai\\zcode\\bridge\\zcode-config.json",
-  "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.1",
+  "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.4",
   "version": "0.13.4",
   "python": "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\host\\Scripts\\python.exe"
  },
@@ -22,7 +22,7 @@
  ],
  "defaults": {
   "workflowVersions": {
-   "repo-lint": "0.7.0"
+   "repo-lint": "0.8.1"
   },
   "agentVersions": {}
  },

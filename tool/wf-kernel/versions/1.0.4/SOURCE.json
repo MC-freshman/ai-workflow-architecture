@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "wf-kernel",
+ "version": "1.0.4",
+ "derivedFrom": "1.0.3",
+ "reason": "P-share-memory M4：memory-check 不一致时输出 status=INDEX_MISMATCH（exit 1），与契约错误码对齐；1.0.3 其余字节零改动。",
+ "date": "2026-12-02"
+}

@@ -18,7 +18,7 @@
 
 |---|---|
 
-| **BP-1 三仓骨架不可变（仓数可变）** | `tool`+`agent`+`software` 的存在与职责不得被取消、合并、降级或绕过；**允许新增仓**，须过审计（边界/重复/成环四项）+ 用户本人明示授权；同构五项（指针 / 版本目录 / `SHA256SUMS` / 钉版 / 一句话切换）**自 2026-11-18 起降为功能完善后的次选保障**，不作准入条件（仍守：可按 id+版本查到、已发布版本不得原地覆盖、改动有审计记录）；只放可冻结可共享的文本，本体/凭据/产物不入仓 |
+| **BP-1 三仓骨架不可变，仓的数量可变** | `tool`+`agent`+`software` 的存在与职责不得被取消、合并、降级或绕过；**允许新增仓**，须过审计（边界/重复/成环四项）+ 用户本人明示授权；同构五项（指针 / 版本目录 / `SHA256SUMS` / 钉版 / 一句话切换）**自 2026-11-18 起降为功能完善后的次选保障**，不作准入条件（仍守：可按 id+版本查到、已发布版本不得原地覆盖、改动有审计记录）；只放可冻结可共享的文本，本体/凭据/产物不入仓 |
 
 | **BP-2 平台对等** | 已接入平台一律对等，能力并集从三仓 registry 集中算一次、逐字相同；**接入完成 = 协议层对全目录能力 0 `declaredAbsent`；业务覆盖按端实测清单另报，两级不合并（2026-11-30 修订：两级不合并）**；作者/定稿身份无运行时特权；差异只能是时间差，不得写成主/次平台分层；共享代码禁平台专有常量；结论不互抄 |
 
@@ -34,7 +34,7 @@
 
 
 
-正式一级目录：`codex`、`dsh`、`workbuddy`、`zcode`、`doubao`、`tool`、`agent`、`software`、`inbox`、`qoder`、`qoder-cn`、`versions`、`.zcode`（另含 2026-09-22 设立的 `docs-site` 与 2026-09-27 登记的 `architecture-manager`，与 2026-11-30 经用户授权设立的 `测试集`（架构测试集中存放处，只放脚本与说明）；**`ai学习笔记` 已于 2026-09-29 由用户迁入 `inbox/ai学习笔记/`，不再作为根级一级目录**），其中 `versions` 为架构版本文档区，当前命名基线 **`架构3.7.0.md`**（2026-11-05 定稿；`架构3.6.0.md` 为历史基线，原文不改），**`架构3.0.0.md`** 为软件第三仓/三仓同构基线（2026-09-21 定稿；其「只登记框架侧 + qoder 一个平台」的口径已被同日 codex、workbuddy 的采纳超出，三家读数在 `平台接入清单.md` §8.18–§8.19 与 `架构3.0.0-文件地图.md` 表 B；判据载体 `架构3.0.0-定稿实施表-20260920.md`，框架侧账在 §8.17），其下 **`架构2.0.0.md`**（2026-09-18 定稿，配套迁移指南与恢复手册；**§9 平台表与 §10 归属表仍是各平台状态的现行载体**），`架构1.0.0.md` 为冻结历史基线；`.zcode` 为 ZCode 客户端工作区级配置目录，2026-09-14 登记：只放命令/技能副本，不放运行输出与凭据；`.workbuddy` 为 WorkBuddy 客户端工作区级状态目录，2026-10-10 登记：只放客户端工作区 memory 等状态与 wf/wfa 入口技能的工作区副本（2026-10-14 经用户授权扩展；客户端从 `.workbuddy/skills/` 加载已实测确认；技能副本为渲染产物不入 git，真身是 architecture-manager 的 entry-skills 模板），不放共享件与凭据；`antigravity/` 空目录同日移除）。其中 `qoder-cn` 为Qoder CN客户端安装位（2026-10-28曾登记为第7个平台目录；2026-11-27方案Q注销独立平台注册并移除bridge.json），保留agents/plugins与历史runtime，三入口委托qoder；历史11/11与92 PASS不再占当前平台分母。不得擅自新增一级目录。
+正式一级目录：`codex`、`dsh`、`workbuddy`、`zcode`、`doubao`、`tool`、`agent`、`software`、`inbox`、`qoder`、`qoder-cn`、`versions`、`.zcode`（另含 2026-09-22 设立的 `docs-site` 与 2026-09-27 登记的 `architecture-manager`，与 2026-11-30 经用户授权设立的 `测试集`（架构测试集中存放处，只放脚本与说明），与 2026-12-02 经用户授权设立的 `share`（跨端共享项目状态 `projects/` 与共享记忆库 `memory/`，只放状态 JSON/锁文件/记忆文本，不放 run 产物与凭据，登记见 `versions/P-project-state-共享项目状态方案-20261202.md`）；**`ai学习笔记` 已于 2026-09-29 由用户迁入 `inbox/ai学习笔记/`，不再作为根级一级目录**），其中 `versions` 为架构版本文档区，当前命名基线 **`架构3.7.0.md`**（2026-11-05 定稿；`架构3.6.0.md` 为历史基线，原文不改）；**4.0.0 代际已于 2026-11-30 按 `versions/架构4.0.0-多阶段实施方案-20261130.md` 收口（P1–P22 闭合、§14 = 6 成立 + 1 部分成立），`架构4.0.0.md` 为规划基线，执行口径以该方案为准**，**`架构3.0.0.md`** 为软件第三仓/三仓同构基线（2026-09-21 定稿；其「只登记框架侧 + qoder 一个平台」的口径已被同日 codex、workbuddy 的采纳超出，三家读数在 `平台接入清单.md` §8.18–§8.19 与 `架构3.0.0-文件地图.md` 表 B；判据载体 `架构3.0.0-定稿实施表-20260920.md`，框架侧账在 §8.17），其下 **`架构2.0.0.md`**（2026-09-18 定稿，配套迁移指南与恢复手册；**§9 平台表与 §10 归属表仍是各平台状态的现行载体**），`架构1.0.0.md` 为冻结历史基线；`.zcode` 为 ZCode 客户端工作区级配置目录，2026-09-14 登记：只放命令/技能副本，不放运行输出与凭据；`.workbuddy` 为 WorkBuddy 客户端工作区级状态目录，2026-10-10 登记：只放客户端工作区 memory 等状态与 wf/wfa 入口技能的工作区副本（2026-10-14 经用户授权扩展；客户端从 `.workbuddy/skills/` 加载已实测确认；技能副本为渲染产物不入 git，真身是 architecture-manager 的 entry-skills 模板），不放共享件与凭据；`antigravity/` 空目录同日移除）。其中 `qoder-cn` 为Qoder CN客户端安装位（2026-10-28曾登记为第7个平台目录；2026-11-27方案Q注销独立平台注册并移除bridge.json），保留agents/plugins与历史runtime，三入口委托qoder；历史11/11与92 PASS不再占当前平台分母。不得擅自新增一级目录。
 
 
 
@@ -226,7 +226,7 @@
 - 平台配置入口：`codex/bridge.json`；平台章：`codex/bridge/platform.md`。
 - 本平台接入记录位于自己的 runtime/maintenance/manager-onboarding；配置、环境、矩阵、客户端回环和 Git 读数全部通过才算完成。
 - 标准 CLI 入口无需维护型 AI 会话；业务模型输出与厂商原生客户端注册各自验证，不由目录存在推定。
-- 本轮钉版：0.13.1 / 1.6.0 / 0.7.0。
+- 本轮钉版：0.13.4 / 1.6.0 / 0.8.1。
 
 <!-- /architecture-manager-platform:codex -->
 <!-- architecture-manager-platform:dsh -->
@@ -236,7 +236,7 @@
 - 平台配置入口：`dsh/bridge.json`；平台章：`dsh/bridge/platform.md`。
 - 本平台接入记录位于自己的 runtime/maintenance/manager-onboarding；配置、环境、矩阵、客户端回环和 Git 读数全部通过才算完成。
 - 标准 CLI 入口无需维护型 AI 会话；业务模型输出与厂商原生客户端注册各自验证，不由目录存在推定。
-- 本轮钉版：0.13.1 / 1.6.0 / 0.7.0（2026-10-11 逐平台配置回读更正；调用矩阵工具另钉 1.5.2）。
+- 本轮钉版：0.13.4 / 1.6.0 / 0.8.1（2026-12-02 逐平台配置复读；调用矩阵工具另钉 1.5.2）。
 
 <!-- /architecture-manager-platform:dsh -->
 
@@ -247,7 +247,7 @@
 - 平台配置入口：`qoder/bridge.json`；平台章：`qoder/bridge/platform.md`。
 - 本平台接入记录位于自己的 runtime/maintenance/manager-onboarding；配置、环境、矩阵、客户端回环和 Git 读数全部通过才算完成。
 - 标准 CLI 入口无需维护型 AI 会话；业务模型输出与厂商原生客户端注册各自验证，不由目录存在推定。
-- 本轮钉版：0.13.1 / 1.6.0 / 0.7.0（2026-10-11 逐平台配置回读更正；调用矩阵工具另钉 1.5.2）。
+- 本轮钉版：0.13.4 / 1.6.0 / 0.8.1（2026-12-02 逐平台配置复读；调用矩阵工具另钉 1.5.2）。
 
 <!-- /architecture-manager-platform:qoder -->
 
@@ -258,7 +258,7 @@
 - 平台配置入口：`zcode/bridge.json`；平台章：`zcode/bridge/platform.md`。
 - 本平台接入记录位于自己的 runtime/maintenance/manager-onboarding；配置、环境、矩阵、客户端回环和 Git 读数全部通过才算完成。
 - 标准 CLI 入口无需维护型 AI 会话；业务模型输出与厂商原生客户端注册各自验证，不由目录存在推定。
-- 本轮钉版：0.13.1 / 1.6.0 / 0.7.0。
+- 本轮钉版：0.13.4 / 1.6.0 / 0.8.1。
 
 <!-- /architecture-manager-platform:zcode -->
 <!-- architecture-manager-platform:workbuddy -->
@@ -268,7 +268,7 @@
 - 平台配置入口：`workbuddy/bridge.json`；平台章：`workbuddy/bridge/platform.md`。
 - 本平台接入记录位于自己的 runtime/maintenance/manager-onboarding；配置、环境、矩阵、客户端回环和 Git 读数全部通过才算完成。
 - 标准 CLI 入口无需维护型 AI 会话；业务模型输出与厂商原生客户端注册各自验证，不由目录存在推定。
-- 本轮钉版：0.13.1 / 1.6.0 / 0.7.0。
+- 本轮钉版：0.13.4 / 1.6.0 / 0.8.1。
 
 <!-- /architecture-manager-platform:workbuddy -->
 ## 2026-10-09 专家资源更新
@@ -297,6 +297,15 @@
 - 平台配置入口：`doubao/bridge.json`；平台章：`doubao/bridge/platform.md`。
 - 本平台接入记录位于自己的 runtime/maintenance/manager-onboarding；配置、环境、矩阵、客户端回环和 Git 读数全部通过才算完成。
 - 标准 CLI 入口无需维护型 AI 会话；业务模型输出与厂商原生客户端注册各自验证，不由目录存在推定。
-- 本轮钉版：0.13.1 / 1.6.0 / 0.7.0。
+- 本轮钉版：0.13.4 / 1.6.0 / 0.8.1。
 
 <!-- /architecture-manager-platform:doubao -->
+
+## 2026-12-02 现行状态（本段起为准）
+
+- **4.0.0 已收口**：执行方案 `versions/架构4.0.0-多阶段实施方案-20261130.md`；§14 = 6 成立 + 1 部分成立。
+- **共享 current**：`wf-runner 0.13.4` / `runtime-contracts 1.6.0` / `repo-lint 0.8.1` / `wf-kernel 1.0.4` / `team-group 1.2.0` / `expert-task 1.2.0` / `architecture-ops 1.5.2` / `platform-conformance 1.6.3`；software `_connector 1.0.8` / `_gateway 1.0.4`。
+- **六端采纳**：runner `0.13.4` + contracts `1.6.0` + scanner `0.8.1`；qoder-cn 保留历史 0.13.1 配置并委托 qoder；trae 委托 doubao。
+- **share**：`projects/` 为项目状态单一副本，`memory/` 为共享记忆库；登记见 `versions/P-project-state-共享项目状态方案-20261202.md`。
+- **缺陷**：D-185/D-186 随 `team-group 1.2.0` 闭合；D-187–D-192 随 `wf-kernel 1.0.5` 闭合（缺陷簿 open=0）。
+- **仍开放**：§14 条3 耗时/token；P21 退役前提不成立；P22 发布未执行；repo-lint 3 条已发布字节 definition-mismatch 不原地修。

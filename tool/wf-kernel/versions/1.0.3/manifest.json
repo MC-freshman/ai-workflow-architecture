@@ -1,0 +1,22 @@
+{
+ "schema": "ai-tool/v1",
+ "id": "wf-kernel",
+ "displayName": "4.0 unified kernel (selection/state/handoff/dispatch/claim/submit/gates/fanout/peer/status)",
+ "version": "1.0.3",
+ "entry": "kernel.py",
+ "requires": [
+  "project_state.py"
+ ],
+ "dependencies": {
+  "runner": "tool/wf-runner (per-end config)",
+  "contracts": "tool/runtime-contracts 1.6.0",
+  "teamGroup": "tool/team-group >=1.1.0",
+  "agentTeam": "agent/agent-team 1.0.4 peer-lock"
+ },
+ "permissions": {
+  "network": "deny",
+  "process": "allowlisted-only",
+  "filesystem": "project-scoped"
+ },
+ "note": "1.0.3（P-project-state P2）：--state-root 参数化（默认 E:\\ai\\share\\projects）、owner 单端改自助名册（project-state/v0.1）、--policy 参数化、memory-check 只读留位。策略文件 policy.json 属平台 runtime 状态，不随本包冻结"
+}

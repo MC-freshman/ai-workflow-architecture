@@ -15,7 +15,7 @@
   ],
   "defaults": {
     "workflowVersions": {
-      "repo-lint": "0.7.0"
+      "repo-lint": "0.8.1"
     },
     "agentVersions": {}
   },
@@ -23,8 +23,8 @@
   "runner": {
     "enabled": true,
     "config": "E:\\ai\\workbuddy\\bridge\\workbuddy-config.json",
-    "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.1",
-    "version": "0.13.1",
+    "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.4",
+    "version": "0.13.4",
     "python": "E:\\ai\\workbuddy\\runtime\\manager-environments\\4c30aa9c-387b-4cb2-bf2d-edd1de6c3293\\host\\Scripts\\python.exe"
   },
   "runtimeComponentVersion": "0.9.1"

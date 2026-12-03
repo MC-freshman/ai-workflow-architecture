@@ -47,7 +47,7 @@ if(previous && existsSync(join(previous,'LICENSE'))) copy(previous,'LICENSE');
 const walk=(dir,prefix='')=>readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{const rel=prefix ? prefix+'/'+entry.name : entry.name;return entry.isDirectory() ? walk(join(dir,entry.name),rel) : [rel];}).sort();
 const digest=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 const redactions=[[/D:[\\/]+ctf-competition[^\s"']*/gi,'<local-tool-body-path>'],[/C:[\\/]+Users[\\/]+wk[^\s"']*/gi,'<local-user-path>']];
-const redacted=[],retainedFrozenPathReferences=[];
+const redacted=[],retainedFrozenPathReferences=[],frozenRedacted=[];
 for(const rel of walk(staging)) {
   if(!/\.(json|md|mjs|js|ts|txt|yaml|yml|py|html|css)$/i.test(rel)) continue;
   const original=readFileSync(join(staging,rel),'utf8');
@@ -56,7 +56,12 @@ for(const rel of walk(staging)) {
   if(frozen(rel)) {
     // Already-public immutable bytes are retained. New releases must be publishable intact.
     if(priorReleases.has(frozen(rel))) continue;
-    if(redactions.slice(1).some(([pattern])=>{pattern.lastIndex=0;return pattern.test(original);})) throw new Error('A frozen release contains a personal home path: '+rel);
+    if(redactions.slice(1).some(([pattern])=>{pattern.lastIndex=0;return pattern.test(original);})) {
+      // 2026-12-02 policy: personal-home paths in new frozen releases are redacted at
+      // export time (same placeholders as non-frozen files) and recorded, instead of
+      // aborting the whole export. Private canonical bytes stay untouched.
+      writeFileSync(join(staging,rel),next);redacted.push(rel);frozenRedacted.push(rel);continue;
+    }
     // Historical software installation references are provenance text, not live bindings.
     retainedFrozenPathReferences.push(rel);continue;
   }
@@ -68,13 +73,13 @@ for(const release of [...priorReleases].sort()) {
   const changed=members.filter(rel=>existsSync(join(temporary,rel)) && digest(join(temporary,rel))!==digest(join(staging,rel)));
   if(changed.length) provenance.push({release,source:'previous-public-export',sourceHead:previousHead,filesDifferentFromPrivate:changed,immutablePublicBytesRetained:true});
 }
-writeFileSync(join(staging,'PUBLIC-RELEASE-PROVENANCE.json'),JSON.stringify({schema:'public-release-provenance/v1',note:'Earlier public exports redacted some frozen software recipes. This consolidation preserves their existing public bytes and records that they differ from canonical private releases; it does not silently rewrite their seals.',releases:provenance},null,2)+'\n');
+writeFileSync(join(staging,'PUBLIC-RELEASE-PROVENANCE.json'),JSON.stringify({schema:'public-release-provenance/v1',frozenRedactedNote:'New frozen releases that contained personal-home paths were redacted at export time; private canonical bytes differ from public export for these files.',note:'Earlier public exports redacted some frozen software recipes. This consolidation preserves their existing public bytes and records that they differ from canonical private releases; it does not silently rewrite their seals.',releases:provenance},null,2)+'\n');
 writeFileSync(join(staging,'README.md'),readFileSync(new URL('./export-readme.md',import.meta.url)));
 writeFileSync(join(staging,'PUBLICATION-BOUNDARY.md'),`# Publication boundary\n\nThis is a file export from private governance HEAD \`${head}\`. Private Git ancestors are not imported.\n\nIncluded: governance text, tool/agent/software registries and immutable resources, reviewed platform bridge text, docs-site sources, architecture-manager source and the historical Apache-2.0 reference snapshot.\n\nExcluded: inbox contents, all platform runtime directories, credentials, installed software directories and bytes, environments, caches and generated build output. Installers are separate GitHub Release assets. Non-frozen governance text uses local-path placeholders. Canonical frozen releases retain historical installation references in provenance text; these are not live bindings. Existing public frozen release bytes remain intact; earlier public redactions and canonical/private differences are listed in PUBLIC-RELEASE-PROVENANCE.json. Do not treat those old derivative seals as a new canonical release.\n\nOriginal third-party LICENSE/NOTICE files and source licenses retain precedence. The reference snapshot keeps Apache-2.0. The former standalone architecture-manager repository carried no separate license; consolidation does not add a new grant for that subtree.\n\nRegenerate from the private source using \`architecture-manager/scripts/export-governance-public.mjs <private-root> <empty-staging> <previous-public-checkout>\`. Review and make an ordinary public commit; never push private history or force-push.\n`);
 writeFileSync(join(staging,'GITHUB-REPOSITORIES.md'),readFileSync(join(temporary,'versions/GitHub仓库收敛说明-20261009.md')));
 const gitignore=join(staging,'.gitignore');
 writeFileSync(gitignore,readFileSync(gitignore,'utf8')+'\n# Public export metadata\n'+['LICENSE','README.md','PUBLICATION-BOUNDARY.md','REPOSITORY-SHA256SUMS','EXPORT-MANIFEST.json','PUBLIC-RELEASE-PROVENANCE.json','GITHUB-REPOSITORIES.md'].map(p=>'!/'+p).join('\n')+'\n');
-const manifest={schema:'ai-public-export-manifest/v2',generatedAt:new Date().toISOString(),sourceHead:head,previousPublicHead:previousHead,privateHistoryImported:false,removedPrefixes:['inbox/**','*/runtime/**'],removedFiles:removed,redactedFiles:redacted,retainedFrozenPathReferences,preservedPublicReleaseDirectories:priorReleases.size,nonCanonicalHistoricalPublicReleases:provenance.length};
+const manifest={schema:'ai-public-export-manifest/v2',generatedAt:new Date().toISOString(),sourceHead:head,previousPublicHead:previousHead,privateHistoryImported:false,removedPrefixes:['inbox/**','*/runtime/**'],removedFiles:removed,redactedFiles:redacted,frozenRedactedFiles:frozenRedacted,retainedFrozenPathReferences,preservedPublicReleaseDirectories:priorReleases.size,nonCanonicalHistoricalPublicReleases:provenance.length};
 writeFileSync(join(staging,'EXPORT-MANIFEST.json'),JSON.stringify(manifest,null,2)+'\n');
 const all=walk(staging).filter(rel=>rel!=='REPOSITORY-SHA256SUMS');
 writeFileSync(join(staging,'REPOSITORY-SHA256SUMS'),all.map(rel=>digest(join(staging,rel))+'  '+rel).join('\n')+'\n');

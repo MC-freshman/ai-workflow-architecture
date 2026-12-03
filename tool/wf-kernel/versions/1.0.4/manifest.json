@@ -1,0 +1,22 @@
+{
+ "schema": "ai-tool/v1",
+ "id": "wf-kernel",
+ "displayName": "4.0 unified kernel (selection/state/handoff/dispatch/claim/submit/gates/fanout/peer/status)",
+ "version": "1.0.4",
+ "entry": "kernel.py",
+ "requires": [
+  "project_state.py"
+ ],
+ "dependencies": {
+  "runner": "tool/wf-runner (per-end config)",
+  "contracts": "tool/runtime-contracts 1.6.0",
+  "teamGroup": "tool/team-group >=1.1.0",
+  "agentTeam": "agent/agent-team 1.0.4 peer-lock"
+ },
+ "permissions": {
+  "network": "deny",
+  "process": "allowlisted-only",
+  "filesystem": "project-scoped"
+ },
+ "note": "1.0.4（P-share-memory M4）：memory-check 在索引不一致时输出 status=INDEX_MISMATCH（exit 1），与契约错误码对齐；其余字节与 1.0.3 相同。"
+}

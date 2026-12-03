@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "team synthesis",
+  "type": "object",
+  "required": ["covered", "gaps", "conflicts", "sources"],
+  "properties": {
+    "covered": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["aspect", "by"],
+        "properties": {
+          "aspect": {"type": "string", "minLength": 1},
+          "by": {"type": "string", "minLength": 1},
+          "note": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["aspect", "reason"],
+        "properties": {
+          "aspect": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["topic", "sides"],
+        "properties": {
+          "topic": {"type": "string", "minLength": 1},
+          "sides": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["by", "claim"],
+              "properties": {
+                "by": {"type": "string"},
+                "claim": {"type": "string"}
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": true
+}

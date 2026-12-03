@@ -1,0 +1,22 @@
+{
+ "schema": "ai-tool/v1",
+ "id": "wf-kernel",
+ "displayName": "4.0 unified kernel (selection/state/handoff/dispatch/claim/submit/gates/fanout/peer/status)",
+ "version": "1.0.5",
+ "entry": "kernel.py",
+ "requires": [
+  "project_state.py"
+ ],
+ "dependencies": {
+  "runner": "tool/wf-runner (per-end config)",
+  "contracts": "tool/runtime-contracts 1.6.0",
+  "teamGroup": "tool/team-group >=1.1.0",
+  "agentTeam": "agent/agent-team 1.0.4 peer-lock"
+ },
+ "permissions": {
+  "network": "deny",
+  "process": "allowlisted-only",
+  "filesystem": "project-scoped"
+ },
+ "note": "1.0.5（D-187–D-192）：ENDS 从六端 config 读取 runner/contracts/scanner；project id 单段校验与状态根内断言；损坏 state 结构化拒绝；memory-check 越界路径、孤儿页面与结构错误均结构化处理。1.0.4 字节未动。"
+}

@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "wf-kernel",
+ "version": "1.0.3",
+ "derivedFrom": "1.0.2",
+ "reason": "P-project-state P2：--state-root 参数化（默认 share/projects）、owner 自助名册（多端可写）、--policy 参数化、memory-check 只读留位。1.0.2 字节零改动。",
+ "date": "2026-12-02"
+}

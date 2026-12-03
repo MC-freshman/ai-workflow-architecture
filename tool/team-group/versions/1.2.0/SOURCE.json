@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "team-group",
+ "version": "1.2.0",
+ "derivedFrom": "1.1.1",
+ "reason": "D-185 修复：peer 阶段先经 stage map 的 agents 映射把 worker（architect）换成 agent id（software-architect），再查 peer-lock、取版本、作为 prepare 的 target.id；D-186 修复：complete_peer 按父阶段 outputs 决定 body——peer-result.schema.json 仍提交 ai-team-handoff/v1 信封，其余 schema 从子 run 最终产物的 parentOutput（顶层或 findings/items/deliverables 任一项）取父阶段 body，缺失时 PEER_RESULT_MISSING；信封一律另写 evidence/<stageId>/<attempt>/peer-envelope.json 并随 outputs 留证。1.1.1 字节零改动。",
+ "date": "2026-12-02"
+}

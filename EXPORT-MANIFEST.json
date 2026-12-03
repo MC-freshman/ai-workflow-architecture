@@ -1,8 +1,8 @@
 {
   "schema": "ai-public-export-manifest/v2",
-  "generatedAt": "2026-12-02T06:36:58.571Z",
-  "sourceHead": "99b5ef0b4e41932b2b40eb5c44e832f50429f209",
-  "previousPublicHead": "b8acab485702dbe211ef85a30fd06d320e23ac8d",
+  "generatedAt": "2026-12-03T03:27:58.928Z",
+  "sourceHead": "da1178aa60d0f0d327302aec7de324801e18d797",
+  "previousPublicHead": "e722ac29ded3727cd86f00c33761058d6a3ce330",
   "privateHistoryImported": false,
   "removedPrefixes": [
     "inbox/**",
@@ -36,11 +36,6 @@
     "qoder/bridge/software-gateway.json",
     "software/README.md",
     "software/xmind-mcp/README.md",
-    "software/xmind-mcp/versions/1.0.0/README.md",
-    "software/xmind-mcp/versions/1.0.1/README.md",
-    "tool/repo-lint/versions/0.7.1/scripts/entry_skill_check.py",
-    "tool/repo-lint/versions/0.7.2/scripts/entry_skill_check.py",
-    "tool/repo-lint/versions/0.8.1/scripts/entry_skill_check.py",
     "versions/BP-P表-P1P2P4P5-执行记录-20261126.md",
     "versions/ai-novel-platform-MCP方案与P表-20261107.md",
     "versions/qoder-cn客户端化-Q1基线摘要-20261127.json",
@@ -65,19 +60,11 @@
     "workbuddy/bridge/software-environment.json",
     "workbuddy/bridge/software-gateway-config.json",
     "zcode/bridge/software-gateway-config.json",
-    "zcode/bridge/software-gateway.json"
+    "zcode/bridge/software-gateway.json",
+    "测试集/4.0.0/p10/scan_personal_paths.py"
   ],
-  "frozenRedactedFiles": [
-    "software/xmind-mcp/versions/1.0.0/README.md",
-    "software/xmind-mcp/versions/1.0.1/README.md",
-    "tool/repo-lint/versions/0.7.1/scripts/entry_skill_check.py",
-    "tool/repo-lint/versions/0.7.2/scripts/entry_skill_check.py",
-    "tool/repo-lint/versions/0.8.1/scripts/entry_skill_check.py"
-  ],
-  "retainedFrozenPathReferences": [
-    "software/nmap/versions/1.0.2/README.md",
-    "software/nmap/versions/1.0.2/recipes/windows.json"
-  ],
-  "preservedPublicReleaseDirectories": 2303,
-  "nonCanonicalHistoricalPublicReleases": 11
+  "frozenRedactedFiles": [],
+  "retainedFrozenPathReferences": [],
+  "preservedPublicReleaseDirectories": 2379,
+  "nonCanonicalHistoricalPublicReleases": 16
 }
