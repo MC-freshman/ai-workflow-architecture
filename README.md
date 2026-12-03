@@ -21,7 +21,7 @@ Versioned AI workflows, expert agents and software recipes, with a local Archite
 
 ## 治理与结构
 
-本仓是架构的唯一公开入口，私有治理仓是唯一维护源。`tool / agent / software` 三共享仓的目录、职责、版本指针、冻结封条和精确依赖锁保持独立；GitHub 托管收敛为两个仓库不改变三仓骨架。
+本仓是架构的唯一公开入口。`tool / agent / software` 三共享仓的目录、职责、版本指针、冻结封条和精确依赖锁保持独立；GitHub 托管收敛为两个仓库不改变三仓骨架。
 
 | 内容 | 入口 |
 |---|---|
