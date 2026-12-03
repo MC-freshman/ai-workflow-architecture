@@ -9,6 +9,7 @@ Versioned AI workflows, expert agents and software recipes, with a local Archite
 - **给谁用**：在多个 AI 客户端／平台之间维护工作流、专家与软件配方，希望它们有版本、可追溯、可回滚的个人与小团队。
 - **解决什么**：配置散落各处、改动无记录、出错难回滚——统一收进带版本指针与冻结封条的共享仓，改动走"计划制"。
 - **怎么做到**：本地管理台对工作区做**只读盘点** → 生成写入**计划预览** → 你**确认后才执行** → 写入后回读校验并留**哈希审计**，需要时可**回滚**。
+<img width="931" height="949" alt="image" src="https://github.com/user-attachments/assets/9cb8ea44-d667-4d59-bc73-c3a4e7b5128f" />
 
 ## 快速上手（只用 EXE，不需要开发环境）
 
