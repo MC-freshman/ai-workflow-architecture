@@ -172,7 +172,7 @@ export function suggestPlatformBridge({ workspaceRoot, platformId }) {
     shared: {
       agentRegistry: join(root, 'agent', 'registry.json'),
       toolRegistry: join(root, 'tool', 'registry.json'),
-      architecturePrompt: join(root, 'AI_ARCHITECTURE_SYSTEM_PROMPT.md'),
+      architecturePrompt: join(root, 'AGENTS.md'),
       readOnly: true
     },
     runtimeRoot: join(root, platformId, 'runtime'),

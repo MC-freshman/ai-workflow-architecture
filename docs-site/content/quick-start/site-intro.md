@@ -67,7 +67,7 @@ npm run build                       # 同步 → 生成 → 构建
 node scripts/docs-conform.mjs       # C1…C11 一条命令出 PASS/FAIL 与摘要
 ```
 
-`docs-conform`（C1…C11）会告诉你：白名单源文件是否齐全、盘上原文哈希与来源锁是否一致（不一致＝原文变了但你没重跑同步）、参考页是否与注册表当前指针一致、站内是否有断链、当前页是否把提案写成现状、产物里有没有凭据或危险路径。报告落 `data/conform-report.json`，摘要是一个可对比的 SHA-256。
+`docs-conform`（C1…C11）会告诉你：白名单源文件是否齐全、盘上原文哈希与来源锁是否一致（不一致＝原文变了但你没重跑同步）、参考页是否与注册表当前指针一致、站内是否有断链、当前页是否把提案写成现状、产物里有没有凭据或危险路径。报告落 `data/conform-report.<profile>.json`（与同档 source-lock / generated-report 配套），摘要是一个可对比的 SHA-256。
 
 ## 六、已知边界（不藏）
 
@@ -78,6 +78,6 @@ node scripts/docs-conform.mjs       # C1…C11 一条命令出 PASS/FAIL 与摘�
 
 ## 七、管理台使用者从哪里开始
 
-先打开 [管理台操作手册（0.7.0 历史版）](/docs/quick-start/manager-operations)；管理台现行版本为 **0.9.1**（双包已发布，v0.9.1 Latest），0.8.x 说明以根仓 README 与更新日志为准，按实际按钮完成选工作区、导入、暂缓/续接、软件会话和平台独立选版。遇到错误打开 [报错排查与恢复](/docs/quick-start/manager-errors)，可搜索错误码及187个界面解释。两页同时收录在 internal 与 shareable。
+先打开 [管理台操作手册（0.7.0 历史版）](/docs/quick-start/manager-operations)；管理台现行版本为 **0.9.1**（双包已发布，v0.9.1 Latest）；源码与产物均 0.9.2（本地构建 2026-12-10，未发布）。0.8.x 说明以根仓 README 与更新日志为准，按实际按钮完成选工作区、导入、暂缓/续接、软件会话和平台独立选版。报错排查与恢复页已于 2026-11-30 随原文归档退役（见根仓更新日志）；管理台操作手册页同时收录在 internal 与 shareable。
 
 0.5.0 手册同样保留为历史版。0.8.14 的平台接入状态以 [平台接入清单 §8.33](/docs/architecture/platform-checklist) 为准；厂商原生注册仍按平台逐项验证。配置存在、标准服务回环或网页登录成功都不能代替真实工具回执。站点只同步原文，不替平台执行接入。

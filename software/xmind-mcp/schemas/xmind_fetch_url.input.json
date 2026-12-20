@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "url": {
+      "type": "string",
+      "description": "http/https URL"
+    },
+    "as": {
+      "type": "string",
+      "description": "auto | xmind | html | text",
+      "default": "auto"
+    },
+    "saveTo": {
+      "type": "string",
+      "description": "保存原始响应到路径"
+    },
+    "maxOutlineChars": {
+      "type": "number",
+      "description": "大纲截断长度",
+      "default": 20000
+    }
+  },
+  "required": [
+    "url"
+  ],
+  "additionalProperties": true
+}

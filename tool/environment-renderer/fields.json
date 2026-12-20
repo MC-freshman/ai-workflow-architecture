@@ -1,0 +1,116 @@
+{
+  "schema": "ai-summary-fields/v1",
+  "id": "environment-renderer/fields",
+  "version": "0.1.0",
+  "purpose": "摘要字段清单单一源：T1–T7 已裁字段与证据，能直接放的进摘要，放不下的给链接（1-A 第四节的待补项）。",
+  "rules": {
+    "placement": "每项标 mode：direct（摘要里直接有值）或 link（经引用可达；agent 按引用走 scoped API，不读 run 包）。",
+    "sha256": "摘要里的 sha256 一律抄现成字段，不重算、不新增扫描校验。",
+    "projectStateWins": "一切以项目状态为准；来自 run 的记录单列并标「来自 run 的记录」。",
+    "rawText": "只放结论与引用，不贴正文、不贴对话原文。",
+    "wording": "正文用词以 wordlist.json 为单一源；机器词只在证据段。"
+  },
+  "brief": {
+    "source": "T3（#4）",
+    "segments": ["目标/范围", "决策/术语", "未决/下一步", "变更/对齐", "证据/验收", "环境/权限", "交接说明"],
+    "rules": {
+      "maxItemsPerSegment": 3,
+      "maxCharsPerItem": 80,
+      "origin": "state 短字段 + 登记文档 + checkpoints/config；memory 只作背景",
+      "view": "纯投影，不改写；不存权威文件，临时落盘也覆盖"
+    }
+  },
+  "runs": {
+    "source": "T3 §4 + 1-A §2",
+    "machineChannel": "runs[]",
+    "selection": "当前 run + 最近一个已终态 run；其余只给 ID。",
+    "entryFields": ["runId", "state", "outcome", "gates", "products", "lockSha256", "contentManifestSha256"],
+    "humanChannel": "正文一行中文 + 引用，≤80 字；超出给 ID。",
+    "conflict": "run 自述的改动记为提议，环落盘后才算项目状态；对不上标「未验证」。"
+  },
+  "tickets": {
+    "T1": {
+      "title": "环境环边界与所有者（#2）",
+      "fields": [
+        {"name": "platform", "mode": "direct", "carrier": "summary.identity.platform", "note": "调用方平台，取自当前环境摘要的身份字段"},
+        {"name": "projectId", "mode": "direct", "carrier": "summary.identity.projectId", "note": "环内按 ID 解析的锚点"},
+        {"name": "stateRev", "mode": "direct", "carrier": "summary.identity.stateRev", "note": "读继续、写前刷新"},
+        {"name": "bindings", "mode": "link", "carrier": "state.json #environment.domainProfile → binding 引用", "note": "环外按 binding；摘要给引用不给定义"},
+        {"name": "scopedApi", "mode": "link", "carrier": "bridge scoped API", "note": "细看按引用走 scoped API，不读 run 包"}
+      ]
+    },
+    "T2": {
+      "title": "更新可见性 / 环境快照（#3）",
+      "fields": [
+        {"name": "environment.schema", "mode": "direct", "carrier": "summary.environment.schema"},
+        {"name": "environment.mode", "mode": "direct", "carrier": "summary.environment.mode", "note": "pinned / follow-current 仅显式声明"},
+        {"name": "environment.pins", "mode": "direct", "carrier": "summary.environment.pins[]", "note": "id@version 直选"},
+        {"name": "environment.profileRef", "mode": "direct", "carrier": "summary.environment.profileRef"},
+        {"name": "environment.contract", "mode": "direct", "carrier": "summary.environment.contract"},
+        {"name": "environment.model", "mode": "direct", "carrier": "summary.environment.model", "note": "用户填，环不推导"},
+        {"name": "environment.previous", "mode": "link", "carrier": "state.json #environment.previous", "note": "回滚点，最多 1 份"},
+        {"name": "environment.updatedAt/rev", "mode": "direct", "carrier": "summary.environment.rev"},
+        {"name": "environment.domainProfile", "mode": "link", "carrier": "state.json #environment.domainProfile", "note": "内联对象；摘要给引用"},
+        {"name": "upgradeRecord", "mode": "link", "carrier": "平台 runtime 升级记录", "note": "只留最新 1 条"}
+      ]
+    },
+    "T3": {
+      "title": "连续性与 resume brief（#4）",
+      "fields": [
+        {"name": "brief.segments[7]", "mode": "direct", "carrier": "summary.brief", "note": "见本文件 brief 段，七段缺一不可"},
+        {"name": "projectId", "mode": "direct", "carrier": "summary.identity.projectId", "note": "调用锚点"},
+        {"name": "stateRev", "mode": "direct", "carrier": "summary.identity.stateRev", "note": "落后重注入一次；超前停下确认"},
+        {"name": "briefRev", "mode": "direct", "carrier": "summary.identity.briefRev", "note": "摘要自身版本"},
+        {"name": "header3Lines", "mode": "direct", "carrier": "每回合 3 行头", "note": "projectId / stateRev / 目标一句话 / 下一步"},
+        {"name": "runs[]", "mode": "link", "carrier": "summary.runs[]", "note": "见本文件 runs 段，选取规则单一源"}
+      ]
+    },
+    "T4": {
+      "title": "环境档案与各端适配器（#5）",
+      "fields": [
+        {"name": "domainProfile.domain", "mode": "direct", "carrier": "summary.environment.domainProfile.domain"},
+        {"name": "domainProfile.teams/experts", "mode": "link", "carrier": "state.json #environment.domainProfile"},
+        {"name": "domainProfile.workflow", "mode": "direct", "carrier": "summary.environment.domainProfile.workflow"},
+        {"name": "domainProfile.skills", "mode": "link", "carrier": "state.json #environment.domainProfile"},
+        {"name": "domainProfile.software", "mode": "link", "carrier": "state.json #environment.domainProfile", "note": "binding 引用，不存定义"},
+        {"name": "domainProfile.rigor", "mode": "direct", "carrier": "summary.environment.domainProfile.rigor"},
+        {"name": "domainProfile.gates", "mode": "link", "carrier": "state.json #environment.domainProfile", "note": "只存引用"},
+        {"name": "domainProfile.overrides", "mode": "link", "carrier": "state.json #environment.domainProfile"},
+        {"name": "domainProfile.requires", "mode": "link", "carrier": "state.json #environment.domainProfile.requires", "note": "项目环境声明，不复制资源依赖"},
+        {"name": "error.reason(8)", "mode": "direct", "carrier": "summary.error.reason", "note": "主码 + reason 映射用户词，见 wordlist"},
+        {"name": "approvalActions", "mode": "direct", "carrier": "summary.actions.approvals", "note": "重选 / 跳过 / 修环境 / 停止"}
+      ]
+    },
+    "T5": {
+      "title": "人话摘要契约（#6）",
+      "fields": [
+        {"name": "sections[4]", "mode": "direct", "carrier": "summary.sections", "note": "发生了什么 / 为什么 / 下一步 / 证据，固定顺序"},
+        {"name": "evidenceRefs", "mode": "direct", "carrier": "summary.sections.证据", "note": "只放引用：错误码 / 版本 / 路径 / run id / 哈希 / D-编号"},
+        {"name": "actions.upgrade", "mode": "direct", "carrier": "summary.actions.upgrade", "note": "确认升级 / 暂不"},
+        {"name": "wordlist", "mode": "link", "carrier": "wordlist.json", "note": "词表单一源，随渲染器"},
+        {"name": "triggers[5]", "mode": "link", "carrier": "check.py 五类样例", "note": "run 关闭 / 拒绝 / 升级提示 / 状态查询 / agent 追问"}
+      ]
+    },
+    "T6": {
+      "title": "证据接口（#7）",
+      "fields": [
+        {"name": "runHandoff.in", "mode": "link", "carrier": "run-handoff.json #in", "note": "identity/task/scope/projectBrief/environmentSnapshot/acceptance/capabilities/promptRef/constraints/continuity"},
+        {"name": "runHandoff.out", "mode": "link", "carrier": "run-handoff.json #out", "note": "platform/runId/parentRunId/outcome/acceptance/evidence/finalOutput/resources/lockSha/stateDelta/durationMs/humanSummary"},
+        {"name": "mustRecord[5]", "mode": "link", "carrier": "run 包", "note": "resources / environmentSnapshot+snapshotRev / acceptance gate id / outcome / durationMs"},
+        {"name": "lockSha256", "mode": "direct", "carrier": "summary.runs[].lockSha256", "note": "抄现成字段"},
+        {"name": "contentManifestSha256", "mode": "direct", "carrier": "summary.runs[].contentManifestSha256", "note": "跨端续跑比对本"},
+        {"name": "privacy[4]", "mode": "link", "carrier": "run-handoff 隐私四条", "note": "禁凭据身份 / 禁正文 / 禁本机绝对路径 / 禁未裁定采集"}
+      ]
+    },
+    "T7": {
+      "title": "Harness 能力漂移检测（#8）",
+      "fields": [
+        {"name": "probe[5]", "mode": "link", "carrier": "平台私有环境侧 probe 记录", "note": "capturedAt / harness / native / interpreters / mcp"},
+        {"name": "drift.record[5]", "mode": "direct", "carrier": "summary.environment.drift", "note": "detectedAt / comparedTo / changes / impact / reason；只留最新 1 条"},
+        {"name": "drift.impact", "mode": "direct", "carrier": "summary.environment.drift.impact", "note": "none / notice / blocking"},
+        {"name": "requires", "mode": "link", "carrier": "state.json #environment.domainProfile.requires", "note": "预期侧；键名按已裁的 id@version"},
+        {"name": "notice", "mode": "direct", "carrier": "单行通知（试行）", "note": "≤80 字，同一事件一次；按 1-E 不进机器门"}
+      ]
+    }
+  }
+}

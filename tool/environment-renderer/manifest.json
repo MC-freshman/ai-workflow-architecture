@@ -1,0 +1,32 @@
+{
+  "schema": "ai-governance-tool/v1",
+  "id": "environment-renderer",
+  "displayName": "Environment Renderer (four-section human summary + one-line notice)",
+  "version": "0.1.0",
+  "kind": "governance-tool",
+  "invocable": false,
+  "runtime": {
+    "type": "python-cli",
+    "entry": "render.py",
+    "python": ">=3.9",
+    "testFramework": "stdlib (check.py)"
+  },
+  "run": "python tool/environment-renderer/render.py --input <error-envelope-or-event.json> [--machine|--both]",
+  "conform": "python tool/environment-renderer/check.py",
+  "inputs": [
+    "ai-run-error/v2",
+    "ai-run-error/v2.1",
+    "ai-run-event/v1.1",
+    "ai-run-event/v1.2",
+    "ai-summary-event/v1 (upgrade-available / status-query / agent-question / environment-notice)"
+  ],
+  "depends": {
+    "contracts": {
+      "runtime-contracts": "1.8.0"
+    }
+  },
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "releaseScope": "P3/P4（Map 1 环境环）：词表单一源（三档 + 四段名 + 动作名 + 新词）、四段渲染器（默认 4 行/硬顶 5 行/单行 <=80 字/证据段只放引用）、摘要字段清单（T1–T7 + T3 七段 brief + runs[] 选取规则）、四个样例（成功/拒绝/升级/通知）、机器门（一条命令出 pass/fail digest）。环境变化通知按 1-E 试行：单行 <=80 字、同一事件一次，不参与放行判定。机器通道与摘要两通道并行、不改输入。不改任何已发布版本字节。"
+}

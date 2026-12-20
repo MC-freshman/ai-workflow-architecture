@@ -1,11 +1,11 @@
 import {parentPort,workerData} from 'node:worker_threads';
 import {existsSync} from 'node:fs';
-import registry from '../app/module-registry.json' with {type:'json'};
-import operations from '../app/operations.json' with {type:'json'};
-import {productionAdapters} from '../app/production-adapters.mjs';
-import {buildRoutes, createModuleDispatcher} from '../app/module-dispatcher.mjs';
 
-const {method,args,apiModule,scopeModule,context}=workerData;
+// This worker file ships asarUnpack'ed, so a static '../app/*' import resolves inside
+// app.asar.unpacked and dies in a packaged build (2026-11-16 regression, ERR_MODULE_NOT_FOUND
+// on workspace:scan). The main process therefore hands in asar-internal URLs, exactly like
+// apiModule/scopeModule; the same shape is what the working 0.8.14 worker used.
+const {method,args,apiModule,scopeModule,registryModule,operationsModule,adaptersModule,dispatcherModule,context}=workerData;
 const cancellations=new Set();
 let cancelLegacy=()=>{};
 parentPort.on('message',message=>{if(message?.kind==='cancel') {for(const cancel of cancellations) cancel();cancelLegacy();}});
@@ -13,6 +13,9 @@ const progress=update=>parentPort.postMessage({kind:'progress',update});
 const registerCancel=cancel=>{if(cancel) {cancellations.add(cancel);if(existsSync(context.cancelPath)) cancel();}};
 try {
   const api=await import(apiModule),{withProcessScope,processScopeCancelled}=await import(scopeModule);
+  if(!registryModule||!operationsModule||!adaptersModule||!dispatcherModule) throw Error('TASK_WORKER_APP_MODULE_URL_MISSING');
+  const [{default:registry},{default:operations},{productionAdapters},{buildRoutes,createModuleDispatcher}]=await Promise.all([
+    import(registryModule,{with:{type:'json'}}),import(operationsModule,{with:{type:'json'}}),import(adaptersModule),import(dispatcherModule)]);
   if(!Object.hasOwn(api,method) || typeof api[method]!=='function') throw Error('IPC_OPERATION_UNDECLARED');
   const dispatcher=createModuleDispatcher({modules:registry.modules,adapters:productionAdapters,
     routes:buildRoutes({operations:operations.operations,modules:registry.modules})});

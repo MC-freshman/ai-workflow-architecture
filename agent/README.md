@@ -5,7 +5,7 @@ Canonical shared Agent registry for every integrated runtime platform
 directory delegates /wf, /wfa and /wfat to qoder and is not a separate runtime
 platform.
 
-- Architecture basic principles (superior to this file): `E:\ai\versions\架构基本原则.md`
+- Architecture basic principles (superior to this file): `<仓根>/versions\架构基本原则.md`
   — BP-1 three-repo skeleton (`tool` + `agent` + `software`) immutable and symmetric /
   BP-2 platform parity + capability floor, authorship confers no runtime privilege,
   conclusions are never copied between platforms / BP-3 acceptance and onboarding minimal
@@ -21,8 +21,8 @@ platform.
   every P step to its pre-written criteria means the update is complete (criteria freeze
   at plan sign-off and are never raised mid-round).
 
-- Registry: E:\ai\agent\registry.json
-- Published bundles: E:\ai\agent\<agent-id>\versions\<version>
+- Registry: <仓根>/agent\registry.json
+- Published bundles: <仓根>/agent\<agent-id>\versions\<version>
 - Runtime state belongs to the consuming platform, never here.
 - Published versions are immutable. Create a new version directory for every change.
 - Top-level resolution follows an explicit version, then a platform-local default,
@@ -31,7 +31,7 @@ platform.
   neither a platform default nor an explicit argument may bypass that lock.
 - Agent releases contain prompts, domain policies, tests, and a version-locked
   `tool-lock.json`; shared Skill, pack, and Workflow implementations belong to
-  `E:\ai\tool`.
+  `<仓根>/tool`.
 - A run may select a profile (for example one game engine), but profile expansion
   must be resolved to exact Skill and Workflow versions before execution.
 
@@ -43,7 +43,7 @@ Workflow 1.5.0. The mastermind shared pointer and registry both select
 a reason to change the shared pointer.
 
 Complete version inventory and deferred implementation:
-`E:\ai\agentic-workflow-master-manual.md` (the three 2026-09-07 draft plans
+`<仓根>/agentic-workflow-master-manual.md` (the three 2026-09-07 draft plans
 formerly under `inbox\workflow-archive-20260907\` were retired on 2026-09-30). Existing releases, pointers,
 machine registries, and local defaults remain frozen during the competition.
 Updating a lock requires a new Agent release; candidate Workflow 1.6.0 would

@@ -44,7 +44,6 @@ function modules(args) {
 
 const COMPONENTS = [
   'bridge/manager-client/cli_client.py',
-  'bridge/manager-client/mcp_service.py',
   'bridge/manager-client/platform_defaults.mjs',
   'bridge/manager-providers/platform_provider.py',
   'bridge/manager-providers/peer_dispatcher.py'

@@ -5,15 +5,19 @@
   "entry": "src/domains/runs/",
   "files": [
     "src/domains/runs/execute.mjs",
+    "src/domains/runs/run-artifact.mjs",
     "src/domains/runs/run-diff.mjs",
+    "src/domains/runs/run-graph.mjs",
     "src/domains/runs/runs.mjs"
   ],
   "exports": [
     "diffRuns",
     "inspectRunDirectory",
+    "inspectRunGraph",
     "inspectRunTimeline",
     "listPlatformRuns",
     "listRunLedger",
+    "readRunArtifact",
     "startRun",
     "summarizeRunLock"
   ],
@@ -22,7 +26,9 @@
   },
   "contributes": {
     "queries": [
+      "runs:artifact",
       "runs:detail",
+      "runs:graph",
       "runs:ledger"
     ],
     "commands": [
@@ -42,14 +48,18 @@
   "composeMode": "startup",
   "permissions": {
     "read": [
+      "runs:artifact",
       "runs:detail",
+      "runs:graph",
       "runs:ledger"
     ],
     "write": [
       "runs:start"
     ],
     "channels": [
+      "runs:artifact",
       "runs:detail",
+      "runs:graph",
       "runs:ledger",
       "runs:start"
     ]

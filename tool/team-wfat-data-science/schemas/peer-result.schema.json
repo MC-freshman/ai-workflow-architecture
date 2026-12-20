@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "team-group peer handoff envelope",
+  "description": "父阶段接收的交接信封：由适配器在子 run 成功后写入，绑定子 run 身份、锁哈希与结果引用。",
+  "type": "object",
+  "required": [
+    "schema",
+    "parentRunId",
+    "parentStageId",
+    "worker",
+    "peerId",
+    "peerVersion",
+    "childRunId",
+    "childRunLockSha256",
+    "parentEffectiveRigor",
+    "childEffectiveRigor",
+    "rigorInheritance",
+    "resultRef",
+    "status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-team-handoff/v1"
+    },
+    "parentRunId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parentStageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "worker": {
+      "type": "string",
+      "minLength": 1
+    },
+    "peerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "peerVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "childRunId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "childRunLockSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "parentEffectiveRigor": {
+      "enum": [
+        "fast",
+        "balanced",
+        "full"
+      ]
+    },
+    "childEffectiveRigor": {
+      "enum": [
+        "fast",
+        "balanced",
+        "full"
+      ]
+    },
+    "rigorInheritance": {
+      "const": "inheritedFromParent"
+    },
+    "resultRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resultSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "completed"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

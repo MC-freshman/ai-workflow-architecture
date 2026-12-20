@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * P1 盘点：只读扫描 E:\ai 的 Markdown 面，产出 data/inventory.json。
+ * P1 盘点：只读扫描 <仓根> 的 Markdown 面，产出 data/inventory.json。
  * 不改任何原文档；白名单（data/docs-manifest.json）之外的一律只登记、不发布。
  *
  * 用法： node scripts/inventory.mjs

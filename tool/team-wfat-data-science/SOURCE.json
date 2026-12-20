@@ -1,0 +1,6 @@
+{
+ "schema": "ai-workflow-source/v1",
+ "derivedFrom": "teams/wfat-data-science.yaml",
+ "workflowSha256": "8441d1999a83d67c4bb37ed7c06b83278dc3af8982decf262e45e22724fc47a2",
+ "note": "编译产物；源在 tool/team-group 的 teams/ 下，改团队需重新编译并升版本"
+}

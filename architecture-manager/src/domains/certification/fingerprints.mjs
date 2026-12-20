@@ -62,10 +62,11 @@ export function certificationSnapshot(root,id,config,{persistCache=false,scope='
   }
   const rules={selector:1,contracts:pins.contracts.sha256};
   for(const resource of ['platform-conformance','architecture-ops']) {
-    const pointer=readJson(targetPath(root,`tool/${resource}/current.json`));
     const pinned=resource==='architecture-ops'?config.invocationMatrixRelease:null;
-    const directory=pinned?targetPath(root,relative(root,pinned)):targetPath(root,`tool/${resource}/versions/${pointer.version}`);
-    if(!inside(targetPath(root,`tool/${resource}/versions`),directory)) throw Error('CERTIFICATION_RELEASE_PATH_MISMATCH');
+    const flat=targetPath(root,`tool/${resource}`);
+    const pointerPath=targetPath(root,`tool/${resource}/current.json`);
+    const directory=pinned?targetPath(root,relative(root,resolve(root,pinned))):(existsSync(join(flat,'manifest.json'))?flat:targetPath(root,`tool/${resource}/versions/${readJson(pointerPath).version}`));
+    if(!inside(flat,directory)) throw Error('CERTIFICATION_RELEASE_PATH_MISMATCH');
     rules[resource]=verifyDirectory(directory).sumsSha256;
   }
   const globalConfig=Object.fromEntries(Object.entries(config).filter(([key])=>!excludedConfig.has(key)));

@@ -1,9 +1,10 @@
+import {resolveMachineTool} from '../platforms/machine-local.mjs';
 import {platformPath} from '../../core/platform-path.mjs';
 import {parseJson as parseJsonText} from '../../core/json.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { readOnboardingConfig, buildOnboardingConfigPlan, applyOnboardingConfig } from './onboarding-config.mjs';
@@ -42,18 +43,63 @@ const helper = runtimeFile('provision.py');
 const json = (data) => `${JSON.stringify(data, null, 2)}\n`;
 const load = (path) => parseJsonText(readFileSync(path, 'utf8'));
 
+function authorizedBindings(value) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw Error('RUNTIME_BACKEND_REQUIRED');
+  const seen = new Set();
+  return value.map(item => {
+    const name = item?.name;
+    if (!['tool', 'agent', 'software'].includes(name) || seen.has(name)) throw Error('RUNTIME_BACKEND_REQUIRED');
+    seen.add(name);
+    return { name };
+  });
+}
+
+function extraMappings(value, root) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw Error('RUNTIME_BACKEND_REQUIRED');
+  const used = new Set();
+  const rules = [];
+  for (const rule of value) {
+    if (!rule || !/^[a-z]:\/(?:[^/\\:]+\/)*$/i.test(rule.windows) ||
+        !/^\/(?:[^/\\]+\/)+$/.test(rule.linux) ||
+        [rule.windows, rule.linux].some(path => path.split('/').some(part => ['.', '..'].includes(part))) ||
+        used.has(rule.windows.toLowerCase())) throw Error('RUNTIME_BACKEND_REQUIRED');
+    used.add(rule.windows.toLowerCase());
+    if (rule.windows.toLowerCase() !== root.slice(0, 2).toLowerCase() + '/') {
+      rules.push({ windows: rule.windows, linux: rule.linux });
+    }
+  }
+  return rules;
+}
+
+function deriveBackend(backend, root) {
+  const rules = extraMappings(backend.pathMap, root);
+  if (/^[a-z]:[\\/]/i.test(root)) {
+    const drive = root[0].toLowerCase();
+    rules.unshift({ windows: `${drive.toUpperCase()}:/`, linux: `/mnt/${drive}/` });
+  }
+  if (!rules.length) throw Error('RUNTIME_BACKEND_REQUIRED');
+  const pathMap = rules.sort((left, right) => right.windows.length - left.windows.length);
+  const sharedReadOnlyBinds = authorizedBindings(backend.sharedReadOnlyBinds)
+    .map(({ name }) => ({ windows: join(root, name), name }));
+  return { ...backend, pathMap, sharedReadOnlyBinds };
+}
+
 export function buildOnboardingBackendPlan({ workspaceRoot, platformId, fields = {}, now = new Date().toISOString() }) {
   const snapshot = readOnboardingConfig({ workspaceRoot, platformId });
   if (!snapshot.exists) throw new Error('ONBOARDING_CONFIGURATION_REQUIRED');
   const root = resolve(workspaceRoot);
   if (!fields.wslExecutable || !existsSync(fields.wslExecutable) || !fields.distro || !/^\/[A-Za-z0-9_./-]+$/.test(fields.guestInterpreter || '')) throw new Error('RUNTIME_BACKEND_REQUIRED');
-  const drives = new Set([root, fields.wslExecutable].map((p) => resolve(p).slice(0, 1).toLowerCase()));
-  const backend = { schema: 'wf-runner-execution-backend/v1', kind: 'wsl2', wslExecutable: fields.wslExecutable, distro: fields.distro, interpreter: fields.guestInterpreter, pathMap: [...drives].map((d) => ({ windows: `${d.toUpperCase()}:/`, linux: `/mnt/${d}/` })), sharedReadOnlyBinds: ['tool', 'agent', 'software'].map((name) => ({ windows: join(root, name), name })) };
+  const pathMap = extraMappings(fields.pathMap ?? snapshot.backendFields?.pathMap, root);
+  const sharedReadOnlyBinds = authorizedBindings(
+    fields.sharedReadOnlyBinds ?? snapshot.backendFields?.sharedReadOnlyBinds);
+  const backend = { schema: 'wf-runner-execution-backend/v1', kind: 'wsl2', distro: fields.distro, interpreter: fields.guestInterpreter, ...(pathMap.length ? { pathMap } : {}), sharedReadOnlyBinds };
   const path = `${platformId}/bridge/backends/manager-sealed.json`;
   const verifyTimeoutSeconds = resolveVerifyTimeoutSeconds({ explicit: fields.verifyTimeoutSeconds, backendPath: targetPath(root, path) });
   backend.verifyTimeoutSeconds = verifyTimeoutSeconds;
   const files = plannedFiles(root, [{ path, content: json(backend) }]);
-  return { schema: 'architecture-manager-plan/v1', kind: 'platform-backend', planId: `backend-${randomUUID()}`, workspaceRoot: root, generatedAt: now, applyMode: 'confirmation-required', writePerformed: false, target: { platformId, fields }, steps: files.map((f) => ({ operation: 'write-backend', target: f.path, oldSha256: f.beforeSha256, newSha256: f.newSha256 })), payload: { files }, verification: ['explicit selected system facility', 'three read-only shared roots', 'no capability declaration before real probes'] };
+  return { schema: 'architecture-manager-plan/v1', kind: 'platform-backend', planId: `backend-${randomUUID()}`, workspaceRoot: root, generatedAt: now, applyMode: 'confirmation-required', writePerformed: false, target: { platformId, fields }, steps: files.map((f) => ({ operation: 'write-backend', target: f.path, oldSha256: f.beforeSha256, newSha256: f.newSha256 })), payload: { files }, verification: ['explicit selected system facility', 'workspace path mapping derived from the current root', 'no capability declaration before real probes'] };
 }
 export function applyOnboardingBackend(plan, options) { return applyGeneratedFiles(plan, () => buildOnboardingBackendPlan({ workspaceRoot: plan.workspaceRoot, platformId: plan.target.platformId, fields: plan.target.fields, now: plan.generatedAt }), options); }
 export const verifyOnboardingBackend = verifyFiles;
@@ -67,14 +113,11 @@ export function runtimeRequirements(root) {
       if (!Array.isArray(entries)) continue;
       for (const entry of entries) {
         if (!entry.id) continue;
-        const pointer = targetPath(root, `${repo}/${entry.current || `${entry.id}/current.json`}`);
-        if (!existsSync(pointer)) continue;
-        const version = load(pointer).version;
-        const release = targetPath(root, `${repo}/${entry.id}/versions/${version}`);
+        const release = targetPath(root, `${repo}/${entry.id}`);
         if (!existsSync(join(release, 'manifest.json'))) continue;
         const lock = load(join(release, 'manifest.json')).runtime?.environmentLock;
         if (!lock) continue;
-        const path = targetPath(root, `${repo}/${entry.id}/versions/${version}/${lock}`);
+        const path = targetPath(root, `${repo}/${entry.id}/${lock}`);
         sources.push({ path, sha256: sha256(readFileSync(path)) });
         for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
           const text = line.split('#')[0].trim(); if (!text) continue;
@@ -111,14 +154,20 @@ export function buildOnboardingRuntimePlan({ workspaceRoot, platformId, fields =
   const snapshot = readOnboardingConfig({ workspaceRoot, platformId }); const root = resolve(workspaceRoot);
   if (!snapshot.exists || !snapshot.config.platform) throw new Error('ONBOARDING_CONFIGURATION_REQUIRED');
   if (!/^[a-f0-9-]{36}$/.test(installationId)) throw new Error('INVALID_INSTALLATION_ID');
-  const python = fields.pythonExecutable || snapshot.fields.pythonExecutable;
+  const declared = fields.pythonExecutable || snapshot.fields.pythonExecutable;
+  const selected = fields.pythonExecutable && isAbsolute(declared) && !declared.toLowerCase().startsWith((root + (process.platform==='win32' ? '\\' : '/')).toLowerCase());
+  const python = resolveMachineTool({root,id:platformId,key:'interpreters[.py]',
+    ...(selected ? {local:{interpreters:{'.py':declared}}} : {}),bundled:declared})?.path;
   if (!python || !existsSync(python)) throw new Error('RUNTIME_PYTHON_REQUIRED');
   const selectedBackend = fields.executionBackend || snapshot.fields.executionBackend;
   const backendPath = selectedBackend?platformPath(root,platformId,selectedBackend):null;
   if (!backendPath || !existsSync(backendPath)) throw new Error('RUNTIME_BACKEND_REQUIRED');
   const backend = load(backendPath);
-  if (backend.kind !== 'wsl2' || !backend.distro || !backend.interpreter || !backend.wslExecutable) throw new Error('RUNTIME_SEALED_BACKEND_REQUIRED');
-  if (!Array.isArray(backend.pathMap) || !backend.sharedReadOnlyBinds?.some((b) => resolve(b.windows) === join(root, 'software'))) throw new Error('RUNTIME_BACKEND_THREE_ROOTS_REQUIRED');
+  if (backend.kind !== 'wsl2' || !backend.distro || !backend.interpreter) throw new Error('RUNTIME_SEALED_BACKEND_REQUIRED');
+  const wslExecutable=resolveMachineTool({root,id:platformId,key:'wslExecutable'})?.path;
+  if (!wslExecutable) throw new Error('RUNTIME_BACKEND_REQUIRED');
+  const effectiveBackend = { ...deriveBackend(backend, root), wslExecutable };
+  if (!['tool','agent','software'].every(name => effectiveBackend.sharedReadOnlyBinds.some(binding => binding.windows === join(root, name)))) throw new Error('RUNTIME_BACKEND_THREE_ROOTS_REQUIRED');
   const installRoot = `${platformId}/runtime/manager-environments/${installationId}`;
   targetPath(root, installRoot);
   const backupRoot = `inbox/backup/${platformId}/manager-environments/${installationId}`;
@@ -126,7 +175,7 @@ export function buildOnboardingRuntimePlan({ workspaceRoot, platformId, fields =
   return { schema: 'architecture-manager-plan/v1', kind: 'platform-runtime', planId: `runtime-${installationId}`, generatedAt: now, workspaceRoot: root, applyMode: 'confirmation-required', writePerformed: false,
     target: { platformId, installationId, python, backendPath, backendSha256: sha256(readFileSync(backendPath)), configPath: snapshot.configPath, configSha256: sha256(readFileSync(targetPath(root, snapshot.configPath))), installRoot, backupRoot },
     steps: [{ operation: 'prepare-private-environments', target: installRoot }, { operation: 'verify-real-environment', target: `${installRoot}/script-environment.json` }, { operation: 'backup-and-restore-drill', target: backupRoot }, { operation: 'activate-configuration', target: snapshot.configPath }],
-    payload: { backend, ...runtimeRequirements(root), helperSha256: sha256(readFileSync(helper)), supportingHelpers: Object.fromEntries(['guest_controller.py', 'restore_env.py'].map((name) => [name, sha256(readFileSync(runtimeFile(name)))])) }, verification: ['exact pinned requirements', 'target platform only', 'full environment verification', 'isolated restored copy hash and execution'] };
+    payload: { backend: effectiveBackend, ...runtimeRequirements(root), helperSha256: sha256(readFileSync(helper)), supportingHelpers: Object.fromEntries(['guest_controller.py', 'restore_env.py'].map((name) => [name, sha256(readFileSync(runtimeFile(name)))])) }, verification: ['exact pinned requirements', 'target platform only', 'full environment verification', 'isolated restored copy hash and execution'] };
 }
 
 export async function applyOnboardingRuntime(plan, { onProgress = () => {}, registerCancel = () => {}, actor = 'local-user', auditRoot = defaultAuditRoot(), now = new Date().toISOString(),activateConfiguration=true } = {}) {

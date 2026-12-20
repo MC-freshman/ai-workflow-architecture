@@ -5,9 +5,8 @@ import {join} from 'node:path';
 import {mkdtempSync,rmSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {tmpdir} from 'node:os';
-import {seedRuntimeReleases,seedRelease,seedPointer} from './support/resources.mjs';
+import {seedRuntimeReleases,seedRelease} from './support/resources.mjs';
 import {nativeProfile} from '../src/domains/platforms/native-profile.mjs';
-import {runtimeFile} from '../src/core/runtime-path.mjs';
 import {sha256File} from '../src/core/hash.mjs';
 import {classifyNativeAiFailure,collectNativeModelIds,nativeAttemptPolicy,nativeModelPin,probeNativeClientWithAi} from '../src/domains/platforms/native-ai-probe.mjs';
 
@@ -44,15 +43,16 @@ function nativeFixture(t){
   const root=mkdtempSync(join(tmpdir(),'manager-native-'));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   const put=(path,value)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),typeof value==='string'?value:JSON.stringify(value,null,2)+'\n');};
-  seedRuntimeReleases(root);
+  seedRuntimeReleases(root,{flat:true});
   for(const repo of ['tool','agent','software']){
     const id=`fixture-${repo}`;
-    seedPointer(root,repo,id,'1.0.0');seedRelease(root,repo,id,'1.0.0');
-    put(`${repo}/registry.json`,{[repo==='tool'?'workflows':repo==='agent'?'agents':'software']:[{id,current:`${id}/current.json`,enabled:true}]});
+    seedRelease(root,repo,id,'1.0.0',{},true);
+    put(`${repo}/registry.json`,{[repo==='tool'?'workflows':repo==='agent'?'agents':'software']:[{id,enabled:true}]});
   }
-  const servicePath=runtimeFile('mcp_service.py'),configPath=join(root,`${PLATFORM}/bridge/${PLATFORM}-config.json`);
-  const service={executable:'fixture-python.exe',args:['-B',servicePath,configPath]};
-  put(`${PLATFORM}/bridge/${PLATFORM}-config.json`,{schema:'ai-platform-config/v1',platformId:PLATFORM,runner:join(root,'tool/wf-runner/versions/0.12.0'),contracts:join(root,'tool/runtime-contracts/versions/1.5.0'),scannerRelease:join(root,'tool/repo-lint/versions/0.6.3')});
+  const servicePath=join(root,PLATFORM,'vendor','independent-probe.py'),configPath=join(root,`${PLATFORM}/bridge/${PLATFORM}-config.json`);
+  put(`${PLATFORM}/vendor/independent-probe.py`,'# injected transport, never launched');
+  const service={executable:join(root,PLATFORM,'fixture-python.exe'),args:['-B',servicePath,configPath]};
+  put(`${PLATFORM}/bridge/${PLATFORM}-config.json`,{schema:'ai-platform-config/v1',platform:PLATFORM,runner:'tool/wf-runner',contracts:'tool/runtime-contracts',scannerRelease:'tool/repo-lint'});
   put(`${PLATFORM}/bridge/client-adapter.json`,{schema:'architecture-manager-client/v1',platformId:PLATFORM,kind:'cli',executable:service.executable,args:[],server:service});
   put(`${PLATFORM}/vendor/WorkBuddy.exe`,'fixture vendor body; never launched');
   put(`${PLATFORM}/vendor/resources/app.asar.unpacked/cli/product.json`,{productName:'WorkBuddy',name:'WorkBuddy'});
@@ -60,7 +60,7 @@ function nativeFixture(t){
   const profile=nativeProfile(root,PLATFORM,join(root,`${PLATFORM}/vendor/WorkBuddy.exe`));
   assert.equal(profile.kind,'workbuddy-cli');
   put(`${PLATFORM}/workspaces/architecture-native/.mcp.json`,{mcpServers:{architecture:{command:service.executable,args:service.args}}});
-  put(`${PLATFORM}/bridge/native-client.json`,{registered:true,profile,nativeConfigSha256:sha256File(profile.configPath)});
+  put(`${PLATFORM}/bridge/native-client.json`,{registered:true,profile,serviceSha256:sha256File(servicePath),nativeConfigSha256:sha256File(profile.configPath)});
   return {root,servicePath,profile};
 }
 function transportFor(root,build){

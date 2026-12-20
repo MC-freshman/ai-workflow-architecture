@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "Session docId returned by xmind_open"
+    },
+    "path": {
+      "type": "string",
+      "description": "Or a .xmind file path (auto-opened, read-only unless autoSave is set)"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "query": {
+      "type": "string",
+      "description": "搜索词或正则"
+    },
+    "regex": {
+      "type": "boolean",
+      "description": "按正则解释"
+    },
+    "caseSensitive": {
+      "type": "boolean",
+      "description": "区分大小写"
+    },
+    "fields": {
+      "type": "array",
+      "description": "限定字段 title/notes/labels/markers/href",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limit": {
+      "type": "number",
+      "description": "最多返回条数",
+      "default": 100
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "additionalProperties": true
+}

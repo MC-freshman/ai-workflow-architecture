@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "ai-summary-event/v1",
+  "event": "upgrade-available",
+  "projectId": "p-arch-docs",
+  "createdAt": "2026-12-11T10:02:00+08:00",
+  "currentVersion": "1.6.0",
+  "latestVersion": "1.7.0",
+  "changeSummary": "补齐环境环契约：运行锁加快照、错误信封加原因。",
+  "changelogRef": "tool/runtime-contracts/versions/1.7.0/",
+  "rollbackPoint": "1.6.0",
+  "actions": ["确认升级", "暂不"],
+  "detailRef": "share/projects/p-arch-docs/state.json"
+}

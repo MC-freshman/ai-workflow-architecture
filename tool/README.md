@@ -7,7 +7,7 @@ to qoder and is not a separate runtime platform. Per BP-2 no platform has extra 
 session identity; per BP-1 `tool` is one of three symmetric shared repositories
 (`tool` + `agent` + `software`) and none of the three may be dropped or bypassed.
 
-- Architecture basic principles (superior to this file): `E:\ai\versions\架构基本原则.md`
+- Architecture basic principles (superior to this file): `<仓根>/versions\架构基本原则.md`
   — BP-1 three-repo skeleton immutable / BP-2 platform parity + capability floor
   (onboarding is complete only at 0 `declaredAbsent` over the shared capability union)
   / BP-3 acceptance and onboarding kept minimal (single `conform` digest, incremental
@@ -21,11 +21,11 @@ session identity; per BP-1 `tool` is one of three symmetric shared repositories
   are frozen at plan sign-off and may not be raised mid-round, waiting-type observations go
   to the post-completion maintenance period.
 
-- Registry: E:\ai\tool\registry.json
-- Skill catalog: E:\ai\tool\_registry\skills-<source>.json
-- Published Skills: E:\ai\tool\skills\<skill-id>\versions\<version>
-- Published Workflows: E:\ai\tool\<workflow-id>\versions\<version>
-- Published capability packs: E:\ai\tool\packs\<pack-id>\versions\<version>
+- Registry: <仓根>/tool\registry.json
+- Skill catalog: <仓根>/tool\_registry\skills-<source>.json
+- Published Skills: <仓根>/tool\skills\<skill-id>\versions\<version>
+- Published Workflows: <仓根>/tool\<workflow-id>\versions\<version>
+- Published capability packs: <仓根>/tool\packs\<pack-id>\versions\<version>
 - Runtime state and output belong to the consuming platform.
 - Published versions are immutable. Create a new version directory for every change.
 - Runtime resolution records exact versions and their sources. Top-level explicit
@@ -54,7 +54,7 @@ pointer (qoder and zcode both run production on an explicit `0.7.7`).
 
 **Nothing above changed on 2026-09-21**, when architecture 3.0.0 published five more
 generations into this repository (framework side, **zero pointer flips**, evidence in
-`E:\ai\qoder\runtime\maintenance\3.0-A\` and the baseline `versions\架构3.0.0.md`):
+`<仓根>/qoder\runtime\maintenance\3.0-A\` and the baseline `versions\架构3.0.0.md`):
 
 * **`wf-runner 0.9.0`** - the fourth stage action `software-call` and the fixed eight-step
   gate chain `declared → snapshot → profile → boundary → consent → arguments → idempotency →
@@ -145,14 +145,14 @@ The registry contained 24 Workflows (20 game-*), eight Skill catalogs covering
 The math Workflow was 1.5.0; visualization-qa 1.1.0; the math Agent 1.6.0 in the
 separate Agent registry locked Workflow 1.5.0. Do not confuse these versions.
 
-Implementation and freeze decisions: `E:\ai\agentic-workflow-master-manual.md`
+Implementation and freeze decisions: `<仓根>/agentic-workflow-master-manual.md`
 (the 2026-09-07 draft plan formerly under `inbox\workflow-archive-20260907\` was retired on 2026-09-30).
 Resolution contract and current implementation limits: `_registry\RESOLUTION_CONTRACT.md`.
 The user explicitly started Phase 0 and required a stop after each phase.
 Phase 0 is complete; subsequent phases await a new instruction. Only repo-lint's
 initial pointer and registry entry changed; existing business defaults and bridges did not.
 Release documentation: `repo-lint\versions\0.1.1\README.md`.
-Completion evidence: `E:\ai\codex\runtime\runs\20260905-phase0\reports\phase0-completion.md`.
+Completion evidence: `<仓根>/codex\runtime\runs\20260905-phase0\reports\phase0-completion.md`.
 
 The prior audit found six unlisted bytecode files in math Workflow 1.5.0 and 16
 root-level items outside versions/current.json. They remain untouched. A matching
@@ -166,7 +166,7 @@ A domain is now **one expert + one general workflow + N scenario skills**. What 
 - `workflow.yaml` may declare `schema: ai-workflow-definition/v3`, which adds exactly three top-level keys:
   `defaultScenario` (required), `requiredStages`, `scenarios`. The stage item is byte-identical to v2 -- the v3
   schema is derived from the v2 file, so a stage means the same thing in both generations. Vocabulary and the
-  machine checks that enforce it: `E:\ai\invocation-adapters-spec.md` §11.
+  machine checks that enforce it: `<仓根>/invocation-adapters-spec.md` §11.
 - A workflow that wants its scenarios to change what the model reads must declare those skills under
   `dependencies.skills` in `manifest.json` (exact `skill@semver`). A scenario may only select from that set;
   the run pins the effective set as `execution.contextSkills` and freezes the expansion as

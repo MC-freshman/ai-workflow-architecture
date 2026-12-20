@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="486" viewBox="0 0 1120 486" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">从一个客户端发起任务，复用三仓，保留执行证据</title>
+  <desc id="description">wf 选择工作流，wfa 选择专家，wfat 组织团队。它们通过环境桥和统一内核交给运行器。运行器按需解析 tool、agent、software，向所属平台写入运行证据，向共享项目写入进度。</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; fill:#152940 }
+      .section { font-size:17px; font-weight:600; fill:#506580; letter-spacing:1px }
+      .head { font-size:22px; font-weight:700 }
+      .label { font-size:19px; font-weight:600 }
+      .desc { font-size:17px; fill:#415971 }
+      .code { font-family:Consolas,"SFMono-Regular","Liberation Mono",monospace; font-weight:700; font-size:21px }
+      .white { fill:white }
+      .pale { fill:#dce7ff }
+      .blue { fill:#1b58aa }
+      .gold { fill:#874907 }
+      .green { fill:#096647 }
+      .teal { fill:#11696a }
+      .link { fill:none; stroke:#647f9b; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#647f9b"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1118" height="484" rx="22" fill="#f6f9fd" stroke="#d3dfed" stroke-width="2"/>
+  <rect x="24" y="22" width="1072" height="75" rx="14" fill="#142d4d"/>
+  <g transform="translate(49 0)">
+    <path d="M0 48h30v22H0zM6 54l5 5-5 5m10 0h8" stroke="#9cdaf6" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+    <text class="head white" x="48" y="67">从客户端发起</text>
+    <path d="M236 42v34 M492 42v34 M756 42v34" stroke="#425c7b" stroke-width="1.5"/>
+    <text class="code white" x="276" y="66">wf</text>
+    <text class="label pale" x="330" y="66">指定工作流</text>
+    <text class="code white" x="532" y="66">wfa</text>
+    <text class="label pale" x="596" y="66">选择专家</text>
+    <text class="code white" x="797" y="66">wfat</text>
+    <text class="label pale" x="874" y="66">组织团队</text>
+  </g>
+  <text class="section" x="30" y="143">共享资源 · 按需读取</text>
+  <text class="section" x="802" y="143">运行结果 · 分开保存</text>
+  <path class="link" marker-end="url(#arrow)" d="M560 98v44"/>
+  <g transform="translate(24 164)">
+    <rect width="302" height="88" rx="12" fill="#e8f1ff" stroke="#c6d9f9"/>
+    <text class="code blue" x="20" y="34">tool/</text>
+    <text class="desc" x="20" y="65">工作流、技能与能力包</text>
+    <rect y="102" width="302" height="88" rx="12" fill="#fff2db" stroke="#f2d5a4"/>
+    <text class="code gold" x="20" y="136">agent/</text>
+    <text class="desc" x="20" y="167">专家职责、流程锁与团队成员</text>
+    <rect y="204" width="302" height="88" rx="12" fill="#e0f6ed" stroke="#bce8d7"/>
+    <text class="code green" x="20" y="238">software/</text>
+    <text class="desc" x="20" y="269">软件配方与调用条件</text>
+  </g>
+  <g class="link">
+    <path d="M327 208h14q10 0 10 10v183q0 11-11 11h-13M327 310h24"/>
+    <path d="M351 310h35" marker-end="url(#arrow)"/>
+  </g>
+  <g transform="translate(390 146)">
+    <rect width="340" height="86" rx="14" fill="#fff" stroke="#b9c9de" stroke-width="1.5"/>
+    <text class="code" x="21" y="34">bridge</text>
+    <text class="desc" x="21" y="63">识别客户端与运行平台</text>
+    <path class="link" d="M170 87v20" marker-end="url(#arrow)"/>
+    <rect y="112" width="340" height="86" rx="14" fill="#5147a7"/>
+    <text class="code white" x="21" y="146">wf-kernel</text>
+    <text class="desc white" x="21" y="175">解析资源、校验依赖、派发一次</text>
+    <path class="link" d="M170 199v20" marker-end="url(#arrow)"/>
+    <rect y="224" width="340" height="86" rx="14" fill="#086167"/>
+    <text class="code white" x="21" y="258">wf-runner</text>
+    <text class="desc white" x="21" y="287">锁定内容、执行阶段、检查门禁</text>
+  </g>
+  <g class="link">
+    <path d="M731 301h21q10 0 10-10V239q0-10 10-10h18" marker-end="url(#arrow)"/>
+    <path d="M731 413h21q10 0 10-10v-1q0-8 9-8h19" marker-end="url(#arrow)"/>
+  </g>
+  <g transform="translate(794 164)">
+    <rect width="302" height="130" rx="12" fill="#fff" stroke="#c8d6e8" stroke-width="1.5"/>
+    <text class="label" x="20" y="34">共享项目</text>
+    <text class="code blue" x="20" y="68">share/projects/</text>
+    <text class="desc" x="20" y="102">项目进度、运行号与修订记录</text>
+    <rect y="162" width="302" height="130" rx="12" fill="#fff" stroke="#c8d6e8" stroke-width="1.5"/>
+    <text class="label" x="20" y="196">所属平台</text>
+    <text class="code teal" x="20" y="230">runtime/</text>
+    <text class="desc" x="20" y="264">运行锁、阶段输出、验收与交接</text>
+  </g>
+</svg>

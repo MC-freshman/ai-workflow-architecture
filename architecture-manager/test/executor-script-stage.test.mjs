@@ -7,19 +7,12 @@
 //     certification cannot be silently reused;
 //   2 the ladder configuration travels into that proof, and only into the cells
 //     that actually carry a script seam;
-//   3 the rendered entry skills produce a command that is safe to paste: a
-//     resolved interpreter, no leftover placeholders, and byte-code writing
-//     switched off so a published release tree is never poisoned with
-//     __pycache__ (D-46 class, hit for real on 2026-10-28).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { certificationFixture } from './support/certification.mjs';
 import { seedRelease } from './support/resources.mjs';
 import { certificationSnapshot } from '../src/domains/certification/fingerprints.mjs';
-import { renderEntrySkills } from '../src/domains/onboarding/onboarding-entry-skills.mjs';
 
 const RUNGS = [
   { rung: 'kernel-sandbox', execPath: 'kernel-sandbox', executionBackend: 'sealed', scriptEnvironment: 'env-a' },
@@ -86,36 +79,4 @@ test('the isolation ladder travels into the proof, and only into cells that carr
   // The agent fixture declares python>=3.8, so it is the other script seam and
   // does follow the ladder.
   assert.notEqual(withRungs.cells[CELLS.agent].configurationSha256, withoutRungs.cells[CELLS.agent].configurationSha256);
-});
-
-// wf / wfa are the two entry points a user actually types. Everything they run
-// has to be resolved at render time: an unresolved placeholder or a missing -B
-// is exactly how a published release tree ends up poisoned with __pycache__.
-test('the rendered wf and wfa commands are safe to run: resolved, pinned to no bytecode, no placeholders left', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'executor-entry-skills-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const id = 'local-client';
-  const python = 'C:/platform/venv/Scripts/python.exe';
-  const put = (file, value) => {
-    const path = join(root, file);
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, typeof value === 'string' ? value : JSON.stringify(value, null, 2));
-  };
-  put(`${id}/bridge/${id}-config.json`, { interpreters: { '.py': python } });
-  const rendered = renderEntrySkills({ workspaceRoot: root, platformId: id });
-  assert.equal(rendered.entries.length, 2);
-  for (const entry of rendered.entries) {
-    assert.deepEqual(entry.issues, [], `${entry.skill} must render without gaps`);
-    assert.ok(!entry.content.includes('{{'), `${entry.skill} still carries an unresolved placeholder`);
-    if (entry.skill === 'wfa') {
-      // wfa deliberately delegates the executable part back to the /wf clauses
-      // instead of repeating them, so it only has to point at them explicitly.
-      assert.ok(entry.content.includes('/wf'), 'wfa must point at the /wf protocol instead of inventing its own');
-      continue;
-    }
-    assert.ok(entry.content.includes(python), 'wf must name the interpreter it was rendered against');
-    assert.ok(entry.content.includes('-B'), 'wf must switch byte-code writing off (D-46: __pycache__ poisons published trees)');
-    assert.ok(entry.content.includes('PYTHONDONTWRITEBYTECODE=1'), 'wf must also set the environment guard');
-    assert.ok(entry.content.includes('PYTHONUTF8=1'), 'wf must pin UTF-8 IO so Chinese paths survive');
-  }
 });

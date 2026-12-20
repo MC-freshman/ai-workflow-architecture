@@ -177,7 +177,6 @@
   "runtimeCoupling": [
     "domain-certification",
     "domain-git",
-    "domain-plans",
     "domain-platforms",
     "domain-software"
   ],

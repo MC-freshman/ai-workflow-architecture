@@ -1,0 +1,209 @@
+{
+ "schema": "ai-software-capability-snapshot/v1",
+ "softwareId": "research-workbench-mcp",
+ "softwareVersion": "1.0.3",
+ "upstreamVersion": "0.1.0-mvp",
+ "generatedAt": "2026-12-05T02:30:00Z",
+ "generationMethod": "Live initialize + tools/list against the project-hosted mcp_server.py over stdio, followed by a full four-tool cycle (next -> validate -> submit -> replay -> status). The shared release still carries recipe text only; the body stays in the research project.",
+ "frozen": true,
+ "missingFields": [],
+ "remediation": "Install the project's mcp_server.py and app/ package into ${platformRuntime}/software/research-workbench-mcp, start it with --project and --run-id, send initialize and tools/list, then publish a new version with a frozen snapshot.",
+ "runtime": {
+  "protocolVersion": "2025-06-18",
+  "tools": [
+   {
+    "name": "research_next_task",
+    "inputSchemaRef": "schemas/next.input.json",
+    "observed": true,
+    "liveInputSchemaSha256": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa"
+   },
+   {
+    "name": "research_submit_result",
+    "inputSchemaRef": "schemas/submit.input.json",
+    "observed": true,
+    "liveInputSchemaSha256": "0bd26b5b3f0dbd1aed2e826ea6881fdc638173e58839da52762cc2272263e3be"
+   },
+   {
+    "name": "research_task_status",
+    "inputSchemaRef": "schemas/status.input.json",
+    "observed": true,
+    "liveInputSchemaSha256": "5f896c8708e21fe8203a372a39908742ff176ecbdbfe2e5b3328c7ddf6670fcd"
+   },
+   {
+    "name": "research_validate_result",
+    "inputSchemaRef": "schemas/validate.input.json",
+    "observed": true,
+    "liveInputSchemaSha256": "4ca13a835813dfaf8120d7b1d352a1fe3fb9d1e9d981f7d6e12e4ac54e2c6362"
+   }
+  ]
+ },
+ "capabilities": [
+  {
+   "name": "research_next_task",
+   "nativeName": "research.next_task",
+   "inputSchemaRef": "schemas/next.input.json",
+   "outputSchemaRef": "schemas/result.output.json",
+   "sideEffects": "local-write",
+   "permissionRequests": {
+    "filesystem": "workspace",
+    "network": "none",
+    "process": "none",
+    "credentials": "none"
+   },
+   "consent": "auto",
+   "idempotent": false,
+   "safeForSelftest": false,
+   "invocation": {
+    "transport": "mcp-stdio",
+    "endpoint": "mcp_server.py",
+    "mcpMethod": "tools/call",
+    "toolNameParam": "params.name",
+    "argumentsParam": "params.arguments",
+    "frozenToolName": "research_next_task",
+    "timeout": 30,
+    "notes": "Leases one queued task; returns null when the queue is empty. One instance binds one project and one run; changing either requires new launch parameters or a new mcpServers entry."
+   },
+   "frozen": true,
+   "observation": {
+    "definitionObserved": true,
+    "functionExecuted": true
+   }
+  },
+  {
+   "name": "research_submit_result",
+   "nativeName": "research.submit_result",
+   "inputSchemaRef": "schemas/submit.input.json",
+   "outputSchemaRef": "schemas/result.output.json",
+   "sideEffects": "local-write",
+   "permissionRequests": {
+    "filesystem": "workspace",
+    "network": "none",
+    "process": "none",
+    "credentials": "none"
+   },
+   "consent": "auto",
+   "idempotent": true,
+   "safeForSelftest": false,
+   "invocation": {
+    "transport": "mcp-stdio",
+    "endpoint": "mcp_server.py",
+    "mcpMethod": "tools/call",
+    "toolNameParam": "params.name",
+    "argumentsParam": "params.arguments",
+    "frozenToolName": "research_submit_result",
+    "timeout": 30,
+    "notes": "The only accepted result path; file writes and direct entity writes are not accepted. Idempotent by taskId plus result digest; conflicts are rejected. Agents must not supply verified/sourceSha256/entityId/spanIds/claimId; timeout or maxTasks rejects submission and stops the stage with its checkpoint preserved."
+   },
+   "frozen": true,
+   "observation": {
+    "definitionObserved": true,
+    "functionExecuted": true
+   }
+  },
+  {
+   "name": "research_task_status",
+   "nativeName": "research.task_status",
+   "inputSchemaRef": "schemas/status.input.json",
+   "outputSchemaRef": "schemas/result.output.json",
+   "sideEffects": "none",
+   "permissionRequests": {
+    "filesystem": "read",
+    "network": "none",
+    "process": "none",
+    "credentials": "none"
+   },
+   "consent": "auto",
+   "idempotent": true,
+   "safeForSelftest": true,
+   "invocation": {
+    "transport": "mcp-stdio",
+    "endpoint": "mcp_server.py",
+    "mcpMethod": "tools/call",
+    "toolNameParam": "params.name",
+    "argumentsParam": "params.arguments",
+    "frozenToolName": "research_task_status",
+    "timeout": 30,
+    "notes": "Read-only status lookup."
+   },
+   "frozen": true,
+   "observation": {
+    "definitionObserved": true,
+    "functionExecuted": true
+   }
+  },
+  {
+   "name": "research_validate_result",
+   "nativeName": "research.validate_result",
+   "inputSchemaRef": "schemas/validate.input.json",
+   "outputSchemaRef": "schemas/result.output.json",
+   "sideEffects": "none",
+   "permissionRequests": {
+    "filesystem": "read",
+    "network": "none",
+    "process": "none",
+    "credentials": "none"
+   },
+   "consent": "auto",
+   "idempotent": true,
+   "safeForSelftest": true,
+   "invocation": {
+    "transport": "mcp-stdio",
+    "endpoint": "mcp_server.py",
+    "mcpMethod": "tools/call",
+    "toolNameParam": "params.name",
+    "argumentsParam": "params.arguments",
+    "frozenToolName": "research_validate_result",
+    "timeout": 30,
+    "notes": "Dry-run validation only; never writes. Passing validation does not submit the result; research_submit_result is still required."
+   },
+   "frozen": true,
+   "observation": {
+    "definitionObserved": true,
+    "functionExecuted": true
+   }
+  }
+ ],
+ "liveProbe": {
+  "at": "2026-12-05T02:30:00Z",
+  "transport": "mcp-stdio",
+  "command": "python mcp_server.py --data-dir <projects> --project <pid> --run-id <run>",
+  "serverInfo": {
+   "name": "research-workbench-bridge",
+   "version": "1.0.1"
+  },
+  "protocolVersion": "2025-06-18",
+  "toolsList": {
+   "count": 4,
+   "names": [
+    "research_next_task",
+    "research_submit_result",
+    "research_task_status",
+    "research_validate_result"
+   ],
+   "sha256": "e96f68df08eb703aacc21aca2f71e9405fb5d6985c1fd52d7c0bc15d01c41f5d"
+  },
+  "toolInputSchemaSha256": {
+   "research_next_task": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa",
+   "research_submit_result": "0bd26b5b3f0dbd1aed2e826ea6881fdc638173e58839da52762cc2272263e3be",
+   "research_task_status": "5f896c8708e21fe8203a372a39908742ff176ecbdbfe2e5b3328c7ddf6670fcd",
+   "research_validate_result": "4ca13a835813dfaf8120d7b1d352a1fe3fb9d1e9d981f7d6e12e4ac54e2c6362"
+  },
+  "endpoint": {
+   "path": "mcp_server.py",
+   "sha256": "396de8cc79889caa5612c66fe5edb49a085273b7737332ec6cec5cabbef9ccc8"
+  },
+  "supporting": [
+   {
+    "path": "app/bridge_store.py",
+    "sha256": "68552b5d41d6fe422deacde489e42423f41e8476c1ed9ebcc657ac7d41420265"
+   }
+  ],
+  "cycle": {
+   "tasks": 2,
+   "leaseObserved": true,
+   "replay": "replayed",
+   "statusAfterSubmit": "accepted"
+  },
+  "scope": "Direct stdio probe against the project-hosted body. Platform install under runtime/software and a recipe verify.versionCall remain open."
+ }
+}

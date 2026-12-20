@@ -24,7 +24,7 @@ npm run probe:tilde    # 文件形式复核单波浪号转义与作者删除线�
 | `npm run generate` | 从三仓 registry 与各平台 `capabilities.json` 生成 `generated/` 参考页 |
 | `npm run redact` | 凭据 / 危险路径 / 禁发布文件树扫描 |
 | `npm run build:shareable` | 只含 `visibility: public` 条目的可对外产物 → `build/shareable/` |
-| `npm run conform` | 集中判定（下节），报告落 `data/conform-report.json` |
+| `npm run conform` | 集中判定（下节），报告落 `data/conform-report.<profile>.json`（与同档 source-lock / generated-report 配套） |
 | `npm run probe:tilde` | 不经过 shell 参数，复核源文档 `~~…~~`、单 `~`、同步 Markdown 和 HTML `<del>` 的对应关系，报告落 `data/tilde-probe.json` |
 | `npm run clear` | 清 Docusaurus 缓存 |
 
@@ -43,7 +43,7 @@ docs/            ← 生成物（sync-docs 产出，勿手改，.gitignore 已�
 generated/       ← 生成物（generate-reference 产出，同上）
 static/img/synced/  ← 生成物（原文里引用的图片复制位）
 build/<profile>/ ← 产物
-data/{source-lock,inventory,generated-report,redact-report,conform-report,build-*}.json ← 生成物
+data/{source-lock.<profile>,generated-report.<profile>,conform-report.<profile>,inventory,redact-report,build-*}.json ← 生成物
 ```
 
 当前白名单共 54 篇。新增现行管理台 0.7.0 操作手册、报错排查手册（187 个界面错误码索引），两页为 public；0.7.0 阶段进度只进 internal。0.5.0 手册原文与旧路由仍保留，状态改为历史。操作手册来源固定在 versions，不依赖 release 目录中的旧包。首页、导航和“快速开始”均有新入口。dsh 仍按既有白名单/排除规则处理，不在本轮改变平台收录边界。
@@ -98,4 +98,4 @@ data/{source-lock,inventory,generated-report,redact-report,conform-report,build-
 - 原文：[操作手册](../versions/架构管理台操作手册-20261008.md)、[报错排查手册](../versions/架构管理台报错排查手册-20261008.md)。
 - 站内：`/docs/quick-start/manager-operations`、`/docs/quick-start/manager-errors`。
 - 日常修改原文后运行 `npm run build`，紧接 `npm run conform`；可分享档用 `npm run build:shareable`，紧接 `npm run conform -- --profile shareable`。最后构建 internal，保留本机当前来源锁与输入。
-- 普通管理台使用者打开 EXE 即可；本站维护命令不属于平台接入步骤。0.7.0 是历史阶段发行；现行管理台为 0.9.1（源码版本；0.9.1 双包已发布，v0.9.1 为 Latest），七平台目录的接入状态以平台接入清单 §8.33 为准。
+- 普通管理台使用者打开 EXE 即可；本站维护命令不属于平台接入步骤。0.7.0 是历史阶段发行；现行管理台为 0.9.2（源码版本；已发布双包仍为 0.9.1，v0.9.1 为 Latest），七平台目录的接入状态以平台接入清单 §8.33 为准。

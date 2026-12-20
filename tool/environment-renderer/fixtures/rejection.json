@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "ai-run-error/v2.1",
+  "requestId": "req-20261211-0932-prepare-001",
+  "runId": null,
+  "operation": "prepare",
+  "phase": "capability",
+  "code": "CAPABILITY_UNAVAILABLE",
+  "message": "Required capability 'skill:notion-sync' is not declared by the selected environment profile.",
+  "retryable": false,
+  "outcome": "known",
+  "diagnosticRef": "runtime/diagnostics/capability-20261211.json",
+  "reason": "missing_capability"
+}

@@ -16,12 +16,12 @@ test('view state semantics are consistent for loading, empty and error', () => {
   assert.throws(() => viewStateProps({kind: 'unknown', title: 'x'}), /UNKNOWN_VIEW_STATE/);
 });
 
-test('all 12 registry views share complete heading and panel metadata', () => {
+test('all 13 registry views share complete heading and panel metadata', () => {
   const views = JSON.parse(readFileSync(join(process.cwd(), 'src/app/view-definitions.json'), 'utf8')).views;
   const registry = JSON.parse(readFileSync(join(process.cwd(), 'src/app/module-registry.json'), 'utf8'));
   const panelIds = new Set(registry.modules.filter((row) => row.kind === 'panel').map((row) => row.id));
-  assert.equal(views.length, 12);
-  assert.equal(new Set(views.map((row) => row.id)).size, 12);
+  assert.equal(views.length, 13);
+  assert.equal(new Set(views.map((row) => row.id)).size, 13);
   for (const view of views) {
     assert.ok(view.label && view.description && view.group, view.id);
     const sections = view.sections || [{panels: view.panels}];

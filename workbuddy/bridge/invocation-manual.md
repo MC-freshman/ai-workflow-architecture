@@ -12,12 +12,12 @@
 
 | 项 | 值 | 状态 |
 |---|---|---|
-| 引擎 | `E:\ai\tool\wf-runner\versions\0.6.0\cli.py`（以 `workbuddy-config.json` 的 `runner` 字段为准） | ✅ S2 |
-| 契约 | `E:\ai\tool\repo-lint\versions\0.2.1`（以 config `contracts` 字段为准；platform 枚举已含 `workbuddy`） | ✅ S2 |
-| 解释器 | `E:\ai\workbuddy\runtime\py-env\Scripts\python.exe`（python 3.9.13，对齐 doubao 验证基线；逐包版本见 `bridge\environment.json`） | ✅ S1 |
-| 配置 | `E:\ai\workbuddy\bridge\workbuddy-config.json` | ✅ S2 |
-| 运行根 | `E:\ai\workbuddy\runtime\runs\`（产物**只**落这里） | ✅ |
-| 共享注册表 | `E:\ai\tool\registry.json`（工作流）、`E:\ai\agent\registry.json`（专家），**只读** | ✅ |
+| 引擎 | `<仓根>/tool\wf-runner\versions\0.6.0\cli.py`（以 `workbuddy-config.json` 的 `runner` 字段为准） | ✅ S2 |
+| 契约 | `<仓根>/tool\repo-lint\versions\0.2.1`（以 config `contracts` 字段为准；platform 枚举已含 `workbuddy`） | ✅ S2 |
+| 解释器 | `<仓根>/workbuddy\runtime\py-env\Scripts\python.exe`（python 3.9.13，对齐 doubao 验证基线；逐包版本见 `bridge\environment.json`） | ✅ S1 |
+| 配置 | `<仓根>/workbuddy\bridge\workbuddy-config.json` | ✅ S2 |
+| 运行根 | `<仓根>/workbuddy\runtime\runs\`（产物**只**落这里） | ✅ |
+| 共享注册表 | `<仓根>/tool\registry.json`（工作流）、`<仓根>/agent\registry.json`（专家），**只读** | ✅ |
 
 **必须环境变量**（否则中文乱码或向只读发布目录写 `__pycache__`）：
 
@@ -39,12 +39,12 @@ PYTHONDONTWRITEBYTECODE=1
 ```
 
 **入口 A：Skill（A2 原型；待 S5 生效）**
-- 用户级 Skill：`<local-user-path> `E:\ai\workbuddy\skills\`，复制-校验-启用）。
+- 用户级 Skill：`<local-user-path> `<仓根>/workbuddy\skills\`，复制-校验-启用）。
 - 文本与 zcode `plugins\ai-workflow-hub\commands\{wf,wfa}.md` 逐条语义对齐；差异仅三处：平台路径（`workbuddy`）、解释器（平台 venv）、shell（PowerShell）。
 
 **入口 B：CLI 直调（A4 原型）**
 1. 会话组织符合目标工作流 `inputSchema` 的 parameters。
-2. 写请求文件 `request.json` 到 `E:\ai\workbuddy\runtime\tmp\`：
+2. 写请求文件 `request.json` 到 `<仓根>/workbuddy\runtime\tmp\`：
 
 ```json
 {
@@ -68,7 +68,7 @@ PYTHONDONTWRITEBYTECODE=1
 
 ```powershell
 $env:PYTHONUTF8="1"; $env:PYTHONIOENCODING="utf-8"; $env:PYTHONDONTWRITEBYTECODE="1"
-E:\ai\workbuddy\runtime\py-env\Scripts\python.exe -B E:\ai\tool\wf-runner\versions\0.6.0\cli.py --config E:\ai\workbuddy\bridge\workbuddy-config.json --request E:\ai\workbuddy\runtime\tmp\request.json
+<仓根>/workbuddy\runtime\py-env\Scripts\python.exe -B <仓根>/tool\wf-runner\versions\0.6.0\cli.py --config <仓根>/workbuddy\bridge\workbuddy-config.json --request <仓根>/workbuddy\runtime\tmp\request.json
 ```
 
 4. 按 `state.stateRevision` 推进 `next`（领取任务）→ 会话执行 prompt 任务 → 产物落 `runsRoot\<run-id>\evidence\<stage>\<attempt>\` → `submit`（completion 含 `stageId` / `attempt` / `inputSha256` / `artifacts`（用 next 返回的） / `outputs`（路径+sha256+size） / `gates`）→ `stop`。
@@ -76,7 +76,7 @@ E:\ai\workbuddy\runtime\py-env\Scripts\python.exe -B E:\ai\tool\wf-runner\versio
 
 **专家模式**：`target` 换成 `{ "mode": "agent", "id": "<agent-id>", "version": "<显式版本或省略>" }`；主工作流由该专家 `tool-lock.json` 的 `runnerWorkflow`（或与 agent id 同名的工作流）解析，**调用方不得指定**，显式参数不能绕过 tool-lock。
 
-**版本解析顺序（要求 3 的机制基础）**：工作流/专家 target 的 `version` 三态——① 用户显式给版本 → 用显式版本；② 省略 → 解析共享 `E:\ai\tool\<id>\current.json`（或 `agent\` 下同构文件）的当前默认。**WorkBuddy 配置与 Skill 均不硬编码业务版本号**。
+**版本解析顺序（要求 3 的机制基础）**：工作流/专家 target 的 `version` 三态——① 用户显式给版本 → 用显式版本；② 省略 → 解析共享 `<仓根>/tool\<id>\current.json`（或 `agent\` 下同构文件）的当前默认。**WorkBuddy 配置与 Skill 均不硬编码业务版本号**。
 
 **数模例外（/wfa 特例，与 zcode 一致）**：agent 为 `math-modeling-programmer` 或任务明确是数模时，先按 §7 档位规则与用户确认范围；**交稿级求解器链本平台不承接**（无脚本隔离环境，`action:script` 阶段不可执行），转 **zcode**（比赛备份平台）。草稿/过图级可按本手册执行 prompt 类阶段。
 
@@ -104,9 +104,9 @@ E:\ai\workbuddy\runtime\py-env\Scripts\python.exe -B E:\ai\tool\wf-runner\versio
 
 | 步 | 动作 | 判据/留痕 |
 |---|---|---|
-| ① 盘点 | 读 `E:\ai\tool\<id>\versions\`（或 agent 同构）+ `current.json`，确认用户新版本目录存在、current 当前指向 | 列出旧→新版本号 |
+| ① 盘点 | 读 `<仓根>/tool\<id>\versions\`（或 agent 同构）+ `current.json`，确认用户新版本目录存在、current 当前指向 | 列出旧→新版本号 |
 | ② 校验 | 新版本目录 `manifest.json` + `SHA256SUMS` 齐备且逐哈希通过；目录内无缓存/日志混入 | 任一不齐即停，报告信息不足 |
-| ③ 切换/跟随 | **情形 A（共享 current 已指新版）**：零配置跟随，本平台无动作 → 直接 ⑤。**情形 B（新目录已发布、共享 current 未切）**：向用户复述"这将切换共享默认、影响所有平台"，获确认后按原子流程更新共享 `<id>\current.json`（旧值备份 + 维护留痕落 `E:\ai\workbuddy\runtime\maintenance\`）；用户若只要 WorkBuddy 单平台生效，则改为在调用时显式传版本（本平台不做私有覆盖文件，避免与共享默认漂移） | A/B 选择与用户确认内容记入留痕 |
+| ③ 切换/跟随 | **情形 A（共享 current 已指新版）**：零配置跟随，本平台无动作 → 直接 ⑤。**情形 B（新目录已发布、共享 current 未切）**：向用户复述"这将切换共享默认、影响所有平台"，获确认后按原子流程更新共享 `<id>\current.json`（旧值备份 + 维护留痕落 `<仓根>/workbuddy\runtime\maintenance\`）；用户若只要 WorkBuddy 单平台生效，则改为在调用时显式传版本（本平台不做私有覆盖文件，避免与共享默认漂移） | A/B 选择与用户确认内容记入留痕 |
 | ④ 冒烟 | 对新版本跑一次最小 `prepare → next → stop` | 新 run-lock 中 target 版本 = 新版本 |
 | ⑤ 汇报 | 报旧→新、跟随/切换方式、冒烟 run-id | — |
 
@@ -146,11 +146,11 @@ E:\ai\workbuddy\runtime\py-env\Scripts\python.exe -B E:\ai\tool\wf-runner\versio
 ## 8. 矩阵验收（接入判据）
 
 ```
-E:\ai\workbuddy\runtime\py-env\Scripts\python.exe -B E:\ai\tool\architecture-ops\versions\1.2.0\architecture_ops\invocation_matrix.py  :: 旧路径 zcode\workspaces\... 已于 2026-09-17 删除（2026-09-22 校正） ^
-  --config E:/ai/workbuddy/bridge/workbuddy-config.json ^
-  --out E:/ai/workbuddy/runtime/matrix-smoke/workbuddy-matrix-<stamp>.json ^
-  --exceptions E:/ai/workbuddy/bridge/invocation-exceptions.json ^
-  --runs-root E:/ai/workbuddy/runtime/matrix-smoke/<stamp>
+<仓根>/workbuddy\runtime\py-env\Scripts\python.exe -B <仓根>/tool\architecture-ops\versions\1.2.0\architecture_ops\invocation_matrix.py  :: 旧路径 zcode\workspaces\... 已于 2026-09-17 删除（2026-09-22 校正） ^
+  --config <仓根>/workbuddy/bridge/workbuddy-config.json ^
+  --out <仓根>/workbuddy/runtime/matrix-smoke/workbuddy-matrix-<stamp>.json ^
+  --exceptions <仓根>/workbuddy/bridge/invocation-exceptions.json ^
+  --runs-root <仓根>/workbuddy/runtime/matrix-smoke/<stamp>
 ```
 
 目标判据：`PASS 38 / NEEDS-INPUT 0 / EXPECTED 2 / FAIL 0`，退出码 0。**r3 已达成（2026-09-16，40 行）**——执行方式说明见 platform.md 状态节（沙箱子进程总量限制 → 按 `--only` 分片执行、机械合并，provenance 随报告留档）。共享默认每次换代后重跑矩阵确认无新 FAIL。

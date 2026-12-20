@@ -1,18 +1,18 @@
 {
   "schema": "ai-manager-module-contracts/v1",
-  "generatedAt": "2026-11-16T08:23:12.524Z",
+  "generatedAt": "2026-12-17T11:40:53.891Z",
   "summary": {
-    "moduleCount": 78,
-    "replaceableCount": 74,
+    "moduleCount": 85,
+    "replaceableCount": 81,
     "protectedCount": 4,
     "composeModes": {
-      "startup": 38,
-      "ui-lazy": 37,
+      "startup": 41,
+      "ui-lazy": 41,
       "external-adapter": 3
     },
-    "panelCount": 25,
-    "viewCount": 12,
-    "channelCount": 120
+    "panelCount": 28,
+    "viewCount": 13,
+    "channelCount": 127
   },
   "modules": [
     {
@@ -113,6 +113,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -126,7 +127,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "audit:events",
         "defects:read",
@@ -188,6 +189,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -201,7 +203,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "anchor:post-align-check",
         "anchor:report"
@@ -253,6 +255,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -266,7 +269,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "docs:build",
         "docs:conform",
@@ -323,6 +326,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -336,7 +340,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "git:inspect",
         "git:sensitive-scan"
@@ -394,6 +398,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -407,7 +412,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "inbox:inspect",
         "intake:agent-skill-plan",
@@ -483,7 +488,6 @@
       "runtimeCoupling": [
         "domain-certification",
         "domain-git",
-        "domain-plans",
         "domain-platforms",
         "domain-software"
       ],
@@ -502,6 +506,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -515,7 +520,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "onboarding:cancel",
         "onboarding:capability-probe",
@@ -592,6 +597,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -605,7 +611,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "plan:anchor-generation",
         "plan:automatic-software",
@@ -621,6 +627,7 @@
         "plan:platform-configuration",
         "plan:platform-finalize",
         "plan:platform-governance",
+        "plan:platform-machine-local",
         "plan:platform-native-client",
         "plan:platform-onboarding",
         "plan:platform-providers",
@@ -660,6 +667,7 @@
           "plan:platform-configuration",
           "plan:platform-finalize",
           "plan:platform-governance",
+          "plan:platform-machine-local",
           "plan:platform-native-client",
           "plan:platform-onboarding",
           "plan:platform-providers",
@@ -726,6 +734,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -739,7 +748,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "global-update:cancelGlobalUpdate",
         "global-update:previewGlobalUpdate",
@@ -755,6 +764,8 @@
         "platform:check",
         "platform:check-preview",
         "platform:connection",
+        "platform:harness-sync-apply",
+        "platform:harness-sync-read",
         "platform:inspect",
         "platform:refresh",
         "platform:resource-versions",
@@ -768,6 +779,7 @@
           "native-mcp:readMcpConfiguration",
           "platform:check-preview",
           "platform:connection",
+          "platform:harness-sync-read",
           "platform:inspect",
           "platform:resource-versions",
           "platform:suggest-bridge"
@@ -781,6 +793,7 @@
           "native-mcp:previewNativeCredential",
           "native-mcp:previewNativeCredentialProvider",
           "platform:check",
+          "platform:harness-sync-apply",
           "platform:refresh"
         ]
       },
@@ -828,6 +841,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -841,16 +855,20 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "catalog:read",
         "catalog:select",
+        "definitions:graph",
+        "definitions:list",
         "resources:module-shelf",
         "skill:read"
       ],
       "permissions": {
         "read": [
           "catalog:read",
+          "definitions:graph",
+          "definitions:list",
           "resources:module-shelf",
           "skill:read"
         ],
@@ -894,13 +912,17 @@
       ],
       "closureSize": 7,
       "channels": [
+        "runs:artifact",
         "runs:detail",
+        "runs:graph",
         "runs:ledger",
         "runs:start"
       ],
       "permissions": {
         "read": [
+          "runs:artifact",
           "runs:detail",
+          "runs:graph",
           "runs:ledger"
         ],
         "write": [
@@ -952,6 +974,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -965,7 +988,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "software:body-actions",
         "software:health",
@@ -1257,6 +1280,7 @@
         "entry-cli",
         "gate-audit-workspace",
         "gate-check-mcp-binding",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -1270,7 +1294,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 27,
+      "closureSize": 28,
       "channels": [],
       "permissions": {
         "read": [],
@@ -1295,7 +1319,9 @@
         "softwareIntegration": "同左"
       },
       "healthCheck": "test/module-registry.test.mjs",
-      "dependsOn": [],
+      "dependsOn": [
+        "mech-core"
+      ],
       "runtimeCoupling": [],
       "closure": [
         "gate-check-runtime-drift"
@@ -1406,6 +1432,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-conform",
         "gate-conform-proof",
@@ -1422,13 +1449,73 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 29,
+      "closureSize": 30,
       "channels": [],
       "permissions": {
         "read": [],
         "write": []
       },
       "entry": "scripts/conform-proof.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-electron-artifact-check",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-electron-artifact-check"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/electron-artifact-check.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-electron-sender-window-check",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-electron-sender-window-check"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/electron-sender-window-check.mjs",
       "remoteLoad": false,
       "enabled": true,
       "replacement": null
@@ -1459,6 +1546,36 @@
         "write": []
       },
       "entry": "scripts/export-governance-public.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-generate-launch-pack",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-generate-launch-pack"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/generate-launch-pack.mjs",
       "remoteLoad": false,
       "enabled": true,
       "replacement": null
@@ -1805,6 +1922,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -1818,7 +1936,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [],
       "permissions": {
         "read": [],
@@ -1864,6 +1982,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -1877,7 +1996,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [],
       "permissions": {
         "read": [],
@@ -1931,6 +2050,7 @@
         "domain-workspace",
         "entry-cli",
         "gate-audit-workspace",
+        "gate-check-runtime-drift",
         "gate-collect-seed",
         "gate-release-proof",
         "gate-verify",
@@ -1944,7 +2064,7 @@
         "view-governance",
         "view-runs"
       ],
-      "closureSize": 26,
+      "closureSize": 27,
       "channels": [
         "transaction:apply",
         "transaction:verify"
@@ -2305,6 +2425,37 @@
       "replacement": null
     },
     {
+      "id": "panel-harness-sync",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-harness-sync",
+        "view-platform"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/harness-sync.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "panel-inbox",
       "kind": "panel",
       "matrixRef": "M01",
@@ -2617,6 +2768,37 @@
       "replacement": null
     },
     {
+      "id": "panel-run-graph",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-run-graph",
+        "view-runs"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/run-graph.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "panel-run-timeline",
       "kind": "panel",
       "matrixRef": "M01",
@@ -2774,6 +2956,37 @@
       "replacement": null
     },
     {
+      "id": "panel-team-graph",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-team-graph",
+        "view-composition"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/team-graph.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "runtime-probes",
       "kind": "runtime",
       "matrixRef": "M17",
@@ -2853,6 +3066,38 @@
       "runtimeCoupling": [],
       "closure": [
         "view-audit"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/app/view-definitions.json",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-composition",
+      "kind": "view",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "panel-team-graph"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "view-composition"
       ],
       "closureSize": 1,
       "channels": [],
@@ -3078,6 +3323,7 @@
         "panel-anchor",
         "panel-clone",
         "panel-global-update",
+        "panel-harness-sync",
         "panel-integration",
         "panel-onboard",
         "panel-platform"
@@ -3146,6 +3392,7 @@
       },
       "healthCheck": "test/module-registry.test.mjs",
       "dependsOn": [
+        "panel-run-graph",
         "panel-run-timeline",
         "panel-runs"
       ],

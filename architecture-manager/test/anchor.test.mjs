@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {mkdtempSync,rmSync,readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync,existsSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {sha256} from '../src/core/hash.mjs';
 import {seedRelease,seedPointer,seedRuntimeReleases} from './support/resources.mjs';
@@ -11,7 +12,7 @@ import {computeAnchor,anchorDigest,anchorContent,anchorAlignment,readAnchorState
 // workflow-definition contracts, so the fixture mirrors a real frozen release byte for byte and
 // rewrites only the version and the declared checker. Inventing a manifest shape here would test
 // the fixture instead of the rule.
-const RELEASE_SOURCE='E:/ai/tool';
+const RELEASE_SOURCE=join(dirname(dirname(fileURLToPath(import.meta.url))),'..','tool');
 
 function copyDirectory(from,to) {
   for(const entry of readdirSync(from,{withFileTypes:true})) {
@@ -35,10 +36,10 @@ function seal(directory) {
   writeFileSync(join(directory,'SHA256SUMS'),entries.sort().join('\n')+'\n');
 }
 
-function seedEngine(root,version,{declares,withInterface=false}={}) {
+function seedEngine(root,version,{declares,withInterface=false,noInterface=false}={}) {
   const to=join(root,'tool/wf-runner/versions',version);
   mkdirSync(to,{recursive:true});
-  copyDirectory(join(RELEASE_SOURCE,'wf-runner','versions',version),to);
+  copyDirectory(join(RELEASE_SOURCE,'wf-runner'),to);
   const manifestPath=join(to,'manifest.json');
   const manifest=JSON.parse(readFileSync(manifestPath,'utf8'));
   manifest.version=version;
@@ -47,8 +48,11 @@ function seedEngine(root,version,{declares,withInterface=false}={}) {
     // checker it pulls in, so dropping it makes the fixture fail for a reason unrelated to the rule.
     manifest.dependencies={workflows:{'repo-lint':declares},skills:{},packs:{}};
   }
+  if(noInterface && manifest.interface) delete manifest.interface['x-invocationSmoke'];
   if(withInterface) manifest.interface={...(manifest.interface || {}),transport:'cli-json',execution:'prepare-next-stop-only','x-invocationSmoke':'ai-invocation-smoke/v1'};
   writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+'\n');
+  const workflowPath=join(to,'workflow.yaml');
+  if(existsSync(workflowPath)) { const wf=JSON.parse(readFileSync(workflowPath,'utf8')); wf.version=version; writeFileSync(workflowPath,JSON.stringify(wf,null,2)+'\n'); }
   seal(to);
   return to;
 }
@@ -78,14 +82,14 @@ function seedPlatform(root,platformId,{runner,contracts,scanner,matrix,bridgeDef
 function anchoredWorkspace() {
   const root=mkdtempSync(join(tmpdir(),'manager-anchor-'));
   seedRuntimeReleases(root);                                       // base fixtures incl. checker 0.6.3 and connector 1.0.7
-  seedRelease(root,'tool','repo-lint','0.6.5',{'scripts/repo_lint.py':'# fixture only\n'});
+  seedRelease(root,'tool','repo-lint','0.11.0',{'scripts/repo_lint.py':'# fixture only\n'});
   return root;
 }
 
 test('anchor takes the newest frozen engine whose declared checker is present, and names why the rest lost',(t)=>{
   const root=anchoredWorkspace();t.after(()=>rmSync(root,{recursive:true,force:true}));
-  seedEngine(root,'0.12.2');                                        // real bytes: declares repo-lint 0.6.5
-  seedEngine(root,'0.12.1',{declares:'0.6.5',withInterface:true});  // eligible on every count except order
+  seedEngine(root,'0.12.2');                                        // real bytes: declares repo-lint 0.11.0
+  seedEngine(root,'0.12.1',{declares:'0.11.0',withInterface:true});  // eligible on every count except order
   seedJudge(root,'1.5.2');
   seedPointer(root,'tool','architecture-ops','1.5.2');
   seedConformance(root,'1.5.1');
@@ -93,7 +97,7 @@ test('anchor takes the newest frozen engine whose declared checker is present, a
   const anchor=computeAnchor({workspaceRoot:root,now:'2026-10-06T12:00:00.000Z'});
   assert.equal(anchor.schema,'ai-architecture-anchor/v1');
   assert.equal(anchor.engine.version,'0.12.2');
-  assert.equal(anchor.checker.version,'0.6.5','the checker axis is the engine declaration, so the pair is exact by construction');
+  assert.equal(anchor.checker.version,'0.11.0','the checker axis is the engine declaration, so the pair is exact by construction');
   assert.equal(anchor.judge.version,'1.5.2');
   assert.equal(anchor.contracts.version,'1.5.0','contracts come from the shared pointer, not from a string sort');
   assert.equal(anchor.conformance.version,'1.5.1');
@@ -110,20 +114,20 @@ test('anchor takes the newest frozen engine whose declared checker is present, a
 test('an engine whose declared checker is not on disk is named as the reason it lost',(t)=>{
   const root=anchoredWorkspace();t.after(()=>rmSync(root,{recursive:true,force:true}));
   seedEngine(root,'0.12.2',{declares:'0.6.4',withInterface:true});  // newest and invocable, but 0.6.4 is not in this workspace
-  seedEngine(root,'0.12.1',{declares:'0.6.5',withInterface:true});  // the honest winner
+  seedEngine(root,'0.12.1',{declares:'0.11.0',withInterface:true});  // the honest winner
   seedJudge(root,'1.5.2');
   seedPointer(root,'tool','architecture-ops','1.5.2');
   seedConformance(root,'1.5.1');
   const anchor=computeAnchor({workspaceRoot:root});
   assert.equal(anchor.engine.version,'0.12.1');
-  assert.equal(anchor.checker.version,'0.6.5');
+  assert.equal(anchor.checker.version,'0.11.0');
   assert.ok(anchor.rejected.some((row)=>row.axis==='engine' && row.version==='0.12.2' && row.reason==='DECLARED_CHECKER_UNAVAILABLE:0.6.4:TARGET_VERSION_NOT_FROZEN'),
     'a declared checker that is not on disk must be named as its own reason');
 });
 
 test('engines without the one-process interface cannot anchor, and a workspace without one refuses to anchor',(t)=>{
   const root=anchoredWorkspace();t.after(()=>rmSync(root,{recursive:true,force:true}));
-  seedEngine(root,'0.12.1');                                        // real 0.12.1 declares no invocation smoke interface
+  seedEngine(root,'0.12.1',{noInterface:true});                      // fixture engine declares no invocation smoke interface
   seedJudge(root,'1.5.2');
   seedPointer(root,'tool','architecture-ops','1.5.2');
   seedConformance(root,'1.5.1');
@@ -160,26 +164,26 @@ test('alignment reports every key that differs from the anchor, and downgrades t
   assert.equal(state.matchesComputed,true,'the materialised anchor must re-derive to itself');
   assert.equal(anchorContent(anchor).includes('generatedAt'),false,'the digest must not depend on when it was generated');
 
-  seedPlatform(root,'aligned',{runner:'0.12.2',contracts:'1.5.0',scanner:'0.6.5',matrix:'1.5.2',bridgeDefault:'0.6.5'});
+  seedPlatform(root,'aligned',{runner:'0.12.2',contracts:'1.5.0',scanner:'0.11.0',matrix:'1.5.2',bridgeDefault:'0.11.0'});
   const aligned=anchorAlignment({workspaceRoot:root,platformId:'aligned'});
   assert.equal(aligned.aligned,true);assert.deepEqual(aligned.differences,[]);assert.deepEqual(aligned.warnings,[]);
   assert.equal(aligned.anchorDigest,state.digest);assert.equal(aligned.writePerformed,false);
-  assert.equal(aligned.declaredByEngine,'0.6.5');
+  assert.equal(aligned.declaredByEngine,'0.11.0');
 
   seedPlatform(root,'lagging',{runner:'0.12.0',contracts:'1.5.0',scanner:'0.6.3',matrix:'1.5.1',bridgeDefault:'0.6.3'});
   const lagging=anchorAlignment({workspaceRoot:root,platformId:'lagging'});
   assert.equal(lagging.aligned,false);
   assert.deepEqual(lagging.differences.map((row)=>row.key).sort(),['bridge.defaults.repo-lint','bridge.runner.version','config.invocationMatrixRelease','config.runner','config.scannerRelease']);
   const scannerRow=lagging.differences.find((row)=>row.key==='config.scannerRelease');
-  assert.equal(scannerRow.current,'0.6.3');assert.equal(scannerRow.expected,'0.6.5');
+  assert.equal(scannerRow.current,'0.6.3');assert.equal(scannerRow.expected,'0.11.0');
   assert.deepEqual(lagging.warnings,[],'a platform that is merely behind the anchor is not a pairing problem');
 
-  // The combination the manager used to refuse outright: pinned engine 0.12.2 declares 0.6.5 while the pin says 0.6.3.
+  // The combination the manager used to refuse outright: pinned engine 0.12.2 declares 0.11.0 while the pin says 0.6.3.
   seedPlatform(root,'mixed',{runner:'0.12.2',contracts:'1.5.0',scanner:'0.6.3',matrix:'1.5.2',bridgeDefault:'0.6.3'});
   const mixed=anchorAlignment({workspaceRoot:root,platformId:'mixed'});
-  assert.equal(mixed.declaredByEngine,'0.6.5');
+  assert.equal(mixed.declaredByEngine,'0.11.0');
   assert.equal(mixed.warnings.length,1);
-  assert.match(mixed.warnings[0],/^VERSION_PAIR_MISMATCH: platform scannerRelease 0\.6\.3 differs from the pinned engine's declared repo-lint 0\.6\.5$/);
+  assert.match(mixed.warnings[0],/^VERSION_PAIR_MISMATCH: platform scannerRelease 0\.6\.3 differs from the pinned engine's declared repo-lint 0\.11\.0$/);
   assert.equal(mixed.differences.some((row)=>row.key==='config.scannerRelease'),true,'the mismatch is reported as a difference, never as a refusal');
 });
 

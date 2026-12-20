@@ -13,7 +13,7 @@ const boundFixture=(overrides={})=>{
   const directory=fs.mkdtempSync(join(tmpdir(),'arch-binding-')),configPath=join(directory,'.mcp.json');
   fs.writeFileSync(configPath,'{"mcpServers":{}}\n');
   const bound={...baseProfile,configPath};
-  const record={schema:'architecture-manager-native-client/v1',platformId:'workbuddy',registered:true,profile:bound,entry:{type:'stdio',command:'python',args:['-B','mcp_service.py']},nativeConfigSha256:sha256(fs.readFileSync(configPath)),...overrides};
+  const record={schema:'architecture-manager-native-client/v1',platformId:'workbuddy',registered:true,profile:bound,entry:{type:'stdio',command:'python',args:['-B','independent-probe.py']},nativeConfigSha256:sha256(fs.readFileSync(configPath)),...overrides};
   return {bound,record,configPath,directory};
 };
 

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readDefectBook, verifyDefectBook } from '../src/domains/audit/defects.mjs';
 
 function makeWorkspace(book) {
@@ -47,7 +48,7 @@ test('reports a missing or corrupt book without inventing one', () => {
 });
 
 test('runs the real stdlib checker when it exists on this host', () => {
-  const workspaceRoot = join('E:/ai');
+  const workspaceRoot = join(dirname(dirname(fileURLToPath(import.meta.url))), '..');
   const checkerPath = join(workspaceRoot, 'versions', '缺陷状态簿.check.py');
   if (!existsSync(checkerPath)) return;
   const result = verifyDefectBook(workspaceRoot);

@@ -1,56 +1,47 @@
 {
-  "softwareRoot": "E:\\ai\\software",
-  "lockRoot": "E:\\ai\\qoder\\runtime\\software\\locks",
-  "evidenceRoot": "E:\\ai\\qoder\\runtime\\software\\evidence",
-  "bodies": {
-    "burp-suite": "<local-tool-body-path> V2024.5.1/BurpSuite V2024.5.1/BurpSuite/burpsuite_pro_org.jar",
-    "dirsearch": "D:/Various_programming_languages/PPython/dirsearch-master/dirsearch-master/dirsearch.py",
-    "mysql-cli": "<local-tool-body-path>",
-    "nmap": "<local-tool-body-path>",
-    "veracrypt": "<local-tool-body-path>",
-    "wireshark-cli": "<local-tool-body-path>"
-  },
-  "interpreterAliases": {
-    "PPython": "D:/Various_programming_languages/PPython/python.exe"
-  },
+  "softwareRoot": "software",
+  "lockRoot": "qoder/runtime/software/locks",
+  "evidenceRoot": "qoder/runtime/software/evidence",
+  "bodies": {},
+  "interpreterAliases": {},
   "interpreters": {
-    ".py": "E:\\ai\\qoder\\runtime\\manager-environments\\5966c276-0f80-4d2e-bb19-441e4a5befdd\\host\\Scripts\\python.exe"
+    ".py": "qoder/runtime/manager-environments/5966c276-0f80-4d2e-bb19-441e4a5befdd/host/Scripts/python.exe"
   },
   "credentialProvider": [
-    "E:\\ai\\qoder\\runtime\\manager-environments\\5966c276-0f80-4d2e-bb19-441e4a5befdd\\host\\Scripts\\python.exe",
+    "qoder/runtime/manager-environments/5966c276-0f80-4d2e-bb19-441e4a5befdd/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\qoder\\bridge\\manager-providers\\platform_provider.py",
+    "qoder/bridge/manager-providers/platform_provider.py",
     "credential",
-    "E:\\ai\\qoder\\runtime\\software\\provider-state"
+    "qoder/runtime/software/provider-state"
   ],
   "sessionLaunch": [
-    "E:\\ai\\qoder\\runtime\\manager-environments\\5966c276-0f80-4d2e-bb19-441e4a5befdd\\host\\Scripts\\python.exe",
+    "qoder/runtime/manager-environments/5966c276-0f80-4d2e-bb19-441e4a5befdd/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\qoder\\bridge\\manager-providers\\platform_provider.py",
+    "qoder/bridge/manager-providers/platform_provider.py",
     "launch",
-    "E:\\ai\\qoder\\runtime\\software\\provider-state"
+    "qoder/runtime/software/provider-state"
   ],
   "sessionLiveness": [
-    "E:\\ai\\qoder\\runtime\\manager-environments\\5966c276-0f80-4d2e-bb19-441e4a5befdd\\host\\Scripts\\python.exe",
+    "qoder/runtime/manager-environments/5966c276-0f80-4d2e-bb19-441e4a5befdd/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\qoder\\bridge\\manager-providers\\platform_provider.py",
+    "qoder/bridge/manager-providers/platform_provider.py",
     "liveness",
-    "E:\\ai\\qoder\\runtime\\software\\provider-state"
+    "qoder/runtime/software/provider-state"
   ],
   "sessionTerminate": [
-    "E:\\ai\\qoder\\runtime\\manager-environments\\5966c276-0f80-4d2e-bb19-441e4a5befdd\\host\\Scripts\\python.exe",
+    "qoder/runtime/manager-environments/5966c276-0f80-4d2e-bb19-441e4a5befdd/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\qoder\\bridge\\manager-providers\\platform_provider.py",
+    "qoder/bridge/manager-providers/platform_provider.py",
     "terminate",
-    "E:\\ai\\qoder\\runtime\\software\\provider-state"
+    "qoder/runtime/software/provider-state"
   ],
-  "credentialWorkspace": "E:\\ai\\qoder\\runtime\\software\\credentials",
+  "credentialWorkspace": "qoder/runtime/software/credentials",
   "allowGuiLaunch": false,
   "projectWriteRoots": [
-    "E:/ai/qoder/runtime/maintenance/2.0-C/fixtures/project"
+    "qoder/runtime/maintenance/2.0-C/fixtures/project"
   ],
   "artifactRoots": [
-    "E:\\ai\\qoder\\runtime\\software"
+    "qoder/runtime/software"
   ],
   "softwareProfiles": {
     "readonly-version": {

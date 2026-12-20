@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "team critique",
+  "description": "独立评审的结构化缺陷；每条缺陷必须定位到上游阶段，驱动据此定向回退。",
+  "type": "object",
+  "required": ["status", "defects", "checked"],
+  "properties": {
+    "status": {
+      "enum": ["pass", "blocked"]
+    },
+    "defects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["defectId", "dimension", "stage", "severity", "evidence", "fixHint"],
+        "properties": {
+          "defectId": {
+            "type": "string",
+            "pattern": "^d-[a-z0-9]{4,32}$"
+          },
+          "dimension": {
+            "enum": ["fact", "citation", "completeness", "source-quality",
+                     "tool-efficiency", "test-coverage", "consistency"]
+          },
+          "stage": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,31}$"
+          },
+          "severity": {
+            "enum": ["high", "medium", "low"]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fixHint": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "checked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["acceptanceId", "result"],
+        "properties": {
+          "acceptanceId": {"type": "string"},
+          "result": {"enum": ["pass", "fail", "not-run"]},
+          "evidenceRef": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "evidenceMissing": {
+      "type": "array",
+      "items": {"type": "string"}
+    }
+  },
+  "additionalProperties": true
+}

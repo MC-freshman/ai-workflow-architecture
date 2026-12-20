@@ -1,0 +1,66 @@
+{
+ "schema": "wfat-stage-map/v1",
+ "team": "research",
+ "teamVersion": "1.0.0",
+ "workflowId": "team-research",
+ "workflowVersion": "1.0.0",
+ "order": [
+  "INTAKE",
+  "FANOUT_1",
+  "SYNTHESIS",
+  "ANALYZE",
+  "DRAFT",
+  "REVIEW",
+  "CLOSURE"
+ ],
+ "fanout": {
+  "FANOUT_1": [
+   {
+    "stage": "SEARCH",
+    "worker": "scout",
+    "outputs": "schemas/peer-result.schema.json"
+   },
+   {
+    "stage": "BACKGROUND",
+    "worker": "analyst",
+    "outputs": "schemas/peer-result.schema.json"
+   }
+  ]
+ },
+ "teamBudget": {
+  "perStage": 8000,
+  "total": 100000,
+  "maxRepair": 10,
+  "warnAtPercent": 80
+ },
+ "synthesis": {
+  "enabled": true,
+  "mustReport": [
+   "conflicts",
+   "gaps",
+   "overlaps"
+  ]
+ },
+ "critique": {
+  "dimensions": [
+   "fact",
+   "citation",
+   "completeness",
+   "source-quality"
+  ],
+  "maxRounds": 10,
+  "repeatLimit": 3
+ },
+ "canWrite": {
+  "scout": false,
+  "analyst": false,
+  "writer": false,
+  "audit": false
+ },
+ "agents": {
+  "scout": "research-analyst",
+  "analyst": "research-analyst",
+  "writer": "paper-author",
+  "audit": "qa-engineer"
+ }
+}

@@ -36,18 +36,38 @@ def peer_callable(answer):
 
 
 def main(config_path, output_path):
-    config = load(config_path)
-    output = Path(output_path); output.parent.mkdir(parents=True, exist_ok=True)
+    config_path = Path(config_path).resolve()
+    raw = load(config_path)
+    workspace = config_path.parents[2]
+    if (not all((workspace / name).is_dir() for name in ('tool', 'agent', 'software'))
+            or (os.environ.get('AI_ROOT') and Path(os.environ['AI_ROOT']).resolve() != workspace)
+            or config_path.parent != workspace / raw['platform'] / 'bridge'):
+        raise ValueError('ROOT_UNRESOLVED')
+    os.environ['AI_ROOT'] = str(workspace)
+    runner = workspace / 'tool' / 'wf-runner'
+    if raw.get('runner') != 'tool/wf-runner' or runner.resolve() != runner:
+        raise ValueError('INVALID_REQUEST: runner')
+    sys.path.insert(0, str(runner))
+    from cli import _resolve_config_paths
+    from sandbox import _validated
+    config = _resolve_config_paths(raw)
+    output = Path(output_path).resolve()
     root = output.parent
-    from owned_guest import install
-    install(root, load(config['executionBackend']))
-    runner = Path(config['runner']); sys.path.insert(0, str(runner))
+    if workspace / config['platform'] / 'runtime' not in root.parents:
+        raise ValueError('INVALID_REQUEST: probe output')
+    root.mkdir(parents=True, exist_ok=True)
+    # The probe never falls back to the platform's production runs, even if the jail fails.
+    probe_config = {**raw, 'runsRoot': (root / 'probe-runs').relative_to(workspace).as_posix()}
+    probe_config_path = root / 'candidate-config.json'
+    probe_config_path.write_text(json.dumps(probe_config), encoding='utf-8')
     result = {'schema': 'platform-capability-probe/v1', 'platformId': config['platform'], 'configSha256': hashlib.sha256(Path(config_path).read_bytes()).hexdigest(), 'checks': {}, 'issues': [], 'software': [], 'agent': None, 'workflow': None, 'businessOutputFabricated': False}
-    probe_config_path = Path(config_path)
     # Script action and the exact read-only/write/network/process boundary use the published controller.
     try:
         from sandbox import run_script
         from environment_guard import verify_script
+        from owned_guest import install
+        backend = _validated(config['executionBackend'])
+        install(root, backend)
         verification_backend = load(config['executionBackend'])
         verification_backend['verifyTimeoutSeconds'] = max(600, verification_backend.get('verifyTimeoutSeconds', 0))
         verification_backend_path = root / 'verification-backend.json'
@@ -88,7 +108,6 @@ sys.exit(0 if all(value for key,value in checks.items() if key!="renderer") else
 '''
         (probe_release / 'probe.py').write_text(script, encoding='utf-8')
         attempt = root / ('jail-' + str(time.time_ns()))
-        backend = load(config['executionBackend'])
         namespace = subprocess.check_output([backend['wslExecutable'], '-d', backend['distro'], '--exec', backend['interpreter'], '-B', '-c', 'import os;print(os.readlink("/proc/self/ns/net"))']).decode('utf-8').strip()
         answer = run_script(probe_release, 'probe.py', [namespace], root / 'probe-work', Path(config['scriptEnvironment']), attempt, timeout=30, backend=config['executionBackend'], seal_manifest=config['environmentManifest'], seal_digest=hashlib.sha256(Path(config['environmentManifest']).read_bytes()).hexdigest())
         checks = json.loads((attempt / 'stdout.log').read_text(encoding='utf-8').splitlines()[-1])
@@ -100,22 +119,23 @@ sys.exit(0 if all(value for key,value in checks.items() if key!="renderer") else
             # platform's live table would gate this probe's own prepare and could never be cleared.
             # These are provisional declarations for actual probes, not floor evidence.
             provisional = root / 'candidate-capabilities.json'; provisional.write_text(json.dumps(candidate), encoding='utf-8')
-            probe_config = {**config, 'capabilities': str(provisional), 'runsRoot': str(root / 'probe-runs')}
-            probe_config_path = root / 'candidate-config.json'; probe_config_path.write_text(json.dumps(probe_config), encoding='utf-8')
+            probe_config['capabilities'] = provisional.relative_to(workspace).as_posix()
+            probe_config_path.write_text(json.dumps(probe_config), encoding='utf-8')
     except Exception as error:
         result['issues'].append({'id': 'action:script', 'reason': str(error)[:600]})
     # Prompt claim/stop is the real callable protocol. No submit or model response is forged.
     try:
         ops_root = Path(config['toolRoot']) / 'architecture-ops'
-        ops = module('manager_matrix_probe', ops_root / 'versions' / load(ops_root / 'current.json')['version'] / 'architecture_ops/invocation_matrix.py')
+        ops = module('manager_matrix_probe', ops_root / 'architecture_ops/invocation_matrix.py')
         workflow = Path(config['toolRoot']) / 'expert-task'
-        version = load(workflow / 'current.json')['version']; release = workflow / 'versions' / version
+        release = workflow
+        version = load(release / 'manifest.json')['version']
         parameters = ops.parameters_for(Path(config['toolRoot']), release, load(release / 'manifest.json'))
         run_id = 'manager-claim-' + str(time.time_ns())
         request = {'operation': 'prepare', 'runId': run_id, 'platform': config['platform'], 'parentRunId': None, 'target': {'mode': 'workflow', 'id': 'expert-task', 'version': version}, 'parameters': parameters, 'inputSources': []}
         prepared, _ = ops.exchange(runner / 'cli.py', probe_config_path, dict(request), root, 1)
         if not prepared.get('ok'): raise ValueError(str(prepared.get('error')))
-        state_path = Path(load(probe_config_path)['runsRoot']) / run_id / 'state.json'
+        state_path = (workspace / probe_config['runsRoot']) / run_id / 'state.json'
         state = load(state_path)
         claimed, _ = ops.exchange(runner / 'cli.py', probe_config_path, {'operation': 'next', 'runId': run_id, 'expectedStateRevision': state['stateRevision']}, root, 2)
         state = load(state_path)
@@ -125,7 +145,7 @@ sys.exit(0 if all(value for key,value in checks.items() if key!="renderer") else
         foreign_id = 'manager-foreign-' + str(time.time_ns())
         refused, _ = ops.exchange(runner / 'cli.py', probe_config_path, {**request, 'platform': 'manager-foreign', 'runId': foreign_id}, root, 4)
         result['platformIdentityRefusal'] = refused.get('error')
-        result['checks']['platform-identity-denied'] = refused.get('ok') is False and (refused.get('error') or {}).get('code') in ('UNAUTHORIZED','INVALID_REQUEST') and not (Path(load(probe_config_path)['runsRoot']) / foreign_id).exists()
+        result['checks']['platform-identity-denied'] = refused.get('ok') is False and (refused.get('error') or {}).get('code') in ('UNAUTHORIZED','INVALID_REQUEST') and not ((workspace / probe_config['runsRoot']) / foreign_id).exists()
     except Exception as error:
         result['issues'].append({'id': 'action:prompt', 'reason': str(error)[:600]})
     # Provider actually starts a locked child and stops it awaiting authored business content.
@@ -134,7 +154,7 @@ sys.exit(0 if all(value for key,value in checks.items() if key!="renderer") else
             if result.get('prompt', {}).get('prepareOk') is not True:
                 raise ValueError('DEPENDENCY_FAILED: prompt prepare did not pass; peer probe not started')
             peer = module('manager_peer_probe', config['peerDispatcherModule']).create({'callsLog': str(root / 'peer/calls.log'), 'configPath': str(probe_config_path)})
-            ident = 'mastermind-triage'; peer_root = Path(config['agentRoot']) / ident; version = load(peer_root / 'current.json')['version']
+            ident = 'mastermind-triage'; peer_root = Path(config['agentRoot']) / ident; version = load(peer_root / 'manifest.json')['version']
             record = {'mode': 'callable-probe', 'sequence': 'probe-' + str(time.time_ns()), 'parentRunId': result['prompt']['runId'], 'peers': [{'id': ident, 'version': version}], 'brief': 'Maintenance callable probe only; no business output', 'requestSha256': hashlib.sha256(b'manager-peer-readonly').hexdigest()}
             answer = peer.dispatch(record); result['peer'] = answer
             result['checks']['peerDispatch'] = peer_callable(answer)
@@ -142,7 +162,8 @@ sys.exit(0 if all(value for key,value in checks.items() if key!="renderer") else
             result['issues'].append({'id': 'action:peer', 'reason': str(error)[:600]})
     try:
         connector_module = module('manager_connector_probe', config['softwareGateway'])
-        connector = connector_module.Connector(load(config['softwareGatewayConfig']))
+        gateway_config = config['softwareGatewayConfig']
+        connector = connector_module.Connector(connector_module._resolve_config(load(gateway_config), gateway_config))
         result['software'] = connector.admin({'operation': 'software.health'})['result']['software']
         rel = connector.release('veracrypt')
         try:

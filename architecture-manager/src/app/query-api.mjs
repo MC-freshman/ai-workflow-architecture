@@ -1,4 +1,5 @@
 export {readGlobalUpdateHistory} from '../domains/platforms/global-update.mjs';
+export {readHarnessSync} from '../domains/platforms/harness-sync.mjs';
 // Read-only application operations. These functions must not mutate workspace files.
 export {readPlatformResourceVersions} from '../domains/platforms/resource-defaults.mjs';
 export {readMcpConfiguration} from '../domains/software/mcp-config.mjs';
@@ -19,6 +20,9 @@ export { listSoftwareIntakes, verifySoftwareRecipe } from '../domains/software/s
 export { listSoftwareRecoveries } from '../domains/software/software-recovery.mjs';
 export { inspectRunDirectory, listPlatformRuns, listRunLedger, inspectRunTimeline } from '../domains/runs/runs.mjs';
 export { diffRuns } from '../domains/runs/run-diff.mjs';
+export { inspectRunGraph } from '../domains/runs/run-graph.mjs';
+export { readRunArtifact } from '../domains/runs/run-artifact.mjs';
+export { listDefinitions, inspectDefinition } from '../domains/resources/definition-graph.mjs';
 export { readDefectBook, verifyDefectBook } from '../domains/audit/defects.mjs';
 export { inspectInbox } from '../domains/intake/inbox.mjs';
 export { readAuditEvents } from '../domains/audit/audit.mjs';

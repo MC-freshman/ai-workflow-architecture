@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "目标 docId"
+    },
+    "source": {
+      "type": "string",
+      "description": "来源 docId"
+    },
+    "sourcePath": {
+      "type": "string",
+      "description": "或来源 .xmind 路径"
+    },
+    "parent": {
+      "type": "string",
+      "description": "挂载到哪个主题下（默认根）"
+    },
+    "strategy": {
+      "type": "string",
+      "description": "append | byTitle",
+      "default": "append"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "sourceSheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "autoSave": {
+      "type": "boolean",
+      "description": "立即写回"
+    }
+  },
+  "required": [
+    "docId"
+  ],
+  "additionalProperties": true
+}

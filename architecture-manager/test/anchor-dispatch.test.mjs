@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {mkdtempSync,rmSync,readFileSync,existsSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {sha256} from '../src/core/hash.mjs';
 import {seedRelease,seedPointer,seedRuntimeReleases} from './support/resources.mjs';
@@ -15,6 +16,28 @@ const auditRoot=t=>{const base=mkdtempSync(join(tmpdir(),'anchor-dispatch-audit-
 
 function copyDirectory(from,to){for(const entry of readdirSync(from,{withFileTypes:true})){const source=join(from,entry.name),target=join(to,entry.name);if(entry.isDirectory()){mkdirSync(target,{recursive:true});copyDirectory(source,target);}else if(entry.isFile())writeFileSync(target,readFileSync(source));}}
 
+function patchVersion(dir,version){
+  const manifestPath=join(dir,'manifest.json');
+  const manifest=JSON.parse(readFileSync(manifestPath,'utf8'));
+  manifest.version=version;
+  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+'\n');
+  const workflowPath=join(dir,'workflow.yaml');
+  const wf=JSON.parse(readFileSync(workflowPath,'utf8'));
+  wf.version=version;
+  writeFileSync(workflowPath,JSON.stringify(wf,null,2)+'\n');
+  const rows=[];
+  const walk=(current,prefix='')=>{
+    for(const entry of readdirSync(current,{withFileTypes:true})){
+      if(entry.name==='SHA256SUMS') continue;
+      const relative=prefix?`${prefix}/${entry.name}`:entry.name;
+      if(entry.isDirectory()) walk(join(current,entry.name),relative);
+      else rows.push(`${sha256(readFileSync(join(current,entry.name)))}  ${relative}`);
+    }
+  };
+  walk(dir);
+  writeFileSync(join(dir,'SHA256SUMS'),rows.sort().join('\n')+'\n');
+}
+
 function seedWorkspace() {
   const root=mkdtempSync(join(tmpdir(),'anchor-dispatch-'));
   seedRuntimeReleases(root);
@@ -22,14 +45,17 @@ function seedWorkspace() {
   // pointer explicitly instead of relying on whatever the base fixture happens to pin.
   seedRelease(root,'tool','runtime-contracts','1.5.2',{'manifest.json':{schema:'ai-contract-package/v1',id:'runtime-contracts',version:'1.5.2',entry:'contracts/runtime/validate_contracts.py'},'contracts/runtime/validate_contracts.py':'# fixture only\n'});
   seedPointer(root,'tool','runtime-contracts','1.5.2');
-  seedRelease(root,'tool','repo-lint','0.6.5',{'scripts/repo_lint.py':'# fixture only\n'});
-  copyDirectory('E:/ai/tool/wf-runner/versions/0.12.2',join(root,'tool/wf-runner/versions/0.12.2'));
+  seedRelease(root,'tool','repo-lint','0.11.0',{'scripts/repo_lint.py':'# fixture only\n'});
+  const releaseRoot=join(dirname(dirname(fileURLToPath(import.meta.url))),'..','tool');
+  const engineDir=join(root,'tool/wf-runner/versions/0.12.2');
+  copyDirectory(join(releaseRoot,'wf-runner'),engineDir);
+  patchVersion(engineDir,'0.12.2');
   seedRelease(root,'tool','architecture-ops','1.5.2',{'manifest.json':{schema:'ai-governance-tool/v1',id:'architecture-ops',version:'1.5.2',interface:{invocationSmoke:'ai-invocation-smoke/v1'}},'architecture_ops/invocation_matrix.py':'# fixture only\n'});
   seedPointer(root,'tool','architecture-ops','1.5.2');
   seedRelease(root,'tool','platform-conformance','1.5.1',{'manifest.json':{schema:'ai-governance-tool/v1',id:'platform-conformance',version:'1.5.1'},'conformance/conform.py':'# fixture only\n'});
   seedPointer(root,'tool','platform-conformance','1.5.1');
   const write=(relative,value)=>{mkdirSync(dirname(join(root,relative)),{recursive:true});writeFileSync(join(root,relative),JSON.stringify(value,null,2)+'\n');};
-  write('lagging/bridge/lagging-config.json',{platform:'lagging',platformRoot:join(root,'lagging'),toolRoot:join(root,'tool'),agentRoot:join(root,'agent'),softwareRoot:join(root,'software'),runsRoot:join(root,'lagging/runtime/runs'),runner:join(root,'tool/wf-runner/versions/0.12.0'),contracts:join(root,'tool/runtime-contracts/versions/1.5.0'),scannerRelease:join(root,'tool/repo-lint/versions/0.6.3'),bridge:join(root,'lagging/bridge.json'),projectWriteRoots:['E:/ai/lagging/workspaces']});  write('lagging/bridge.json',{schema:'ai-platform-bridge/v1.1',platform:'lagging',displayName:'lagging',runtimeRoot:join(root,'lagging/runtime'),modes:['workflow','agent-workflow'],defaults:{workflowVersions:{'repo-lint':'0.6.3'}},runner:{enabled:true,version:'0.12.0',config:join(root,'lagging/bridge/lagging-config.json')}});
+  write('lagging/bridge/lagging-config.json',{platform:'lagging',platformRoot:join(root,'lagging'),toolRoot:join(root,'tool'),agentRoot:join(root,'agent'),softwareRoot:join(root,'software'),runsRoot:join(root,'lagging/runtime/runs'),runner:join(root,'tool/wf-runner/versions/0.12.0'),contracts:join(root,'tool/runtime-contracts/versions/1.5.0'),scannerRelease:join(root,'tool/repo-lint/versions/0.6.3'),bridge:join(root,'lagging/bridge.json'),projectWriteRoots:[join(root,'lagging/workspaces')]});  write('lagging/bridge.json',{schema:'ai-platform-bridge/v1.1',platform:'lagging',displayName:'lagging',runtimeRoot:join(root,'lagging/runtime'),modes:['workflow','agent-workflow'],defaults:{workflowVersions:{'repo-lint':'0.6.3'}},runner:{enabled:true,version:'0.12.0',config:join(root,'lagging/bridge/lagging-config.json')}});
   return root;
 }
 
@@ -67,14 +93,14 @@ test('both anchor plan kinds apply and verify through the transaction dispatcher
   assert.deepEqual(verification.differences,[]);
 
   const config=JSON.parse(readFileSync(join(root,'lagging/bridge/lagging-config.json'),'utf8'));
-  assert.equal(config.runner.endsWith('0.12.2'),true);
-  assert.equal(config.contracts.endsWith('1.5.2'),true);
-  assert.equal(config.scannerRelease.endsWith('0.6.5'),true);
-  assert.equal(config.invocationMatrixRelease.endsWith('1.5.2'),true);
-  assert.deepEqual(config.projectWriteRoots,['E:/ai/lagging/workspaces']);
+  assert.equal(config.runner,'tool/wf-runner');
+  assert.equal(config.contracts,'tool/runtime-contracts');
+  assert.equal(config.scannerRelease,'tool/repo-lint');
+  assert.equal(config.invocationMatrixRelease,'tool/architecture-ops');
+  assert.deepEqual(config.projectWriteRoots,[join(root,'lagging/workspaces')]);
   const bridge=JSON.parse(readFileSync(join(root,'lagging/bridge.json'),'utf8'));
   assert.equal(bridge.runner.version,'0.12.2');
-  assert.equal(bridge.defaults.workflowVersions['repo-lint'],'0.6.5');
+  assert.equal(bridge.defaults.workflowVersions['repo-lint'],'0.11.0');
   assert.notEqual(readFileSync(join(root,'lagging/bridge/lagging-config.json'),'utf8'),before);
   assert.equal(anchorAlignment({workspaceRoot:root,platformId:'lagging'}).aligned,true);
 
@@ -102,6 +128,6 @@ test('an alignment plan refuses to write when the platform changed after the pla
   writeFileSync(configPath,JSON.stringify(document,null,2)+'\n');
   assert.throws(()=>applyPlan({plan,auditRoot:audit}),/INTEGRATION_BASELINE_MISMATCH|PLAN_PAYLOAD_MISMATCH/,'a stale alignment plan must not write');
   const after=JSON.parse(readFileSync(configPath,'utf8'));
-  assert.equal(after.runner.endsWith('0.12.0'),true,'the refused plan left the platform exactly as it was');
+  assert.equal(readFileSync(configPath,'utf8'),JSON.stringify(document,null,2)+'\n','rejected plan preserves the edited file byte for byte');
   assert.deepEqual(after.interpreters,{'.py':'changed-underneath.exe'},'the foreign edit survives untouched');
 });

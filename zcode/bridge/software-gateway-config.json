@@ -1,60 +1,52 @@
 {
-  "softwareRoot": "E:\\ai\\software",
-  "lockRoot": "E:\\ai\\zcode\\runtime\\software\\locks",
-  "evidenceRoot": "E:\\ai\\zcode\\runtime\\software\\evidence",
+  "softwareRoot": "software",
+  "lockRoot": "zcode/runtime/software/locks",
+  "evidenceRoot": "zcode/runtime/software/evidence",
   "bodies": {
-    "wireshark-cli": "<local-tool-body-path>",
-    "veracrypt": "<local-tool-body-path>",
-    "nmap": "<local-tool-body-path>",
-    "mysql-cli": "<local-tool-body-path>",
-    "dirsearch": "D:\\Various_programming_languages\\PPython\\dirsearch-master\\dirsearch-master\\dirsearch.py",
-    "burp-suite": "<local-tool-body-path> V2024.5.1\\BurpSuite V2024.5.1\\BurpSuite\\burpsuite_pro_org.jar",
-    "xmind-mcp": "E:\\ai\\zcode\\runtime\\software\\xmind-mcp\\server.mjs",
-    "architecture-manager-mcp": "E:\\ai\\zcode\\runtime\\software\\architecture-manager-mcp\\src\\server.mjs",
-    "ai-novel-platform-mcp": "E:\\ai\\zcode\\runtime\\software\\ai-novel-platform-mcp\\src\\server.mjs",
-    "vmware-workstation": "E:\\ai\\zcode\\runtime\\software\\vmware-workstation\\src\\server.mjs"
+    "xmind-mcp": "zcode/runtime/software/xmind-mcp/server.mjs",
+    "architecture-manager-mcp": "zcode/runtime/software/architecture-manager-mcp/src/server.mjs",
+    "ai-novel-platform-mcp": "zcode/runtime/software/ai-novel-platform-mcp/src/server.mjs",
+    "vmware-workstation": "zcode/runtime/software/vmware-workstation/src/server.mjs"
   },
-  "interpreterAliases": {
-    "PPython": "D:/Various_programming_languages/PPython/python.exe"
-  },
+  "interpreterAliases": {},
   "interpreters": {
-    ".py": "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\host\\Scripts\\python.exe"
+    ".py": "zcode/runtime/manager-environments/4eeb0cd4-7eec-4a68-809f-32eee1be5f01/host/Scripts/python.exe"
   },
   "credentialProvider": [
-    "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\host\\Scripts\\python.exe",
+    "zcode/runtime/manager-environments/4eeb0cd4-7eec-4a68-809f-32eee1be5f01/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\zcode\\bridge\\manager-providers\\platform_provider.py",
+    "zcode/bridge/manager-providers/platform_provider.py",
     "credential",
-    "E:\\ai\\zcode\\runtime\\software\\provider-state"
+    "zcode/runtime/software/provider-state"
   ],
   "sessionLaunch": [
-    "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\host\\Scripts\\python.exe",
+    "zcode/runtime/manager-environments/4eeb0cd4-7eec-4a68-809f-32eee1be5f01/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\zcode\\bridge\\manager-providers\\platform_provider.py",
+    "zcode/bridge/manager-providers/platform_provider.py",
     "launch",
-    "E:\\ai\\zcode\\runtime\\software\\provider-state"
+    "zcode/runtime/software/provider-state"
   ],
   "sessionLiveness": [
-    "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\host\\Scripts\\python.exe",
+    "zcode/runtime/manager-environments/4eeb0cd4-7eec-4a68-809f-32eee1be5f01/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\zcode\\bridge\\manager-providers\\platform_provider.py",
+    "zcode/bridge/manager-providers/platform_provider.py",
     "liveness",
-    "E:\\ai\\zcode\\runtime\\software\\provider-state"
+    "zcode/runtime/software/provider-state"
   ],
   "sessionTerminate": [
-    "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\host\\Scripts\\python.exe",
+    "zcode/runtime/manager-environments/4eeb0cd4-7eec-4a68-809f-32eee1be5f01/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\zcode\\bridge\\manager-providers\\platform_provider.py",
+    "zcode/bridge/manager-providers/platform_provider.py",
     "terminate",
-    "E:\\ai\\zcode\\runtime\\software\\provider-state"
+    "zcode/runtime/software/provider-state"
   ],
-  "credentialWorkspace": "E:\\ai\\zcode\\runtime\\software\\credentials",
+  "credentialWorkspace": "zcode/runtime/software/credentials",
   "allowGuiLaunch": false,
   "projectWriteRoots": [
-    "E:\\ai\\zcode\\workspaces"
+    "zcode/workspaces"
   ],
   "artifactRoots": [
-    "E:\\ai\\zcode\\runtime\\software"
+    "zcode/runtime/software"
   ],
   "softwareProfiles": {
     "readonly-version": {

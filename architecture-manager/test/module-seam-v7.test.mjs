@@ -1,6 +1,6 @@
 // P10 seam criteria: every replaceable module has a declared adapter slot/seam.
 // "Seam-ready" is not "behaviorally replaced": default overrides stay empty and
-// a replacement id without an adapter must fail closed for all 74 modules.
+// a replacement id without an adapter must fail closed for all 81 modules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,8 +15,8 @@ const manifests = generateManifests();
 const replaceable = contracts.modules.filter((module) => module.replaceable);
 const protectedIds = ['entry-preload', 'mech-infrastructure', 'mech-transactions', 'packaging-config'];
 
-test('all 74 replaceable modules declare an adapter slot and a concrete runtime seam', () => {
-  assert.equal(replaceable.length, 74);
+test('all 81 replaceable modules declare an adapter slot and a concrete runtime seam', () => {
+  assert.equal(replaceable.length, 81);
   for (const module of replaceable) {
     assert.equal(module.adapterSlot, true, module.id);
     assert.ok(['composition', 'ui-loader', 'gate-script', 'external', 'runtime'].includes(module.runtimeSeam), module.id + ': ' + module.runtimeSeam);
@@ -38,13 +38,13 @@ test('every declared operation channel has a module route and remains baseline w
   }
 });
 
-test('all 74 missing replacement adapters fail closed', () => {
+test('all 81 missing replacement adapters fail closed', () => {
   const modules = registry.modules.map((module) => replaceable.some((row) => row.id === module.id)
     ? { ...module, replacement: 'missing-alt' }
     : { ...module, replacement: null });
   const plan = createCompositionRoot({ modules, manifests }).plan();
   assert.equal(plan.ok, false);
   const missing = plan.errors.filter((error) => error.code === 'REPLACEMENT_ADAPTER_MISSING');
-  assert.equal(missing.length, 74);
-  assert.deepEqual(new Set(missing.map((error) => error.id)).size, 74);
+  assert.equal(missing.length, 81);
+  assert.deepEqual(new Set(missing.map((error) => error.id)).size, 81);
 });

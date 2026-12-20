@@ -1,0 +1,39 @@
+{
+  "schema": "ai-governance-tool/v1",
+  "id": "environment-probe",
+  "displayName": "Environment Probe & Drift Detection",
+  "version": "0.1.0",
+  "kind": "governance-tool",
+  "invocable": false,
+  "runtime": {
+    "type": "python-cli",
+    "entry": "environment_probe",
+    "python": ">=3.9",
+    "testFramework": "stdlib unittest"
+  },
+  "run": "python -B -m unittest discover -s tests -t . -p 'test_*.py'",
+  "commands": {
+    "probe": "P7: capture one five-key probe (capturedAt / harness id@version / sorted kind-prefixed native / interpreters name->version / mcp id->status) into the platform-private state dir (--state-dir; default ~/.environment-probe; a share area is refused). The same command serves the three triggers session-start / run-start / pre-upgrade via --trigger. --fixture turns a fixed input file into a reproducible record. Never records capability declarations, platform, interpreter availability, schema, absolute paths or model.",
+    "diff": "P8 rule lane: previous vs current probe -> exactly one drift record (detectedAt / comparedTo / changes / impact / reason); reason only on blocking; impact none/notice/blocking; exact id@version matching - version differences are notice, a disappeared capability or an unavailable mcp status is blocking; only the latest record is kept; a first look (no previous probe on this machine) is never judged as drift.",
+    "model": "P8b model lane: expected (domainProfile.requires + run-lock resources[] pins + rendered artifacts) vs the current probe. Read-only (只报不改), suspected wording with basis; alignable drift -> one Chinese notification line <=80 chars; otherwise CAPABILITY_UNAVAILABLE + reason probe_failed / missing_capability / render_failed, rejecting only that run.",
+    "rerender": "P8c auto re-render trial: deterministic render specs run automatically, artifacts and manifest are marked trial, the previous manifest is kept for rollback; a render failure returns reason=render_failed and leaves the previous manifest untouched; non-deterministic rendering is not automatic.",
+    "reprobe": "P8c re-probe verification trial: a failed re-probe is appended to events/reprobe.jsonl and never rejects the run (exit 0).",
+    "action": "P8c four approval actions (reselect / skip / fix-environment / stop) recorded with the authorizing person (approver) and the reason; skip records unverified, never passed; records can go into the run package (--run-dir/environment-approvals.json).",
+    "status": "P8c local status query: the latest drift record (1) on this machine."
+  },
+  "coversGates": [
+    "P7 probe capture: five keys, platform-private state, three triggers, fixture mode, privacy whitelist",
+    "P8 rule lane: drift record five keys, impact none/notice/blocking, exact id@version, latest record only, first look not judged",
+    "P8b model lane: requires/run-lock/render vs probe, 疑似 wording with basis, one-line notice <=80 chars, CAPABILITY_UNAVAILABLE + reason (probe_failed/missing_capability/render_failed)",
+    "P8c: four approval actions with approver+reason, auto re-render trial (trial mark, previous kept, render_failed), re-probe trial (record-only), latest-drift status query"
+  ],
+  "depends": {
+    "contracts": {
+      "runtime-contracts": "1.7.0"
+    }
+  },
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "releaseScope": "P表-环境环实施-20261211 P7/P8/P8b/P8c first landing: probe capture, rule-lane drift records, model-lane notice/fail-closed, approval actions and the auto re-render / re-probe trials. Exact id@version only (2026-12-11 ruling: version differences are notice, missing capability is blocking). No shared-area writes; state stays platform-private. Registry entry and current switching belong to the publication step and are not part of this resource version."
+}

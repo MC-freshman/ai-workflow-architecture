@@ -1,3 +1,4 @@
+import {applyMachineLocal,verifyMachineLocal} from '../domains/platforms/machine-local.mjs';
 import {applyPlatformResourceDefault,verifyPlatformResourceDefault} from '../domains/platforms/resource-defaults.mjs';
 import {applyGlobalUpdate,verifyGlobalUpdate,applyGlobalUpdateRestore} from '../domains/platforms/global-update.mjs';
 import {auditPlanOperation} from './operation-audit.mjs';
@@ -43,7 +44,7 @@ export function applyPlan(options) {
   return auditPlanOperation(options, () => applyPlanImplementation(options));
 }
 
-function applyPlanImplementation({ plan, afterText = null, credentialValue = null, actor = 'local-user', auditRoot = defaultAuditRoot(), now = new Date().toISOString(), failAfterCheckpoint = false, onProgress = () => {} }) {
+function applyPlanImplementation({ plan, confirmed=false, afterText = null, credentialValue = null, actor = 'local-user', auditRoot = defaultAuditRoot(), now = new Date().toISOString(), failAfterCheckpoint = false, onProgress = () => {} }) {
   if(plan.kind==='platform-global-update')return applyGlobalUpdate(plan,{actor,auditRoot,onProgress});
   if(plan.kind==='platform-global-update-restore')return applyGlobalUpdateRestore(plan,{actor,auditRoot});
   requirePlan(plan);
@@ -64,6 +65,7 @@ function applyPlanImplementation({ plan, afterText = null, credentialValue = nul
   if (plan.kind === 'release-publish') return applyRelease(plan, { actor, auditRoot, now, failAfterCheckpoint });
   if (plan.kind === 'software-launch') return applySoftwareLaunch({ plan }, { actor, auditRoot, now });
   if (plan.kind === 'platform-scaffold') return applyPlatformScaffold(plan, { actor, auditRoot, now });
+  if (plan.kind === 'platform-machine-local') return applyMachineLocal(plan,{actor,auditRoot,now,confirmed});
   if (plan.kind === 'platform-configuration') return applyOnboardingConfig(plan, { actor, auditRoot, now });
   if (plan.kind === 'platform-runtime') return applyOnboardingRuntime(plan, { actor, auditRoot, now, onProgress });
   if (plan.kind === 'platform-backend') return applyOnboardingBackend(plan, { actor, auditRoot, now });
@@ -271,6 +273,7 @@ export function verifyPlanTarget({ plan }) {
   if(plan.kind==='body-import')return verifyIntakePublication({plan});
   if(plan.kind==='body-import-revert')return verifyIntakeRevert(plan);
   if (plan.kind === 'platform-scaffold') return verifyPlatformScaffold(plan);
+  if (plan.kind === 'platform-machine-local') return verifyMachineLocal(plan);
   if (plan.kind === 'platform-configuration') return verifyOnboardingConfig(plan);
   if (plan.kind === 'platform-runtime') return verifyOnboardingRuntime(plan);
   if (plan.kind === 'platform-backend') return verifyOnboardingBackend(plan);

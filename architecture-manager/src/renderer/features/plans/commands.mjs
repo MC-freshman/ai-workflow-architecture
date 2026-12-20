@@ -23,7 +23,7 @@ export function createCommands() {
     setTransactionProgress(null);
     try {
       if(planPreview.kind==='platform-global-update')window.dispatchEvent(new window.CustomEvent('global-update-started',{detail:{workspaceRoot:workspace}}));
-      const applied = await api.applyPlan({ plan: planPreview, afterText: planPayload?.afterText, credentialValue:planPayload?.credentialValue, actor: 'local-user' });
+      const applied = await api.applyPlan({ plan: planPreview, ...(planPreview.kind==='platform-machine-local'?{confirmed:true}:{}), afterText: planPayload?.afterText, credentialValue:planPayload?.credentialValue, actor: 'local-user' });
       if(planPreview.kind==='mcp-credential')setPlanPayload(null);
       if(applied.stoppedAfterCompletion && planPreview.kind!=='platform-global-update') {
         setMessage('停止请求到达时当前原子步骤已完成；结果已保留，后续验证尚未运行。请重新扫描并查看审计记录。');
@@ -82,4 +82,16 @@ setMessage(planPreview.kind === 'software-launch' ? `连接器答复：${applied
 
     },
   };
+}
+
+// Preserve the write response even if refreshing the panel fails. Retrying is a query only.
+export async function syncHarnessOnce(api, input, preview = null) {
+  const response = await api.applyHarnessSync(input, preview);
+  if (!response.ok) return { response, snapshot: null, refreshError: null };
+  try {
+    const snapshot = await api.readHarnessSync({ workspaceRoot: input.workspaceRoot });
+    return { response, snapshot, refreshError: null };
+  } catch (error) {
+    return { response, snapshot: null, refreshError: error.message };
+  }
 }

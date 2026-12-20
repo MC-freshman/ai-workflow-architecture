@@ -6,6 +6,7 @@
   "files": [
     "src/domains/resources/catalog.mjs",
     "src/domains/resources/contracts.mjs",
+    "src/domains/resources/definition-graph.mjs",
     "src/domains/resources/integrity.mjs",
     "src/domains/resources/inventory.mjs",
     "src/domains/resources/module-shelf.mjs",
@@ -19,8 +20,10 @@
     "assertWithinRoot",
     "buildRegistryPlan",
     "dependencyEntries",
+    "inspectDefinition",
     "inspectPlatformDirectory",
     "inspectRegistration",
+    "listDefinitions",
     "listModuleShelf",
     "parseDefinition",
     "promptBlock",
@@ -40,6 +43,8 @@
   "contributes": {
     "queries": [
       "catalog:read",
+      "definitions:graph",
+      "definitions:list",
       "resources:module-shelf",
       "skill:read"
     ],
@@ -61,6 +66,8 @@
   "permissions": {
     "read": [
       "catalog:read",
+      "definitions:graph",
+      "definitions:list",
       "resources:module-shelf",
       "skill:read"
     ],
@@ -70,6 +77,8 @@
     "channels": [
       "catalog:read",
       "catalog:select",
+      "definitions:graph",
+      "definitions:list",
       "resources:module-shelf",
       "skill:read"
     ]

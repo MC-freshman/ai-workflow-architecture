@@ -40,7 +40,8 @@ def last_json_object(text):
     raise ValueError('RESTORE_OUTPUT_NOT_JSON')
 
 
-IMPORT_OVERRIDES = {'pyyaml': 'yaml', 'pymupdf': 'fitz', 'rpds_py': 'rpds'}
+IMPORT_OVERRIDES = {'pyyaml': 'yaml', 'pymupdf': 'fitz', 'rpds_py': 'rpds', 'pillow': 'PIL',
+                        'python_dateutil': 'dateutil', 'fonttools': 'fontTools'}
 def requirement_imports(requirements):
     # The restore drills import exactly what this environment provisioned; the
     # scientific profile is requirement-driven, never a hardcoded assumption.
@@ -119,7 +120,10 @@ def main(path):
         raise ValueError('empty environment')
     save(base / 'script-environment.json', manifest)
     progress('复算隔离环境的逐文件哈希')
-    verifier = Path(spec['runner']) / 'environment_verify.py'
+    runner = (root / spec['runner']).resolve()
+    if runner != (root / 'tool' / 'wf-runner').resolve() or root not in runner.parents:
+        raise ValueError('runner path mismatch')
+    verifier = runner / 'environment_verify.py'
     verification = json.loads(guest([backend['interpreter'], '-B', linux(verifier), linux(base / 'script-environment.json'), '-', linux(base / 'environment-verification.json')]))
     if verification.get('mismatches') != 0:
         raise ValueError('environment hash verification failed')

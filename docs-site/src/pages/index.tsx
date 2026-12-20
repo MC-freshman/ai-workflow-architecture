@@ -4,12 +4,11 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 // 构建期摘要（由 scripts/sync-docs.mjs 与 scripts/generate-reference.mjs 产出）。
 // 首页只显示复算出来的数字，不手填计数；静态 import 让 webpack 能把 JSON 打进产物。
-import lockJson from '../../data/source-lock.json';
-import genJson from '../../data/generated-report.json';
+// 首页只显示构建期复算的计数摘要（按档位生成；不含内部锁 / 生成报告全文，避免把内网条目打进可分享产物）。
+import homeJson from '../../data/home-summary.json';
 import invJson from '../../data/inventory.json';
 
-const lock: any = lockJson as any;
-const gen: any = genJson as any;
+const home: any = homeJson as any;
 const inventory: any = invJson as any;
 
 const CARD_GROUPS = [
@@ -34,12 +33,6 @@ const CARD_GROUPS = [
         to: '/docs/quick-start/manager-operations',
         title: '管理台操作手册',
         desc: '0.7.0 历史版操作说明；现行管理台 0.9.0 的增量以根仓 README 与更新日志为准。',
-      },
-      {
-        kicker: '排错',
-        to: '/docs/quick-start/manager-errors',
-        title: '报错排查与恢复',
-        desc: '按症状找处理步骤，搜索 187 个界面错误码；原生待适配和用户可修问题分别说明。',
       },
     ],
   },
@@ -114,11 +107,11 @@ const CARD_GROUPS = [
 export default function Home(): JSX.Element {
   const { siteConfig } = useDocusaurusContext();
   const facts = [
-    { n: lock?.counts?.entries ?? '—', t: '已发布页面（本档位）' },
-    { n: gen?.counts?.workflows ?? '—', t: '工作流条目' },
-    { n: gen?.counts?.agents ?? '—', t: '专家条目' },
-    { n: gen?.counts?.software ?? '—', t: '软件配方' },
-    { n: gen?.platforms?.length ?? '—', t: '平台状态页' },
+    { n: home?.lockEntries ?? '—', t: '已发布页面（本档位）' },
+    { n: home?.workflows ?? '—', t: '工作流条目' },
+    { n: home?.agents ?? '—', t: '专家条目' },
+    { n: home?.software ?? '—', t: '软件配方' },
+    { n: home?.platforms ?? '—', t: '平台状态页' },
     { n: inventory?.totals?.markdownCandidates ?? '—', t: '盘上 Markdown 候选' },
   ];
 

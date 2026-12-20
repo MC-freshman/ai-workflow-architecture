@@ -2,10 +2,10 @@
 
 DSH uses the shared read-only registries:
 
-- E:\ai\agent\registry.json
-- E:\ai\tool\registry.json
+- <仓根>/agent\registry.json
+- <仓根>/tool\registry.json
 
-Write run locks, logs and outputs below E:\ai\dsh\runtime.
+Write run locks, logs and outputs below <仓根>/dsh\runtime.
 
 Machine-readable bridge settings are in `bridge.json`. Both `workflow` and
 `agent-workflow` modes resolve versions from the shared registries and write

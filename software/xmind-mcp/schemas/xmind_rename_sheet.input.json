@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "title": {
+      "type": "string",
+      "description": "新标题"
+    }
+  },
+  "required": [
+    "docId",
+    "title"
+  ],
+  "additionalProperties": true
+}

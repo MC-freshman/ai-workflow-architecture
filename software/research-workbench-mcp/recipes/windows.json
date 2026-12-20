@@ -1,0 +1,37 @@
+{
+ "schema": "ai-software-recipe/v1",
+ "platform": "windows",
+ "softwareId": "research-workbench-mcp",
+ "softwareVersion": "1.0.3",
+ "acquire": {
+  "kind": "local-install",
+  "source": "Research project artifact installed into the platform runtime; this shared release carries no body bytes.",
+  "version": "0.1.0-mvp",
+  "license": "internal",
+  "redistributable": false,
+  "notes": "BP-1: only recipe and declaration text live here. Copy mcp_server.py and the app/ package from the research project into the platform runtime at install time."
+ },
+ "install": {
+  "location": "${platformRuntime}/software/research-workbench-mcp",
+  "pythonVersion": "3.10+",
+  "notes": "Platform substitutes platformRuntime; no absolute path in the shared recipe. Install copies the project's mcp_server.py and app/ package; no model credential is copied. 1.0.3 adds verify.versionCall (imports the installed body and prints SERVER_NAME/SERVER_VERSION); the 2026-12-05 round installed the body into the doubao runtime and ran the gateway probe."
+ },
+ "launch": {
+  "kind": "mcp-stdio",
+  "entrypoint": "mcp_server.py",
+  "interpreter": "python",
+  "environment": {},
+  "pathDependencies": [],
+  "notes": "Start per project and run: python mcp_server.py --project <pid> --run-id <stage1-run>. The server reads only projects/<pid>/runs/mcp/<runId>/ and never calls a model."
+ },
+ "verify": {
+  "versionCall": [
+   "${pythonPath}/python.exe",
+   "-c",
+   "import mcp_server; print(mcp_server.SERVER_NAME + '/' + mcp_server.SERVER_VERSION)"
+  ],
+  "expectedVersionOutput": "research-workbench-bridge/1.0.1",
+  "selftestRef": "../selftest/declaration.json",
+  "files": []
+ }
+}

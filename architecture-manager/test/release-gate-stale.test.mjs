@@ -63,3 +63,10 @@ test('evidence without sources array degrades honestly (sourcesDrifted null)', (
   assert.equal(draft.manager.sourcesDrifted, null);
   assert.equal(draft.manager.staleEvidence, false);
 });
+
+test('synthetic evidence skips the artifact smoke and says so explicitly', () => {
+  const draft = runGate(baseEvidence);
+  assert.equal(draft.artifactSmoke.ran, false);
+  assert.equal(draft.artifactSmoke.ok, null);
+  assert.equal(draft.artifactSmoke.skipped, 'SYNTHETIC_EVIDENCE');
+});

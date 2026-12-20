@@ -8,6 +8,8 @@
     { "from": "/docs/runtime", "to": "/docs/runtime/orientation" },
     { "from": "/docs/history", "to": "/docs/history/timeline" },
     { "from": "/reference/软件", "to": "/reference/software" },
-    { "from": "/reference/工作流", "to": "/reference/workflows" }
+    { "from": "/reference/工作流", "to": "/reference/workflows" },
+    { "from": "/docs/quick-start/manager-errors", "to": "/docs/quick-start/manager-operations" },
+    { "from": "/docs/history/post-competition-closeout", "to": "/docs/quick-start/handoff" }
   ]
 }

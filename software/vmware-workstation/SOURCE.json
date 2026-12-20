@@ -1,0 +1,30 @@
+{
+  "schema": "ai-software-source/v1",
+  "authorSession": "qoder-cn",
+  "derivedFrom": "New release. Tool-surface reference: https://github.com/ZacharyZcR/vmware-mcp (21 of its 54 vmrun-named tools; no code copied, and that repository carries no LICENSE file).",
+  "supersedes": "1.0.0",
+  "releaseScope": "Recipe-only repair: adds verify.files for src/server.mjs so a platform can attest the MCP body against the release byte. Capability snapshot is inherited unchanged from 1.0.0; no tool definition was re-probed.",
+  "changes": [
+    "manifest.version 1.0.0 → 1.0.1",
+    "recipes/windows.json: softwareVersion + verify.files[0] = src/server.mjs sha256=6f04267901379387b0e61f628d987a10aaf11519ef8c35e6329b6f10fc5a2f7b",
+    "old release bytes untouched"
+  ],
+  "unchanged": [
+    "capabilities.snapshot.json inherited from 1.0.0 (frozen, same tools)",
+    "src/server.mjs and lib/* bytes unchanged",
+    "no shared current/tool/agent pointer touched"
+  ],
+  "openDeferred": [
+    "software/registry.json entry: intentionally not applied without a separate shared-side approval",
+    "Guest-auth live calls (vmrun_run/ps/kill/file_exists/copy) were gate-tested but not executed: no guest credentials were supplied",
+    "Real clone and port-forwarding writes were argv/confirm tested but not executed: no disposable target was supplied",
+    "vmrest (20 REST tools) and vmcli (43 tools) are not implemented; vmcli.exe is absent from Workstation 17.5.2 on this host",
+    "Snapshot tools are not in this release (user scope excluded them)",
+    "Guest passwords are passed to vmrun with -gp and therefore appear in the local process list; this is a vmrun limitation documented in README.md"
+  ],
+  "releaseStatus": "published",
+  "publishedAt": "2026-11-14",
+  "publishedBy": "doubao session (user-approved D1, 2026-11-14)",
+  "pointerPolicy": "VMware/current.json created at 1.0.0; available lists only 1.0.0",
+  "version": "1.0.1"
+}

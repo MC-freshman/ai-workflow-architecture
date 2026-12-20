@@ -1,0 +1,86 @@
+{
+  "shellId": "qoder-cn",
+  "client": "qoder-cn",
+  "platform": "qoder",
+  "dispatch": "delegated",
+  "targets": [
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/plugins/cache/local/ai-workflow-hub/1.0.0",
+      "role": "primary"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/plugins/installed_plugins_v2.json",
+      "role": "registry",
+      "pluginKey": "ai-workflow-hub@local"
+    }
+  ],
+  "projection": {
+    "forms": [
+      "plugin-bundle",
+      "skill"
+    ],
+    "artifacts": [
+      ".qoder-plugin/plugin.json",
+      "skills/wf/SKILL.md",
+      "skills/wfa/SKILL.md",
+      "skills/wfat/SKILL.md"
+    ]
+  },
+  "writeSet": [
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/plugins/cache/local/ai-workflow-hub/1.0.0/.qoder-plugin/plugin.json"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/plugins/cache/local/ai-workflow-hub/1.0.0/skills/wf/SKILL.md"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/plugins/cache/local/ai-workflow-hub/1.0.0/skills/wfa/SKILL.md"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/plugins/cache/local/ai-workflow-hub/1.0.0/skills/wfat/SKILL.md"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/plugins/installed_plugins_v2.json"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "frontmatter",
+      "rule": "统一补齐 YAML frontmatter",
+      "blocking": false
+    }
+  ],
+  "shadowPaths": [
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/skills/wf"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/skills/wfa"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder-cn/skills/wfat"
+    }
+  ],
+  "rollbackSlot": {
+    "root": "repo",
+    "path": "inbox/backup/harness-shell-vault/qoder-cn"
+  },
+  "reload": {
+    "kind": "new-session",
+    "hint": "独立重载中国端并核对缓存 bundle、三入口与委托前缀"
+  },
+  "activation": {
+    "signal": "新会话由 /wf、/wfa 或 /wfat 产生 qoder/runtime/runs 证据且 objective 以 [client:qoder-cn] 开头",
+    "status": "verified"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "ai-skill/v1",
+  "id": "task-triage",
+  "version": "1.0.0",
+  "kind": "atomic",
+  "category": "skill",
+  "entry": "SKILL.md",
+  "input": {
+    "type": "text",
+    "contract": "task list or single task"
+  },
+  "output": {
+    "type": "text",
+    "contract": "one row of triage table plus four answers"
+  },
+  "permissions": [
+    "read-project"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "source": {
+    "origin": "authored",
+    "author": "workspace maintainer",
+    "createdAt": "2026-11-27",
+    "basis": "inbox/P表-AI用法三件套-20261127.md + versions/评审-AI用法三件套P表-20261127.md"
+  },
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  }
+}

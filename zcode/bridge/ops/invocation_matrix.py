@@ -23,9 +23,15 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[3]
 OPS = Path(__file__).resolve().parent
-EXCEPTIONS_DEFAULT = Path("E:/ai/codex/bridge/invocation-exceptions.json")
-CONFIG_DEFAULT = "E:/ai/codex/bridge/runner-config.json"
+EXCEPTIONS_DEFAULT = ROOT / "codex/bridge/invocation-exceptions.json"
+CONFIG_DEFAULT = str(ROOT / "codex/bridge/runner-config.json")
+
+
+def _anchored(value):
+    path = Path(value)
+    return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
 INPUT_CODES = {"INVALID_REQUEST", "INPUT_MISMATCH"}
 
 
@@ -234,10 +240,11 @@ def main():
     parser.add_argument("--only")
     parser.add_argument("--targets", help="comma-separated kind:id@version overrides, e.g. agent:novel-writer@1.2.0")
     args = parser.parse_args()
-    config = json.loads(Path(args.config).read_text(encoding="utf-8-sig"))
-    tool_root = Path(config["toolRoot"])
-    agent_root = Path(config["agentRoot"])
-    runner_dir = Path(config["runner"])
+    config_path = _anchored(args.config)
+    config = json.loads(config_path.read_text(encoding="utf-8-sig"))
+    tool_root = _anchored(config["toolRoot"])
+    agent_root = _anchored(config["agentRoot"])
+    runner_dir = _anchored(config["runner"])
     cli = runner_dir / "cli.py"
 
     exceptions_path = Path(args.exceptions)
@@ -252,7 +259,7 @@ def main():
         scratch = Path(scratch_name)
         # engine.py requires runsRoot to live inside platformRoot; keep smoke runs inside the platform tree.
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-        base = Path(args.runs_root) if args.runs_root else Path(config["platformRoot"]) / "runtime" / "matrix-smoke" / stamp
+        base = _anchored(args.runs_root) if args.runs_root else _anchored(config["platformRoot"]) / "runtime" / "matrix-smoke" / stamp
         run_config = dict(config)
         run_config["runsRoot"] = str(base) if base.name == "runs" else str(base / "runs")
         Path(run_config["runsRoot"]).mkdir(parents=True, exist_ok=True)

@@ -17,7 +17,7 @@ import {
 } from '../src/domains/platforms/native-client-session.mjs';
 import { sha256 } from '../src/core/hash.mjs';
 
-const SERVICE = { executable: 'python', args: ['-B', 'mcp_service.py', 'config.json'] };
+const SERVICE = { executable: 'python', args: ['-B', 'independent-probe.py', 'config.json'] };
 
 function scratch(t, label) {
   const root = mkdtempSync(join(tmpdir(), `native-session-${label}-`));
@@ -127,4 +127,9 @@ test('a platform without a supported registered session client is refused, not a
   // Registered, but not a Qoder workspace-mcp profile: still unsupported.
   put(root, state, { registered: true, profile: { kind: 'codex-app-server', vendor: 'Codex', bodyPath: 'body.exe' } });
   assert.throws(() => restoreNativeClientSessionConfig({ workspaceRoot: root, platformId: 'p', attemptId: 'a1' }), /NATIVE_CLIENT_SESSION_PROOF_UNSUPPORTED/);
+});
+
+test('retired facade cannot be used to register a new verification channel', () => {
+  const service = { executable: 'python', args: ['-B','platform/bridge/manager-client/mcp_service.py'] };
+  assert.throws(() => writeSessionProbeConfig({ service }), /NATIVE_SERVICE_UPDATE_REQUIRED/);
 });

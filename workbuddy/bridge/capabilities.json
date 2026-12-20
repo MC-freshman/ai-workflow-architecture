@@ -44,7 +44,7 @@
       "requires": [
         "matplotlib"
       ],
-      "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\58efc3ab-ffef-4576-b174-a027842b2dcf\\probe.json",
+      "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/58efc3ab-ffef-4576-b174-a027842b2dcf/probe.json",
       "evidenceSha256": "5e283652b36238c3f3fd9526c85bc3a9effc15d3d6c0c5e2bc3eec1217d17999"
     },
     "portable-resource-python": {
@@ -52,7 +52,7 @@
       "adapters": [
         "verified-resource-environment"
       ],
-      "evidencePath": "E:\\ai\\workbuddy\\runtime\\manager-resources\\10c8a75f-1364-4b63-8226-51325786522e\\RESTORE-VERIFIED.json",
+      "evidencePath": "workbuddy/runtime/manager-resources/10c8a75f-1364-4b63-8226-51325786522e/RESTORE-VERIFIED.json",
       "evidenceSha256": "f0beb0e894d33007c4364479594943500a578dd84bb8c83ebdf42675263dd4b1"
     }
   },
@@ -143,25 +143,25 @@
       "prompt": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json",
+        "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/a3d0f76c-4a17-415c-91b7-fed3d8d90ff4/probe.json",
         "evidenceSha256": "a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
       },
       "script": {
         "supported": true,
         "enforcement": "kernel",
-        "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json",
+        "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/a3d0f76c-4a17-415c-91b7-fed3d8d90ff4/probe.json",
         "evidenceSha256": "a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
       },
       "peer": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json",
+        "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/a3d0f76c-4a17-415c-91b7-fed3d8d90ff4/probe.json",
         "evidenceSha256": "a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
       },
       "software-call": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json",
+        "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/a3d0f76c-4a17-415c-91b7-fed3d8d90ff4/probe.json",
         "evidenceSha256": "a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
       }
     },
@@ -171,14 +171,14 @@
         "adapters": [
           "verified-platform-python"
         ],
-        "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json"
+        "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/a3d0f76c-4a17-415c-91b7-fed3d8d90ff4/probe.json"
       },
       "administrator": {
         "declared": true,
         "adapters": [
           "per-call-connector-consent"
         ],
-        "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json",
+        "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/a3d0f76c-4a17-415c-91b7-fed3d8d90ff4/probe.json",
         "elevatedDuringProbe": false
       },
       "renderer": {
@@ -186,14 +186,14 @@
         "adapters": [
           "matplotlib-adapter-first"
         ],
-        "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\58efc3ab-ffef-4576-b174-a027842b2dcf\\probe.json"
+        "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/58efc3ab-ffef-4576-b174-a027842b2dcf/probe.json"
       },
       "portable-resource-python": {
         "declared": true,
         "adapters": [
           "verified-resource-environment"
         ],
-        "evidencePath": "E:\\ai\\workbuddy\\runtime\\manager-resources\\10c8a75f-1364-4b63-8226-51325786522e\\RESTORE-VERIFIED.json",
+        "evidencePath": "workbuddy/runtime/manager-resources/10c8a75f-1364-4b63-8226-51325786522e/RESTORE-VERIFIED.json",
         "evidenceSha256": "f0beb0e894d33007c4364479594943500a578dd84bb8c83ebdf42675263dd4b1"
       }
     }
@@ -248,37 +248,37 @@
   "resolvedLegacyGaps": {
     "action:script": {
       "resolvedAt": "2026-10-07T08:57:58.824Z",
-      "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\dccd0fb1-6663-4681-af4b-8977eff47126\\probe.json",
+      "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/dccd0fb1-6663-4681-af4b-8977eff47126/probe.json",
       "evidenceSha256": "30258f443b15492c4c9f79a40f8af5865e07196b6f446a4e05027bc21747f968"
     },
     "action:peer": {
       "resolvedAt": "2026-10-07T08:57:58.824Z",
-      "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\dccd0fb1-6663-4681-af4b-8977eff47126\\probe.json",
+      "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/dccd0fb1-6663-4681-af4b-8977eff47126/probe.json",
       "evidenceSha256": "30258f443b15492c4c9f79a40f8af5865e07196b6f446a4e05027bc21747f968"
     },
     "mcp-tool-surface": {
       "resolvedAt": "2026-10-07T08:57:58.824Z",
-      "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\client-latest.json",
+      "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/client-latest.json",
       "evidenceSha256": "2865ba902dc3e22c116adf48ae95074e5b129d1b35a5d48eae523dd93649151a"
     },
     "scriptEnvironment": {
       "resolvedAt": "2026-10-07T11:27:46.772Z",
-      "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\dccd0fb1-6663-4681-af4b-8977eff47126\\probe.json",
+      "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/dccd0fb1-6663-4681-af4b-8977eff47126/probe.json",
       "evidenceSha256": "30258f443b15492c4c9f79a40f8af5865e07196b6f446a4e05027bc21747f968"
     },
     "peerDispatch": {
       "resolvedAt": "2026-10-07T11:27:46.772Z",
-      "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\dccd0fb1-6663-4681-af4b-8977eff47126\\probe.json",
+      "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/dccd0fb1-6663-4681-af4b-8977eff47126/probe.json",
       "evidenceSha256": "30258f443b15492c4c9f79a40f8af5865e07196b6f446a4e05027bc21747f968"
     },
     "permission-triple:platform-runtime-write-shared-read-only/deny/isolated-python": {
       "resolvedAt": "2026-10-07T11:27:46.772Z",
-      "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\dccd0fb1-6663-4681-af4b-8977eff47126\\probe.json",
+      "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/dccd0fb1-6663-4681-af4b-8977eff47126/probe.json",
       "evidenceSha256": "30258f443b15492c4c9f79a40f8af5865e07196b6f446a4e05027bc21747f968"
     },
     "permission-triple:shared-read-only-platform-report-write/deny/none": {
       "resolvedAt": "2026-10-07T11:27:46.772Z",
-      "evidencePath": "E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\dccd0fb1-6663-4681-af4b-8977eff47126\\probe.json",
+      "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/dccd0fb1-6663-4681-af4b-8977eff47126/probe.json",
       "evidenceSha256": "30258f443b15492c4c9f79a40f8af5865e07196b6f446a4e05027bc21747f968"
     }
   }

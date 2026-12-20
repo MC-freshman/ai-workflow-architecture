@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "ai-run-event/v1.2",
+  "runId": "run-20261211-0915-se-pipeline",
+  "lockSha256": "3f1c0a9e7b2d4c5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6",
+  "sequence": 41,
+  "transactionId": "tx-20261211-091530-se-final",
+  "previousRevision": 40,
+  "newRevision": 41,
+  "previousEventSha256": "9a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+  "eventSha256": "5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c",
+  "type": "succeeded",
+  "status": "succeeded",
+  "at": "2026-12-11T09:15:30+08:00",
+  "evidence": [
+    {
+      "path": "runtime/runs/run-20261211-0915-se-pipeline/products/design-brief.md",
+      "sha256": "0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "size": 48213
+    }
+  ],
+  "x-summary": {
+    "workflowName": "软件工程流程",
+    "workflowId": "se-pipeline",
+    "gates": "3 道门全部通过",
+    "productRef": "runtime/runs/run-20261211-0915-se-pipeline/products/design-brief.md",
+    "nextStep": "确认设计后进入实现阶段；需要细看就说「详情」。",
+    "detailRef": "runtime/runs/run-20261211-0915-se-pipeline/run-handoff.json"
+  }
+}

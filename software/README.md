@@ -1,4 +1,4 @@
-# E:\ai\software — 共享软件配方仓库
+# software — 共享软件配方仓库
 
 > 架构 3.0 第三共享仓库（与 `tool/`、`agent/` 严格同构）。
 > 设立日期：2026-09-18（经用户授权）。
@@ -102,9 +102,9 @@ agent 不会"自己随便用"软件。软件调用由工作流的 `action: softw
 
 ## 参考
 
-- 架构 3.0 方案：`E:\ai\versions\架构3.0-software整合提案-20260917-v2.md`
-- 调用适配器规范：`E:\ai\invocation-adapters-spec.md`
-- 总框架入口：`E:\ai\HANDOFF.md`
+- 架构 3.0 方案：`versions/架构3.0-software整合提案-20260917-v2.md`
+- 调用适配器规范：`invocation-adapters-spec.md`
+- 总框架入口：`README.md`（原根 `HANDOFF.md` 已于 2026-12-13 归档到 `inbox/archive/root-docs-20261213/`；平台入口与现行状态并入根 `README.md` §13–§15）
 
 ## 3.1.0 对本仓的影响（2026-09-23 登记）
 

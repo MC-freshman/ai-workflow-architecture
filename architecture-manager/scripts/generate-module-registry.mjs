@@ -40,7 +40,7 @@ const DOMAIN_MATRIX = { onboarding: 'M03', platforms: 'M04', intake: 'M05', soft
 const CHANNEL_PREFIX_MODULE = {
   intake: 'domain-intake', plan: 'domain-plans', software: 'domain-software', ui: 'mech-app',
   workspace: 'domain-workspace', platform: 'domain-platforms', anchor: 'domain-certification',
-  catalog: 'domain-resources', skill: 'domain-resources', resources: 'domain-resources', document: 'domain-docs', git: 'domain-git',
+  catalog: 'domain-resources', skill: 'domain-resources', resources: 'domain-resources', definitions: 'domain-resources', document: 'domain-docs', git: 'domain-git',
   integration: 'domain-platforms', runs: 'domain-runs', defects: 'domain-audit', inbox: 'domain-intake',
   audit: 'domain-audit', releases: 'domain-intake', plans: 'domain-plans', docs: 'domain-docs',
   onboarding: 'domain-onboarding', transaction: 'mech-transactions', task: 'mech-app',
@@ -154,9 +154,6 @@ export function generateRegistry() {
   const runtimeFiles = fs.readdirSync(path.join(ROOT, 'src/runtime')).filter((f) => f.endsWith('.py')).sort().map((f) => 'src/runtime/' + f);
   modules.push(moduleEntry('runtime-probes', 'runtime', 'src/runtime/', 'M17', { files: runtimeFiles, dependsOn: ['mech-core'] }));
   for (const s of fs.readdirSync(path.join(ROOT, 'scripts')).filter((f) => f.endsWith('.mjs')).sort()) {
-    // Opt-in Electron verification harnesses and the one-off V3 pilot driver are test-only
-    // drivers, not product gate modules.
-    if (/^electron-.*-check\.mjs$/.test(s) || s === 'v3-pilot.mjs') continue;
     const file = 'scripts/' + s;
     modules.push(moduleEntry('gate-' + s.replace(/\.mjs$/, ''), 'gate', file, 'M18', { files: [file], exports: parseExports(file) }));
   }

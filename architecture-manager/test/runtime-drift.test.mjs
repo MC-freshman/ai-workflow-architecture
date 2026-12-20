@@ -12,7 +12,6 @@ const canonical = path.join(managerRoot, 'src', 'runtime');
 const managerVersion = JSON.parse(fs.readFileSync(path.join(managerRoot, 'package.json'), 'utf8')).version;
 const COMPONENTS = [
   'bridge/manager-client/cli_client.py',
-  'bridge/manager-client/mcp_service.py',
   'bridge/manager-client/platform_defaults.mjs',
   'bridge/manager-providers/platform_provider.py',
   'bridge/manager-providers/peer_dispatcher.py'
@@ -38,10 +37,9 @@ function makeWorkspace(t, { pinned = managerVersion } = {}) {
   for (const rel of COMPONENTS) {
     fs.copyFileSync(path.join(canonical, path.basename(rel)), path.join(platformRoot, rel));
   }
-  // Discovery needs a config file inside bridge/; the pin is written only at the
-  // root-level bridge.json so the fallback read is exercised by every case.
+  // Registration follows the shared platform rule: a valid root-level bridge.json.
   fs.writeFileSync(path.join(bridge, 'bridge.json'), JSON.stringify({ schema: 'ai-platform-bridge/v1.1', platform: 'probe' }));
-  fs.writeFileSync(path.join(platformRoot, 'bridge.json'), JSON.stringify({ schema: 'ai-platform-bridge/v1.1', platform: 'probe', runtimeComponentVersion: pinned }));
+  fs.writeFileSync(path.join(platformRoot, 'bridge.json'), JSON.stringify({ schema: 'ai-platform-bridge/v1.1', platform: 'probe', shared: { readOnly: true }, runtimeComponentVersion: pinned }));
   return { root, platformRoot };
 }
 
@@ -55,7 +53,7 @@ test('clean laid-out components with current pin pass in fail mode', async t => 
   assert.equal(data.mode, 'fail');
   assert.equal(data.ok, true);
   assert.deepEqual(data.drifted, []);
-  assert.equal(data.platforms[0].pinStatus, 'current');
+  assert.equal(data.platforms.find(p => p.platformId === 'probe').pinStatus, 'current');
 });
 
 test('an injected bad hash is caught as FAIL', async t => {
@@ -86,6 +84,16 @@ test('a stale runtimeComponentVersion is caught as FAIL', async t => {
   assert.equal(result.code, 1);
   const data = report(result);
   assert.equal(data.ok, false);
-  assert.equal(data.platforms[0].pinStatus, 'stale');
+  assert.equal(data.platforms.find(p => p.platformId === 'probe').pinStatus, 'stale');
   assert.match(result.stderr, /RUNTIME_COMPONENT_DRIFT: 1 platform\(s\) need re-layout/);
+});
+
+test('a directory with only a bridge subdirectory config is not discovered', async t => {
+  const { root } = makeWorkspace(t);
+  fs.mkdirSync(path.join(root, 'ghost', 'bridge'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'ghost', 'bridge', 'runner-config.json'), JSON.stringify({ platform: 'ghost' }));
+  const result = await run(root, ['--warn']);
+  assert.equal(result.code, 0, result.stderr);
+  const data = report(result);
+  assert.equal(data.platforms.some(p => p.platformId === 'ghost'), false);
 });

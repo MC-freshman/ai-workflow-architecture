@@ -75,39 +75,162 @@
   /* 字体栈 */
   --font-sans: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+
+  /* Codex 语义别名（浅色：指向既有 token，不改变观感） */
+  --bg-sidebar: #fafbf8;
+  --bg-topbar: var(--panel);
+  --surface: var(--panel);
+  --surface-hover: var(--panel-raised);
+  --surface-input: var(--panel);
+  --surface-composer: var(--panel-raised);
+  --border: var(--line);
+  --border-strong: var(--line-hover);
+  --text-muted: var(--muted);
+  --text-faint: #8a978f;
+  --success: var(--good);
+  --warning: var(--warn);
+  --danger: var(--bad);
+  --shadow-overlay: var(--shadow-2);
+  /* S1 P4：侧栏选中行填充（Codex 选中行规范：有填充、无 accent 竖条）。
+     浅色给一个比 --bg-sidebar 更深一档的中性纸色，深色回落 --surface。 */
+  --nav-active-fill: #e9ede6;
+
+  /* 图表面板语义色（浅色：与替换前的硬编码值逐字相同，渲染零变化） */
+  --graph-canvas-border: #2a3342;
+  --graph-edge-marker: #7c8798;
+  --graph-edge: #94a3b8;
+  --graph-group-fill: #f0f9ff;
+  --graph-group-stroke: #7dd3fc;
+  --graph-group-ink: #0369a1;
+  --graph-gate-fill: #fef3c7;
+  --graph-gate-stroke: #d97706;
+  --graph-gate-ink: #92400e;
+  --graph-repair-stroke: #d97706;
+  --graph-repair-ink: #92400e;
+  --graph-node-fill: #ffffff;
+  --graph-node-ink: #0f172a;
+  --graph-node-sub-ink: #475569;
+  --graph-node-faint-ink: #94a3b8;
+  --graph-role-1: #2563eb;
+  --graph-role-2: #7c3aed;
+  --graph-role-3: #0d9488;
+  --graph-role-4: #16a34a;
+  --graph-role-5: #ea580c;
+  --graph-role-6: #475569;
+  --graph-role-7: #be123c;
+  --graph-role-8: #0e7490;
+  --graph-status-completed-bg: #12331f;
+  --graph-status-completed-border: #2f7d4c;
+  --graph-status-completed-ink: #d6f5df;
+  --graph-status-active-bg: #3a2f0c;
+  --graph-status-active-border: #b58a1b;
+  --graph-status-active-ink: #fbeec2;
+  --graph-status-pending-bg: #1d2430;
+  --graph-status-pending-border: #445066;
+  --graph-status-pending-ink: #c6d0e0;
+  --graph-status-failed-bg: #3a1414;
+  --graph-status-failed-border: #a83232;
+  --graph-status-failed-ink: #f8d2d2;
+  --graph-status-skipped-bg: #1a1a1a;
+  --graph-status-skipped-border: #555;
+  --graph-status-skipped-ink: #9aa0a8;
 }
 
 body.dark {
-  --bg: #0d1411;
-  --panel: #141d18;
-  --panel-raised: #18231d;
-  --accent: #7fc3a8;
-  --accent-2: #8fb6c9;
-  --accent-soft: rgba(127, 195, 168, .12);
-  --text: #e6eee9;
-  --muted: #9bac9f;
-  --line: rgba(155, 172, 159, .16);
-  --good: #5fd39a;
-  --good-bg: rgba(95, 211, 154, .12);
-  --warn: #f2c46b;
-  --warn-bg: rgba(242, 196, 107, .12);
-  --bad: #f58b80;
-  --bad-bg: rgba(245, 139, 128, .12);
+  /* Codex 近黑底 + 极克制蓝 accent；装饰类 token 一律覆盖成中性值（不得删除，
+     否则 components.css / base.css 的结构性使用会回落到 :root 的浅色值） */
+  --bg: #181819;
+  --panel: #242425;
+  --panel-raised: #2A2A2C;
+  --accent: #339CFF;
+  --accent-2: #339CFF;
+  --accent-soft: rgba(51, 156, 255, .12);
+  --text: #E6E6E6;
+  --muted: #B8B7BC;
+  --line: #2F2E31;
+  --good: #3FB950;
+  --good-bg: rgba(63, 185, 80, .12);
+  --warn: #D29922;
+  --warn-bg: rgba(210, 153, 34, .12);
+  --bad: #F85149;
+  --bad-bg: rgba(248, 81, 73, .12);
 
-  --ink-on-accent: #07130d;
-  --topbar-ink: #eaf6ef;
-  --topbar-text-soft: #b8d9c7;
-  --topbar-grad: linear-gradient(135deg, #0a1511, #14332a);
-  --topbar-grid: rgba(127, 195, 168, .055);
-  --grid-line: rgba(127, 195, 168, .03);
-  --hairline: rgba(255, 255, 255, .06);
-  --line-hover: rgba(127, 195, 168, .38);
-  --code-ink: #a8d4be;
-  --pre-bg: #0a120e;
-  --pre-ink: #c8ecd8;
-  --shadow-1: 0 3px 12px rgba(0, 0, 0, .45);
-  --shadow-2: 0 16px 44px rgba(0, 0, 0, .55);
-  --overlay: rgba(0, 0, 0, .64);
-  --sb-thumb: rgba(155, 172, 159, .35);
-  --sb-thumb-hover: rgba(155, 172, 159, .55);
+  --ink-on-accent: #181819;
+  --topbar-ink: #E6E6E6;
+  --topbar-text-soft: #B8B7BC;
+  --topbar-grad: #1D1C1E;
+  --topbar-grid: transparent;
+  --grid-line: transparent;
+  --hairline: transparent;
+  --line-hover: #3A393C;
+  --code-ink: #B8B7BC;
+  --pre-bg: #242425;
+  --pre-ink: #E6E6E6;
+  --shadow-1: none;
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .35);
+  --glow: none;
+  --overlay: rgba(0, 0, 0, .6);
+  --sb-thumb: rgba(255, 255, 255, .18);
+  --sb-thumb-hover: rgba(255, 255, 255, .28);
+
+  /* Codex 语义别名（深色值） */
+  --bg-sidebar: #1B1C1E;
+  --bg-topbar: #1D1C1E;
+  --surface: #242425;
+  --surface-hover: #2A2A2C;
+  --surface-input: #363637;
+  --surface-composer: #282829;
+  --border: #2F2E31;
+  --border-strong: #3A393C;
+  --text-muted: #B8B7BC;
+  --text-faint: #686869;
+  --success: #3FB950;
+  --warning: #D29922;
+  --danger: #F85149;
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, .35);
+  /* S1 P4：侧栏选中行填充（深色与 --surface 同值，渲染零变化） */
+  --nav-active-fill: var(--surface);
+
+  /* 图表面板语义色（深色：结构中性化；仅 run 状态沿用主题自带语义色） */
+  --graph-canvas-border: var(--border);
+  --graph-edge-marker: var(--text-faint);
+  --graph-edge: var(--text-faint);
+  --graph-group-fill: var(--surface);
+  --graph-group-stroke: var(--border-strong);
+  --graph-group-ink: var(--text-muted);
+  --graph-gate-fill: var(--surface-input);
+  --graph-gate-stroke: var(--text-faint);
+  --graph-gate-ink: var(--text-muted);
+  --graph-repair-stroke: var(--text-faint);
+  --graph-repair-ink: var(--text-muted);
+  --graph-node-fill: var(--surface-hover);
+  --graph-node-ink: var(--text);
+  --graph-node-sub-ink: var(--text-muted);
+  --graph-node-faint-ink: var(--text-faint);
+  --graph-role-1: #5C5B61;
+  --graph-role-2: #6E6D73;
+  --graph-role-3: #807F85;
+  --graph-role-4: #919097;
+  --graph-role-5: #A2A1A8;
+  --graph-role-6: #B3B2B9;
+  --graph-role-7: #C4C3CA;
+  --graph-role-8: #D5D4DB;
+  --graph-status-completed-bg: var(--good-bg);
+  --graph-status-completed-border: var(--success);
+  --graph-status-completed-ink: var(--text);
+  --graph-status-active-bg: var(--warn-bg);
+  --graph-status-active-border: var(--warning);
+  --graph-status-active-ink: var(--text);
+  --graph-status-pending-bg: var(--surface-input);
+  --graph-status-pending-border: var(--border-strong);
+  --graph-status-pending-ink: var(--text-muted);
+  --graph-status-failed-bg: var(--bad-bg);
+  --graph-status-failed-border: var(--danger);
+  --graph-status-failed-ink: var(--text);
+  /* 评审 d-0002：skipped 的 ink 原为 --text-faint (#686869) on --surface (#242425) = 2.79:1，
+     而 HEAD 同一位置是 #9aa0a8 on #1a1a1a = 6.60:1 —— 属相对 HEAD 的深色文字回归。
+     --text-faint 按裁定 #2 只用于 placeholder / 装饰，不能画真实节点标签。此处上提到 muted（7.78:1）。 */
+  --graph-status-skipped-bg: var(--surface);
+  --graph-status-skipped-border: var(--text-faint);
+  --graph-status-skipped-ink: var(--text-muted);
 }

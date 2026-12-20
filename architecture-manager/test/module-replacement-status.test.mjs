@@ -7,9 +7,9 @@ const CONTRACTS = JSON.parse(fs.readFileSync('src/app/module-contracts.json', 'u
 const STATUS = JSON.parse(fs.readFileSync('src/app/module-replacement-status.json', 'utf8'));
 const ALLOWED = new Set(['contract-declared', 'contract-tested', 'real-replacement', 'protected']);
 
-test('V3 ledger covers exactly 78 modules with 4 protected cores', () => {
+test('V3 ledger covers exactly 85 modules with 4 protected cores', () => {
   assert.equal(STATUS.schema, 'ai-manager-module-replacement-status/v1');
-  assert.equal(STATUS.modules.length, 78);
+  assert.equal(STATUS.modules.length, 85);
   assert.deepEqual(STATUS.modules.map((row) => row.id).sort(), CONTRACTS.modules.map((row) => row.id).sort());
   assert.deepEqual(STATUS.modules.filter((row) => row.status === 'protected').map((row) => row.id).sort(),
     ['entry-preload', 'mech-infrastructure', 'mech-transactions', 'packaging-config']);
@@ -40,7 +40,7 @@ test('V3 summary counts are derived and exhaustive', () => {
   assert.equal(STATUS.summary.contractTested, counts['contract-tested']);
   assert.equal(STATUS.summary.realReplacement, counts['real-replacement']);
   assert.equal(STATUS.summary.protected, counts.protected);
-  assert.equal(Object.values(counts).reduce((sum, count) => sum + count, 0), 78);
+  assert.equal(Object.values(counts).reduce((sum, count) => sum + count, 0), 85);
 });
 
 test('V3 pilot count and ids match the explicit pilot evidence', () => {

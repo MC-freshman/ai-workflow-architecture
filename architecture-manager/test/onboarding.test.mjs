@@ -67,11 +67,24 @@ test('scaffold failure cleans up created files', () => {
   rmSync(fixture.auditRoot, { recursive: true, force: true });
 });
 
-test('governance drafts cover five documents and the current card requires a client loop without maintenance AI', () => {
+test('governance drafts target current governance surfaces and the current card requires a client loop without maintenance AI', () => {
   const fixture = makeWorkspace();
   const drafts = governanceOnboardingDraft(fixture.root, 'newp');
   assert.equal(drafts.drafts.length, 5);
-  assert.ok(drafts.drafts.some((draft) => draft.path === 'AGENTS.md'));
+  const paths = drafts.drafts.map((draft) => draft.path);
+  for (const path of ['AGENTS.md', 'README.md', 'docs/doc-registry.json', 'versions/平台接入清单.md', 'versions/更新日志.md']) {
+    assert.ok(paths.includes(path), `draft missing ${path}`);
+  }
+  // Map 3 P2.5: archived roots must never be drafted into again.
+  assert.ok(!paths.includes('AI_ARCHITECTURE_SYSTEM_PROMPT.md'), 'archived system prompt is not a draft target');
+  assert.ok(!paths.includes('HANDOFF.md'), 'archived HANDOFF is not a draft target');
+  const agentsDraft = drafts.drafts.find((draft) => draft.path === 'AGENTS.md');
+  assert.match(agentsDraft.draft, /launch-pack\/AGENTS\.md\.tmpl/);
+  assert.match(agentsDraft.draft, /generate-launch-pack\.mjs/);
+  assert.match(agentsDraft.draft, /六个运行平台/);
+  const registryDraft = drafts.drafts.find((draft) => draft.path === 'docs/doc-registry.json');
+  assert.match(registryDraft.draft, /kind:directory/);
+  assert.match(registryDraft.draft, /dir-newp/);
   const card = buildOnboardingCard(fixture.root, 'newp');
   assert.equal(card.scaffoldPresent, false);
   assert.match(card.card, /challenge/);

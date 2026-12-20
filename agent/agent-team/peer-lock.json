@@ -1,0 +1,26 @@
+{
+  "schema": "ai-peer-lock/v1",
+  "peers": {
+    "research-analyst": "1.2.1",
+    "paper-author": "1.1.1",
+    "product-manager": "1.0.1",
+    "software-architect": "1.0.2",
+    "software-engineer": "1.8.2",
+    "qa-engineer": "1.0.1",
+    "framework-author": "1.1.1",
+    "llm-engineer": "1.0.1",
+    "devops-engineer": "1.0.1",
+    "story-architect": "1.0.1",
+    "novel-writer": "1.7.1",
+    "game-builder": "1.11.1",
+    "mastermind-bug-bounty": "4.2.1",
+    "frontend-engineer": "1.1.1",
+    "data-engineer": "1.0.1",
+    "data-analyst": "1.0.1",
+    "ml-engineer": "1.0.1",
+    "visualization-engineer": "1.8.1",
+    "ui-ux-designer": "1.1.1",
+    "game-designer": "1.0.1"
+  },
+  "notes": "v1.4（agent-team 1.0.5）：20 位专家逐一对齐当前扁平资源根 manifest 版本标签（research-analyst 1.2.1）；不再引用已退役 current.json。"
+}

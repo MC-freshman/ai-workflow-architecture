@@ -1,0 +1,110 @@
+schema: ai-team/v1
+id: sw-dev
+version: 1.0.0
+displayName: 写软件团（5 人）
+description: 调研与需求并行、架构统一接口、实现与测试设计并行、审计独立验收、缺陷定向修复。质量优先，允许跑测试。
+
+roles:
+  - name: research
+    agent: research-analyst
+    tools: [repo-read, dep-query, web-search]
+    canWrite: false
+    description: 查同类实现、依赖版本、已知坑；只给结论与来源，不改任何代码。
+
+  - name: product
+    agent: product-manager
+    tools: [repo-read]
+    canWrite: false
+    description: 收敛目标与可机械判定的验收标准；编写 SPEC 与 CLOSURE。
+
+  - name: architect
+    agent: software-architect
+    tools: [repo-read, draw]
+    canWrite: false
+    description: 定模块边界与接口契约；产出被实现与审计共同引用的接口清单。
+
+  - name: implement
+    agent: software-engineer
+    tools: [repo-read, fs-write, test-run]
+    canWrite: true
+    description: 按接口契约实现；只写 workspace，不碰共享仓；必须自跑测试。
+
+  - name: audit
+    agent: qa-engineer
+    tools: [repo-read, test-run]
+    canWrite: false
+    description: 独立验收；写用例但**不得改实现**，只产出结构化缺陷。
+
+graph:
+  - stage: INTAKE
+  - group: [RESEARCH, SPEC]
+  - stage: SYNTHESIS
+  - stage: ARCHITECT
+  - group: [IMPLEMENT, TEST_DESIGN]
+  - stage: REVIEW
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: product
+    outputs: schemas/intake.schema.json
+  RESEARCH:
+    worker: research
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  SPEC:
+    worker: product
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  SYNTHESIS:
+    worker: product
+    dependsOn: [RESEARCH, SPEC]
+    outputs: schemas/synthesis.schema.json
+  ARCHITECT:
+    worker: architect
+    dependsOn: [SYNTHESIS]
+    outputs: schemas/arch.schema.json
+  IMPLEMENT:
+    worker: implement
+    dependsOn: [ARCHITECT]
+    outputs: schemas/peer-result.schema.json
+  TEST_DESIGN:
+    worker: audit
+    dependsOn: [ARCHITECT]
+    outputs: schemas/peer-result.schema.json
+  REVIEW:
+    worker: audit
+    dependsOn: [IMPLEMENT, TEST_DESIGN]
+    onFail: repair
+    maxIterations: 10
+    outputs: schemas/critique.schema.json
+  CLOSURE:
+    worker: product
+    dependsOn: [REVIEW]
+    outputs: schemas/closure.schema.json
+
+# 注：IMPLEMENT 与 TEST_DESIGN 位于并行组内，会被折成 FANOUT_2，
+# 父图无法给组内阶段挂 gate（gate 只对顶层 stage 生效）。
+# 实现的"必须自跑测试"由 REVIEW 阶段强制：审计逐条跑用例并把失败记为缺陷。
+gates:
+  - stage: SYNTHESIS
+    type: output-schema
+    schema: schemas/synthesis.schema.json
+  - stage: REVIEW
+    type: output-schema
+    schema: schemas/critique.schema.json
+
+budget:
+  perStage: 8000
+  total: 120000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps, overlaps]
+
+critique:
+  dimensions: [fact, completeness, test-coverage, tool-efficiency]
+  maxRounds: 10
+  repeatLimit: 3

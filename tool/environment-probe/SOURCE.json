@@ -1,0 +1,10 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "environment-probe",
+  "version": "0.1.0",
+  "derivedFrom": "new resource (docs/wayfinder-architecture-usability/P表-环境环实施-20261211.md P7-P8c)",
+  "change": "First release: P7 probe capture (five keys, platform-private state, three triggers, fixture mode), P8 drift rule lane (one latest record, reason only on blocking, first look never judged), P8b model lane (suspected wording, one-line notice or CAPABILITY_UNAVAILABLE + reason), P8c four approval actions, auto re-render trial and re-probe trial, local status query. Python 3.9 stdlib, no new dependencies.",
+  "recordedAt": "2026-12-11T21:00:00+08:00",
+  "author": "workspace maintainer (wayfinder environment-loop P table session, qoder platform, 2026-12-11)",
+  "license": "existing workspace release terms"
+}

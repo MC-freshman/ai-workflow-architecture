@@ -9,7 +9,13 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-TOOL = Path("E:/ai/tool")
+ROOT = Path(__file__).resolve().parents[3]
+TOOL = ROOT / "tool"
+
+
+def _anchored(value):
+    path = Path(value)
+    return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
 
 
 def sha(p):
@@ -19,11 +25,11 @@ def sha(p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=str(Path("E:/ai/zcode/bridge/zcode-config.json")))
+    ap.add_argument("--config", default=str(ROOT / "zcode/bridge/zcode-config.json"))
     ap.add_argument("--out")
     args = ap.parse_args()
-    config = json.loads(Path(args.config).read_text(encoding="utf-8-sig"))
-    caps = json.loads(Path(config["capabilities"]).read_text(encoding="utf-8-sig"))
+    config = json.loads(_anchored(args.config).read_text(encoding="utf-8-sig"))
+    caps = json.loads(_anchored(config["capabilities"]).read_text(encoding="utf-8-sig"))
 
     reg = json.loads((TOOL / "registry.json").read_text(encoding="utf-8-sig"))
 
@@ -42,6 +48,12 @@ def main():
             return None
         return json.loads(p.read_text(encoding="utf-8-sig")).get("version")
 
+    def flat_version(rel):
+        p = TOOL / rel / "manifest.json"
+        if not p.is_file():
+            return None
+        return json.loads(p.read_text(encoding="utf-8-sig")).get("version")
+
     report = {
         "schema": "ai-platform-doctor/v1",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
@@ -50,9 +62,9 @@ def main():
                  "toolRegistryVersion": reg.get("version")},
         "registry": counts(),
         "candidate20": {
-            "runtime-contracts": cur("runtime-contracts/current.json"),
-            "platform-conformance": cur("platform-conformance/current.json"),
-            "architecture-ops": cur("architecture-ops/current.json"),
+            "runtime-contracts": flat_version("runtime-contracts"),
+            "platform-conformance": flat_version("platform-conformance"),
+            "architecture-ops": flat_version("architecture-ops"),
             "wfRunner_0_7_0_present": (TOOL / "wf-runner/versions/0.7.0").is_dir(),
             "repoLint_0_3_0_present": (TOOL / "repo-lint/versions/0.3.0").is_dir(),
         },

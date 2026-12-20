@@ -7,8 +7,8 @@ any runner prepare touching the same project rejects with RESOURCE_BUSY (and vic
 versa); different projects are unaffected.
 
 Usage:
-  python -B project_writeback.py --runner E:/ai/tool/wf-runner/versions/0.7.6 \
-      --project-root E:/path/to/project --evidence-out E:/ai/zcode/runtime/.../x.json \
+  python -B project_writeback.py --runner <仓根>/tool/wf-runner \
+      --project-root <项目根> --evidence-out <仓根>/zcode/runtime/.../x.json \
       --mapping work/project/a.md:reports/a.md --mapping ...
 Requires the source run to be terminal-succeeded when --run-id is given.
 """
@@ -16,24 +16,31 @@ import argparse, hashlib, json, os, shutil, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _anchored(value):
+    path = Path(value)
+    return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runner", required=True)
-    ap.add_argument("--runs-root", default="E:/ai/zcode/runtime/runs")
+    ap.add_argument("--runs-root", default=str(ROOT / "zcode/runtime/runs"))
     ap.add_argument("--run-id")
     ap.add_argument("--project-root", required=True)
     ap.add_argument("--evidence-out", required=True)
     ap.add_argument("--mapping", action="append", default=[], required=True)
     args = ap.parse_args()
 
-    sys.path.insert(0, str(Path(args.runner).resolve()))
+    sys.path.insert(0, str(_anchored(args.runner)))
     from project_lock import ProjectLock, normalize_project_path
     from runtime_core import unlinked, relative_path, Rejected
 
     run_root = None
     if args.run_id:
-        run_root = Path(args.runs_root) / args.run_id
+        run_root = _anchored(args.runs_root) / args.run_id
         state = json.loads((run_root / "state.json").read_text(encoding="utf-8"))
         if state["status"] != "succeeded":
             print(json.dumps({"ok": False, "error": "run is not terminal-succeeded: " + state["status"]}))

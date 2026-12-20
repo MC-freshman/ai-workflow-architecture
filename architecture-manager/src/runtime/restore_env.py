@@ -22,7 +22,8 @@ def unpack(archive, destination):
 def requirement_imports(requirements):
     # Import what this backup actually provisioned; pre-2026-10-13 backups fall
     # back to the historical scientific profile they were built with.
-    overrides = {'pyyaml': 'yaml', 'pymupdf': 'fitz', 'rpds_py': 'rpds'}
+    overrides = {'pyyaml': 'yaml', 'pymupdf': 'fitz', 'rpds_py': 'rpds', 'pillow': 'PIL',
+                        'python_dateutil': 'dateutil', 'fonttools': 'fontTools'}
     names = sorted({overrides.get(r.split('==')[0].strip().lower().replace('-', '_'), r.split('==')[0].strip().lower().replace('-', '_')) for r in (requirements or [])})
     return ','.join(names) if names else 'jsonschema,yaml,numpy,matplotlib,fitz'
 

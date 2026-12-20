@@ -1,0 +1,80 @@
+{
+ "schema": "wfat-stage-map/v1",
+ "team": "sw-dev",
+ "teamVersion": "1.0.0",
+ "workflowId": "team-sw-dev",
+ "workflowVersion": "1.0.0",
+ "order": [
+  "INTAKE",
+  "FANOUT_1",
+  "SYNTHESIS",
+  "ARCHITECT",
+  "FANOUT_2",
+  "REVIEW",
+  "CLOSURE"
+ ],
+ "fanout": {
+  "FANOUT_1": [
+   {
+    "stage": "RESEARCH",
+    "worker": "research",
+    "outputs": "schemas/peer-result.schema.json"
+   },
+   {
+    "stage": "SPEC",
+    "worker": "product",
+    "outputs": "schemas/peer-result.schema.json"
+   }
+  ],
+  "FANOUT_2": [
+   {
+    "stage": "IMPLEMENT",
+    "worker": "implement",
+    "outputs": "schemas/peer-result.schema.json"
+   },
+   {
+    "stage": "TEST_DESIGN",
+    "worker": "audit",
+    "outputs": "schemas/peer-result.schema.json"
+   }
+  ]
+ },
+ "teamBudget": {
+  "perStage": 8000,
+  "total": 120000,
+  "maxRepair": 10,
+  "warnAtPercent": 80
+ },
+ "synthesis": {
+  "enabled": true,
+  "mustReport": [
+   "conflicts",
+   "gaps",
+   "overlaps"
+  ]
+ },
+ "critique": {
+  "dimensions": [
+   "fact",
+   "completeness",
+   "test-coverage",
+   "tool-efficiency"
+  ],
+  "maxRounds": 10,
+  "repeatLimit": 3
+ },
+ "canWrite": {
+  "research": false,
+  "product": false,
+  "architect": false,
+  "implement": true,
+  "audit": false
+ },
+ "agents": {
+  "research": "research-analyst",
+  "product": "product-manager",
+  "architect": "software-architect",
+  "implement": "software-engineer",
+  "audit": "qa-engineer"
+ }
+}

@@ -1,6 +1,0 @@
-{
-  "schema": "ai-agent-pointer/v1",
-  "id": "mastermind-bug-bounty",
-  "version": "4.2.1",
-  "hashManifest": "SHA256SUMS"
-}

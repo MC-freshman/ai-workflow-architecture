@@ -52,7 +52,7 @@
       "adapters": [
         "verified-resource-environment"
       ],
-      "evidencePath": "E:\\ai\\doubao\\runtime\\manager-resources\\1e285e69-8293-4171-af8a-6aa1735dccb3\\RESTORE-VERIFIED.json",
+      "evidencePath": "doubao/runtime/manager-resources/1e285e69-8293-4171-af8a-6aa1735dccb3/RESTORE-VERIFIED.json",
       "evidenceSha256": "9609f8c78b3061270baf72dbbd0b83088fcb6aa3279bd1a5bac38f35f277c4f5"
     }
   },
@@ -74,25 +74,25 @@
       "prompt": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json",
         "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
       },
       "script": {
         "supported": true,
         "enforcement": "kernel",
-        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json",
         "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
       },
       "peer": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json",
         "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
       },
       "software-call": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json",
         "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
       }
     },
@@ -114,7 +114,7 @@
         "adapters": [
           "verified-resource-environment"
         ],
-        "evidencePath": "E:\\ai\\doubao\\runtime\\manager-resources\\1e285e69-8293-4171-af8a-6aa1735dccb3\\RESTORE-VERIFIED.json",
+        "evidencePath": "doubao/runtime/manager-resources/1e285e69-8293-4171-af8a-6aa1735dccb3/RESTORE-VERIFIED.json",
         "evidenceSha256": "9609f8c78b3061270baf72dbbd0b83088fcb6aa3279bd1a5bac38f35f277c4f5"
       },
       "administrator": {
@@ -122,7 +122,7 @@
         "adapters": [
           "per-call-connector-consent"
         ],
-        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+        "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json",
         "elevatedDuringProbe": false
       },
       "python>=3.8": {
@@ -130,7 +130,7 @@
         "adapters": [
           "verified-platform-python"
         ],
-        "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json"
+        "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json"
       }
     },
     "enforcement": "advisory",
@@ -138,10 +138,10 @@
       "replay"
     ],
     "evidenceBindings": {
-      "configDigest": "60c7c942d99feb00d297a81dcc894f7682aa9d64f9f2697dbba97b0a45f2a749",
-      "runnerDigest": "a6462c0131a14f04dfb5c09ac8f97a97b91c1c4b754f795e6a162af22e55ffa8",
-      "runnerTreeDigest": "5714bb464afd6d65fbdaa3ccd885386147fe1f7374c13cab01d03037a82cee42",
-      "environmentDigest": "4bbed6c62415b1a4f61dae21fda32aa4c193ac0952e90fe729a8fd167d833759"
+      "configDigest": "4a6fb343958ed9bae774fbe7c46eebd17bbbef8b60e36c3e637ed6d5db63a41e",
+      "runnerDigest": "57cea374264f44183d7d3f4132a2ee247eb5e9f39363d2f8d33bbd7a645ad4d5",
+      "runnerTreeDigest": "05b5cfd6155df3e163252b2ee346d5788af980c4f13ac0975a3aa048df9b8d75",
+      "environmentDigest": "9a35339a28d125509f4b4131229bdc5e4168129284f957eb85318831add48cad"
     },
     "x-note": "doubao 3.1-D 接入声明 v2 子描述符，使 CAP-01（plan_capability_gap）在本平台被行使。分面不可相加：prompt=advisory 不可读作 script 可用；script/peer/software-call supported=false 如实登记。evidenceBindings 四摘要均按 platform-conformance 1.4.0 test_evidence_bindings 的规则从盘上字节复算。"
   },
@@ -178,27 +178,27 @@
   "resolvedLegacyGaps": {
     "action:script": {
       "resolvedAt": "2026-11-14T04:22:14.266Z",
-      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+      "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json",
       "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
     },
     "action:peer": {
       "resolvedAt": "2026-11-14T04:22:14.266Z",
-      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+      "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json",
       "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
     },
     "mcp-tool-surface": {
       "resolvedAt": "2026-11-14T04:22:14.266Z",
-      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\client-latest.json",
+      "evidencePath": "doubao/runtime/maintenance/manager-onboarding/client-latest.json",
       "evidenceSha256": "6755f16ab9b0d94216fe8ac9bc604233a1f496d44837aeb6b1dd78a4b5bcae02"
     },
     "permission-triple:platform-runtime-write-shared-read-only/deny/isolated-python": {
       "resolvedAt": "2026-11-14T04:22:14.266Z",
-      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+      "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json",
       "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
     },
     "permission-triple:shared-read-only-platform-report-write/deny/none": {
       "resolvedAt": "2026-11-14T04:22:14.266Z",
-      "evidencePath": "E:\\ai\\doubao\\runtime\\maintenance\\manager-onboarding\\capabilities\\4cd913b8-c183-4da5-a670-d0aecbc41996\\probe.json",
+      "evidencePath": "doubao/runtime/maintenance/manager-onboarding/capabilities/4cd913b8-c183-4da5-a670-d0aecbc41996/probe.json",
       "evidenceSha256": "feb54fc44426a8008b9b2466b2fb2c6125f993daf207740d471df9dac56baa7d"
     }
   }

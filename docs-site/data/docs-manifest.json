@@ -34,72 +34,72 @@
   {
    "id": "how-to-read",
    "kind": "source",
-   "source": "HANDOFF.md",
-   "title": "E:\\ai 总框架（如何阅读本项目）",
+   "source": "README.md",
+   "title": "架构工作区 README（人读说明书）",
    "section": "quick-start",
    "order": 30,
    "slug": "/docs/quick-start/handoff",
    "status": "current",
    "visibility": "internal",
    "locale": "zh-CN",
-   "reviewedAt": "2026-09-22",
-   "summary": "上位原则 + 三共享仓 + 各运行平台的总入口与分章入口。"
+   "reviewedAt": "2026-12-14",
+   "summary": "人读说明书：平台入口与现行状态；原 HANDOFF.md 已并入本文件，平台细节指向各平台章。"
   },
   {
    "id": "workspace-rules",
    "kind": "source",
    "source": "AGENTS.md",
-   "title": "E:\\ai 工作区规则",
+   "title": "AGENTS.md 启动包（唯一启动入口）",
    "section": "quick-start",
    "order": 40,
    "slug": "/docs/quick-start/workspace-rules",
    "status": "current",
    "visibility": "internal",
    "locale": "zh-CN",
-   "reviewedAt": "2026-09-22",
-   "summary": "工作区级硬规则：一级目录清单、平台隔离、入库先行、数模档位。"
+   "reviewedAt": "2026-12-14",
+   "summary": "身份与根、真相在哪、怎么跑、六条当前约束、汇报四问；由管理台启动包模板确定性导出。"
   },
   {
    "id": "system-prompt",
    "kind": "source",
-   "source": "AI_ARCHITECTURE_SYSTEM_PROMPT.md",
-   "title": "E:\\ai 架构系统提示词",
+   "source": "docs/architecture-overview-4.0.0.md",
+   "title": "架构总览 4.0.0（历史快照）",
    "section": "quick-start",
    "order": 50,
    "slug": "/docs/quick-start/system-prompt",
-   "status": "current",
+   "status": "history",
    "visibility": "internal",
    "locale": "zh-CN",
-   "reviewedAt": "2026-09-22",
-   "summary": "面向会话的架构管理员提示词：整理、agent/tool 管理与工作流调用的统一口径。"
+   "reviewedAt": "2026-12-06",
+   "summary": "架构总览历史快照；现行计数唯一源 = versions/缺陷状态簿.json（#40）。"
   },
   {
    "id": "master-manual",
    "kind": "source",
-   "source": "agentic-workflow-master-manual.md",
-   "title": "Agentic Workflow 总手册（统一版 v2.0）",
+   "source": "docs/map3-实施-批2-5-20261214.md",
+   "title": "Map 3 实施 P 表：批 2–5（v1）",
    "section": "quick-start",
    "order": 60,
    "slug": "/docs/quick-start/master-manual",
-   "status": "companion",
+   "status": "proposal",
    "visibility": "internal",
    "locale": "zh-CN",
-   "reviewedAt": "2026-09-22",
-   "summary": "工作流改造的主入口；旧实施/优化/里程碑文档降为历史附录。"
+   "reviewedAt": "2026-12-14",
+   "summary": "Map 3 批 2–5 的分步 P 表与验收判据；提案性质，未执行即非现状。"
   },
   {
    "id": "bp",
    "kind": "source",
    "source": "versions/架构基本原则.md",
-   "title": "架构基本原则 BP-1 ~ BP-7",
+   "title": "架构基本原则 BP-1 ~ BP-7（已退役，历史参考）",
    "section": "architecture",
    "order": 10,
    "slug": "/docs/architecture/basic-principles",
-   "status": "current",
+   "status": "history",
    "visibility": "public",
    "locale": "zh-CN",
-   "reviewedAt": "2026-09-22",
-   "summary": "上位原则全文与判据：三仓骨架、平台对等、最小量验收、跨平台同语义、分步实施、入库先行、不可入库件备份。"
+   "reviewedAt": "2026-12-14",
+   "summary": "已退役（#39 / #42，2026-12-13）：正文保留作历史参考；现行全局地板 = AGENTS.md 启动包第 4 块三条底线。"
   },
   {
    "id": "arch-3.0.0",
@@ -424,20 +424,6 @@
    "summary": "workbuddy 的调用入口、沙箱限制和机械合并规则。"
   },
   {
-   "id": "platform-qoder-cn",
-   "kind": "source",
-   "source": "qoder-cn/bridge/platform.md",
-   "title": "qoder-cn 客户端目录与历史接入证据",
-   "section": "platforms",
-   "order": 60,
-   "slug": "/docs/platforms/qoder-cn",
-   "status": "current",
-   "visibility": "internal",
-   "locale": "zh-CN",
-   "reviewedAt": "2026-11-27",
-   "summary": "qoder-cn 客户端安装位：2026-11-27 注销独立平台注册，三入口委托 qoder；历史 11/11 与 92 PASS 保留为证据。"
-  },
-  {
    "id": "platform-doubao",
    "kind": "source",
    "source": "doubao/bridge/platform.md",
@@ -468,58 +454,58 @@
   {
    "id": "tool-platform-conformance",
    "kind": "source",
-   "source": "tool/platform-conformance/versions/1.4.1/conformance/README.md",
-   "title": "platform-conformance 1.4.1",
+   "source": "tool/platform-conformance/conformance/README.md",
+   "title": "platform-conformance 1.7.0",
    "section": "resources",
    "order": 10,
    "slug": "/docs/resources/platform-conformance",
    "status": "current",
    "visibility": "internal",
    "locale": "zh-CN",
-   "reviewedAt": "2026-09-23",
-   "summary": "平台侧 2.0 硬门机械验收工具的使用说明。"
+   "reviewedAt": "2026-12-14",
+   "summary": "平台侧 2.0 硬门机械验收工具的使用说明（扁平资源根：tool/platform-conformance/conformance/）。"
   },
   {
    "id": "tool-architecture-ops",
    "kind": "source",
-   "source": "tool/architecture-ops/versions/1.4.0/README.md",
-   "title": "architecture-ops 1.4.0",
+   "source": "tool/architecture-ops/README.md",
+   "title": "architecture-ops 1.6.1",
    "section": "resources",
    "order": 20,
    "slug": "/docs/resources/architecture-ops",
    "status": "current",
    "visibility": "internal",
    "locale": "zh-CN",
-   "reviewedAt": "2026-09-23",
-   "summary": "默认指针切换、影响面检查和平台侧回滚操作说明。"
+   "reviewedAt": "2026-12-14",
+   "summary": "默认指针切换、影响面检查和平台侧回滚操作说明（扁平资源根：tool/architecture-ops/）。"
   },
   {
    "id": "tool-runtime-contracts",
    "kind": "source",
-   "source": "tool/runtime-contracts/versions/1.4.1/README.md",
-   "title": "runtime-contracts 1.4.1",
+   "source": "tool/runtime-contracts/README.md",
+   "title": "runtime-contracts 1.7.0",
    "section": "resources",
    "order": 30,
    "slug": "/docs/resources/runtime-contracts",
    "status": "current",
    "visibility": "internal",
    "locale": "zh-CN",
-   "reviewedAt": "2026-09-23",
-   "summary": "运行协议、schema 和版本解析规则的独立契约包说明。"
+   "reviewedAt": "2026-12-14",
+   "summary": "运行协议、schema 和版本解析规则的独立契约包说明（扁平资源根：tool/runtime-contracts/）。"
   },
   {
    "id": "agent-software-engineer",
    "kind": "source",
-   "source": "agent/software-engineer/versions/1.5.2/prompt.md",
-   "title": "软件工程专家 1.5.2（当前提示词）",
+   "source": "agent/software-engineer/prompt.md",
+   "title": "软件工程专家 1.8.2（当前提示词）",
    "section": "resources",
    "order": 40,
    "slug": "/docs/resources/agent-software-engineer",
    "status": "current",
    "visibility": "internal",
    "locale": "zh-CN",
-   "reviewedAt": "2026-09-23",
-   "summary": "当前稳定的通用软件工程专家边界；其它专家正文等版本稳定后再扩列。"
+   "reviewedAt": "2026-12-14",
+   "summary": "当前稳定的通用软件工程专家边界（扁平资源根：agent/software-engineer/prompt.md）；其它专家正文等版本稳定后再扩列。"
   },
   {
    "id": "agent-software-engineer-runtime-policy",
@@ -533,7 +519,9 @@
    "visibility": "internal",
    "locale": "zh-CN",
    "reviewedAt": "2026-09-23",
-   "summary": "软件工程专家的项目范围、凭据和破坏性默认策略。"
+   "summary": "软件工程专家的项目范围、凭据和破坏性默认策略。",
+   "retired": true,
+   "retiredReason": "Map 3 批 1 flatten 后 policies/runtime.md 不再存在（策略改为 agent/software-engineer/manifest.json 的 policies 声明，2026-12-14）；无可同步原件，页面退役"
   },
   {
    "id": "timeline",
@@ -660,20 +648,6 @@
    "locale": "zh-CN",
    "reviewedAt": "2026-09-22",
    "summary": "一专业领域＝一专家 + 一通用 workflow + N 场景 skill 的目标形状；T-P1…T-P9 未经批准不是实施授权。"
-  },
-  {
-   "id": "post-competition-closeout",
-   "kind": "source",
-   "source": "post-competition-closeout.md",
-   "title": "赛后收口清单（2026-09-07）",
-   "section": "history",
-   "order": 100,
-   "slug": "/docs/history/post-competition-closeout",
-   "status": "history",
-   "visibility": "internal",
-   "locale": "zh-CN",
-   "reviewedAt": "2026-09-22",
-   "summary": "合并未完成项的历史台账；现行读数只看平台接入清单与基线文档。"
   },
   {
    "id": "manager-050-manual",

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "ai-summary-event/v1",
+  "event": "environment-notice",
+  "eventKey": "rerender-20261211-1005",
+  "createdAt": "2026-12-11T10:05:00+08:00",
+  "notice": "入口壳已按环境档案自动重渲染，产物标试行，无需操作。",
+  "detailRef": "runtime/maintenance/render-20261211.json"
+}

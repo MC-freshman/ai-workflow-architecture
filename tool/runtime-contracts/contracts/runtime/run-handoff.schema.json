@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/runtime/1.7/run-handoff.schema.json",
+  "title": "Run handoff projection (ai-run-handoff/v1.0)",
+  "description": "Platform-private projection inside the run package. `in` is written once at run start; `out` once at close. Not an authority file; authorities remain run-lock, plan, evidence and share/projects state. `in` carries project-facing content by reference only; `out.stateDelta` is a proposal applied by the loop, never a direct write to share/projects.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "in",
+    "out"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "ai-run-handoff/v1.0"
+    },
+    "runId": {
+      "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+    },
+    "in": {
+      "$ref": "#/$defs/in"
+    },
+    "out": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/out"
+        }
+      ]
+    },
+    "extensions": {
+      "description": "Registered extension keys only; the registry lives in the renderer manifest.",
+      "type": "object"
+    }
+  },
+  "patternProperties": {
+    "^x-": true
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/path"
+        },
+        "sha256": {
+          "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/hash"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      }
+    },
+    "snapshotRef": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref",
+            "snapshotRev"
+          ],
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "snapshotRev": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      ]
+    },
+    "in": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "task",
+        "scope",
+        "projectBrief",
+        "environmentSnapshot",
+        "acceptance",
+        "capabilities",
+        "promptRef",
+        "constraints",
+        "continuity"
+      ],
+      "properties": {
+        "identity": {
+          "type": "object"
+        },
+        "task": {
+          "type": "object"
+        },
+        "scope": {
+          "type": "object"
+        },
+        "projectBrief": {
+          "$ref": "#/$defs/reference"
+        },
+        "environmentSnapshot": {
+          "$ref": "#/$defs/snapshotRef"
+        },
+        "acceptance": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gate",
+              "require",
+              "criteriaRef"
+            ],
+            "properties": {
+              "gate": {
+                "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+              },
+              "require": {
+                "type": "string",
+                "minLength": 1
+              },
+              "criteriaRef": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "patternProperties": {
+              "^x-": true
+            }
+          }
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "promptRef": {
+          "$ref": "#/$defs/reference"
+        },
+        "constraints": {
+          "type": "object"
+        },
+        "continuity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "projectId": {
+              "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+            },
+            "stateRev": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "briefRev": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      }
+    },
+    "out": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "runId",
+        "outcome",
+        "acceptance",
+        "evidence",
+        "resources",
+        "lockSha",
+        "durationMs"
+      ],
+      "properties": {
+        "platform": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,30}$"
+        },
+        "runId": {
+          "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+        },
+        "parentRunId": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+            }
+          ]
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "succeeded",
+                "failed",
+                "attempt-failed",
+                "blocked",
+                "stopped",
+                "unknown-outcome",
+                "result-accepted",
+                "running"
+              ]
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "acceptance": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gate",
+              "result"
+            ],
+            "properties": {
+              "gate": {
+                "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+              },
+              "result": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not-verified",
+                  "degraded"
+                ]
+              },
+              "evidence": {
+                "$ref": "#/$defs/reference"
+              }
+            },
+            "patternProperties": {
+              "^x-": true
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "finalOutput": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/reference"
+            }
+          ]
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ref",
+              "contentManifestSha256"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "contentManifestSha256": {
+                "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/hash"
+              }
+            },
+            "patternProperties": {
+              "^x-": true
+            }
+          }
+        },
+        "lockSha": {
+          "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/hash"
+        },
+        "stateDelta": {
+          "description": "A proposal from the run; applied by the loop. Never a direct write to share/projects.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "to": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "stateRef": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "proposal": {
+                  "const": true
+                }
+              },
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          ]
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "humanSummary": {
+          "description": "T5 four segments, rendered by the loop renderer.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "happened",
+            "why",
+            "next",
+            "evidence"
+          ],
+          "properties": {
+            "happened": {
+              "type": "string",
+              "minLength": 1
+            },
+            "why": {
+              "type": "string",
+              "minLength": 1
+            },
+            "next": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      }
+    }
+  }
+}

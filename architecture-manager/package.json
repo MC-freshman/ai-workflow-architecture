@@ -1,6 +1,6 @@
 {
   "name": "architecture-manager",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "private": true,
   "type": "module",
   "main": "src/main.mjs",
@@ -18,10 +18,13 @@
     "lint": "eslint src scripts",
     "conform": "node scripts/conform.mjs",
     "release-gate": "node scripts/release-gate.mjs",
+    "artifact-smoke": "node scripts/electron-artifact-check.mjs",
     "build:bridge": "node scripts/build-management-bridge.mjs"
   },
   "dependencies": {
+    "@xyflow/react": "^13.0.3",
     "ajv": "8.20.0",
+    "dagre": "^0.8.5",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "yaml": "2.9.1"
@@ -43,6 +46,7 @@
     "files": [
       "dist/**/*",
       "src/**/*",
+      "scripts/**/*",
       "package.json"
     ],
     "asarUnpack": [

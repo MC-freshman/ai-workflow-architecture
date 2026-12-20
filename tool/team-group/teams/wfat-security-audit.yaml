@@ -1,0 +1,99 @@
+schema: ai-team/v1
+id: wfat-security-audit
+version: 1.0.0
+displayName: wfat 安全审计专家团
+description: 授权安全审计与架构评审并行，合成风险后最小修复并由独立复验验收。
+
+roles:
+  - name: product
+    displayName: 产品经理
+    agent: product-manager
+    tools: [repo-read]
+    canWrite: false
+    description: 定义授权范围、风险门槛与发布边界。
+  - name: security
+    displayName: 安全研究员
+    agent: mastermind-bug-bounty
+    tools: [repo-read, dep-query]
+    canWrite: false
+    description: 只读审计并给出可复现证据。
+  - name: architect
+    displayName: 架构师
+    agent: software-architect
+    tools: [repo-read, draw]
+    canWrite: false
+    description: 审安全边界、信任面与契约。
+  - name: fix
+    displayName: 修复工程师
+    agent: software-engineer
+    tools: [repo-read, fs-write, test-run]
+    canWrite: true
+    description: 只修点名缺陷并自跑回归。
+  - name: audit
+    displayName: 复验员
+    agent: qa-engineer
+    tools: [repo-read, test-run]
+    canWrite: false
+    description: 独立复验修复与残留风险。
+
+graph:
+  - stage: INTAKE
+  - group: [SECURITY, ARCHITECT]
+  - stage: SYNTHESIS
+  - stage: FIX
+  - stage: REVIEW
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: product
+    outputs: schemas/intake.schema.json
+  SECURITY:
+    worker: security
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  ARCHITECT:
+    worker: architect
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  SYNTHESIS:
+    worker: product
+    dependsOn: [SECURITY, ARCHITECT]
+    outputs: schemas/synthesis.schema.json
+  FIX:
+    worker: fix
+    dependsOn: [SYNTHESIS]
+    outputs: schemas/peer-result.schema.json
+  REVIEW:
+    worker: audit
+    dependsOn: [FIX]
+    onFail: repair
+    maxIterations: 10
+    outputs: schemas/critique.schema.json
+  CLOSURE:
+    worker: product
+    dependsOn: [REVIEW]
+    outputs: schemas/closure.schema.json
+
+gates:
+  - stage: SYNTHESIS
+    type: output-schema
+    schema: schemas/synthesis.schema.json
+  - stage: REVIEW
+    type: output-schema
+    schema: schemas/critique.schema.json
+
+budget:
+  perStage: 8000
+  total: 140000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps, overlaps]
+
+critique:
+  dimensions: [fact, completeness, test-coverage]
+  maxRounds: 10
+  repeatLimit: 3

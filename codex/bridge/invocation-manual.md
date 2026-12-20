@@ -1,10 +1,10 @@
 # Codex `$wf`、`$wfa` 与兼容消息入口说明
 
-> 适用架构：`E:\ai\versions\架构3.0.0.md`。本文件只描述 Codex 平台实现；共享接口与并发权威口径仍以 `E:\ai\invocation-adapters-spec.md` §8–§10 为准。
+> 适用架构：`<仓根>/versions\架构3.0.0.md`。本文件只描述 Codex 平台实现；共享接口与并发权威口径仍以 `<仓根>/invocation-adapters-spec.md` §8–§10 为准。
 
 ## 1. 接入边界
 
-Codex 只读 `E:\ai\tool`、`E:\ai\agent` 与 `E:\ai\software`，运行记录只写 `E:\ai\codex\runtime`。本平台显式选择 `wf-runner 0.9.0`、`runtime-contracts 1.3.0`、`repo-lint 0.4.0` 与 `software/_gateway 1.0.0`；共享 `current.json` 不因 Codex 接入而变化。
+Codex 只读 `<仓根>/tool`、`<仓根>/agent` 与 `<仓根>/software`，运行记录只写 `<仓根>/codex\runtime`。本平台显式选择 `wf-runner 0.9.0`、`runtime-contracts 1.3.0`、`repo-lint 0.4.0` 与 `software/_gateway 1.0.0`；共享 `current.json` 不因 Codex 接入而变化。
 
 架构层只提供 Workflow / Agent 两类稳定接口，不假定平台一定能兑现资源要求。Codex 为它们提供两个显式 Skill：
 
@@ -24,7 +24,7 @@ $wfa <agent-id>[@version]    [task]
   "parameters": {},
   "inputSources": [
     {
-      "sourcePath": "E:\\ai\\codex\\workspaces\\...\\input.ext",
+      "sourcePath": "<仓根>/codex\\workspaces\\...\\input.ext",
       "snapshotPath": "inputs/project/input.ext"
     }
   ]
@@ -42,7 +42,7 @@ $wfa <agent-id>[@version]    [task]
 2. 调用 `ai_get_workflow_release`，确认资源已启用、manifest 可读、`SHA256SUMS` 全部通过。
 3. 按工作流输入 schema 将自然语言任务映射为 `parameters`；用户文件映射为 `inputSources`。缺必填字段时停下询问，不编造。
 4. 调用 `ai_run_workflow`。未给显式版本时依次使用 Codex 本地 `defaults.workflowVersions[id]`、共享 `current.json`。
-5. 保存返回的 run id；prepare 已在 `E:\ai\codex\runtime\runs\<run-id>` 写入运行锁。
+5. 保存返回的 run id；prepare 已在 `<仓根>/codex\runtime\runs\<run-id>` 写入运行锁。
 6. 用 `ai_runner_request(next)` 认领一步。返回 task 必须包含 `stageId / attempt / action / inputSha256 / artifacts / allowedTools`。
 7. `prompt` 由当前会话完成；`script` 只能用 runner 已认领并允许的执行工具。输出先写 run 工作区，再按契约密封。
 8. 用 `ai_runner_seal` 固定输出和门禁证据，然后用 `ai_runner_request(submit)` 提交；每次变更带上一步 `stateRevision`。
@@ -64,8 +64,8 @@ Codex 执行：
 
 1. 判定 `kind=workflow|agent`、id 和精确语义版本。
 2. `ai_set_platform_default` 校验注册表、manifest 和发布包逐文件 SHA256。
-3. 原子修改 `E:\ai\codex\bridge\bridge.json` 中对应的 `defaults.workflowVersions` 或 `defaults.agentVersions`。
-4. 在 `E:\ai\codex\runtime\default-switches` 写入带配置前后哈希的审计回执。
+3. 原子修改 `<仓根>/codex\bridge\bridge.json` 中对应的 `defaults.workflowVersions` 或 `defaults.agentVersions`。
+4. 在 `<仓根>/codex\runtime\default-switches` 写入带配置前后哈希的审计回执。
 5. 回读配置并报告版本、作用域和回执路径。
 
 该动作只改变未来 Codex run 的默认解析；不改共享 `current.json`、不改发布目录、不改其他平台，也不影响已创建 run。多个默认切换属于控制面操作，必须串行。
@@ -104,7 +104,7 @@ Codex 执行：
 - 未创建 run：修正输入后重新 prepare。
 - 已创建 run：按 `status` 与 `stateRevision` 恢复，不重读默认版本覆盖 run-lock。
 - 未知副作用：不要自动重放；先读取事务回执与事件。
-- 接入回滚：使用 `E:\ai\codex\runtime\runs\20260915-codex-architecture-100\backups` 恢复 Codex bridge 文件，再重启 `ai_shared`；共享仓库无需回滚，因为本次没有改动。
+- 接入回滚：使用 `<仓根>/codex\runtime\runs\20260915-codex-architecture-100\backups` 恢复 Codex bridge 文件，再重启 `ai_shared`；共享仓库无需回滚，因为本次没有改动。
 
 ## 2026-10-09 领域任务场景
 

@@ -10,12 +10,12 @@
 
 | 项 | 值 |
 |---|---|
-| 引擎 | `E:\ai\tool\wf-runner\versions\0.10.0\cli.py` |
-| 契约 | `E:\ai\tool\runtime-contracts\versions\1.4.0` |
-| 扫描器 | `E:\ai\tool\repo-lint\versions\0.5.1`（platform 枚举已含 `doubao`） |
-| 解释器 | `E:\ai\doubao\runtime\py-env\Scripts\python.exe`（python 3.9.13，依赖按 0.10.0 requirements.lock + matplotlib 3.9.4/numpy 1.26.4） |
-| 配置 | `E:\ai\doubao\bridge\doubao-config.json` |
-| 运行根 | `E:\ai\doubao\runtime\runs\`（产物只落这里） |
+| 引擎 | `<仓根>/tool\wf-runner\versions\0.10.0\cli.py` |
+| 契约 | `<仓根>/tool\runtime-contracts\versions\1.4.0` |
+| 扫描器 | `<仓根>/tool\repo-lint\versions\0.5.1`（platform 枚举已含 `doubao`） |
+| 解释器 | `<仓根>/doubao\runtime\py-env\Scripts\python.exe`（python 3.9.13，依赖按 0.10.0 requirements.lock + matplotlib 3.9.4/numpy 1.26.4） |
+| 配置 | `<仓根>/doubao\bridge\doubao-config.json` |
+| 运行根 | `<仓根>/doubao\runtime\runs\`（产物只落这里） |
 
 **必须环境变量**（否则中文乱码或向只读发布目录写 `__pycache__`）：
 
@@ -53,7 +53,7 @@ PYTHONDONTWRITEBYTECODE=1
 2. 执行：
 
 ```
-py-env\Scripts\python.exe -B E:\ai\tool\wf-runner\versions\0.10.0\cli.py --config E:\ai\doubao\bridge\doubao-config.json --request request.json
+py-env\Scripts\python.exe -B <仓根>/tool\wf-runner\versions\0.10.0\cli.py --config <仓根>/doubao\bridge\doubao-config.json --request request.json
 ```
 
 3. 按响应中的 `state.stateRevision` 推进 `next`（取任务）→ 写阶段产物到 `runsRoot/<run-id>/evidence/<stage>/<attempt>/` → `submit`（completion 含 `stageId` / `attempt` / `inputSha256` / `artifacts`（用 next 返回的） / `outputs`（路径+sha256+size） / `gates`）→ `stop`。
@@ -86,10 +86,10 @@ py-env\Scripts\python.exe -B E:\ai\tool\wf-runner\versions\0.10.0\cli.py --confi
 ## 6. 矩阵验收
 
 ```
-py-env\Scripts\python.exe -B E:\ai\tool\architecture-ops\versions\1.3.0\architecture_ops\invocation_matrix.py ^
-  --config E:/ai/doubao/bridge/doubao-config.json ^
-  --out E:/ai/doubao/runtime/matrix-smoke/doubao-31-<stamp>.json ^
-  --exceptions E:/ai/doubao/bridge/invocation-exceptions.json
+py-env\Scripts\python.exe -B <仓根>/tool\architecture-ops\versions\1.3.0\architecture_ops\invocation_matrix.py ^
+  --config <仓根>/doubao/bridge/doubao-config.json ^
+  --out <仓根>/doubao/runtime/matrix-smoke/doubao-31-<stamp>.json ^
+  --exceptions <仓根>/doubao/bridge/invocation-exceptions.json
 ```
 
 当前判据（2026-09-23，架构 3.1.0）：`PASS 38 / NEEDS-INPUT 1 / EXPECTED 2 / FAIL 1`，42 行；唯一 FAIL 为共享侧字节缺陷（mastermind-bug-bounty 专家 4.0.0，workbuddy 同样 FAIL），非本平台问题。任何共享默认换代后应重跑确认。

@@ -71,7 +71,7 @@
       "adapters": [
         "verified-resource-environment"
       ],
-      "evidencePath": "E:\\ai\\codex\\runtime\\manager-resources\\e4fbc086-7485-45a9-9a18-2a77458a7e93\\RESTORE-VERIFIED.json",
+      "evidencePath": "codex/runtime/manager-resources/e4fbc086-7485-45a9-9a18-2a77458a7e93/RESTORE-VERIFIED.json",
       "evidenceSha256": "db4b2764e9f459e2be8ea3d2e2ce364d9d3292021ab9bcff52905d0463a95010"
     }
   },
@@ -95,25 +95,25 @@
       "prompt": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\codex\\runtime\\maintenance\\manager-onboarding\\capabilities\\2f3714b8-f2f0-43c4-ac19-f429d6ff9988\\probe.json",
+        "evidencePath": "codex/runtime/maintenance/manager-onboarding/capabilities/2f3714b8-f2f0-43c4-ac19-f429d6ff9988/probe.json",
         "evidenceSha256": "97efaee61fa71d553f84e200c16c7e88719f5e55e6acd9a0240ef00b52a708f8"
       },
       "script": {
         "supported": true,
         "enforcement": "kernel",
-        "evidencePath": "E:\\ai\\codex\\runtime\\maintenance\\manager-onboarding\\capabilities\\2f3714b8-f2f0-43c4-ac19-f429d6ff9988\\probe.json",
+        "evidencePath": "codex/runtime/maintenance/manager-onboarding/capabilities/2f3714b8-f2f0-43c4-ac19-f429d6ff9988/probe.json",
         "evidenceSha256": "97efaee61fa71d553f84e200c16c7e88719f5e55e6acd9a0240ef00b52a708f8"
       },
       "peer": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\codex\\runtime\\maintenance\\manager-onboarding\\capabilities\\2f3714b8-f2f0-43c4-ac19-f429d6ff9988\\probe.json",
+        "evidencePath": "codex/runtime/maintenance/manager-onboarding/capabilities/2f3714b8-f2f0-43c4-ac19-f429d6ff9988/probe.json",
         "evidenceSha256": "97efaee61fa71d553f84e200c16c7e88719f5e55e6acd9a0240ef00b52a708f8"
       },
       "software-call": {
         "supported": true,
         "enforcement": "mediated",
-        "evidencePath": "E:\\ai\\codex\\runtime\\maintenance\\manager-onboarding\\capabilities\\2f3714b8-f2f0-43c4-ac19-f429d6ff9988\\probe.json",
+        "evidencePath": "codex/runtime/maintenance/manager-onboarding/capabilities/2f3714b8-f2f0-43c4-ac19-f429d6ff9988/probe.json",
         "evidenceSha256": "97efaee61fa71d553f84e200c16c7e88719f5e55e6acd9a0240ef00b52a708f8"
       }
     },
@@ -132,14 +132,14 @@
         "adapters": [
           "verified-platform-python"
         ],
-        "evidencePath": "E:\\ai\\codex\\runtime\\maintenance\\manager-onboarding\\capabilities\\2f3714b8-f2f0-43c4-ac19-f429d6ff9988\\probe.json"
+        "evidencePath": "codex/runtime/maintenance/manager-onboarding/capabilities/2f3714b8-f2f0-43c4-ac19-f429d6ff9988/probe.json"
       },
       "administrator": {
         "declared": true,
         "adapters": [
           "per-call-connector-consent"
         ],
-        "evidencePath": "E:\\ai\\codex\\runtime\\maintenance\\manager-onboarding\\capabilities\\2f3714b8-f2f0-43c4-ac19-f429d6ff9988\\probe.json",
+        "evidencePath": "codex/runtime/maintenance/manager-onboarding/capabilities/2f3714b8-f2f0-43c4-ac19-f429d6ff9988/probe.json",
         "elevatedDuringProbe": false
       },
       "portable-resource-python": {
@@ -147,7 +147,7 @@
         "adapters": [
           "verified-resource-environment"
         ],
-        "evidencePath": "E:\\ai\\codex\\runtime\\manager-resources\\e4fbc086-7485-45a9-9a18-2a77458a7e93\\RESTORE-VERIFIED.json",
+        "evidencePath": "codex/runtime/manager-resources/e4fbc086-7485-45a9-9a18-2a77458a7e93/RESTORE-VERIFIED.json",
         "evidenceSha256": "db4b2764e9f459e2be8ea3d2e2ce364d9d3292021ab9bcff52905d0463a95010"
       }
     },
@@ -157,21 +157,21 @@
       "process-reconcile"
     ],
     "software": {
-      "softwareRoot": "E:/ai/software",
-      "softwareRuntimeRoot": "E:/ai/codex/runtime/software",
-      "softwareGateway": "E:/ai/software/_gateway/versions/1.0.0/gateway.py",
-      "softwareGatewayConfig": "E:/ai/codex/bridge/software-gateway-config.json",
-      "softwareEnvironment": "E:/ai/codex/runtime/software/software-environment.json",
+      "softwareRoot": "software",
+      "softwareRuntimeRoot": "codex/runtime/software",
+      "softwareGateway": "software/_gateway/versions/1.0.0/gateway.py",
+      "softwareGatewayConfig": "codex/bridge/software-gateway-config.json",
+      "softwareEnvironment": "codex/runtime/software/software-environment.json",
       "lockTableScope": "platform-internal",
       "crossPlatformArbitration": "not provided; BP-4 no longer requires a neutral layer or cross-platform arbitration; concurrent clients may overwrite the same project",
       "snapshotFrozen": []
     }
   },
   "evidence": {
-    "isolation": "E:\\ai\\codex\\runtime\\runs\\20260905-phase1-implementation-02\\reports\\isolation-capabilities-v2.json",
-    "environment": "E:\\ai\\codex\\runtime\\runs\\20260905-phase1-implementation-02\\reports\\script-environment.json",
-    "g1": "E:\\ai\\codex\\runtime\\runs\\20260914-g1-acceptance\\reports\\g1-paired-acceptance.json",
-    "mcp": "E:\\ai\\codex\\runtime\\runs\\20260914-mcp-reconnect-acceptance\\reports\\mcp-reconnect-acceptance.json"
+    "isolation": "codex/runtime/runs/20260905-phase1-implementation-02/reports/isolation-capabilities-v2.json",
+    "environment": "codex/runtime/runs/20260905-phase1-implementation-02/reports/script-environment.json",
+    "g1": "codex/runtime/runs/20260914-g1-acceptance/reports/g1-paired-acceptance.json",
+    "mcp": "codex/runtime/runs/20260914-mcp-reconnect-acceptance/reports/mcp-reconnect-acceptance.json"
   },
   "declaredAbsent": {
     "shared-read-only-script-mount": "Historical 0.9.0 mount failure. Current configured script environment requires its own fresh boundary receipt; no current isolation success is inferred from the old note."
@@ -220,7 +220,7 @@
   },
   "historicalCorrections": {
     "peerDispatch": {
-      "evidencePath": "E:/ai/codex/runtime/maintenance/manager-onboarding/capabilities/2f3714b8-f2f0-43c4-ac19-f429d6ff9988/probe.json",
+      "evidencePath": "codex/runtime/maintenance/manager-onboarding/capabilities/2f3714b8-f2f0-43c4-ac19-f429d6ff9988/probe.json",
       "evidenceSha256": "97efaee61fa71d553f84e200c16c7e88719f5e55e6acd9a0240ef00b52a708f8",
       "scope": "child creation and prompt claim; child failed pending authored business output; no completed-business claim"
     },

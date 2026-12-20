@@ -1,3 +1,4 @@
+import {nativeService, frozenReleasePins} from './native-binding.mjs';
 import fs from 'node:fs';
 import {dirname,join} from 'node:path';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -21,11 +22,11 @@ const statePath=(root,id)=>targetPath(root,`${id}/bridge/native-client.json`);
 export function buildNativeClientPlan({workspaceRoot,platformId,bodyPath='',now=new Date().toISOString()}) {
   const snapshot=readOnboardingConfig({workspaceRoot,platformId});
   const profile=selectNativeProfile(workspaceRoot,platformId,bodyPath);
-  const descriptor=read(targetPath(workspaceRoot,`${platformId}/bridge/client-adapter.json`));
-  if(profile.supportsRegistration && !descriptor.server?.executable)throw Error('NATIVE_SERVICE_REQUIRED');
-  const entry=profile.kind==='workbuddy-cli'?{type:'stdio',command:descriptor.server.executable,args:descriptor.server.args}:profile.kind==='workspace-mcp'&&profile.vendor==='Qoder'?{command:descriptor.server.executable,args:descriptor.server.args,type:'stdio',disabled:false}:{command:descriptor.server?.executable,args:descriptor.server?.args,enabled:true};
+  const service=profile.supportsRegistration?nativeService(workspaceRoot,platformId):null;
+  const serverExecutable=service?.executable,serverArgs=service?.args || [];
+  const entry=profile.kind==='workbuddy-cli'?{type:'stdio',command:serverExecutable,args:serverArgs}:profile.kind==='workspace-mcp'&&profile.vendor==='Qoder'?{command:serverExecutable,args:serverArgs,type:'stdio',disabled:false}:{command:serverExecutable,args:serverArgs,enabled:true};
   const existing=fs.existsSync(statePath(workspaceRoot,platformId))?read(statePath(workspaceRoot,platformId)):null;
-  return {schema:'architecture-manager-plan/v1',kind:'platform-native-client',planId:'native-'+randomUUID(),workspaceRoot,generatedAt:now,applyMode:'confirmation-required',writePerformed:false,target:{platformId,bodyPath:profile.bodyPath},payload:{profile,entry,python:snapshot.fields.pythonExecutable,nativeConfigBefore:profile.configPath?hash(profile.configPath):null,bindingBefore:hash(statePath(workspaceRoot,platformId)),configSha256:hash(targetPath(workspaceRoot,snapshot.configPath)),managed:Boolean(existing?.registered && existing.profile.bodyPath===profile.bodyPath && existing.nativeConfigSha256===hash(profile.configPath)),helperSha256:hash(runtimeFile('native_client.py'))},steps:[{operation:'识别原生本体',target:profile.bodyPath},{operation:profile.supportsRegistration?'通过厂商接口注册 MCP':'登记待补外部接口',target:profile.configPath || profile.bodyPath},{operation:'独立原生三仓只读调用验证',target:profile.label}],verification:['preserve all unrelated native settings','encrypted private backup and real restored-file comparison','native tool calls are distinct from facade loopback','no model turn; unsupported direct calls remain pending']};
+  return {schema:'architecture-manager-plan/v1',kind:'platform-native-client',planId:'native-'+randomUUID(),workspaceRoot,generatedAt:now,applyMode:'confirmation-required',writePerformed:false,target:{platformId,bodyPath:profile.bodyPath},payload:{profile,entry,serviceSha256:service?.digest || null,python:snapshot.fields.pythonExecutable,nativeConfigBefore:profile.configPath?hash(profile.configPath):null,bindingBefore:hash(statePath(workspaceRoot,platformId)),configSha256:hash(targetPath(workspaceRoot,snapshot.configPath)),managed:Boolean(existing?.registered && existing.profile.bodyPath===profile.bodyPath && existing.nativeConfigSha256===hash(profile.configPath)),helperSha256:hash(runtimeFile('native_client.py'))},steps:[{operation:'识别原生本体',target:profile.bodyPath},{operation:profile.supportsRegistration?'通过厂商接口注册 MCP':'登记待补外部接口',target:profile.configPath || profile.bodyPath},{operation:'独立原生三仓只读调用验证',target:profile.label}],verification:['preserve all unrelated native settings','encrypted private backup and real restored-file comparison','native tool calls are distinct from facade loopback','no model turn; unsupported direct calls remain pending']};
 }
 
 async function helper(plan,spec,options={}) {
@@ -77,7 +78,7 @@ export async function applyNativeClient(plan,{auditRoot=defaultAuditRoot(),actor
       table.architecture=entry;fs.mkdirSync(dirname(profile.configPath),{recursive:true});atomicWrite(profile.configPath,json(document),transactionId);workspaceWrittenSha256=hash(profile.configPath);
       let returned=read(profile.configPath);for(const key of profile.configKeys)returned=returned[key];if(json(returned.architecture)!==json(entry))throw Error('NATIVE_CONFIGURATION_READBACK_FAILED');registered=true;
     }
-    const record={schema:'architecture-manager-native-client/v1',platformId,profile,entry,registered,nativeConfigSha256:profile.configPath?hash(profile.configPath):null,nativeVendorClientVerified:false,status:registered?'registered-pending-native-call':'interface-required',reason:profile.reason || (profile.supportsDirectProbe?'原生工具调用尚未执行':'厂商配置已注册；尚无已验证的无模型工具调用接口，不能标记完整接入。'),backupPath:registered?backupPath:null,registeredAt:new Date().toISOString()};
+    const record={schema:'architecture-manager-native-client/v1',platformId,profile,entry,registered,serviceSha256:plan.payload.serviceSha256,nativeConfigSha256:profile.configPath?hash(profile.configPath):null,nativeVendorClientVerified:false,status:registered?'registered-pending-native-call':'interface-required',reason:profile.reason || (profile.supportsDirectProbe?'原生工具调用尚未执行':'厂商配置已注册；尚无已验证的无模型工具调用接口，不能标记完整接入。'),backupPath:registered?backupPath:null,registeredAt:new Date().toISOString()};
     fs.mkdirSync(dirname(statePath(workspaceRoot,platformId)),{recursive:true});atomicWrite(statePath(workspaceRoot,platformId),json(record),transactionId);
     if(registered) {
       fs.writeFileSync(join(dirname(backupPath),'RESTORE.md'),`# 原生配置私有备份\n\n可能含凭据，采用当前 Windows 用户 DPAPI 加密，不入库。恢复演练：解密到独立文件后逐字节比较成功，临时件已删除。\n\n恢复：向管理台 native_client.py 传入 JSON {"operation":"restore","backupPath":${JSON.stringify(backupPath)}}；使用本平台登记的 Python。目标 ${profile.configPath}，恢复前核对当前配置，避免覆盖随后更改。\n`);
@@ -126,20 +127,15 @@ async function performNativeProbe({workspaceRoot,platformId},{registerCancel=()=
   const profile=selectNativeProfile(workspaceRoot,platformId,record.profile.bodyPath);
   assertNativeClientBinding(record,profile);
   const snapshot=readOnboardingConfig({workspaceRoot,platformId}),binding=clientBinding(workspaceRoot,platformId);
-  const service=read(targetPath(workspaceRoot,`${platformId}/bridge/client-adapter.json`)).server;
-  if(!service || service.executable!==record.entry.command || json(service.args)!==json(record.entry.args))throw Error('NATIVE_CLIENT_BINDING_CHANGED');
-  const releases={};
-  for(const [repo,key] of [['tool','workflows'],['agent','agents'],['software','software']]){
-    const registry=read(targetPath(workspaceRoot,repo+'/registry.json')),row=registry[key]?.find(value=>value.enabled!==false && /^[a-z0-9][a-z0-9._-]*$/.test(value.id));
-    if(!row)throw Error('NATIVE_CLIENT_FROZEN_RELEASE_REQUIRED');
-    const pointer=read(targetPath(workspaceRoot,`${repo}/${row.id}/current.json`));releases[repo]={id:row.id,version:pointer.version,hashManifestSha256:hash(targetPath(workspaceRoot,`${repo}/${row.id}/versions/${pointer.version}/SHA256SUMS`))};
-  }
+  const service=nativeService(workspaceRoot,platformId);
+  if(service.digest!==record.serviceSha256 || service.executable!==record.entry.command || json(service.args)!==json(record.entry.args))throw Error('NATIVE_CLIENT_BINDING_CHANGED');
+  const releases=frozenReleasePins(workspaceRoot);
   const expected={...binding,challenge:randomBytes(24).toString('hex'),releases};
   const plan={workspaceRoot,target:{platformId},planId:'probe-'+randomUUID(),payload:{python:snapshot.fields.pythonExecutable}};
   const response=await helper(plan,{operation:'probe',profile,cwd:targetPath(workspaceRoot,platformId),entry:record.entry,challenge:expected,releases},{registerCancel});
   const proof=validateNativeReceipt(response,expected);
   if(response.configSha256!==record.nativeConfigSha256 || json(clientBinding(workspaceRoot,platformId))!==json(binding))throw Error('NATIVE_CLIENT_BINDING_CHANGED');
-  const result={schema:'architecture-manager-native-proof/v1',platformId,status:'native-read-verified',...binding,nativeConfigSha256:record.nativeConfigSha256,profile,serviceSha256:hash(service.args.find(path=>path.endsWith('mcp_service.py'))),...proof,challenge:expected.challenge,nativeVendorClientVerified:true,proofScope:'native-three-repository-frozen-release-read',softwareBusinessExecuted:false,businessRunExecuted:false,modelTurnStarted:false,checkedAt:new Date().toISOString()};
+  const result={schema:'architecture-manager-native-proof/v1',platformId,status:'native-read-verified',...binding,nativeConfigSha256:record.nativeConfigSha256,profile,serviceSha256:service.digest,...proof,challenge:expected.challenge,nativeVendorClientVerified:true,proofScope:'native-three-repository-frozen-release-read',softwareBusinessExecuted:false,businessRunExecuted:false,modelTurnStarted:false,checkedAt:new Date().toISOString()};
   const evidencePath=targetPath(workspaceRoot,`${platformId}/runtime/maintenance/manager-native/${plan.planId}/proof.json`);fs.mkdirSync(dirname(evidencePath),{recursive:true});atomicWrite(evidencePath,json(result),randomUUID());
   const latest=targetPath(workspaceRoot,`${platformId}/runtime/maintenance/manager-native/latest.json`);atomicWrite(latest,json({...result,evidencePath,evidenceSha256:hash(evidencePath)}),randomUUID());
   return {...result,registered:true,evidencePath,writePerformed:true};
@@ -148,12 +144,13 @@ async function performNativeProbe({workspaceRoot,platformId},{registerCancel=()=
 export function nativeClientStatus(workspaceRoot,platformId) {
   try{
     const record=read(statePath(workspaceRoot,platformId));
+    if(!record.registered)return {registered:false,nativeVendorClientVerified:false,status:record.status,reason:record.reason,profile:record.profile};
     const latest=read(targetPath(workspaceRoot,`${platformId}/runtime/maintenance/manager-native/latest.json`));
     const attemptPath=targetPath(workspaceRoot,`${platformId}/runtime/maintenance/manager-native/last-attempt.json`),attempt=fs.existsSync(attemptPath)?read(attemptPath):null;
     if(nativeAttemptBlocksProof(attempt,latest))return {registered:record.registered,nativeVendorClientVerified:false,status:attempt.status==='pending'?'native-probe-pending':'native-probe-failed',reason:attempt.error,lastSuccessfulProofAt:latest.checkedAt,profile:record.profile};
-    const binding=clientBinding(workspaceRoot,platformId),service=read(targetPath(workspaceRoot,`${platformId}/bridge/client-adapter.json`)).server;
+    const binding=clientBinding(workspaceRoot,platformId),service=nativeService(workspaceRoot,platformId);
     const traceCurrent=latest.modelTurnStarted===false || (['vendor-cli-model-tool-trace','vendor-client-session-tool-trace'].includes(latest.transport) && hash(latest.tracePath)===latest.traceSha256);
-    const current=record.registered && traceCurrent && latest.proofScope==='native-three-repository-frozen-release-read' && json(selectNativeProfile(workspaceRoot,platformId,record.profile.bodyPath))===json(latest.profile) && hash(record.profile.configPath)===latest.nativeConfigSha256 && hash(latest.evidencePath)===latest.evidenceSha256 && ['configSha256','versionsSha256','adapterSha256'].every(key=>binding[key]===latest[key]) && hash(service.args.find(path=>path.endsWith('mcp_service.py')))===latest.serviceSha256;
+    const current=record.registered && traceCurrent && latest.proofScope==='native-three-repository-frozen-release-read' && json(selectNativeProfile(workspaceRoot,platformId,record.profile.bodyPath))===json(latest.profile) && hash(record.profile.configPath)===latest.nativeConfigSha256 && hash(latest.evidencePath)===latest.evidenceSha256 && ['configSha256','versionsSha256','adapterSha256'].every(key=>binding[key]===latest[key]) && service.digest===latest.serviceSha256;
     return {registered:record.registered,nativeVendorClientVerified:Boolean(current && latest.nativeVendorClientVerified),status:current?latest.status:'native-proof-stale',profile:record.profile,proofScope:latest.proofScope,modelTurnStarted:latest.modelTurnStarted};
   }catch{
     try{const record=read(statePath(workspaceRoot,platformId));return {registered:record.registered,nativeVendorClientVerified:false,status:record.status,reason:record.reason,profile:record.profile};}catch{return {registered:false,nativeVendorClientVerified:false,status:'native-body-required',reason:'请选择平台本体，注册并验证原生客户端。'};}

@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "wf-runner",
+ "version": "0.16.1",
+ "derivedFrom": "0.16.0",
+ "reason": "P2 仓根相对配置路径解析与沙箱改造；Map67 P6 Qoder 样板：team-* workflow 父 run 委派读取 agent-team peer-lock 时执行完整性校验并强制精确版本匹配（错版/未锁 peer 拒绝），新增真实子 run 回归测试。0.16.0 字节不改。",
+ "date": "2026-12-19"
+}

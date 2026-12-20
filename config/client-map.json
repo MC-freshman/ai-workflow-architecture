@@ -1,0 +1,76 @@
+{
+  "schema": "ai-client-map/v1",
+  "platforms": [
+    "codex",
+    "dsh",
+    "workbuddy",
+    "zcode",
+    "qoder",
+    "doubao"
+  ],
+  "clients": [
+    {
+      "client": "workbuddy",
+      "platform": "workbuddy",
+      "dispatch": "runnable",
+      "status": "active",
+      "displayName": "WorkBuddy"
+    },
+    {
+      "client": "codebuddy",
+      "platform": "workbuddy",
+      "dispatch": "delegated",
+      "status": "active",
+      "displayName": "CodeBuddy"
+    },
+    {
+      "client": "doubao",
+      "platform": "doubao",
+      "dispatch": "cli",
+      "status": "active",
+      "displayName": "豆包"
+    },
+    {
+      "client": "trae",
+      "platform": "doubao",
+      "dispatch": "delegated",
+      "status": "active",
+      "displayName": "Trae"
+    },
+    {
+      "client": "qoder",
+      "platform": "qoder",
+      "dispatch": "runnable",
+      "status": "active",
+      "displayName": "Qoder"
+    },
+    {
+      "client": "qoder-cn",
+      "platform": "qoder",
+      "dispatch": "delegated",
+      "status": "active",
+      "displayName": "Qoder CN"
+    },
+    {
+      "client": "codex",
+      "platform": "codex",
+      "dispatch": "runnable",
+      "status": "active",
+      "displayName": "Codex"
+    },
+    {
+      "client": "zcode",
+      "platform": "zcode",
+      "dispatch": "runnable",
+      "status": "active",
+      "displayName": "ZCode"
+    },
+    {
+      "client": "dsh",
+      "platform": "dsh",
+      "dispatch": "runnable",
+      "status": "unverified",
+      "displayName": "DSH"
+    }
+  ]
+}

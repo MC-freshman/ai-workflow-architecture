@@ -1,0 +1,101 @@
+{
+  "shellId": "zcode",
+  "client": "zcode",
+  "platform": "zcode",
+  "dispatch": "runnable",
+  "targets": [
+    {
+      "root": "repo",
+      "path": ".zcode/skills",
+      "role": "primary"
+    }
+  ],
+  "projection": {
+    "forms": [
+      "skill"
+    ],
+    "artifacts": [
+      "wf/SKILL.md",
+      "wfa/SKILL.md",
+      "wfat/SKILL.md"
+    ]
+  },
+  "writeSet": [
+    {
+      "root": "repo",
+      "path": ".zcode/skills/wf/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": ".zcode/skills/wfa/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": ".zcode/skills/wfat/SKILL.md"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "frontmatter",
+      "rule": "统一补齐 YAML frontmatter",
+      "blocking": false
+    },
+    {
+      "id": "retire-shadows",
+      "rule": "先消除用户级遮蔽，再开新会话验证",
+      "blocking": true,
+      "paths": [
+        {
+          "root": "user-home",
+          "path": ".zcode/commands/wf.md"
+        },
+        {
+          "root": "user-home",
+          "path": ".zcode/commands/wfa.md"
+        },
+        {
+          "root": "user-home",
+          "path": ".zcode/skills/workflow-hub"
+        }
+      ]
+    }
+  ],
+  "shadowPaths": [
+    {
+      "root": "user-home",
+      "path": ".zcode/commands/wf.md"
+    },
+    {
+      "root": "user-home",
+      "path": ".zcode/commands/wfa.md"
+    },
+    {
+      "root": "user-home",
+      "path": ".zcode/skills/workflow-hub"
+    },
+    {
+      "root": "repo",
+      "path": ".zcode/commands/wf.md"
+    },
+    {
+      "root": "repo",
+      "path": ".zcode/commands/wfa.md"
+    },
+    {
+      "root": "repo",
+      "path": ".zcode/skills/workflow-hub"
+    }
+  ],
+  "rollbackSlot": {
+    "root": "repo",
+    "path": "inbox/backup/harness-shell-vault/zcode"
+  },
+  "reload": {
+    "kind": "new-session",
+    "hint": "清除用户级遮蔽后开新会话验证仓内 .zcode/skills"
+  },
+  "activation": {
+    "signal": "新会话由 /wf、/wfa 或 /wfat 产生 zcode/runtime/runs 证据并排除旧用户命令截获且 objective 带 [client:zcode]",
+    "status": "verified"
+  }
+}

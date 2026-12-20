@@ -1,0 +1,13 @@
+{
+  "schema": "ai-software-selftest/v1",
+  "mode": "readonly",
+  "checks": [
+    {
+      "id": "readonly-info",
+      "capability": "xmind_info",
+      "arguments": {},
+      "expectedExitCode": 0
+    }
+  ],
+  "notes": "Read-only only. Write and network tools are excluded from selftest; xmind_launch needs XMIND_EXE from the platform and is not selftested."
+}

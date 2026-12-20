@@ -11,9 +11,9 @@ The interface shape is dictated by the shared release's project_lock module, not
 copied from another platform's adapter: qoder owns this file and the path policy below.
 
 Usage:
-  python -B project_writeback.py --runner E:/ai/tool/wf-runner/versions/0.7.6
-      --project-root E:/ai/qoder/runtime/maintenance/2.0-B/fixtures/project
-      --evidence-out E:/ai/qoder/runtime/maintenance/2.0-B/tmp/k3/wb.json
+  python -B project_writeback.py --runner <仓根>/tool/wf-runner
+      --project-root <仓根>/qoder/runtime/maintenance/2.0-B/fixtures/project
+      --evidence-out <仓根>/qoder/runtime/maintenance/2.0-B/tmp/k3/wb.json
       --mapping work/project/out/a.md:reports/a.md [--mapping ...] [--run-id RID]
 """
 import argparse
@@ -24,24 +24,31 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _anchored(value):
+    path = Path(value)
+    return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runner", required=True)
-    ap.add_argument("--runs-root", default="E:/ai/qoder/runtime/runs")
+    ap.add_argument("--runs-root", default=str(ROOT / "qoder/runtime/runs"))
     ap.add_argument("--run-id")
     ap.add_argument("--project-root", required=True)
     ap.add_argument("--evidence-out", required=True)
     ap.add_argument("--mapping", action="append", default=[], required=True)
     args = ap.parse_args()
 
-    sys.path.insert(0, str(Path(args.runner).resolve()))
+    sys.path.insert(0, str(_anchored(args.runner)))
     from project_lock import ProjectLock, normalize_project_path
     from runtime_core import Rejected
 
     run_root = None
     if args.run_id:
-        run_root = Path(args.runs_root) / args.run_id
+        run_root = _anchored(args.runs_root) / args.run_id
         state = json.loads((run_root / "state.json").read_text(encoding="utf-8"))
         if state["status"] != "succeeded":
             print(json.dumps({"ok": False, "error": "run is not terminal-succeeded: " + state["status"]}))

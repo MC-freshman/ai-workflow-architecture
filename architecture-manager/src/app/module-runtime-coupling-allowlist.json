@@ -2,9 +2,9 @@
   "schema": "ai-manager-runtime-coupling-allowlist/v1",
   "generatedAt": "2026-11-15",
   "summary": {
-    "expectedEdgeCount": 44,
+    "expectedEdgeCount": 43,
     "cyclePolicy": "runtime-coupling-allowlist",
-    "acceptance": "83 dependency DAG edges must have 0 cycle; all 44 runtime coupling edges must be explicitly allowlisted with owner and reason; any unknown coupling fails closed."
+    "acceptance": "87 dependency DAG edges must have 0 cycle; all 43 runtime coupling edges must be explicitly allowlisted with owner and reason; any unknown coupling fails closed."
   },
   "edges": [
     {"from": "domain-audit", "to": "domain-resources", "owner": "architecture-manager", "reason": "audit reads run and evidence resource references when building summaries"},
@@ -21,7 +21,6 @@
     {"from": "domain-intake", "to": "domain-software", "owner": "architecture-manager", "reason": "software intake validates software recipes and capability snapshots"},
     {"from": "domain-onboarding", "to": "domain-certification", "owner": "architecture-manager", "reason": "onboarding pipelines require certification checks before finalization"},
     {"from": "domain-onboarding", "to": "domain-git", "owner": "architecture-manager", "reason": "onboarding finalization records git readback evidence"},
-    {"from": "domain-onboarding", "to": "domain-plans", "owner": "architecture-manager", "reason": "onboarding steps use shared plan and apply semantics"},
     {"from": "domain-onboarding", "to": "domain-platforms", "owner": "architecture-manager", "reason": "onboarding inspects the target platform directory and configuration"},
     {"from": "domain-onboarding", "to": "domain-software", "owner": "architecture-manager", "reason": "onboarding verifies software profiles and runtime capabilities"},
     {"from": "domain-plans", "to": "domain-resources", "owner": "architecture-manager", "reason": "plans resolve resource versions before emitting transactions"},

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "team architecture contract",
+  "type": "object",
+  "required": ["components", "interfaces", "dataFlow", "decisions"],
+  "properties": {
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "responsibility"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "responsibility": {"type": "string", "minLength": 1},
+          "dependsOn": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "interfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "signature", "owner"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "signature": {"type": "string", "minLength": 1},
+          "owner": {"type": "string", "minLength": 1},
+          "notes": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "dataFlow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "what"],
+        "properties": {
+          "from": {"type": "string"},
+          "to": {"type": "string"},
+          "what": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["choice", "why"],
+        "properties": {
+          "choice": {"type": "string"},
+          "why": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["option", "why"],
+        "properties": {
+          "option": {"type": "string"},
+          "why": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,82 @@
+{
+  "shellId": "workbuddy",
+  "client": "workbuddy",
+  "platform": "workbuddy",
+  "dispatch": "runnable",
+  "targets": [
+    {
+      "root": "repo",
+      "path": ".workbuddy/skills",
+      "role": "primary"
+    }
+  ],
+  "projection": {
+    "forms": [
+      "skill"
+    ],
+    "artifacts": [
+      "wf/SKILL.md",
+      "wfa/SKILL.md",
+      "wfat/SKILL.md"
+    ]
+  },
+  "writeSet": [
+    {
+      "root": "repo",
+      "path": ".workbuddy/skills/wf/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": ".workbuddy/skills/wfa/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": ".workbuddy/skills/wfat/SKILL.md"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "frontmatter",
+      "rule": "统一补齐 YAML frontmatter",
+      "blocking": false
+    }
+  ],
+  "shadowPaths": [
+    {
+      "root": "repo",
+      "path": "workbuddy/skills"
+    },
+    {
+      "root": "user-home",
+      "path": ".workbuddy/skills/wf"
+    },
+    {
+      "root": "user-home",
+      "path": ".workbuddy/skills/wfa"
+    },
+    {
+      "root": "user-home",
+      "path": ".codebuddy/skills/wf"
+    },
+    {
+      "root": "user-home",
+      "path": ".codebuddy/skills/wfa"
+    },
+    {
+      "root": "user-home",
+      "path": ".codebuddy/skills/wfat"
+    }
+  ],
+  "rollbackSlot": {
+    "root": "repo",
+    "path": "inbox/backup/harness-shell-vault/workbuddy"
+  },
+  "reload": {
+    "kind": "new-session",
+    "hint": "新会话核对工作区 .workbuddy/skills 注入来源"
+  },
+  "activation": {
+    "signal": "新会话由 /wf、/wfa 或 /wfat 产生 workbuddy/runtime/runs 证据",
+    "status": "verified"
+  }
+}

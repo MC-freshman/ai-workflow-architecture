@@ -44,9 +44,9 @@
 
 ## 配置与入口
 
-- bridge：`E:/ai/zcode/bridge.json`
-- runner 配置：`E:/ai/zcode/bridge/zcode-config.json`
-- Python：`E:/ai/zcode/runtime/py-env/Scripts/python.exe`，3.9.13
+- bridge：`<仓根>/zcode/bridge.json`
+- runner 配置：`<仓根>/zcode/bridge/zcode-config.json`
+- Python：`<仓根>/zcode/runtime/py-env/Scripts/python.exe`，3.9.13
 - runner：**wf-runner 0.7.7 栈（2026-09-19 生产接入）**：`contracts=runtime-contracts/1.1.0` + `scannerRelease=repo-lint/0.3.0` + `executionBackend`（WSL2+Landlock，D04 只读绑定）+ `peerDispatcherModule/peerContentRoot`；`bridge.json` 平台作用域默认 `repo-lint=0.3.0`。共享 current 已于 09-19 切换（`0.7.8` / `0.3.0` / `1.1.0`，清单 §8.9/§8.10）；本平台生产仍显式钉 0.7.7 栈，观察窗口继续度量同一字节集。
 - `/wf`、`/wfa` 用户级及工作区级命令已修正；`/math` 用户级命令已修正。
 - 用户级和工作区级 workflow-hub 已同步；插件缓存未编辑。用户级副本优先。客户端可能需新会话重新发现入口，当前未通过 GUI 验收斜杠菜单刷新。
@@ -76,9 +76,9 @@
 
 ## 数据与卸载风险
 
-本次没有恢复历史项目、历史 run-lock 和产物。没有迁移正在运行的 ZCode 应用，也没有修改安装器或卸载器。应用文件与平台数据目前仍共用 `E:/ai/zcode`，再次卸载前必须另行备份 bridge.json、bridge、runtime、未来 workspaces；本次不能保证再次卸载会保留这些目录。**（2026-09-19 更新）**`bridge.json` + `bridge/` 已纳入根级白名单仓跟踪（提交 `e0123229`，清单 §8.11）——再次灭失可用 `git checkout e0123229 -- zcode/bridge zcode/bridge.json` 恢复；`runtime/`（证据与环境）仍不在仓内，再次卸载前仍须另行备份。**（2026-09-19 10:13 更新实测）**当日客户端更新为**原地替换二进制**，`bridge/` 与 `runtime/` 未受损：git 跟踪面 64 件中 63 件与 HEAD 逐字节一致（唯一差异为本章当日编辑），doctor 全绿（runner 0.7.7 / contracts 1.1.0 / 四 checks true / declaredAbsent 仅 mcp 与求解链），生产入口 prepare→stop 冒烟通过。
+本次没有恢复历史项目、历史 run-lock 和产物。没有迁移正在运行的 ZCode 应用，也没有修改安装器或卸载器。应用文件与平台数据目前仍共用 仓根内的 `zcode` 平台目录，再次卸载前必须另行备份 bridge.json、bridge、runtime、未来 workspaces；本次不能保证再次卸载会保留这些目录。**（2026-09-19 更新）**`bridge.json` + `bridge/` 已纳入根级白名单仓跟踪（提交 `e0123229`，清单 §8.11）——再次灭失可用 `git checkout e0123229 -- zcode/bridge zcode/bridge.json` 恢复；`runtime/`（证据与环境）仍不在仓内，再次卸载前仍须另行备份。**（2026-09-19 10:13 更新实测）**当日客户端更新为**原地替换二进制**，`bridge/` 与 `runtime/` 未受损：git 跟踪面 64 件中 63 件与 HEAD 逐字节一致（唯一差异为本章当日编辑），doctor 全绿（runner 0.7.7 / contracts 1.1.0 / 四 checks true / declaredAbsent 仅 mcp 与求解链），生产入口 prepare→stop 冒烟通过。
 
-维护证据：`E:/ai/zcode/runtime/maintenance/20260917-reconnect/`。维护记录 agent/workflow=null，与真实冒烟 runs 分开。
+维护证据：`<仓根>/zcode/runtime/maintenance/20260917-reconnect/`。维护记录 agent/workflow=null，与真实冒烟 runs 分开。
 
 ## 2026-09-26 完全接入新架构（3.2.0 配对代 + software 面）
 

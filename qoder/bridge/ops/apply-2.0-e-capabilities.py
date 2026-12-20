@@ -6,7 +6,7 @@
 import json
 from pathlib import Path
 
-CFG = Path("E:/ai/qoder/bridge/capabilities.json")
+CFG = Path(__file__).resolve().parents[3] / "qoder/bridge/capabilities.json"
 raw = CFG.read_bytes()
 before = json.loads(raw.decode("utf-8-sig"))
 

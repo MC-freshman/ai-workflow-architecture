@@ -34,7 +34,7 @@ export function discoverNativeBodies(root,id) {
 }
 
 // D-163: the CN edition of the vendor ships a different package name ("qoder-cn", verified on
-// disk: E:\ai\qoder\qoder-cn\Qoder CN\resources\app.asar, version 0.4.8) and an executable with a
+// disk: <仓根>/qoder\qoder-cn\Qoder CN\resources\app.asar, version 0.4.8) and an executable with a
 // space in it. Since 方案Q (2026-11-27), qoder-cn is a client install directory, not a platform;
 // this mapping remains only to identify the Qoder CN client edition. The vendor stays "Qoder"
 // so registration, session proof and config keys behave exactly as for the international edition.

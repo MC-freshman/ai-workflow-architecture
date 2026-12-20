@@ -2,8 +2,8 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {sha256} from '../../src/core/hash.mjs';
 
-export function seedRelease(root,repository,id,version,extra={}) {
-  const directory=join(root,repository,id,'versions',version);
+export function seedRelease(root,repository,id,version,extra={},flat=false) {
+  const directory=flat?join(root,repository,id):join(root,repository,id,'versions',version);
   const permissions={filesystem:'project-scoped',network:'deny',process:'deny'};
   const files=repository==='tool'?{
     'manifest.json':{schema:'ai-workflow/v2.1',id,version,mode:'pipeline',entry:'workflow.yaml',inputSchema:'schemas/input.json',outputSchema:'schemas/output.json',permissions,dependencies:{workflows:{},skills:{},packs:{}},integrity:{sha256Manifest:'SHA256SUMS'}},
@@ -37,11 +37,16 @@ export function seedPointer(root,repository,id,version) {
   writeFileSync(join(root,repository,id,'current.json'),JSON.stringify({schema:`ai-${kind}-pointer/v1`,id,version,hashManifest:'SHA256SUMS'},null,2)+'\n');
 }
 
-export function seedRuntimeReleases(root) {
+export function seedRuntimeReleases(root, {flat=false}={}) {
   for(const [repository,id,version,entry] of [['tool','wf-runner','0.12.0','cli.py'],['tool','runtime-contracts','1.5.0','contracts/runtime/validate_contracts.py'],['tool','repo-lint','0.6.3','scripts/repo_lint.py'],['software','_connector','1.0.7','connector.py']]) {
     const extra={[entry]:'# configuration fixture; never an invocable runner\n'};
     if(id==='runtime-contracts') extra['manifest.json']={schema:'ai-contract-package/v1',id,version,entry};
     if(id==='_connector') extra['manifest.json']={schema:'ai-software-connector-component/v1',id,version,displayName:'Test connector',kind:'local-process',invocable:false,runtime:{type:'python-cli',entry,python:'>=3.9'},contract:{},integrity:{sha256Manifest:'SHA256SUMS'}};
-    seedPointer(root,repository,id,version);seedRelease(root,repository,id,version,extra);
+    if(!flat) seedPointer(root,repository,id,version);
+    seedRelease(root,repository,id,version,extra,flat);
   }
+  if(flat) seedRelease(root,'tool','architecture-ops','1.5.2',{
+    'manifest.json':{schema:'ai-governance-tool/v1',id:'architecture-ops',version:'1.5.2',interface:{invocationSmoke:'ai-invocation-smoke/v1'}},
+    'architecture_ops/invocation_matrix.py':'# configuration fixture only\n'
+  },true);
 }

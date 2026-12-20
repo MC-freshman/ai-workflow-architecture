@@ -37,7 +37,7 @@ export function runDomainTask({method,args,workspaceRoot,platformId=null,jobId=r
   let existingRoot=root;
   while(!existsSync(existingRoot) && dirname(existingRoot)!==existingRoot) existingRoot=dirname(existingRoot);
   const context={python:binding?.python || null,cwd:cwd || existingRoot,cancelPath,signal,mode,phase,cancelEvent:'Local\\ArchitectureManager-'+jobId};
-  const worker=new Worker(runtimeFile('task_worker.mjs'),{workerData:{method,args,apiModule:new URL('../app/api.mjs',import.meta.url).href,scopeModule:new URL('./process-scope.mjs',import.meta.url).href,context}});
+  const worker=new Worker(runtimeFile('task_worker.mjs'),{workerData:{method,args,apiModule:new URL('../app/api.mjs',import.meta.url).href,scopeModule:new URL('./process-scope.mjs',import.meta.url).href,registryModule:new URL('../app/module-registry.json',import.meta.url).href,operationsModule:new URL('../app/operations.json',import.meta.url).href,adaptersModule:new URL('../app/production-adapters.mjs',import.meta.url).href,dispatcherModule:new URL('../app/module-dispatcher.mjs',import.meta.url).href,context}});
   const job={jobId,workspaceSession,workspaceRoot:root,platformId:owner,cancelPath,worker,mode,signal,signals:[],cancelEventActive:null};jobs.set(jobId,job);
   const emit=update=>{if(Object.hasOwn(update,'cancelEvent'))job.cancelEventActive=update.cancelEvent;onProgress({...update,jobId,workspaceSession,workspaceRoot:root,platformId:platformId || owner,cancellable:mode!=='provider-session'});};
   emit({phase:'任务开始',state:'running'});

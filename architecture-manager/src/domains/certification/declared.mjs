@@ -10,7 +10,7 @@ import {existsSync} from 'node:fs';
 import {readJson} from '../../core/json.mjs';
 import {targetPath} from '../../core/paths.mjs';
 
-// A declaration may be a bare version ("0.6.5") or a release path ("E:\\ai\\tool\\repo-lint\\versions\\0.6.5").
+// A declaration may be a bare version ("0.6.5") or a release path ("<仓根>/tool\\repo-lint\\versions\\0.6.5").
 export function declaredVersion(value) {
   if(typeof value!=='string') return null;
   const trimmed=value.trim();

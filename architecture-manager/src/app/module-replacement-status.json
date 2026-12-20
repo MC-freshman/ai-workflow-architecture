@@ -2,11 +2,11 @@
   "schema": "ai-manager-module-replacement-status/v1",
   "updatedAt": "2026-11-16",
   "summary": {
-    "total": 78,
+    "total": 85,
     "contractDeclared": 0,
-    "contractTested": 74,
+    "contractTested": 81,
     "realReplacement": 0,
-    "productionSeam": 74,
+    "productionSeam": 81,
     "seamEvidence": "src/app/module-dispatcher.mjs + test/module-seam-v7.test.mjs",
     "protected": 4,
     "realReplacementIds": [],
@@ -17,7 +17,7 @@
       "panel-runs",
       "domain-git"
     ],
-    "pilotEvidence": "qoder-cn/runtime/maintenance/20261113-v-round/execution-v2/CLOSURE/PHASE5/v3-pilot.json"
+    "pilotEvidence": "test/module-replacement-pilot-runtime.test.mjs"
   },
   "modules": [
     {
@@ -92,7 +92,7 @@
       ],
       "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed.",
       "pilot": "explicit-adapter-pilot",
-      "pilotEvidence": "qoder-cn/runtime/maintenance/20261113-v-round/execution-v2/CLOSURE/PHASE5/v3-pilot.json"
+      "pilotEvidence": "test/module-replacement-pilot-runtime.test.mjs"
     },
     {
       "id": "domain-intake",
@@ -170,7 +170,7 @@
       ],
       "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed.",
       "pilot": "explicit-adapter-pilot",
-      "pilotEvidence": "qoder-cn/runtime/maintenance/20261113-v-round/execution-v2/CLOSURE/PHASE5/v3-pilot.json"
+      "pilotEvidence": "test/module-replacement-pilot-runtime.test.mjs"
     },
     {
       "id": "domain-software",
@@ -737,6 +737,42 @@
       "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
     },
     {
+      "id": "panel-run-graph",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-team-graph",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "view-composition",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
       "id": "panel-runs",
       "replaceable": true,
       "status": "contract-tested",
@@ -748,7 +784,7 @@
       ],
       "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed.",
       "pilot": "explicit-adapter-pilot",
-      "pilotEvidence": "qoder-cn/runtime/maintenance/20261113-v-round/execution-v2/CLOSURE/PHASE5/v3-pilot.json"
+      "pilotEvidence": "test/module-replacement-pilot-runtime.test.mjs"
     },
     {
       "id": "panel-safety",
@@ -944,6 +980,54 @@
     },
     {
       "id": "view-software",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-generate-launch-pack",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-electron-artifact-check",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-electron-sender-window-check",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-harness-sync",
       "replaceable": true,
       "status": "contract-tested",
       "evidence": [

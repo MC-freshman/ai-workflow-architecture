@@ -1,0 +1,82 @@
+{
+  "schema": "ai-human-summary-wordlist/v1",
+  "id": "environment-renderer/wordlist",
+  "version": "0.1.0",
+  "locale": "zh-CN",
+  "source": [
+    "docs/wayfinder-architecture-usability/map.md（T5 人话摘要契约、T7 漂移票决策）",
+    "docs/wayfinder-architecture-usability/issues/backfill-T5-词表补充.md（仓库最新）",
+    "docs/wayfinder-architecture-usability/issues/dedup-1B-升级提示口径.md（确认升级 / 暂不）",
+    "docs/wayfinder-architecture-usability/issues/dedup-1E-3A-3F-通知类型与试行口径.md（摘要与通知分界）"
+  ],
+  "rules": {
+    "defaultLines": 4,
+    "hardMaxLines": 5,
+    "maxLineChars": 80,
+    "spillOnlySection": "下一步",
+    "emptySectionText": "无",
+    "evidenceHolds": ["错误码", "版本", "路径", "run id", "哈希", "D-编号"],
+    "properGlossMaxChars": 15,
+    "english": "英文只留在证据段和专有名词"
+  },
+  "tiers": [
+    {"id": "banned", "order": 1, "desc": "正文禁用；出现即换成用户词"},
+    {"id": "proper", "order": 2, "desc": "专名；正文首现可带一句 ≤15 字解释"},
+    {"id": "evidence", "order": 3, "desc": "只进证据段，不进正文"}
+  ],
+  "terms": [
+    {"internal": "run-lock", "tier": "banned", "user": "本次运行记录"},
+    {"internal": "stateRev", "tier": "banned", "user": "项目状态版本"},
+    {"internal": "briefRev", "tier": "banned", "user": "摘要版本"},
+    {"internal": "tool-lock", "tier": "banned", "user": "资源版本清单"},
+    {"internal": "快照", "tier": "banned", "user": "钉住的环境版本"},
+    {"internal": "current", "tier": "banned", "user": "最新默认版"},
+    {"internal": "declaredAbsent", "tier": "banned", "user": "本端未声明的能力"},
+    {"internal": "乐观并发", "tier": "banned", "user": "先比版本再写入"},
+    {"internal": "profileRef", "tier": "banned", "user": "环境档案引用"},
+    {"internal": "domainProfile", "tier": "banned", "user": "环境档案"},
+    {"internal": "binding", "tier": "banned", "user": "软件绑定"},
+    {"internal": "错误码", "tier": "evidence"},
+    {"internal": "仓库最新", "tier": "proper", "gloss": "版本序最高（非默认版）", "new": true},
+    {"internal": "harness", "tier": "proper", "gloss": "跑任务的宿主程序", "new": true},
+    {"internal": "漂移", "tier": "proper", "gloss": "环境悄悄变了", "new": true}
+  ],
+  "evidenceOnlyKinds": ["错误码", "版本", "路径", "run id", "哈希", "D-编号"],
+  "sections": ["发生了什么", "为什么", "下一步", "证据"],
+  "actions": {
+    "upgradeConfirm": "确认升级",
+    "upgradeDefer": "暂不",
+    "detail": "详情",
+    "approvals": ["重选", "跳过", "修环境", "停止"]
+  },
+  "reasonText": {
+    "missing_capability": "这次要用的技能没有在本项目声明。",
+    "resource_unavailable": "要用的资源缺失，或版本对不上。",
+    "selection_out_of_pool": "选中的专家或流程不在本项目的允许范围内。",
+    "permission_denied": "本端没有这项操作的权限。",
+    "binding_missing": "要用的外部软件还没有绑定。",
+    "profile_invalid": "环境档案不完整，或过不了校验。",
+    "probe_failed": "环境探测没看清，确认不了现状。",
+    "render_failed": "摘要或入口产物没有生成出来。"
+  },
+  "reasonNext": {
+    "missing_capability": "重选一个可用流程，或修好环境再试；也可以跳过或停止（默认停）。",
+    "resource_unavailable": "修好环境再试，或重选、跳过、停止（默认停）。",
+    "selection_out_of_pool": "从允许池里重选，或修改环境档案；也可以停止（默认停）。",
+    "permission_denied": "换有权限的入口，或请管理员授权后再试（默认停）。",
+    "binding_missing": "先绑定要用的外部软件，再重试；也可以跳过或停止。",
+    "profile_invalid": "先修环境档案，或重新选一遍再试（默认停）。",
+    "probe_failed": "可以重探一次；仍失败就修环境或跳过（默认停）。",
+    "render_failed": "可以重试一次渲染；仍失败就换入口或停止（默认停）。"
+  },
+  "codeText": {
+    "CAPABILITY_UNAVAILABLE": "环境侧暂不可用。",
+    "VERSION_CONFLICT": "版本不一致，不能继续。",
+    "HASH_MISMATCH": "内容对不上，按不一致处理。",
+    "INPUT_MISMATCH": "输入和钉住的不一致。",
+    "EXECUTION_FAILED": "执行过程中失败了。",
+    "TIMEOUT": "等太久，超时了。",
+    "EXECUTION_TIMEOUT": "等太久，超时了。",
+    "PERSISTENCE_ERROR": "写盘失败，状态没有落稳。"
+  }
+}

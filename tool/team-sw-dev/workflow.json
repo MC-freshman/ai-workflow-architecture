@@ -1,0 +1,115 @@
+{
+ "schema": "ai-workflow-definition/v3",
+ "id": "team-sw-dev",
+ "version": "1.0.0",
+ "mode": "pipeline",
+ "maxParallel": 1,
+ "roles": [
+  "orchestrator",
+  "research",
+  "product",
+  "architect",
+  "implement",
+  "audit"
+ ],
+ "outputWorker": "orchestrator",
+ "gateDefinitions": {
+  "gate-synthesis": {
+   "type": "output-schema",
+   "schema": "schemas/synthesis.schema.json"
+  },
+  "gate-review": {
+   "type": "output-schema",
+   "schema": "schemas/critique.schema.json"
+  }
+ },
+ "stages": [
+  {
+   "id": "INTAKE",
+   "action": "prompt",
+   "worker": "product",
+   "dependsOn": [],
+   "promptRef": "workflow.md#stage:INTAKE",
+   "outputs": "schemas/intake.schema.json"
+  },
+  {
+   "id": "FANOUT_1",
+   "action": "prompt",
+   "worker": "orchestrator",
+   "dependsOn": [
+    "INTAKE"
+   ],
+   "promptRef": "workflow.md#stage:FANOUT_1",
+   "outputs": "schemas/fanout.schema.json"
+  },
+  {
+   "id": "SYNTHESIS",
+   "action": "prompt",
+   "worker": "product",
+   "dependsOn": [
+    "FANOUT_1"
+   ],
+   "promptRef": "workflow.md#stage:SYNTHESIS",
+   "outputs": "schemas/synthesis.schema.json",
+   "gates": [
+    "gate-synthesis"
+   ]
+  },
+  {
+   "id": "ARCHITECT",
+   "action": "prompt",
+   "worker": "architect",
+   "dependsOn": [
+    "SYNTHESIS"
+   ],
+   "promptRef": "workflow.md#stage:ARCHITECT",
+   "outputs": "schemas/arch.schema.json"
+  },
+  {
+   "id": "FANOUT_2",
+   "action": "prompt",
+   "worker": "orchestrator",
+   "dependsOn": [
+    "ARCHITECT"
+   ],
+   "promptRef": "workflow.md#stage:FANOUT_2",
+   "outputs": "schemas/fanout.schema.json"
+  },
+  {
+   "id": "REVIEW",
+   "action": "prompt",
+   "worker": "audit",
+   "dependsOn": [
+    "FANOUT_2"
+   ],
+   "promptRef": "workflow.md#stage:REVIEW",
+   "outputs": "schemas/critique.schema.json",
+   "onFail": "repair",
+   "maxIterations": 10,
+   "repairPromptRef": "workflow.md#stage:REPAIR_HINT",
+   "gates": [
+    "gate-review"
+   ]
+  },
+  {
+   "id": "CLOSURE",
+   "action": "prompt",
+   "worker": "product",
+   "dependsOn": [
+    "REVIEW"
+   ],
+   "promptRef": "workflow.md#stage:CLOSURE",
+   "outputs": "schemas/closure.schema.json"
+  }
+ ],
+ "defaultScenario": "default",
+ "requiredStages": [
+  "INTAKE",
+  "CLOSURE"
+ ],
+ "scenarios": {
+  "default": {
+   "summary": "compiled from team sw-dev"
+  }
+ }
+}

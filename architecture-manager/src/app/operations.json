@@ -331,6 +331,22 @@
       "channel": "runs:detail",
       "phase": "query"
     },
+    "getRunGraph": {
+      "channel": "runs:graph",
+      "phase": "query"
+    },
+    "readRunArtifact": {
+      "channel": "runs:artifact",
+      "phase": "query"
+    },
+    "listDefinitions": {
+      "channel": "definitions:list",
+      "phase": "query"
+    },
+    "inspectDefinition": {
+      "channel": "definitions:graph",
+      "phase": "query"
+    },
     "getGateCockpit": {
       "channel": "gate:cockpit",
       "phase": "query"
@@ -427,12 +443,30 @@
       "argumentsStyle": "input",
       "taskMode": "owned"
     },
+    "readHarnessSync": {
+      "channel": "platform:harness-sync-read",
+      "phase": "query",
+      "backend": "readHarnessSync",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "applyHarnessSync": {
+      "channel": "platform:harness-sync-apply",
+      "phase": "execute",
+      "backend": "applyHarnessSync",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
     "readOnboardingConfig": {
       "channel": "onboarding:config",
       "phase": "query",
       "backend": "readOnboardingConfig",
       "argumentsStyle": "input",
       "taskMode": "owned"
+    },
+    "previewMachineLocalPlan": {
+      "channel": "plan:platform-machine-local",
+      "phase": "plan"
     },
     "previewOnboardingConfigPlan": {
       "channel": "plan:platform-configuration",
@@ -707,6 +741,7 @@
     "body-import-revert",
     "platform-scaffold",
     "platform-configuration",
+    "platform-machine-local",
     "platform-backend",
     "platform-runtime",
     "platform-client",

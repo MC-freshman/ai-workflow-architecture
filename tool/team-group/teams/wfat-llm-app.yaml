@@ -1,0 +1,104 @@
+schema: ai-team/v1
+id: wfat-llm-app
+version: 1.0.0
+displayName: wfat 大模型应用研发专家团
+description: 调研与上下文设计并行，统一架构后实现最小大模型应用并由独立审计验收。
+
+roles:
+  - name: research
+    displayName: 调研员
+    agent: research-analyst
+    tools: [repo-read, dep-query, web-search]
+    canWrite: false
+    description: 查同类实现、依赖版本、已知坑与证据边界。
+  - name: llm
+    displayName: 大模型工程师
+    agent: llm-engineer
+    tools: [repo-read]
+    canWrite: false
+    description: 设计上下文预算、提示词约束与失败形态。
+  - name: architect
+    displayName: 架构师
+    agent: software-architect
+    tools: [repo-read, draw]
+    canWrite: false
+    description: 定模块边界与接口契约。
+  - name: implement
+    displayName: 实现工程师
+    agent: software-engineer
+    tools: [repo-read, fs-write, test-run]
+    canWrite: true
+    description: 按契约实现最小应用并自跑测试。
+  - name: audit
+    displayName: 审计员
+    agent: qa-engineer
+    tools: [repo-read, test-run]
+    canWrite: false
+    description: 独立验收，不改实现。
+
+graph:
+  - stage: INTAKE
+  - group: [RESEARCH, LLM]
+  - stage: SYNTHESIS
+  - stage: ARCHITECT
+  - stage: IMPLEMENT
+  - stage: REVIEW
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: research
+    outputs: schemas/intake.schema.json
+  RESEARCH:
+    worker: research
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  LLM:
+    worker: llm
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  SYNTHESIS:
+    worker: research
+    dependsOn: [RESEARCH, LLM]
+    outputs: schemas/synthesis.schema.json
+  ARCHITECT:
+    worker: architect
+    dependsOn: [SYNTHESIS]
+    outputs: schemas/arch.schema.json
+  IMPLEMENT:
+    worker: implement
+    dependsOn: [ARCHITECT]
+    outputs: schemas/peer-result.schema.json
+  REVIEW:
+    worker: audit
+    dependsOn: [IMPLEMENT]
+    onFail: repair
+    maxIterations: 10
+    outputs: schemas/critique.schema.json
+  CLOSURE:
+    worker: research
+    dependsOn: [REVIEW]
+    outputs: schemas/closure.schema.json
+
+gates:
+  - stage: SYNTHESIS
+    type: output-schema
+    schema: schemas/synthesis.schema.json
+  - stage: REVIEW
+    type: output-schema
+    schema: schemas/critique.schema.json
+
+budget:
+  perStage: 8000
+  total: 140000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps, overlaps]
+
+critique:
+  dimensions: [fact, completeness, test-coverage, tool-efficiency]
+  maxRounds: 10
+  repeatLimit: 3

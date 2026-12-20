@@ -1,0 +1,6 @@
+{
+ "schema": "ai-workflow-source/v1",
+ "derivedFrom": "teams/wfat-architecture-review.yaml",
+ "workflowSha256": "b035ffa5fd460f739f7b60a70fd92a16e3c20c0d2256dd51c84d1cb5dd94637e",
+ "note": "编译产物；源在 tool/team-group 的 teams/ 下，改团队需重新编译并升版本"
+}

@@ -29,6 +29,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 VERSION = "qoder-peer-dispatcher/1.0.0"
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _anchored(value):
+    path = Path(value)
+    return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
 
 
 def _load(cfg_path, name):
@@ -51,17 +57,17 @@ class QoderPeerDispatcher:
         config_path = os.environ.get("QODER_CONFIG")
         if not config_path:
             raise RuntimeError("QODER_CONFIG must point at the qoder runner config for peer dispatch")
-        self.config_path = Path(config_path)
+        self.config_path = _anchored(config_path)
         self.config = json.loads(self.config_path.read_text(encoding="utf-8-sig"))
-        self.runner = Path(self.config["runner"])
+        self.runner = _anchored(self.config["runner"])
         self.cli = self.runner / "cli.py"
         if str(self.runner) not in sys.path:
             sys.path.insert(0, str(self.runner))
         from runtime_core import Contracts
 
-        self.contracts = Contracts(self.config["contracts"], self.config.get("scannerRelease"))
-        self.content_root = Path(self.config["peerContentRoot"])
-        self.runs_root = Path(self.config["runsRoot"])
+        self.contracts = Contracts(_anchored(self.config["contracts"]), _anchored(self.config["scannerRelease"]) if self.config.get("scannerRelease") else None)
+        self.content_root = _anchored(self.config["peerContentRoot"])
+        self.runs_root = _anchored(self.config["runsRoot"])
         self.env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
                         PYTHONPYCACHEPREFIX=str(self.runs_root.parent / "maintenance/2.0-B/tmp/cache"),
                         PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
@@ -93,7 +99,7 @@ class QoderPeerDispatcher:
                             "target": {"mode": "agent", "id": peer["id"], "version": peer["version"]},
                             "parameters": {"engagementId": "PEER-" + record["sequence"],
                                            "brief": record["brief"],
-                                           "targets": ["E:/ai/agent/" + peer["id"]]},
+                                           "targets": [str(ROOT / "agent" / peer["id"])]},
                             "inputSources": []}}
 
     def _submit(self, run_id, task, content):

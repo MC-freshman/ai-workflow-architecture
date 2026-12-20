@@ -1,0 +1,42 @@
+{
+  "schema": "ai-governance-tool/v1",
+  "id": "architecture-ops",
+  "displayName": "Shared Governance Operations",
+  "version": "1.6.1",
+  "kind": "governance-tool",
+  "invocable": false,
+  "runtime": {
+    "type": "python-cli",
+    "entry": "architecture_ops",
+    "python": ">=3.9",
+    "testFramework": "stdlib unittest"
+  },
+  "commands": {
+    "version_impact": "read-only reverse-dependency (who exact tool-locks a resource@version) for closure checks",
+    "doctor": "platform-local read-only state report (lives per platform under ops/; this package standardizes the contract)",
+    "invocation_matrix": "the /wf and /wfa invocable-surface matrix over the shared registries (prepare->next->stop, FAIL 0 = interface face complete). --config is required and there is no platform default; --out parents are created; run names are stamped per invocation; --print-digest pins this harness version.",
+    "publish": "Map 3 flat release orchestration: impact (read-only closure), attestation (four-key check attestation), plan/apply/verify/revert with one publish.json per publish; ledger rows record the resource content hash (sha256 of the root SHA256SUMS) plus the git commit; verdict PASS/FAIL/UNVERIFIED/BLOCKED read from the report (never the process code), exit 0 only when every item is PASS; no current.json is read and no pointer is switched. 1.6.1: revert writes <checkpoint>/revert-receipt.json (ai-publish-revert-receipt/v2) so the byteExact evidence is on disk; previously stdout-only."
+  },
+  "coversGates": [
+    "requirement #3 one-sentence switch",
+    "DEF-01/02/03",
+    "REL CAS/rollback",
+    "F10",
+    "D-10/D-14/D-17/D-18 acceptance harness shared and versioned",
+    "D-31 shared current pointer checkpointed switching",
+    "D-94 unclassified gateway error is a FAIL, not a PASS"
+  ],
+  "depends": {
+    "contracts": {
+      "runtime-contracts": "1.4.1"
+    }
+  },
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "interface": {
+    "matrixProgress": "ai-invocation-matrix-event/v1",
+    "partialEvidence": "ai-invocation-matrix-progress/v1",
+    "invocationSmoke": "ai-invocation-smoke/v1"
+  }
+}

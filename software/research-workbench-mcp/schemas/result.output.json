@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai:research-workbench-mcp:result.output:v1",
+  "title": "research-workbench-mcp tool result",
+  "type": "object",
+  "properties": {
+    "task": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "status": {
+      "type": "string"
+    },
+    "taskId": {
+      "type": "string"
+    },
+    "validation": {
+      "type": "object"
+    },
+    "attempts": {
+      "type": "integer"
+    },
+    "deadlineAt": {
+      "type": "string"
+    },
+    "lease": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "lastError": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

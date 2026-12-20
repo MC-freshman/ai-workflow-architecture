@@ -1,0 +1,11 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "platform-conformance",
+  "version": "1.8.0",
+  "derivedFrom": "platform-conformance@1.7.0",
+  "change": "Map #54 P1：PCONF_CONFIG 仓根相对路径解析与根校验。1.7.0 字节不改。",
+  "reason": "Map 2 P9：union 只哈希 {id,kind}，requiredBy 留报告归因，--union-out 落投影体",
+  "recordedAt": "2026-12-12T17:22:30+08:00",
+  "author": "workspace maintainer (Map 2 P9 round 2026-12-12, doubao platform session)",
+  "license": "existing release terms for unchanged bytes; new operational implementation by workspace maintainer"
+}

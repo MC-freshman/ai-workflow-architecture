@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Or a .xmind file path (auto-opened, read-only unless autoSave is set)"
+    },
+    "docId": {
+      "type": "string",
+      "description": "Session docId returned by xmind_open"
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

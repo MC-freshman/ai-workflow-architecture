@@ -65,9 +65,10 @@ if (new Set(slugs).size !== slugs.length) { c1ok = false; c1bad.push('slug 重�
 if (new Set(manifest.map((e) => e.id)).size !== manifest.length) { c1ok = false; c1bad.push('id 重复'); }
 add('C1', '白名单结构合法', c1ok, c1ok ? `${manifest.length} 条` : c1bad.join('; '));
 
-const missing = manifest.filter((e) => !exists(e.kind === 'authored' ? path.join(SITE_DIR, e.authored) : path.join(AI_ROOT, e.source)))
+const activeEntries = manifest.filter((e) => e.retired !== true);
+const missing = activeEntries.filter((e) => !exists(e.kind === 'authored' ? path.join(SITE_DIR, e.authored) : path.join(AI_ROOT, e.source)))
   .map((e) => `${e.id}→${e.kind === 'authored' ? e.authored : e.source}`);
-add('C2', '白名单源文件全部存在', missing.length === 0, missing.length ? missing.join(', ') : `${manifest.length}/${manifest.length}`);
+add('C2', '白名单源文件全部存在', missing.length === 0, missing.length ? missing.join(', ') : `${activeEntries.length}/${activeEntries.length}（另有 ${manifest.length - activeEntries.length} 条已退役）`);
 
 // —— C3 来源锁 ————————————————————————————————————————————————
 const lockPath = path.join(SITE_DIR, 'data', `source-lock.${profile}.json`);
@@ -158,6 +159,7 @@ for (const f of allMd) {
 try {
   for (const r of readJson(path.join(SITE_DIR, 'data', 'redirects.json')).redirects || []) {
     knownRoutes.add(String(r.to).replace(/\/+$/, '') || '/');
+    knownRoutes.add(String(r.from).replace(/\/+$/, '') || '/');
   }
 } catch { /* 可选 */ }
 knownRoutes.add('/search');
@@ -295,7 +297,7 @@ const report = {
   redactFindings: { blocking: redact.blocking.length, warnings: redact.warnings.length },
 };
 report.digest = sha256Text(JSON.stringify(checks.map((c) => `${c.id}:${c.result}:${c.detail}`)));
-writeText(path.join(SITE_DIR, 'data', 'conform-report.json'), JSON.stringify(report, null, 2) + '\n');
+writeText(path.join(SITE_DIR, 'data', `conform-report.${profile}.json`), JSON.stringify(report, null, 2) + '\n');
 
 const icon = { PASS: '✓', FAIL: '✗', SKIP: '·' };
 console.log(`[docs-conform] profile=${profile} → ${report.verdict}（PASS ${report.counts.pass} / FAIL ${report.counts.fail} / SKIP ${report.counts.skip}），摘要 ${shortHash(report.digest)}`);

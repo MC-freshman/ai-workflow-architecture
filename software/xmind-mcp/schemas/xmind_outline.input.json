@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "Session docId returned by xmind_open"
+    },
+    "path": {
+      "type": "string",
+      "description": "Or a .xmind file path (auto-opened, read-only unless autoSave is set)"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "maxDepth": {
+      "type": "number",
+      "description": "最大深度"
+    },
+    "withMeta": {
+      "type": "boolean",
+      "description": "带标签/标记"
+    },
+    "indent": {
+      "type": "string",
+      "description": "缩进字符串",
+      "default": "  "
+    },
+    "saveTo": {
+      "type": "string",
+      "description": "输出 txt 路径"
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

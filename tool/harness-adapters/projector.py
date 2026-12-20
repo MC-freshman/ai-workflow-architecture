@@ -1,0 +1,1201 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""harness-adapters / projector.py — 单源无状态投射器、只读计划与唯一校验入口。
+
+只用 Python 3.9 标准库；不导入桥、内核、引擎或契约代码。
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import time
+import subprocess
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from install_transaction import Journal, check_plain, tree_files
+
+ADAPTER_ID = "harness-adapters"
+ADAPTER_DIR = Path(__file__).resolve().parent
+MANIFEST_PATH = ADAPTER_DIR / "manifest.json"
+SUMS_PATH = ADAPTER_DIR / "SHA256SUMS"
+SOURCE_DIR = ADAPTER_DIR / "source"
+HOSTS_DIR = ADAPTER_DIR / "hosts"
+CLIENT_MAP_REL = "config/client-map.json"
+_DISPATCH_VALUES = ("runnable", "delegated", "cli", "control-only")
+_STATUS_VALUES = ("active", "unverified")
+_CLIENT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+AM_CONTROL = {
+    "shellId": "architecture-manager",
+    "platform": "architecture-manager",
+    "dispatch": "control-only",
+    "root": "repo",
+    "path": "architecture-manager/src/runtime/entry-skills",
+    "artifacts": ["wf/SKILL.md", "wfa/SKILL.md", "wfat/SKILL.md"],
+}
+ENTRIES = {
+    "wf": {
+        "description": "调用共享工作流（/wf）。",
+        "command": "dispatch --mode workflow --ident <workflow-id>",
+        "display": "WF",
+        "short": "调用共享工作流",
+        "prompt": "Use $wf to run an approved shared workflow.",
+    },
+    "wfa": {
+        "description": "以专家模式调用共享流程（/wfa）。",
+        "command": "dispatch --mode agent --ident <expert-id>",
+        "display": "WFA",
+        "short": "以专家模式调用共享流程",
+        "prompt": "Use $wfa to run an approved expert workflow.",
+    },
+    "wfat": {
+        "description": "召唤专家团执行任务（/wfat）。",
+        "command": "dispatch --mode team --ident <team-id>",
+        "display": "WFAT",
+        "short": "召唤专家团执行任务",
+        "prompt": "Use $wfat to run an approved team workflow.",
+    },
+}
+ROOT_MARKERS = ("tool", "agent", "software")
+ROOT_MAX_UP = 6
+CJK_RE = re.compile(r"[\u3000-\u9fff\uff00-\uffef\u0400-\u04ff\u3040-\u30ff]")
+
+
+class ProjectorError(RuntimeError):
+    def __init__(self, code, message):
+        super().__init__(code + ": " + message)
+        self.code = code
+        self.message = message
+
+
+def _repo_root():
+    env_root = os.environ.get("AI_ROOT")
+    if env_root:
+        candidate = Path(env_root).expanduser()
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            resolved = candidate
+        if all((resolved / marker).is_dir() for marker in ROOT_MARKERS):
+            return resolved
+        raise ProjectorError("ROOT_NOT_FOUND", "AI_ROOT does not contain tool/, agent/ and software/")
+    here = Path(__file__).resolve().parent
+    for _ in range(ROOT_MAX_UP + 1):
+        if all((here / marker).is_dir() for marker in ROOT_MARKERS):
+            return here
+        if here.parent == here:
+            break
+        here = here.parent
+    raise ProjectorError("ROOT_NOT_FOUND", "cannot locate repo root containing tool/, agent/ and software/")
+
+
+BASE = _repo_root()
+
+
+def _validate_client_map_doc(doc):
+    if not isinstance(doc, dict):
+        return "root must be a JSON object"
+    if set(doc) != {"schema", "platforms", "clients"}:
+        return "unknown or missing top-level field: " + ",".join(sorted(doc))
+    if doc.get("schema") != "ai-client-map/v1":
+        return "schema must be ai-client-map/v1"
+    platforms = doc.get("platforms")
+    if not isinstance(platforms, list) or not platforms:
+        return "platforms must be a non-empty array"
+    if any(not isinstance(item, str) or not _CLIENT_ID_RE.fullmatch(item) for item in platforms):
+        return "platforms contains an invalid id"
+    if len(set(platforms)) != len(platforms):
+        return "platforms contains a duplicate"
+    clients = doc.get("clients")
+    if not isinstance(clients, list) or not clients:
+        return "clients must be a non-empty array"
+    allowed = {"client", "platform", "dispatch", "status", "displayName"}
+    seen = set()
+    for index, row in enumerate(clients):
+        if not isinstance(row, dict):
+            return "clients[%d] must be an object" % index
+        if set(row) - allowed:
+            return "clients[%d] has unknown field: %s" % (
+                index, ",".join(sorted(set(row) - allowed)))
+        for key in ("client", "platform", "dispatch", "status"):
+            if not isinstance(row.get(key), str) or not row[key]:
+                return "clients[%d].%s must be a non-empty string" % (index, key)
+        if "displayName" in row and (not isinstance(row["displayName"], str) or not row["displayName"]):
+            return "clients[%d].displayName must be a non-empty string" % index
+        name = row["client"]
+        if not _CLIENT_ID_RE.fullmatch(name):
+            return "clients[%d].client has an invalid id" % index
+        if name in seen:
+            return "duplicate client " + name
+        seen.add(name)
+        if row["platform"] not in platforms:
+            return "client %s references unknown platform %s" % (name, row["platform"])
+        if row["dispatch"] not in _DISPATCH_VALUES:
+            return "client %s has invalid dispatch %s" % (name, row["dispatch"])
+        if row["status"] not in _STATUS_VALUES:
+            return "client %s has invalid status %s" % (name, row["status"])
+        if row["dispatch"] == "runnable" and row["platform"] != name:
+            return "runnable client %s must use platform %s" % (name, name)
+        if row["dispatch"] == "delegated" and row["platform"] == name:
+            return "delegated client %s must use another platform" % name
+    return None
+
+
+def _client_map():
+    path = BASE / CLIENT_MAP_REL
+    try:
+        raw = path.read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        raise ProjectorError("CLIENT_MAP_INVALID",
+                             CLIENT_MAP_REL + ": missing or unreadable: " + str(exc))
+    try:
+        doc = json.loads(raw)
+    except ValueError as exc:
+        raise ProjectorError("CLIENT_MAP_INVALID", CLIENT_MAP_REL + ": invalid JSON: " + str(exc))
+    problem = _validate_client_map_doc(doc)
+    if problem:
+        raise ProjectorError("CLIENT_MAP_INVALID", CLIENT_MAP_REL + ": " + problem)
+    return doc
+
+
+def _mapped_clients(doc=None):
+    doc = doc or _client_map()
+    return {row["client"]: row for row in doc["clients"]}
+
+
+def _shell_order(doc=None):
+    doc = doc or _client_map()
+    return [row["client"] for row in doc["clients"]
+            if row["status"] == "active" and row["dispatch"] in ("runnable", "delegated")]
+
+
+def __getattr__(name):
+    if name == "SHELL_ORDER":
+        return _shell_order()
+    if name == "RECEIPT_PATHS":
+        return {shell: "." + shell + "/harness-adapters/receipt.json" for shell in _shell_order()}
+    raise AttributeError(name)
+
+
+def _emit(obj):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    except (AttributeError, ValueError):
+        pass
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def _write_text(path, text):
+    with open(str(path), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+
+
+def _sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_file(path):
+    return _sha256_bytes(Path(path).read_bytes())
+
+
+def _parse_sums():
+    if not SUMS_PATH.is_file():
+        raise ProjectorError("VERSION_CONFLICT", "SHA256SUMS is missing")
+    listed = {}
+    for line in SUMS_PATH.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"([0-9a-f]{64})\s+\*?(.+)", line)
+        if not match:
+            raise ProjectorError("VERSION_CONFLICT", "malformed SHA256SUMS entry")
+        digest, name = match.groups()
+        alias = name.replace("\\", "/")
+        if alias in listed:
+            raise ProjectorError("VERSION_CONFLICT", "duplicate SHA256SUMS entry: " + alias)
+        listed[alias] = digest
+    actual = set()
+    for path in ADAPTER_DIR.rglob("*"):
+        if path.is_file() and path != SUMS_PATH and "__pycache__" not in path.parts:
+            actual.add(path.relative_to(ADAPTER_DIR).as_posix())
+    if set(listed) != actual:
+        missing = sorted(set(listed) - actual)
+        extra = sorted(actual - set(listed))
+        raise ProjectorError("VERSION_CONFLICT",
+                             "SHA256SUMS file set mismatch missing=%s extra=%s" % (missing, extra))
+    for name, digest in listed.items():
+        if _sha256_file(ADAPTER_DIR / name) != digest:
+            raise ProjectorError("VERSION_CONFLICT", "package file digest mismatch: " + name)
+    return listed
+
+
+def _identity():
+    _parse_sums()
+    manifest = _read_obj(MANIFEST_PATH.read_bytes(), "adapter manifest")
+    _require(manifest.get("id") == ADAPTER_ID and manifest.get("schema") == "ai-tool/v1"
+             and manifest.get("entry") == "projector.py" and not {"trial", "x-trial"} & set(manifest)
+             and (manifest.get("integrity") or {}).get("sha256Manifest") == "SHA256SUMS",
+             "invalid adapter manifest")
+    source_map = {}
+    for path in sorted(SOURCE_DIR.rglob("*")):
+        if path.is_file():
+            source_map[path.relative_to(SOURCE_DIR).as_posix()] = _sha256_file(path)
+    if not source_map:
+        raise ProjectorError("VERSION_CONFLICT", "source/ is empty")
+    canonical = json.dumps(source_map, ensure_ascii=False, sort_keys=True,
+                           separators=(",", ":")).encode("utf-8")
+    source_sha = _sha256_bytes(canonical)
+    renderer_sha = _sha256_file(SUMS_PATH)
+    return source_sha, renderer_sha
+
+
+def _require(accepted, message):
+    if not accepted:
+        raise ProjectorError("VERSION_CONFLICT", message)
+
+
+def _relative(path):
+    _require(isinstance(path, str) and path and not re.search(r"[:\\\x00-\x1f$%~]", path)
+             and all(part and part.rstrip(" .") == part for part in path.split("/")),
+             "invalid relative adapter path")
+    return path
+
+
+def _loc(obj):
+    _require(isinstance(obj, dict) and obj.get("root") in {"repo", "user-home"},
+             "invalid adapter root")
+    return obj["root"], _relative(obj.get("path"))
+
+
+def _validate_descriptor(desc, expected_id, doc=None):
+    doc = doc or _client_map()
+    order = _shell_order(doc)
+    mapping = _mapped_clients(doc)
+    _require(isinstance(desc, dict) and desc.get("shellId") == expected_id
+             and expected_id in order, "descriptor identity mismatch")
+    _require(desc.get("client") == expected_id and expected_id in mapping,
+             "descriptor client mismatch: " + expected_id)
+    row = mapping[expected_id]
+    _require(desc.get("platform") == row["platform"]
+             and desc.get("dispatch") == row["dispatch"]
+             and row["status"] == "active"
+             and row["dispatch"] in ("runnable", "delegated"),
+             "descriptor conflicts with client-map: " + expected_id)
+    targets = desc.get("targets")
+    plugin = (isinstance(targets, list)
+              and any(isinstance(t, dict) and t.get("role") == "registry" for t in targets))
+    _require(isinstance(targets, list) and all(isinstance(t, dict) for t in targets)
+             and sorted(str(t.get("role")) for t in targets) ==
+             (["primary", "registry"] if plugin else ["primary"]), "invalid target roles")
+    root, path = _loc(_primary_target(desc))
+    namespace = "codex/" if expected_id == "codex" else "." + expected_id + "/"
+    _require(root == ("user-home" if plugin else "repo") and path.startswith(namespace)
+             and "/runtime/" not in "/" + path + "/", "primary outside shell namespace")
+    projection = desc.get("projection") or {}
+    artifacts = projection.get("artifacts", [])
+    expected = {("skills/" if plugin else "") + name + "/SKILL.md" for name in ENTRIES}
+    if plugin:
+        expected.add(".qoder-plugin/plugin.json")
+    if expected_id == "codex":
+        expected.update(name + "/agents/openai.yaml" for name in ENTRIES)
+    _require(isinstance(artifacts, list) and sorted(artifacts) == sorted(expected)
+             and sorted(projection.get("forms", [])) == (["plugin-bundle", "skill"] if plugin else ["skill"]),
+             "incomplete projection: " + expected_id)
+    writes = [(root, path + "/" + name) for name in artifacts]
+    for target in _registry_targets(desc):
+        key = _loc(target)
+        _require(key == (root, namespace + "plugins/installed_plugins_v2.json")
+                 and target.get("pluginKey") == "ai-workflow-hub@local", "invalid registry selector")
+        writes.append(key)
+    _require(sorted(_loc(t) for t in desc.get("writeSet", [])) == sorted(writes),
+             "writeSet does not exactly match managed artifacts")
+    _require(_loc(desc.get("rollbackSlot")) == ("repo", "inbox/backup/harness-shell-vault/" + expected_id),
+             "invalid rollback slot")
+    allowed_shadow_prefixes = (namespace, expected_id + "/", ".trae-cn/") + tuple(
+        "." + name + "/" for name in mapping)
+    shadows = set()
+    for item in desc.get("shadowPaths", []):
+        _require(isinstance(item, dict) and item.get("root") in {"repo", "user-home"},
+                 "invalid shadow location")
+        location = _loc(item)
+        shadows.add(location)
+        _, name = location
+        _require("runtime" not in name.split("/")
+                 and any(name.startswith(prefix) for prefix in allowed_shadow_prefixes),
+                 "shadow outside allowed namespace")
+    for check in desc.get("preflight", []):
+        if check.get("id") == "retire-shadows":
+            _require(expected_id == "zcode" and check.get("blocking") is True
+                     and bool(check.get("paths"))
+                     and all(_loc(t) in shadows and t["root"] == "user-home"
+                             and t["path"] in {".zcode/commands/wf.md", ".zcode/commands/wfa.md",
+                                              ".zcode/skills/workflow-hub"} for t in check.get("paths", [])),
+                     "invalid shadow retirement scope")
+    _require((desc.get("reload") or {}).get("hint") and (desc.get("activation") or {}).get("signal"),
+             "missing reload or activation information")
+    return desc
+
+
+def _managed_locations(desc):
+    locations = {_loc(_primary_target(desc))}
+    locations.update(_loc(t) for t in desc.get("writeSet", []))
+    return locations
+
+
+def _overlaps(first, second):
+    root_a, path_a = first
+    root_b, path_b = second
+    return root_a == root_b and (path_a == path_b or path_a.startswith(path_b + "/")
+                                 or path_b.startswith(path_a + "/"))
+
+
+def _check_cross_shell(found):
+    shells = list(found.values())
+    managed = [(desc["shellId"], location) for desc in shells
+               for location in _managed_locations(desc)]
+    for index, first in enumerate(shells):
+        for second in shells[index + 1:]:
+            if any(_overlaps(a, b) for a in _managed_locations(first)
+                   for b in _managed_locations(second)):
+                raise ProjectorError("VERSION_CONFLICT",
+                                     "cross-shell write sets overlap: " + first["shellId"]
+                                     + " / " + second["shellId"])
+    for desc in shells:
+        for item in desc.get("shadowPaths", []):
+            shadow = _loc(item)
+            for owner, location in managed:
+                if owner != desc["shellId"] and _overlaps(shadow, location):
+                    raise ProjectorError("VERSION_CONFLICT",
+                                         "shadow overlaps managed target: " + desc["shellId"]
+                                         + " -> " + owner)
+
+
+def _descriptors():
+    if not HOSTS_DIR.is_dir():
+        raise ProjectorError("VERSION_CONFLICT", "hosts/ is missing")
+    doc = _client_map()
+    order = _shell_order(doc)
+    found = {}
+    for path in sorted(HOSTS_DIR.glob("*.json")):
+        try:
+            desc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise ProjectorError("VERSION_CONFLICT", "descriptor unreadable: " + path.name + ": " + str(exc))
+        _validate_descriptor(desc, path.stem, doc)
+        found[path.stem] = desc
+    if set(found) != set(order):
+        missing = sorted(set(order) - set(found))
+        extra = sorted(set(found) - set(order))
+        raise ProjectorError("VERSION_CONFLICT",
+                             "descriptor set must exactly match mapped operable clients; missing=%s extra=%s"
+                             % (missing, extra))
+    _check_cross_shell(found)
+    return [found[shell] for shell in order]
+
+
+def _entry_of(path):
+    parts = Path(path).as_posix().split("/")
+    for name in ("wf", "wfa", "wfat"):
+        if name in parts:
+            return name
+    return None
+
+
+def _artifact_kind(path):
+    name = Path(path).name
+    if name == "SKILL.md":
+        return "skill"
+    if name == "plugin.json":
+        return "plugin"
+    if name == "openai.yaml":
+        return "openai"
+    raise ProjectorError("VERSION_CONFLICT", "unknown artifact kind: " + path)
+
+
+def _render_skill(entry, platform, client, dispatch, source_text, source_sha, renderer_sha):
+    meta = ENTRIES[entry]
+    lines = [
+        "---",
+        "name: " + entry,
+        'description: "' + meta["description"] + '"',
+        "---",
+        "",
+        "# " + entry + " 入口（生成物，勿手改）",
+        "",
+        "generated: true",
+        "adapterSourceId: " + ADAPTER_ID,
+        "platform: " + platform,
+    ]
+    if dispatch != "control-only" and client:
+        lines.append("client: " + client)
+    lines.extend([
+        "dispatch: " + dispatch,
+        "sourceSha256: " + source_sha,
+        "rendererSha256: " + renderer_sha,
+        "",
+    ])
+    if dispatch != "control-only" and client:
+        lines.append("来源标记：`[client:" + client + "]`")
+        lines.append("")
+    if dispatch == "control-only":
+        lines.extend(["本入口仅用于管理台只读核对，不提供任务派发。", "",
+                      source_text.split("## 入口与派发", 1)[0].strip(), ""])
+    else:
+        hint = meta["command"] + " --end " + platform + " --project <id> --objective <任务>"
+        if client:
+            hint += " --client " + client
+        lines.extend(["本入口参数：`" + hint + "`。", "", source_text.rstrip("\n"), ""])
+    return "\n".join(lines)
+
+
+def _render_plugin(desc):
+    client = desc.get("client") or desc["shellId"]
+    doc = {
+        "name": "ai-workflow-hub",
+        "displayName": "AI Workflow Hub (" + client + ")",
+        "version": "1.3.0",
+        "description": "统一的 /wf、/wfa、/wfat 入口；通过环境环桥执行。",
+    }
+    return json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+
+
+def _render_openai(entry):
+    meta = ENTRIES[entry]
+    lines = [
+        "interface:",
+        '  display_name: "' + meta["display"] + '"',
+        '  short_description: "' + meta["short"] + '"',
+        '  default_prompt: "' + meta["prompt"] + '"',
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _render_artifact(desc_like, artifact, source_text, source_sha, renderer_sha):
+    kind = _artifact_kind(artifact)
+    entry = _entry_of(artifact)
+    if kind == "plugin":
+        return _render_plugin(desc_like).encode("utf-8")
+    if entry is None:
+        raise ProjectorError("VERSION_CONFLICT", "artifact path lacks entry: " + artifact)
+    if kind == "skill":
+        text = _render_skill(entry, desc_like["platform"], desc_like.get("client"),
+                             desc_like["dispatch"], source_text, source_sha, renderer_sha)
+        return text.encode("utf-8")
+    return _render_openai(entry).encode("utf-8")
+
+
+def _source_text():
+    path = SOURCE_DIR / "entry-rules.md"
+    if not path.is_file():
+        raise ProjectorError("VERSION_CONFLICT", "source/entry-rules.md is missing")
+    return path.read_text(encoding="utf-8")
+
+
+def _resolve_root(root):
+    if root == "repo":
+        return BASE
+    if root == "user-home":
+        return Path.home()
+    raise ProjectorError("INVALID_REQUEST", "unsupported root: " + str(root))
+
+
+def _within(base, name):
+    base = base.resolve()
+    path = base / _relative(name)
+    _require(path.resolve() == path, "target crosses a link: " + name)
+    return path
+
+
+def _target_path(target):
+    root, name = _loc(target)
+    return _within(_resolve_root(root), name)
+
+
+def _primary_target(desc):
+    return next(t for t in desc["targets"] if t["role"] == "primary")
+
+
+def _registry_targets(desc):
+    return [t for t in desc["targets"] if t["role"] == "registry"]
+
+
+def _expected_map(desc_like, source_text, source_sha, renderer_sha):
+    primary = (desc_like.get("targets") and _primary_target(desc_like)) or desc_like
+    if "targets" in desc_like:
+        artifacts = desc_like["projection"]["artifacts"]
+    else:
+        artifacts = desc_like["artifacts"]
+    result = {}
+    for artifact in artifacts:
+        result[artifact] = _render_artifact(desc_like, artifact, source_text, source_sha, renderer_sha)
+    return result
+
+
+def _estimate(text):
+    cjk = len(CJK_RE.findall(text))
+    return int(cjk * 1.1 + (len(text) - cjk) / 3.6)
+
+
+def _split_frontmatter(text):
+    if text.startswith("---\n"):
+        end = text.find("\n---\n", 4)
+        if end != -1:
+            return text[4:end], text[end + 5:]
+    return "", text
+
+
+def _budget_report(descriptors, source_text, source_sha, renderer_sha):
+    agents = BASE / "AGENTS.md"
+    _require(agents.is_file(), "AGENTS.md required to calculate resident context")
+    agents_text = agents.read_text(encoding="utf-8-sig")
+    shells = []
+    hard_failures = []
+    for desc in descriptors:
+        front_total = 0
+        bodies = []
+        for entry in ("wf", "wfa", "wfat"):
+            artifact = None
+            for candidate in desc["projection"]["artifacts"]:
+                if _artifact_kind(candidate) == "skill" and _entry_of(candidate) == entry:
+                    artifact = candidate
+                    break
+            if artifact is None:
+                raise ProjectorError("VERSION_CONFLICT", "missing skill artifact for " + desc["shellId"])
+            text = _render_skill(entry, desc["platform"], desc.get("client"), desc["dispatch"],
+                                 source_text, source_sha, renderer_sha)
+            front, body = _split_frontmatter(text)
+            front_tokens = _estimate(front)
+            body_tokens = _estimate(body)
+            front_total += front_tokens
+            bodies.append({"entry": entry, "bodyTokens": body_tokens, "target": 400, "hard": 600,
+                           "softExcess": max(0, body_tokens - 400)})
+            if body_tokens > 600:
+                hard_failures.append(desc["shellId"] + ":" + entry + ":body-hard-cap")
+        resident = _estimate(agents_text) + front_total
+        if resident > 1250:
+            hard_failures.append(desc["shellId"] + ":resident-hard-cap")
+        shells.append({"shellId": desc["shellId"], "residentTokens": resident, "residentTarget": 1000,
+                       "residentHard": 1250, "residentSoftExcess": max(0, resident - 1000),
+                       "skills": bodies})
+    am_artifacts = []
+    for entry in ("wf", "wfa", "wfat"):
+        text = _render_skill(entry, "architecture-manager", None, "control-only",
+                             source_text, source_sha, renderer_sha)
+        _front, body = _split_frontmatter(text)
+        tokens = _estimate(body)
+        am_artifacts.append({"entry": entry, "bodyTokens": tokens, "target": 400, "hard": 600,
+                             "softExcess": max(0, tokens - 400)})
+        if tokens > 600:
+            hard_failures.append("architecture-manager:" + entry + ":body-hard-cap")
+    return {"schema": "harness-adapter-budget/v1", "estimator": "cjk-1.1-other-3.6-v1",
+            "shells": shells, "architectureManager": am_artifacts,
+            "failures": hard_failures, "pass": not hard_failures}
+
+
+def _check_budget(descriptors, source_text, source_sha, renderer_sha):
+    report = _budget_report(descriptors, source_text, source_sha, renderer_sha)
+    if not report["pass"]:
+        raise ProjectorError("CONTEXT_BUDGET_EXCEEDED", "budget hard cap exceeded: " + ",".join(report["failures"]))
+    return report
+
+
+IDENTITY_KEYS = ("sourceSha256", "rendererSha256")
+REG_FIELDS = ("scope", "installPath", "version", "displayName")
+RECEIPT_KEYS = {"shellId", "sourceSha256", "rendererSha256", "installedAt",
+                "rollbackAvailable", "appliedTargets"}
+
+
+def _json_bytes(obj):
+    return (json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+
+
+def _read_bytes(path):
+    if not path.exists():
+        return None
+    check_plain(path)
+    _require(path.is_file(), "expected a file: " + path.name)
+    return path.read_bytes()
+
+
+def _digest(data):
+    return _sha256_bytes(data) if data is not None else None
+
+
+def _read_obj(data, description):
+    try:
+        doc = json.loads(data.decode("utf-8-sig"))
+    except (ValueError, UnicodeError) as exc:
+        raise ProjectorError("VERSION_CONFLICT", "invalid " + description) from exc
+    _require(isinstance(doc, dict), "invalid " + description)
+    return doc
+
+
+def _id_pair(obj):
+    return {key: obj.get(key) for key in IDENTITY_KEYS}
+
+
+def _has_identity(obj):
+    return all(isinstance(obj.get(key), str) and re.fullmatch("[a-f0-9]{64}", obj[key])
+               for key in IDENTITY_KEYS)
+
+
+def _targets(desc):
+    return [{"root": t["root"], "path": t["path"]} for t in desc["targets"]]
+
+
+def _receipt_path(shell_id):
+    # Codex home 可由用户级 Junction 指向仓内 codex-home。仅允许这一层别名。
+    target = Path.home() / ("." + shell_id + "/harness-adapters/receipt.json")
+    parent = target.parent.parent
+    base = parent.resolve()
+    alias = _target_path(_primary_target(_descriptor("codex"))).parent if shell_id == "codex" else None
+    _require(base == Path.home().resolve() / parent.name or base == alias, "invalid receipt root")
+    return _within(base, target.relative_to(parent).as_posix())
+
+
+def _receipt(desc):
+    data = _read_bytes(_receipt_path(desc["shellId"]))
+    if data is None:
+        return None, None
+    receipt = _read_obj(data, "local receipt")
+    _require(set(receipt) == RECEIPT_KEYS and receipt["shellId"] == desc["shellId"]
+             and _has_identity(receipt) and type(receipt["rollbackAvailable"]) is bool
+             and isinstance(receipt["installedAt"], str) and receipt["installedAt"]
+             and receipt["appliedTargets"] == _targets(desc), "invalid receipt: " + desc["shellId"])
+    return receipt, _digest(data)
+
+
+def _registry_doc(target):
+    data = _read_bytes(_target_path(target))
+    doc = _read_obj(data, "plugin registry") if data is not None else {"version": 2, "plugins": {}}
+    _require(isinstance(doc.get("plugins"), dict), "missing plugin registry map")
+    return doc, data
+
+
+def _managed(doc, target):
+    rows = doc["plugins"].get(target["pluginKey"])
+    if rows is None and target["pluginKey"] not in doc["plugins"]:
+        return None
+    _require(isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict),
+             "ambiguous managed plugin rows; resolve before installing")
+    return {field: rows[0].get(field) for field in REG_FIELDS}
+
+
+def _expected_registration(desc, artifacts):
+    if not _registry_targets(desc):
+        return None
+    plugin = _read_obj(artifacts[".qoder-plugin/plugin.json"], "plugin metadata")
+    _require(plugin.get("name") == "ai-workflow-hub" and plugin.get("displayName")
+             and isinstance(plugin.get("version"), str), "plugin metadata mismatch")
+    return {"scope": "user", "installPath": str(_target_path(_primary_target(desc))),
+            "version": plugin["version"], "displayName": plugin["displayName"]}
+
+
+def _fingerprint(path):
+    if not path.exists():
+        return None
+    if path.is_file():
+        return _digest(_read_bytes(path))
+    return _digest(_json_bytes({p.relative_to(path).as_posix(): _sha256_file(p) for p in tree_files(path)}))
+
+
+def _shadows(desc):
+    rows = []
+    for item in desc.get("shadowPaths", []):
+        path = _target_path(item)
+        row = dict(item, shellId=desc["shellId"], present=path.exists())
+        if row["present"]:
+            row["currentSha256"] = _fingerprint(path)
+        rows.append(row)
+    return rows
+
+
+def _preflight(desc, shadows):
+    hits = {_loc(row) for row in shadows if row["present"]}
+    rows = []
+    for item in desc.get("preflight", []):
+        blocked = [":".join(_loc(entry)) for entry in item.get("paths", []) if _loc(entry) in hits]
+        rows.append({"id": item["id"], "blocking": item.get("blocking") is True,
+                     "ok": not blocked, "hits": blocked})
+    return rows
+
+
+def _known_previous(desc, actual, receipt, expected):
+    """标签不能给自身背书。合法旧版必须与校验过的槽位逐字节一致。"""
+    if not receipt or not all(actual.values()):
+        return False
+    if _id_pair(receipt) == expected:
+        return False
+    for key in ("current", "previous"):
+        try:
+            snapshot = _read_slot(desc, key)
+            if snapshot and _id_pair(snapshot[0]) == _id_pair(receipt) and snapshot[1] == actual:
+                return True
+        except (ProjectorError, ValueError, OSError):
+            continue
+    return False
+
+
+def _inspect(desc, source_text, source_sha, renderer_sha):
+    control = desc is AM_CONTROL
+    shell = desc["shellId"]
+    primary = desc if control else _primary_target(desc)
+    registry = [] if control else _registry_targets(desc)
+    receipt, receipt_sha = (None, None) if control else _receipt(desc)
+    expected = _expected_map(desc, source_text, source_sha, renderer_sha)
+    location = _target_path(primary)
+    actual = {name: _read_bytes(_within(location, name)) for name in expected}
+    identity = dict(sourceSha256=source_sha, rendererSha256=renderer_sha)
+    present = any(data is not None for data in actual.values())
+    status = None
+    if present:
+        if actual == expected:
+            status = "in-sync"
+        elif _known_previous(desc, actual, receipt, identity):
+            status = "stale-upstream"
+        else:
+            status = "local-tamper"
+    row = dict(shellId=shell, root=primary["root"], path=primary["path"],
+               role="control-only" if control else "primary", present=present)
+    if status:
+        row["status"] = status
+    rows, diff = [row], []
+    for name, data in actual.items():
+        action = "create" if data is None else "noop" if data == expected[name] else "replace"
+        diff.append({"path": name, "action": action, "role": "artifact",
+                     "status": "missing" if data is None else "match" if action == "noop" else status,
+                     "expectedSha256": _digest(expected[name]), "currentSha256": _digest(data)})
+    for target in registry:
+        desired = _expected_registration(desc, expected)
+        try:
+            current = _managed(_registry_doc(target)[0], target)
+            current_sha = _digest(_json_bytes(current)) if current is not None else None
+            reg_status = "in-sync" if current == desired else None if current is None else "local-tamper"
+            if status == "stale-upstream" and current == _expected_registration(desc, actual):
+                reg_status = "stale-upstream" if current != desired else "in-sync"
+        except ProjectorError:
+            current_sha = _fingerprint(_target_path(target))
+            reg_status = "local-tamper"
+        reg_row = dict(shellId=shell, root=target["root"], path=target["path"],
+                       role="registry", present=reg_status is not None)
+        if reg_status:
+            reg_row["status"] = reg_status
+        rows.append(reg_row)
+        diff.append({"path": target["path"], "role": "registry", "pluginKey": target["pluginKey"],
+                     "action": "noop" if reg_status == "in-sync" else "update",
+                     "status": reg_status or "missing", "currentSha256": current_sha,
+                     "expectedSha256": _digest(_json_bytes(desired))})
+    shadows = _shadows(desc)
+    if control:
+        return rows, shadows, None, None
+    statuses = [r.get("status") for r in rows]
+    if all(v is None for v in statuses):
+        overall = "absent"
+    elif "local-tamper" in statuses or None in statuses:
+        overall = "local-tamper"
+    else:
+        overall = "stale-upstream" if "stale-upstream" in statuses else "in-sync"
+    preflight = _preflight(desc, shadows)
+    preview = {"verb": "upgrade-apply", "shellId": shell, "to": identity,
+               "from": dict(_id_pair(receipt or {}), status=overall, receiptSha256=receipt_sha),
+               "targets": desc["targets"], "writeSet": desc["writeSet"], "diff": diff,
+               "preflight": preflight, "shadows": [r for r in shadows if r["present"]],
+               "reload": desc["reload"],
+               "riskFlags": {"overwriteTamper": overall == "local-tamper",
+                             "retireShadows": any(r["blocking"] and not r["ok"] for r in preflight)}}
+    return rows, shadows, receipt, preview
+
+
+def _descriptor(shell_id):
+    for desc in _descriptors():
+        if desc["shellId"] == shell_id:
+            return desc
+    raise ProjectorError("INVALID_REQUEST", "unknown shell: " + str(shell_id))
+
+
+def validate():
+    source_sha, renderer_sha = _identity()
+    descriptors = _descriptors()
+    source_text = _source_text()
+    budget = _check_budget(descriptors, source_text, source_sha, renderer_sha)
+    rows, shadows, receipts = [], [], {}
+    for desc in descriptors + [AM_CONTROL]:
+        observed, hits, receipt, _ = _inspect(desc, source_text, source_sha, renderer_sha)
+        rows.extend(observed)
+        shadows.extend(hits)
+        if desc is not AM_CONTROL:
+            receipts[desc["shellId"]] = receipt
+    ok = all(r.get("status") == "in-sync" if r["present"] else r["root"] != "repo" for r in rows)
+    return {"ok": ok, "sourceSha256": source_sha, "rendererSha256": renderer_sha,
+            "rows": rows, "shadows": shadows, "budget": budget,
+            "descriptors": {d["shellId"]: d for d in descriptors + [AM_CONTROL]}, "receipts": receipts}
+
+
+def plan(shell_id):
+    source_sha, renderer_sha = _identity()
+    desc = _descriptor(shell_id)
+    text = _source_text()
+    _check_budget(_descriptors(), text, source_sha, renderer_sha)
+    return _inspect(desc, text, source_sha, renderer_sha)[-1]
+
+
+def _now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _slot(desc, key):
+    _require(key in ("current", "previous"), "invalid slot")
+    return _within(_target_path(desc["rollbackSlot"]), key)
+
+
+def _read_slot(desc, key):
+    root = _slot(desc, key)
+    if not root.exists():
+        return None
+    meta = _read_obj(_read_bytes(root / "slot.json") or b"", "vault slot")
+    names = set(desc["projection"]["artifacts"])
+    _require(meta.get("shellId") == desc["shellId"] and _has_identity(meta)
+             and meta.get("installedAt") and meta.get("restoreHint")
+             and isinstance(meta.get("artifacts"), dict) and set(meta["artifacts"]) == names,
+             "incomplete vault slot: " + key)
+    expected = {"artifacts/" + name for name in names} | {"slot.json"}
+    _require({p.relative_to(root).as_posix() for p in tree_files(root)} == expected,
+             "unexpected file set in vault: " + key)
+    artifacts = {}
+    for name in names:
+        data = (root / "artifacts" / name).read_bytes()
+        _require(_digest(data) == meta["artifacts"][name], "slot digest mismatch: " + name)
+        if _artifact_kind(name) == "skill":
+            body = data.decode("utf-8").splitlines()
+            for field, value in dict(_id_pair(meta), platform=desc["platform"],
+                                     dispatch=desc["dispatch"], adapterSourceId=ADAPTER_ID,
+                                     generated="true").items():
+                _require(field + ": " + value in body, "slot identity mismatch: " + name)
+            has_client_line = any(line.startswith("client: ") for line in body)
+            _require("name: " + _entry_of(name) in body and
+                     (not has_client_line or "client: " + str(desc.get("client", "")) in body),
+                     "slot entry mismatch: " + name)
+        artifacts[name] = data
+    entry = meta.get("registryEntry")
+    if _registry_targets(desc):
+        reg = _registry_targets(desc)[0]
+        # 首批槽的条目只保存四个字段。scope 固定为 user，由原格式的恢复逻辑保证。
+        _require(isinstance(entry, dict) and entry.get("key") == reg["pluginKey"]
+                 and dict({"scope": "user"}, **{k: v for k, v in entry.items() if k != "key"})
+                 == _expected_registration(desc, artifacts), "slot registration mismatch")
+    else:
+        _require(entry is None, "unexpected slot registration")
+    return meta, artifacts
+
+
+def _metadata(desc, identity, artifacts):
+    entry = _expected_registration(desc, artifacts)
+    if entry:
+        entry["key"] = _registry_targets(desc)[0]["pluginKey"]
+    return dict(identity, shellId=desc["shellId"], installedAt=_now(), registryEntry=entry,
+                restoreHint="按原字节还原本壳产物，注册表只合并受管条目。",
+                artifacts={name: _digest(data) for name, data in artifacts.items()})
+
+
+def _save_slot(tx, desc, key, snapshot):
+    path = _slot(desc, key)
+    meta, artifacts = snapshot
+    temp = tx.sibling(path)
+    for name, data in artifacts.items():
+        output = temp / "artifacts" / name
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(data)
+        _require(_sha256_file(output) == meta["artifacts"][name], "slot staging mismatch")
+    (temp / "slot.json").write_bytes(_json_bytes(meta))
+    tx.replace(path, temp)
+    _require(_read_slot(desc, key) == snapshot, "slot readback failed")
+
+
+def _compare_file(path, prior):
+    _require(_read_bytes(path) == prior, "target changed after preview: " + path.name)
+
+
+def _edit_registration(tx, desc, artifacts, preview):
+    for target in _registry_targets(desc):
+        path = _target_path(target)
+        doc, data = _registry_doc(target)
+        key = target["pluginKey"]
+        old = _managed(doc, target)
+        desired = _expected_registration(desc, artifacts)
+        if preview:
+            diff = next(item for item in preview["diff"] if item["role"] == "registry")
+            _require((_digest(_json_bytes(old)) if old is not None else None) == diff["currentSha256"],
+                     "managed registration changed after preview")
+        if old == desired:
+            return
+        entry = dict(doc["plugins"][key][0]) if old is not None else {}
+        entry.update(desired)
+        entry.setdefault("installedAt", _now())
+        entry["lastUpdated"] = _now()
+        doc["plugins"][key] = [entry]
+        published = _json_bytes(doc)
+
+        def restore(current, prior):
+            # 若宿主同时写入其他插件，保留当前文档，只还原本壳四个受管字段。
+            now, raw = _registry_doc(target)
+            if raw == published:
+                return False
+            _require(_managed(now, target) == desired, "managed registration changed during restore")
+            if old is None:
+                now["plugins"].pop(key)
+            else:
+                original = _read_obj(data, "original registration")["plugins"][key][0]
+                record = now["plugins"][key][0]
+                for field in REG_FIELDS + ("installedAt", "lastUpdated"):
+                    if field in original:
+                        record[field] = original[field]
+                    else:
+                        record.pop(field, None)
+            staged = tx.sibling(current)
+            staged.write_bytes(_json_bytes(now))
+            _compare_file(current, raw)
+            os.replace(staged, current)
+            return True
+
+        tx.write(path, published, undo=restore, check=lambda: _compare_file(path, data))
+
+
+def _guard_writes(desc, retire, rolling_back):
+    """只把本壳已核对的写集、获批遮蔽项和记账位置交给内核写门。"""
+    kernel = BASE / "tool" / "wf-kernel" / "kernel.py"
+    _require(kernel.is_file(), "kernel guard is unavailable")
+    allowed = [_target_path(t) for t in desc["writeSet"]] + [_receipt_path(desc["shellId"])]
+    if not rolling_back:
+        allowed.extend(_slot(desc, key) for key in ("current", "previous"))
+    allowed.extend(_target_path(row) for row in retire)
+    policy = {"writeRoots": [str(p) for p in allowed], "readOnlyEnvironments": []}
+    with tempfile.TemporaryDirectory(prefix="harness-guard-") as tmp:
+        spec = Path(tmp) / "approved.json"
+        spec.write_bytes(_json_bytes(policy))
+        for target in allowed:
+            result = subprocess.run([sys.executable, "-B", str(kernel), "guard", "--path",
+                                     str(target), "--policy", str(spec)], cwd=str(BASE),
+                                    capture_output=True, encoding="utf-8", timeout=20)
+            _require(result.returncode == 0 and json.loads(result.stdout).get("verdict") == "ALLOWED",
+                     "write refused: " + target.name)
+
+
+def _switch_units(tx, desc, artifacts, preview):
+    root = _target_path(_primary_target(desc))
+    bundle = bool(_registry_targets(desc))
+    units = [root] if bundle else [root / name for name in ENTRIES]
+    for unit in units:
+        paths = {name: data for name, data in artifacts.items()
+                 if unit == root or name.startswith(unit.name + "/")}
+        current = {name: _read_bytes(_within(root, name)) for name in paths}
+        if preview:
+            seen = {d["path"]: d.get("currentSha256") for d in preview["diff"] if d["role"] == "artifact"}
+            _require(all(_digest(data) == seen[name] for name, data in current.items()),
+                     "artifact changed during apply")
+        if current == paths:
+            continue
+        before = _fingerprint(unit)
+        staged = tx.sibling(unit)
+        if unit.exists():
+            _require(unit.is_dir(), "target is not a skill directory")
+            shutil.copytree(unit, staged, copy_function=shutil.copyfile)
+        else:
+            staged.mkdir()
+        for name, data in paths.items():
+            candidate = staged / (root / name).relative_to(unit)
+            candidate.parent.mkdir(parents=True, exist_ok=True)
+            candidate.write_bytes(data)
+            _require(candidate.read_bytes() == data, "staged byte mismatch: " + name)
+        _require(_fingerprint(unit) == before, "target changed while staging")
+        tx.replace(unit, staged)
+
+
+def _verify_installed(desc, artifacts):
+    root = _target_path(_primary_target(desc))
+    for name, data in artifacts.items():
+        _require(_read_bytes(_within(root, name)) == data, "post-write mismatch: " + name)
+    for target in _registry_targets(desc):
+        _require(_managed(_registry_doc(target)[0], target) == _expected_registration(desc, artifacts),
+                 "post-write registration mismatch")
+
+
+def _write_receipt(tx, desc, identity, rollback_available, prior_digest):
+    receipt = {"shellId": desc["shellId"], **identity, "installedAt": _now(),
+               "rollbackAvailable": rollback_available, "appliedTargets": _targets(desc)}
+    path = _receipt_path(desc["shellId"])
+    prior = _read_bytes(path)
+    _require(_digest(prior) == prior_digest, "receipt changed after preview")
+    if prior and dict(_read_obj(prior, "receipt"), installedAt=receipt["installedAt"]) == receipt:
+        return _read_obj(prior, "receipt")
+    tx.write(path, _json_bytes(receipt), check=lambda: _compare_file(path, prior))
+    _require(_receipt(desc)[0] == receipt, "receipt readback mismatch")
+    return receipt
+
+
+def _approved_preview(args):
+    if sys.stdin is None or sys.stdin.isatty():
+        raise ProjectorError("VERSION_CONFLICT", "original preview is required on stdin")
+    try:
+        data = json.loads(sys.stdin.read(4 * 1024 * 1024 + 1))
+    except ValueError as exc:
+        raise ProjectorError("VERSION_CONFLICT", "original preview missing or invalid") from exc
+    _require(isinstance(data, dict), "invalid preview type")
+    envelope = data if data.get("schema") == "ai-bridge-result/v1" else None
+    if envelope is not None:
+        _require(envelope.get("command") == "upgrade-check", "wrong preview envelope")
+        data = envelope.get("machine")
+    _require(isinstance(data, dict), "invalid preview machine")
+    _require(data.pop("command", "upgrade-check") == "upgrade-check", "wrong preview command")
+    current = plan(args.shell)
+    # The bridge exposes the exact diff on a local-tamper refusal. Only its
+    # transport fields are removed before the complete byte-for-byte comparison.
+    if data.get("ok") is False:
+        error = data.get("error")
+        _require((envelope is None or envelope.get("ok") is False)
+                 and isinstance(error, dict) and error.get("code") == "VERSION_CONFLICT"
+                 and "reason" not in error and current["riskFlags"]["overwriteTamper"]
+                 and args.overwrite_tamper, "local-tamper requires --overwrite-tamper")
+        del data["ok"], data["error"]
+    elif envelope is not None:
+        _require(envelope.get("ok") is True, "wrong preview envelope")
+    _require(_json_bytes(data) == _json_bytes(current), "preview changed; re-preview and approve again")
+    _require(current["to"] == {"sourceSha256": args.source, "rendererSha256": args.renderer},
+             "full source/renderer identity required; re-preview")
+    if current["riskFlags"]["overwriteTamper"]:
+        _require(args.overwrite_tamper, "local-tamper requires --overwrite-tamper")
+    if current["riskFlags"]["retireShadows"]:
+        _require(args.retire_shadows, "blocking shadows require --retire-shadows")
+    return current
+
+
+def _install(args):
+    desc = _descriptor(args.shell)
+    if args.rollback:
+        if args.source or args.renderer or args.overwrite_tamper or args.retire_shadows:
+            raise ProjectorError("INVALID_REQUEST", "rollback accepts only --shell and --rollback")
+        _identity()
+        preview = None
+        snapshot = _read_slot(desc, "previous")
+        _require(snapshot, "rollback slot unavailable: no previous shell")
+        meta, artifacts = snapshot
+        identity = _id_pair(meta)
+        _, prior_sha = _receipt(desc)
+        retire = []
+        previous = snapshot
+        current = None
+    else:
+        preview = _approved_preview(args)
+        identity = preview["to"]
+        prior_sha = preview["from"]["receiptSha256"]
+        expected = _expected_map(desc, _source_text(), identity["sourceSha256"], identity["rendererSha256"])
+        artifacts = expected
+        current, previous = (_read_slot(desc, name) for name in ("current", "previous"))
+        _require(current or not previous, "vault current is missing; recover before upgrade")
+        blocked = {hit for check in preview["preflight"] if check["blocking"] for hit in check["hits"]}
+        retire = [r for r in preview["shadows"] if ":".join(_loc(r)) in blocked]
+    _guard_writes(desc, retire, args.rollback)
+    if preview:
+        _require(plan(args.shell) == preview, "disk changed after guard; re-preview")
+    with Journal() as tx:
+        for shadow in retire:
+            path = _target_path(shadow)
+            _require(_fingerprint(path) == shadow["currentSha256"], "shadow changed after preview")
+            tx.replace(path, None)
+        _switch_units(tx, desc, artifacts, preview)
+        _edit_registration(tx, desc, artifacts, preview)
+        _verify_installed(desc, artifacts)
+        if not args.rollback:
+            _require(not any(not r["ok"] and r["blocking"] for r in _preflight(desc, _shadows(desc))),
+                     "blocking shadow reappeared")
+            _require(_identity() == (args.source, args.renderer), "adapter changed during apply")
+            _require(_read_slot(desc, "current") == current and _read_slot(desc, "previous") == previous,
+                     "vault changed during apply")
+            if current is None or _id_pair(current[0]) != identity or current[1] != artifacts:
+                if current:
+                    _save_slot(tx, desc, "previous", current)
+                    previous = current
+                _save_slot(tx, desc, "current", (_metadata(desc, identity, artifacts), artifacts))
+        else:
+            _require(_read_slot(desc, "previous") == snapshot, "rollback slot changed during restore")
+        receipt = _write_receipt(tx, desc, identity, previous is not None, prior_sha)
+        _verify_installed(desc, artifacts)
+        status = "in-sync" if _identity() == tuple(identity[k] for k in IDENTITY_KEYS) else "stale-upstream"
+        _require(args.rollback or status == "in-sync", "adapter changed before completion")
+    return {"ok": True, "shellId": args.shell, "rollback": args.rollback, "receipt": receipt,
+            "appliedTargets": receipt["appliedTargets"], "reload": desc["reload"],
+            "status": status, "warnings": tx.warnings}
+
+
+def render(shell_id):
+    source_sha, renderer_sha = _identity()
+    descriptors = _descriptors()
+    source_text = _source_text()
+    _check_budget(descriptors, source_text, source_sha, renderer_sha)
+    if shell_id == "architecture-manager":
+        desc = AM_CONTROL
+        expected = _expected_map(desc, source_text, source_sha, renderer_sha)
+        target_info = {"root": "repo", "path": AM_CONTROL["path"]}
+    elif shell_id in [d["shellId"] for d in descriptors]:
+        desc = next(d for d in descriptors if d["shellId"] == shell_id)
+        expected = _expected_map(desc, source_text, source_sha, renderer_sha)
+        primary = _primary_target(desc)
+        target_info = {"root": primary["root"], "path": primary["path"]}
+    else:
+        raise ProjectorError("INVALID_REQUEST", "unknown shell: " + str(shell_id))
+    rows = []
+    for name, data in expected.items():
+        rows.append({"path": name, "sha256": _sha256_bytes(data), "bytes": len(data),
+                     "content": data.decode("utf-8")})
+    return {"ok": True, "shellId": shell_id, "sourceSha256": source_sha,
+            "rendererSha256": renderer_sha, "target": target_info, "artifacts": rows}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="projector.py")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("validate")
+    budget_p = sub.add_parser("budget")
+    budget_p.set_defaults(command="budget")
+    plan_p = sub.add_parser("plan")
+    plan_p.add_argument("--shell", required=True)
+    apply_p = sub.add_parser("apply")
+    apply_p.add_argument("--shell", required=True)
+    apply_p.add_argument("--source", default=None)
+    apply_p.add_argument("--renderer", default=None)
+    apply_p.add_argument("--overwrite-tamper", action="store_true")
+    apply_p.add_argument("--retire-shadows", action="store_true")
+    apply_p.add_argument("--rollback", action="store_true")
+    render_p = sub.add_parser("render")
+    render_p.add_argument("--shell", required=True)
+    try:
+        args = parser.parse_args(argv)
+        if args.command == "validate":
+            result = validate()
+        elif args.command == "budget":
+            source_sha, renderer_sha = _identity()
+            descriptors = _descriptors()
+            result = _budget_report(descriptors, _source_text(), source_sha, renderer_sha)
+        elif args.command == "plan":
+            result = plan(args.shell)
+        elif args.command == "render":
+            result = render(args.shell)
+        else:
+            result = _install(args)
+        _emit(result)
+        return 0 if result.get("ok", True) else 1
+    except ProjectorError as exc:
+        _emit({"ok": False, "error": {"code": exc.code, "message": exc.message}})
+        return 2
+    except SystemExit as exc:
+        return exc.code if isinstance(exc.code, int) else 2
+    except Exception as exc:  # noqa: BLE001
+        _emit({"ok": False, "error": {"code": "INTERNAL_ERROR", "message": str(exc)[:220]}})
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

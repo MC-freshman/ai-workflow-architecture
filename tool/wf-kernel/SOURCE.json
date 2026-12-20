@@ -1,0 +1,8 @@
+{
+  "schema": "ai-release-source/v1",
+  "softwareId": "wf-kernel",
+  "version": "1.3.0",
+  "derivedFrom": "1.2.0",
+  "reason": "Map 45、54、61。移除独立 qoder-cn 桥及旧统一请求入口，保留 dispatch、pipeline 和 team。同步仓根解析及项目状态边界。",
+  "date": "2026-12-17"
+}

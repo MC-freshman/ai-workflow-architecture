@@ -1,3 +1,4 @@
+import {nativeService, frozenReleasePins} from './native-binding.mjs';
 import fs from 'node:fs';
 import {join} from 'node:path';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -79,14 +80,9 @@ export async function probeNativeClientWithAi({workspaceRoot,platformId,aiConsen
   assertNativeClientBinding(record,profile);
   const snapshot=readOnboardingConfig({workspaceRoot,platformId}),binding=clientBinding(workspaceRoot,platformId);
   const registered=parseJsonc(fs.readFileSync(profile.configPath,'utf8')).mcpServers?.architecture;
-  const service=read(targetPath(workspaceRoot,`${platformId}/bridge/client-adapter.json`)).server;
-  if(registered?.command!==service?.executable || json(registered?.args)!==json(service?.args) || sha256File(service.args.find(path=>path.endsWith('mcp_service.py')))!==sha256File(runtimeFile('mcp_service.py')))throw Error('NATIVE_SERVICE_UPDATE_REQUIRED');
-  const releases={};
-  for(const [repo,key] of [['tool','workflows'],['agent','agents'],['software','software']]){
-    const row=read(targetPath(workspaceRoot,repo+'/registry.json'))[key]?.find(item=>item.enabled!==false && /^[a-z0-9][a-z0-9._-]*$/.test(item.id));
-    if(!row)throw Error('NATIVE_CLIENT_FROZEN_RELEASE_REQUIRED');
-    const pointer=read(targetPath(workspaceRoot,`${repo}/${row.id}/current.json`));releases[repo]={id:row.id,version:pointer.version,hashManifestSha256:sha256File(targetPath(workspaceRoot,`${repo}/${row.id}/versions/${pointer.version}/SHA256SUMS`))};
-  }
+  const service=nativeService(workspaceRoot,platformId);
+  if(registered?.command!==service?.executable || json(registered?.args)!==json(service?.args) || service.digest!==record.serviceSha256)throw Error('NATIVE_SERVICE_UPDATE_REQUIRED');
+  const releases=frozenReleasePins(workspaceRoot);
   const expected={...binding,challenge:randomBytes(24).toString('hex'),releases};
   const cwd=targetPath(workspaceRoot,`${platformId}/runtime/maintenance/manager-native/ai-${attemptId}`);fs.mkdirSync(cwd,{recursive:true});
   if(fs.existsSync(join(cwd,'attempt.json')))throw Error('NATIVE_AI_ATTEMPT_ALREADY_USED');
@@ -145,7 +141,7 @@ export async function probeNativeClientWithAi({workspaceRoot,platformId,aiConsen
       if(pin.modelIds.length>1)throw Error(`NATIVE_AI_MODEL_DRIFT:models=${pin.modelIds.join(',')}`);
       const proof=validateNativeAiEvents(events,expected);
       if(json(clientBinding(workspaceRoot,platformId))!==json(binding) || sha256File(profile.configPath)!==record.nativeConfigSha256)throw Error('NATIVE_CLIENT_BINDING_CHANGED');
-      const value={schema:'architecture-manager-native-proof/v1',platformId,status:'native-read-verified',...binding,profile,nativeConfigSha256:record.nativeConfigSha256,serviceSha256:sha256File(service.args.find(path=>path.endsWith('mcp_service.py'))),...proof,challenge:expected.challenge,nativeVendorClientVerified:true,proofScope:'native-three-repository-frozen-release-read',softwareBusinessExecuted:false,businessRunExecuted:false,modelTurnStarted:true,transport:'vendor-cli-model-tool-trace',attemptId,exitCode:result.exitCode,modelAttempts,...pin,...policy,tracePath,traceSha256:sha256File(tracePath),checkedAt:new Date().toISOString()};
+      const value={schema:'architecture-manager-native-proof/v1',platformId,status:'native-read-verified',...binding,profile,nativeConfigSha256:record.nativeConfigSha256,serviceSha256:service.digest,...proof,challenge:expected.challenge,nativeVendorClientVerified:true,proofScope:'native-three-repository-frozen-release-read',softwareBusinessExecuted:false,businessRunExecuted:false,modelTurnStarted:true,transport:'vendor-cli-model-tool-trace',attemptId,exitCode:result.exitCode,modelAttempts,...pin,...policy,tracePath,traceSha256:sha256File(tracePath),checkedAt:new Date().toISOString()};
       const evidencePath=join(cwd,'proof.json');atomicWrite(evidencePath,json(value),randomUUID());atomicWrite(targetPath(workspaceRoot,`${platformId}/runtime/maintenance/manager-native/latest.json`),json({...value,evidencePath,evidenceSha256:sha256File(evidencePath)}),randomUUID());
       recordNativeAttempt(workspaceRoot,platformId,'passed');
       return {...value,registered:true,evidencePath,writePerformed:true};

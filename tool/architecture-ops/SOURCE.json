@@ -1,0 +1,8 @@
+{
+  "schema": "ai-release-source/v1",
+  "softwareId": "architecture-ops",
+  "version": "1.6.1",
+  "derivedFrom": "1.6.0",
+  "reason": "复核修复（2026-12-12，两条）：① publish revert 只把 byteExact 打印到 stdout，回退后盘上无可回读证据；1.6.1 增写 <checkpoint>/revert-receipt.json（ai-publish-revert-receipt/v1），逐 checkpoint 记 kind/id/checkpointId/byteExact/pointer/sha256/registryRestored 并给 allByteExact 汇总。② 相对路径可移植性：此前 config 里的相对 toolRoot/agentRoot/platformRoot/runsRoot 等一律按调用方 cwd 解析，同一份配置换一个工作目录就失效、整目录搬到别处也无法定位；1.6.1 起 publish 与 switch_current 统一把相对路径锚定到「配置文件自身所在目录」（_anchor_roots），绝对路径原样透传，既有平台配置行为逐字节不变。apply/plan/verify/impact/attestation 的对外语义未改；1.6.0 字节未改。",
+  "date": "2026-12-12"
+}

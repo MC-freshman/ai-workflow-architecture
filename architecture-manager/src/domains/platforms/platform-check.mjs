@@ -1,5 +1,6 @@
+import {platformPython} from './runtime-binding.mjs';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join,resolve,relative } from 'node:path';
+import { dirname, isAbsolute, join,resolve,relative } from 'node:path';
 import {targetPath} from '../../core/paths.mjs';
 import { sha256 } from '../../core/hash.mjs';
 import { inside, readJson } from '../../core/json.mjs';
@@ -42,14 +43,15 @@ export function inspectPlatformConnection({ workspaceRoot, platformId }) {
   const discovered = [join(platformRoot, 'bridge', 'runner-config.json'), join(platformRoot, 'bridge', `${platformId}-config.json`)].find((path) => existsSync(path));
   const selectedConfig = typeof bridge.runner?.config === 'string' ? bridge.runner.config : discovered;
   if (!selectedConfig || bridge.runner?.enabled === false) return fail('adapter-required', ['bridge 已保存，但缺少客户端 runner 适配配置'], common);
-  const configPath = resolve(selectedConfig);
-  if (!inside(join(platformRoot, 'bridge'), configPath) || !existsSync(configPath) || !statSync(configPath).isFile()) return fail('adapter-required', ['runner 配置不存在或不属于此平台'], common);
+  const anchored = (value) => typeof value === 'string' && value ? (isAbsolute(value) ? resolve(value) : resolve(root, value)) : null;
+  const configPath = anchored(selectedConfig);
+  if (!configPath || !inside(join(platformRoot, 'bridge'), configPath) || !existsSync(configPath) || !statSync(configPath).isFile()) return fail('adapter-required', ['runner 配置不存在或不属于此平台'], common);
   let config;
   try { config = readJson(configPath); } catch { return fail('invalid-runner-config', ['runner 配置不是有效 JSON'], { ...common, configPath }); }
-  if (config.platform !== platformId || resolve(config.platformRoot || '') !== platformRoot || resolve(config.toolRoot || '') !== join(root, 'tool') || resolve(config.agentRoot || '') !== join(root, 'agent') || resolve(config.softwareRoot || '') !== join(root, 'software')) return fail('invalid-runner-config', ['runner 配置中的平台或三仓路径不匹配'], { ...common, configPath });
-  if (resolve(config.bridge || '') !== bridgePath) return fail('reference-mismatch', ['客户端仍指向另一份 bridge.json；请先迁移引用'], { ...common, configPath });
-  const runnerPath = resolve(config.runner || '');
-  if (!inside(join(root, 'tool', 'wf-runner', 'versions'), runnerPath) || !existsSync(join(runnerPath, 'cli.py'))) return fail('adapter-required', ['runner 版本入口不存在'], { ...common, configPath });
+  if (config.platform !== platformId || anchored(config.platformRoot) !== platformRoot || anchored(config.toolRoot) !== join(root, 'tool') || anchored(config.agentRoot) !== join(root, 'agent') || anchored(config.softwareRoot) !== join(root, 'software')) return fail('invalid-runner-config', ['runner 配置中的平台或三仓路径不匹配'], { ...common, configPath });
+  if (anchored(config.bridge) !== bridgePath) return fail('reference-mismatch', ['客户端仍指向另一份 bridge.json；请先迁移引用'], { ...common, configPath });
+  const runnerPath = anchored(config.runner);
+  if (!runnerPath || !inside(join(root, 'tool', 'wf-runner'), runnerPath) || !existsSync(join(runnerPath, 'cli.py'))) return fail('adapter-required', ['runner 版本入口不存在'], { ...common, configPath });
   const configSha256 = sha256(readFileSync(configPath));
   const statePath = join(platformRoot, 'runtime/maintenance/manager-onboarding/state.json');
   if (existsSync(statePath)) {
@@ -77,10 +79,9 @@ export function inspectPlatformConnection({ workspaceRoot, platformId }) {
 }
 
 function releaseScript(root, id, subpath, pinned=null) {
-  const pointer = readJson(join(root, 'tool', id, 'current.json'));
-  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pointer.version)) throw new Error('CHECK_RELEASE_INVALID');
-  const directory=pinned?targetPath(root,relative(root,pinned)):join(root,'tool',id,'versions',pointer.version);
-  if(pinned && (!inside(join(root,'tool',id,'versions'),directory) || readJson(join(directory,'manifest.json')).id!==id)) throw Error('CHECK_RELEASE_INVALID');
+  const directory=targetPath(root,`tool/${id}`);
+  if(pinned && resolve(root,pinned)!==directory) throw Error('CHECK_RELEASE_INVALID');
+  if(readJson(join(directory,'manifest.json')).id!==id || !existsSync(join(directory,'SHA256SUMS'))) throw Error('CHECK_RELEASE_INVALID');
   const script = join(directory, ...subpath);
   if (!existsSync(script) || !statSync(script).isFile()) throw new Error('CHECK_SCRIPT_MISSING');
   return script;
@@ -158,12 +159,11 @@ export async function runPlatformCheck({ workspaceRoot, platformId, mode = 'quic
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const out = join(base, stamp);
   mkdirSync(out, { recursive: true });
-  const config = readJson(pre.configPath); const bridge = readJson(pre.bridgePath);
+  const config = readJson(pre.configPath);
   const conform = releaseScript(root, 'platform-conformance', ['conformance', 'conform.py']);
   const matrix = releaseScript(root, 'architecture-ops', ['architecture_ops', 'invocation_matrix.py'],config.invocationMatrixRelease);
   const environment = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONIOENCODING: 'utf-8' };
-  const python = bridge.runner?.python || config.interpreters?.['.py'];
-  if (!python || !existsSync(python)) throw new Error('RUNTIME_PYTHON_REQUIRED');
+  const {python}=platformPython(root,platformId);
   await recoverInterruptedCheck({base,platformId,scope,configSha256:pre.configSha256,
     cleanup:async previousOut=>{
       const result=await withScopedCleanup(()=>runOwnedProcess({python,args:['-B',runtimeFile('matrix_cleanup.py'),pre.configPath,previousOut],cwd:previousOut,scopeRoot:previousOut,env:environment,timeout:120000}));

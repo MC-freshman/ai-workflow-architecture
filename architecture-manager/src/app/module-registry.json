@@ -1,6 +1,6 @@
 {
   "schema": "ai-manager-module/v1",
-  "generatedAt": "2026-11-16T08:23:11.828Z",
+  "generatedAt": "2026-12-17T11:40:53.160Z",
   "generatedFrom": {
     "operations": "src/app/operations.json",
     "domains": "src/domains/",
@@ -8,11 +8,11 @@
     "views": "src/app/view-definitions.json"
   },
   "summary": {
-    "moduleCount": 78,
+    "moduleCount": 85,
     "domainCount": 12,
-    "panelCount": 25,
-    "viewCount": 12,
-    "channelCount": 120
+    "panelCount": 28,
+    "viewCount": 13,
+    "channelCount": 127
   },
   "modules": [
     {
@@ -599,6 +599,7 @@
         "plan:platform-configuration",
         "plan:platform-finalize",
         "plan:platform-governance",
+        "plan:platform-machine-local",
         "plan:platform-native-client",
         "plan:platform-onboarding",
         "plan:platform-providers",
@@ -646,12 +647,15 @@
         "src/domains/platforms/capability-evidence.mjs",
         "src/domains/platforms/default-command.mjs",
         "src/domains/platforms/global-update.mjs",
+        "src/domains/platforms/harness-sync.mjs",
         "src/domains/platforms/host-manifest.mjs",
         "src/domains/platforms/integration.mjs",
+        "src/domains/platforms/machine-local.mjs",
         "src/domains/platforms/management-runtime.mjs",
         "src/domains/platforms/native-ai-probe.mjs",
         "src/domains/platforms/native-artifacts.mjs",
         "src/domains/platforms/native-attempt.mjs",
+        "src/domains/platforms/native-binding.mjs",
         "src/domains/platforms/native-client-session.mjs",
         "src/domains/platforms/native-client.mjs",
         "src/domains/platforms/native-profile.mjs",
@@ -675,6 +679,8 @@
         "WORKSPACE_MCP_EDITIONS",
         "applyGlobalUpdate",
         "applyGlobalUpdateRestore",
+        "applyHarnessSync",
+        "applyMachineLocal",
         "applyNativeClient",
         "applyPlatformResourceDefault",
         "archiveAutomaticJournal",
@@ -686,6 +692,7 @@
         "buildGlobalUpdatePlan",
         "buildGlobalUpdateRestorePlan",
         "buildIntegrationPlan",
+        "buildMachineLocalPlan",
         "buildMatrixArgs",
         "buildNativeClientPlan",
         "buildPlatformResourceDefaultPlan",
@@ -698,6 +705,7 @@
         "discoverNativeBodies",
         "discoverOnboardingRuntime",
         "finalizeNativeClientSessionProof",
+        "frozenReleasePins",
         "inputInvalidations",
         "inspectPlatformConnection",
         "installManagementRuntime",
@@ -710,8 +718,10 @@
         "nativeClientStatus",
         "nativeModelPin",
         "nativeProfile",
+        "nativeService",
         "normaliseRunner",
         "onboardingDeferrals",
+        "onboardingHarnessPlan",
         "onboardingReadback",
         "onboardingResumePreview",
         "ownNativePath",
@@ -728,12 +738,15 @@
         "pythonCandidates",
         "readAdoptionCompletion",
         "readGlobalUpdateHistory",
+        "readHarnessSync",
         "readIntegrationTarget",
+        "readMachineLocal",
         "readNativeArtifact",
         "readPlatformResourceVersions",
         "reconcileAutomaticJournal",
         "reconcileHostManifest",
         "recordNativeAttempt",
+        "resolveMachineTool",
         "resourceEnvironmentMatches",
         "resourceEnvironmentSpec",
         "resourceProofBinding",
@@ -749,6 +762,7 @@
         "validateNativeAiEvents",
         "validateNativeReceipt",
         "verifyGlobalUpdate",
+        "verifyMachineLocal",
         "verifyNativeClient",
         "verifyPlatformResourceDefault",
         "verifyResumeVersionConsistency",
@@ -770,6 +784,8 @@
         "platform:check",
         "platform:check-preview",
         "platform:connection",
+        "platform:harness-sync-apply",
+        "platform:harness-sync-read",
         "platform:inspect",
         "platform:refresh",
         "platform:resource-versions",
@@ -799,6 +815,7 @@
       "files": [
         "src/domains/resources/catalog.mjs",
         "src/domains/resources/contracts.mjs",
+        "src/domains/resources/definition-graph.mjs",
         "src/domains/resources/integrity.mjs",
         "src/domains/resources/inventory.mjs",
         "src/domains/resources/module-shelf.mjs",
@@ -812,8 +829,10 @@
         "assertWithinRoot",
         "buildRegistryPlan",
         "dependencyEntries",
+        "inspectDefinition",
         "inspectPlatformDirectory",
         "inspectRegistration",
+        "listDefinitions",
         "listModuleShelf",
         "parseDefinition",
         "promptBlock",
@@ -830,6 +849,8 @@
       "channels": [
         "catalog:read",
         "catalog:select",
+        "definitions:graph",
+        "definitions:list",
         "resources:module-shelf",
         "skill:read"
       ],
@@ -856,20 +877,26 @@
       "entry": "src/domains/runs/",
       "files": [
         "src/domains/runs/execute.mjs",
+        "src/domains/runs/run-artifact.mjs",
         "src/domains/runs/run-diff.mjs",
+        "src/domains/runs/run-graph.mjs",
         "src/domains/runs/runs.mjs"
       ],
       "exports": [
         "diffRuns",
         "inspectRunDirectory",
+        "inspectRunGraph",
         "inspectRunTimeline",
         "listPlatformRuns",
         "listRunLedger",
+        "readRunArtifact",
         "startRun",
         "summarizeRunLock"
       ],
       "channels": [
+        "runs:artifact",
         "runs:detail",
+        "runs:graph",
         "runs:ledger",
         "runs:start"
       ],
@@ -1258,11 +1285,74 @@
       "replacement": null
     },
     {
+      "id": "gate-electron-artifact-check",
+      "kind": "gate",
+      "entry": "scripts/electron-artifact-check.mjs",
+      "files": [
+        "scripts/electron-artifact-check.mjs"
+      ],
+      "replaceable": true,
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "impactScope": "门禁 digest",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M18",
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-electron-sender-window-check",
+      "kind": "gate",
+      "entry": "scripts/electron-sender-window-check.mjs",
+      "files": [
+        "scripts/electron-sender-window-check.mjs"
+      ],
+      "replaceable": true,
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "impactScope": "门禁 digest",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M18",
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "gate-export-governance-public",
       "kind": "gate",
       "entry": "scripts/export-governance-public.mjs",
       "files": [
         "scripts/export-governance-public.mjs"
+      ],
+      "replaceable": true,
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "impactScope": "门禁 digest",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M18",
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-generate-launch-pack",
+      "kind": "gate",
+      "entry": "scripts/generate-launch-pack.mjs",
+      "files": [
+        "scripts/generate-launch-pack.mjs"
       ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
@@ -1470,6 +1560,7 @@
         "DEFAULT_ROUTES",
         "applyAnchorAlignment",
         "applyAnchorMaterialisation",
+        "applyHarnessSync",
         "applyPlan",
         "applyWorkspaceClone",
         "buildAgentSkillBodyPlan",
@@ -1538,15 +1629,18 @@
         "findDependencyCycles",
         "governanceOnboardingDraft",
         "healthSoftware",
+        "inspectDefinition",
         "inspectGit",
         "inspectInbox",
         "inspectPlatformConnection",
         "inspectPlatformDirectory",
         "inspectRegistration",
         "inspectRunDirectory",
+        "inspectRunGraph",
         "inspectRunTimeline",
         "listAnchorPlatforms",
         "listBodyDependencies",
+        "listDefinitions",
         "listIntakeJournals",
         "listIntegrationTargets",
         "listModuleShelf",
@@ -1575,6 +1669,7 @@
         "readDocument",
         "readGateCockpit",
         "readGlobalUpdateHistory",
+        "readHarnessSync",
         "readIntakeJournal",
         "readIntegrationTarget",
         "readMcpConfiguration",
@@ -1582,6 +1677,7 @@
         "readOnboardingState",
         "readPlatformResourceVersions",
         "readRegistryBaseline",
+        "readRunArtifact",
         "readSkillContent",
         "readSoftwareBodyActions",
         "readToolBodyEditor",
@@ -1664,6 +1760,7 @@
         "parseJsonc",
         "patchCertificationSelection",
         "platformPath",
+        "portableGateway",
         "readJson",
         "requestOnboardingCancellation",
         "runOwnedProcess",
@@ -2052,6 +2149,30 @@
       "replacement": null
     },
     {
+      "id": "panel-harness-sync",
+      "kind": "panel",
+      "entry": "src/renderer/panels/harness-sync.jsx",
+      "files": [
+        "src/renderer/panels/harness-sync.jsx"
+      ],
+      "exports": [
+        "HarnessSyncPanel"
+      ],
+      "replaceable": true,
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "impactScope": "全部 22 面板与 12 视图",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M01",
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "panel-inbox",
       "kind": "panel",
       "entry": "src/renderer/panels/inbox.jsx",
@@ -2292,6 +2413,30 @@
       "replacement": null
     },
     {
+      "id": "panel-run-graph",
+      "kind": "panel",
+      "entry": "src/renderer/panels/run-graph.jsx",
+      "files": [
+        "src/renderer/panels/run-graph.jsx"
+      ],
+      "exports": [
+        "RunGraphPanel"
+      ],
+      "replaceable": true,
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "impactScope": "全部 22 面板与 12 视图",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M01",
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "panel-run-timeline",
       "kind": "panel",
       "entry": "src/renderer/panels/run-timeline.jsx",
@@ -2414,6 +2559,30 @@
       "replacement": null
     },
     {
+      "id": "panel-team-graph",
+      "kind": "panel",
+      "entry": "src/renderer/panels/team-graph.jsx",
+      "files": [
+        "src/renderer/panels/team-graph.jsx"
+      ],
+      "exports": [
+        "TeamGraphPanel"
+      ],
+      "replaceable": true,
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "impactScope": "全部 22 面板与 12 视图",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M01",
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "runtime-probes",
       "kind": "runtime",
       "entry": "src/runtime/",
@@ -2427,7 +2596,6 @@
         "src/runtime/matrix_cleanup.py",
         "src/runtime/matrix_driver.py",
         "src/runtime/mcp_probe.py",
-        "src/runtime/mcp_service.py",
         "src/runtime/native_client.py",
         "src/runtime/native_mcp.py",
         "src/runtime/native_workbuddy.py",
@@ -2482,6 +2650,27 @@
       "entry": "src/app/view-definitions.json",
       "dependsOn": [
         "panel-audit"
+      ],
+      "replaceable": true,
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "impactScope": "全部 22 面板与 12 视图",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M01",
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "view-composition",
+      "kind": "view",
+      "entry": "src/app/view-definitions.json",
+      "dependsOn": [
+        "panel-team-graph"
       ],
       "replaceable": true,
       "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
@@ -2636,7 +2825,8 @@
         "panel-onboard",
         "panel-anchor",
         "panel-platform",
-        "panel-integration"
+        "panel-integration",
+        "panel-harness-sync"
       ],
       "replaceable": true,
       "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
@@ -2681,7 +2871,8 @@
       "entry": "src/app/view-definitions.json",
       "dependsOn": [
         "panel-runs",
-        "panel-run-timeline"
+        "panel-run-timeline",
+        "panel-run-graph"
       ],
       "replaceable": true,
       "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
@@ -2786,7 +2977,8 @@
         "panel-onboard",
         "panel-anchor",
         "panel-platform",
-        "panel-integration"
+        "panel-integration",
+        "panel-harness-sync"
       ],
       "order": 3,
       "sections": [
@@ -2810,6 +3002,12 @@
           "panels": [
             "panel-integration"
           ]
+        },
+        {
+          "label": "适配源同步",
+          "panels": [
+            "panel-harness-sync"
+          ]
         }
       ]
     },
@@ -2820,9 +3018,20 @@
       "description": "只读查看各平台 run 台账与终态。",
       "panels": [
         "panel-runs",
-        "panel-run-timeline"
+        "panel-run-timeline",
+        "panel-run-graph"
       ],
       "order": 4
+    },
+    {
+      "id": "composition",
+      "label": "构成",
+      "group": "运行与治理",
+      "description": "只读查看团队与工作流的定义构成（角色、编排、门禁、预算）。",
+      "panels": [
+        "panel-team-graph"
+      ],
+      "order": 5
     },
     {
       "id": "governance",
@@ -2833,7 +3042,7 @@
         "panel-cockpit",
         "panel-governance"
       ],
-      "order": 5
+      "order": 6
     },
     {
       "id": "documents",
@@ -2843,7 +3052,7 @@
       "panels": [
         "panel-documents"
       ],
-      "order": 6
+      "order": 7
     },
     {
       "id": "audit",
@@ -2853,7 +3062,7 @@
       "panels": [
         "panel-audit"
       ],
-      "order": 7
+      "order": 8
     },
     {
       "id": "inbox",
@@ -2863,7 +3072,7 @@
       "panels": [
         "panel-inbox"
       ],
-      "order": 8
+      "order": 9
     },
     {
       "id": "software",
@@ -2873,7 +3082,7 @@
       "panels": [
         "panel-software"
       ],
-      "order": 9
+      "order": 10
     },
     {
       "id": "git",
@@ -2883,7 +3092,7 @@
       "panels": [
         "panel-git"
       ],
-      "order": 10
+      "order": 11
     },
     {
       "id": "safety",
@@ -2893,7 +3102,7 @@
       "panels": [
         "panel-safety"
       ],
-      "order": 11
+      "order": 12
     }
   ]
 }

@@ -1,31 +1,26 @@
 {
- "schema": "ai-platform-bridge/v1.1",
- "platform": "doubao",
- "shared": {
-  "agentRegistry": "E:\\ai\\agent\\registry.json",
-  "toolRegistry": "E:\\ai\\tool\\registry.json",
-  "architecturePrompt": "E:\\ai\\AI_ARCHITECTURE_SYSTEM_PROMPT.md",
-  "readOnly": true,
-  "softwareRegistry": "E:\\ai\\software\\registry.json"
- },
- "runtimeRoot": "E:\\ai\\doubao\\runtime",
- "runner": {
-  "enabled": true,
-  "config": "E:\\ai\\doubao\\bridge\\doubao-config.json",
-  "release": "E:\\ai\\tool\\wf-runner\\versions\\0.13.4",
-  "version": "0.13.4",
-  "python": "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe"
- },
- "modes": [
-  "workflow",
-  "agent-workflow"
- ],
- "displayName": "Doubao",
- "defaults": {
-  "workflowVersions": {
-   "repo-lint": "0.8.1"
+  "schema": "ai-platform-bridge/v1.1",
+  "platform": "doubao",
+  "shared": {
+    "agentRegistry": "agent/registry.json",
+    "toolRegistry": "tool/registry.json",
+    "architecturePrompt": "AGENTS.md",
+    "readOnly": true,
+    "softwareRegistry": "software/registry.json"
   },
-  "agentVersions": {}
- },
- "runtimeComponentVersion": "0.9.1"
+  "runtimeRoot": "doubao/runtime",
+  "runner": {
+    "enabled": true,
+    "config": "doubao/bridge/doubao-config.json",
+    "python": "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe"
+  },
+  "modes": [
+    "workflow",
+    "agent-workflow"
+  ],
+  "displayName": "Doubao",
+  "defaults": {
+    "agentVersions": {}
+  },
+  "runtimeComponentVersion": "0.9.2"
 }

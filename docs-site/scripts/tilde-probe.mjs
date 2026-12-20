@@ -18,6 +18,7 @@ import { SITE_DIR, loadManifest, readJson, writeText } from './lib.mjs';
 const ROOT = path.resolve(SITE_DIR, '..');
 const REPORT = path.join(SITE_DIR, 'data', 'tilde-probe.json');
 const profiles = ['internal', 'shareable'];
+const profile = process.env.DOCS_PROFILE || 'internal';
 
 function read(abs) {
   return fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n');
@@ -140,7 +141,7 @@ for (const entry of manifest) {
     html: {},
   };
 
-  const lockPath = path.join(SITE_DIR, 'data', 'source-lock.json');
+  const lockPath = path.join(SITE_DIR, 'data', `source-lock.${profile}.json`);
   const lock = readJson(lockPath);
   const locked = lock?.entries?.find((x) => x.id === entry.id);
   const syncedAbs = locked ? path.join(SITE_DIR, locked.out) : null;

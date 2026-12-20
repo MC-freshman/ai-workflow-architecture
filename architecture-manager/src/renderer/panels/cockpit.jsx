@@ -6,6 +6,7 @@ import { filterTraceSpans } from '../../domains/audit/trace-view.mjs';
 import moduleRegistry from '../../app/module-registry.json';
 import moduleContracts from '../../app/module-contracts.json';
 import {buildModuleImpact,MODULE_IMPACT_MODES} from '../shared/module-impact.mjs';
+import { Icon } from '../shared/Icon.jsx';
 
 const okPill = (ok) => (ok === true ? 'pill good' : ok === false ? 'pill bad' : 'pill warn');
 const short = (value, length = 16) => (value ? `${String(value).slice(0, length)}…` : '未记录');
@@ -85,7 +86,7 @@ export function CockpitPanel({ api, workspace, platforms }) {
             <p className="path-line">digest <code>{short(c.digest)}</code></p>
             <p className="path-line">记录于 {c.recordedAt || '未记录'} · sourceStable {String(c.sourceStable)}</p>
             {c.tests ? <p className="path-line">tests {c.tests.tests} / pass {c.tests.pass} / fail {c.tests.fail} / skip {c.tests.skipped}</p> : null}
-            <p className="path-line">{(c.steps || []).map((s) => `${s.name}:${s.ok ? '✓' : '✗'}`).join(' · ')}</p>
+            <p className="path-line">{(c.steps || []).map((s, index) => <span key={s.name || index}>{index > 0 ? ' · ' : ''}{s.name}:<Icon name={s.ok ? 'check' : 'cross'} size={12} className="status-glyph" /><span className="visually-hidden">{s.ok ? '通过' : '未通过'}</span></span>)}</p>
           </> : <p className="pill warn">未记录（须用户终端跑 npm run conform）</p>}
         </div>
         <div className="panel">
@@ -128,7 +129,7 @@ export function CockpitPanel({ api, workspace, platforms }) {
             <label>结束于<input type="datetime-local" value={traceTo} onChange={(event) => setTraceTo(event.target.value)} /></label>
           </div>
           <p className="path-line">显示 {traceSpans.length} / {trace.spans.length}；时间筛选作用于 startedAt；只读，不触发重新执行。</p>
-          <div className="trace-waterfall">{traceSpans.map((span) => <div className="trace-line" key={`${span.traceId}:${span.spanId}`}>
+          <div className="trace-waterfall" tabIndex={0} role="group" aria-label="trace 瀑布（可滚动）">{traceSpans.map((span) => <div className="trace-line" key={`${span.traceId}:${span.spanId}`}>
             <div className="trace-label" style={{ paddingLeft: `${span.depth * 12}px` }}><span className={span.status === 'error' ? 'pill bad' : span.status === 'cancelled' ? 'pill warn' : 'pill'}>{span.status}</span> {span.name}<span className="path-line"> · {span.durationMs === null ? '未结束' : `${span.durationMs}ms`}{span.orphan ? ' · 缺父' : ''}</span></div>
             <div className="trace-track"><div className={`trace-bar ${span.status === 'error' ? 'error' : span.status === 'cancelled' ? 'cancelled' : ''}`} style={{ left: `${Math.min(100, span.startMs / traceTotal * 100)}%`, width: `${Math.max(0.6, (span.durationMs || 0) / traceTotal * 100)}%` }} /></div>
           </div>)}</div>

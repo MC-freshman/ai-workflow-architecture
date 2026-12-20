@@ -41,6 +41,7 @@
     "parseJsonc",
     "patchCertificationSelection",
     "platformPath",
+    "portableGateway",
     "readJson",
     "requestOnboardingCancellation",
     "runOwnedProcess",

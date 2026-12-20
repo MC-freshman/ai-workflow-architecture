@@ -22,6 +22,7 @@ export const FORMAL_TOP_LEVEL_DIRECTORIES = [
   'agent',
   'architecture-manager',
   'codex',
+  'config',
   'docs-site',
   'doubao',
   'dsh',

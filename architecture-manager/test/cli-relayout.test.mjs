@@ -12,7 +12,6 @@ const cli = path.join(managerRoot, 'src', 'cli.mjs');
 const canonical = path.join(managerRoot, 'src', 'runtime');
 const COMPONENTS = [
   'bridge/manager-client/cli_client.py',
-  'bridge/manager-client/mcp_service.py',
   'bridge/manager-client/platform_defaults.mjs',
   'bridge/manager-providers/platform_provider.py',
   'bridge/manager-providers/peer_dispatcher.py'
@@ -30,7 +29,7 @@ function makeWorkspace(t, { tamper = 'codex' } = {}) {
     }
     fs.writeFileSync(path.join(root, id, 'bridge.json'), JSON.stringify({ platform: id }));
   }
-  if (tamper) fs.writeFileSync(path.join(root, tamper, COMPONENTS[4]), 'tampered\n');
+  if (tamper) fs.writeFileSync(path.join(root, tamper, COMPONENTS.at(-1)), 'tampered\n');
   return root;
 }
 
@@ -44,8 +43,10 @@ const run = args => new Promise((resolve, reject) => {
   child.on('close', code => resolve({ code, stdout, stderr }));
 });
 
-test('legacy scan usage still returns an inventory JSON', async () => {
-  const result = await run([path.resolve(managerRoot, '..')]);
+test('legacy scan usage still returns an inventory JSON', async t => {
+  const root = makeWorkspace(t);
+  for (const repo of ['tool', 'agent', 'software']) fs.mkdirSync(path.join(root, repo));
+  const result = await run([root]);
   assert.equal(result.code, 0, result.stderr);
   const data = JSON.parse(result.stdout);
   assert.ok(data.formalTopLevelDirectories);
@@ -54,7 +55,7 @@ test('legacy scan usage still returns an inventory JSON', async () => {
 
 test('relayout repairs a drifted copy, backs it up and verifies', async t => {
   const root = makeWorkspace(t);
-  const target = path.join(root, 'codex', COMPONENTS[4]);
+  const target = path.join(root, 'codex', COMPONENTS.at(-1));
   const before = sha(target);
   const result = await run(['relayout', '--root', root]);
   assert.equal(result.code, 0, result.stderr);
@@ -67,13 +68,13 @@ test('relayout repairs a drifted copy, backs it up and verifies', async t => {
   assert.notEqual(before, sha(target));
   const backupRoot = path.join(root, 'inbox', 'backup', 'codex', 'runtime-components');
   assert.equal(fs.readdirSync(backupRoot).length, 1);
-  const backupFile = path.join(backupRoot, fs.readdirSync(backupRoot)[0], COMPONENTS[4].replace(/\//g, '__'));
+  const backupFile = path.join(backupRoot, fs.readdirSync(backupRoot)[0], COMPONENTS.at(-1).replace(/\//g, '__'));
   assert.equal(sha(backupFile), before);
 });
 
 test('--dry-run reports the change without writing anything', async t => {
   const root = makeWorkspace(t);
-  const target = path.join(root, 'codex', COMPONENTS[4]);
+  const target = path.join(root, 'codex', COMPONENTS.at(-1));
   const before = sha(target);
   const result = await run(['relayout', '--root', root, '--dry-run']);
   assert.equal(result.code, 0, result.stderr);

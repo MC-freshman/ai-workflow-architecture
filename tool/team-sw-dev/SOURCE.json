@@ -1,0 +1,6 @@
+{
+ "schema": "ai-workflow-source/v1",
+ "derivedFrom": "teams/sw-dev.yaml",
+ "workflowSha256": "69cb0822a013383dae944ff639e4bf4e3b54b2e955192de779a0c653491f99c2",
+ "note": "编译产物；源在 tool/team-group 的 teams/ 下，改团队需重新编译并升版本"
+}

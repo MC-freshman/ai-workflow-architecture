@@ -29,24 +29,24 @@ function fixture() {
   return { manifests, modules };
 }
 
-test('default composition activates all 78 registry modules in dependency order', async () => {
+test('default composition activates all 85 registry modules in dependency order', async () => {
   const { readFileSync } = await import('node:fs');
   const registry = JSON.parse(readFileSync('src/app/module-registry.json', 'utf8'));
   const manifests = generateManifests();
   const root = createCompositionRoot({ modules: registry.modules, manifests });
   const plan = root.plan();
   assert.equal(plan.ok, true, JSON.stringify(plan.errors));
-  assert.equal(plan.statuses.length, 78);
-  assert.equal(plan.order.length, 78);
+  assert.equal(plan.statuses.length, 85);
+  assert.equal(plan.order.length, 85);
   const order = new Map(plan.order.map((id, index) => [id, index]));
   assert.ok(order.get('mech-core') < order.get('domain-audit'));
   assert.ok(order.get('domain-audit') < order.get('mech-app'));
   await root.activate();
-  assert.equal(root.snapshot().filter((item) => item.status === 'active').length, 78);
+  assert.equal(root.snapshot().filter((item) => item.status === 'active').length, 85);
   const health = await root.health();
   assert.equal(health.ok, true, JSON.stringify(health));
   await root.dispose();
-  assert.equal(root.snapshot().filter((item) => item.status === 'disposed').length, 78);
+  assert.equal(root.snapshot().filter((item) => item.status === 'disposed').length, 85);
 });
 
 test('custom adapters run activate, health and reverse-order dispose exactly once', async () => {
@@ -125,7 +125,7 @@ test('runtime composition loads committed registry and manifests from the app so
   const root = await loadRuntimeComposition({sourceRoot: 'src'});
   assert.equal(root.plan().ok, true, JSON.stringify(root.plan().errors));
   await root.activate();
-  assert.equal(root.snapshot().filter((item) => item.status === 'active').length, 78);
+  assert.equal(root.snapshot().filter((item) => item.status === 'active').length, 85);
   const health = await root.health();
   assert.equal(health.ok, true);
   await root.dispose();

@@ -1,0 +1,15 @@
+{
+  "schema": "ai-agent-source/v1",
+  "releaseScope": "专家团编排器：tool-lock锁team-group 1.2.1，peer-lock覆盖20位专家（精确对齐资源根 manifest 版本标签），支持六个新增wfat专家团。",
+  "authorSession": "用户授权 wfat六专家团 2026-11-27；Map67 P6 Qoder 样板修复 2026-12-19",
+  "createdAt": "2026-11-27",
+  "version": "1.0.5",
+  "derivedFrom": "agent-team@1.0.4",
+  "change": "tool-lock 精确锁 team-group 1.2.1；peer-lock 20 位专家逐一对齐当前资源根 manifest 版本标签（research-analyst 1.2.1）；prompt.md 未变",
+  "date": "2026-12-19",
+  "unchanged": [
+    "prompt.md角色边界不变",
+    "不复制专家正文",
+    "不改任何专家已发布版本"
+  ]
+}

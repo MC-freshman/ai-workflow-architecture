@@ -11,7 +11,7 @@
 | # | 要求 | 共享框架现状（不需要改） | WorkBuddy 满足路径 | 落点 |
 |---|---|---|---|---|
 | 1 | 所有 tool 走 `/wf`、所有 agent 走 `/wfa`，格式保证一致 | 共享语法已统一（规范 §8）：`/wf <workflow-id> [任务描述]`、`/wfa <agent-id> [任务描述]`；当前 38 个业务资源（25 工作流 + 13 专家）全部走该语法 | ① WorkBuddy **有技能面**（用户级 Skill 目录），注册 `/wf` `/wfa` 两个入口（比 doubao 的纯 CLI 直调更强，为 A2 + A4 双通道）；② Skill 文本与 zcode `commands/wf.md`、`commands/wfa.md` 语义逐条对齐，仅适配平台路径与解释器；③ Skill **不硬编码 runner/contracts/tool/agent 任何版本号**，一律从 `workbuddy-config.json` 与共享 `current.json` 解析，杜绝 zcode 命令文件曾出现的版本 stale 问题 | [invocation-manual.md](invocation-manual.md) §2；[../skills/wf/SKILL.md](../skills/wf/SKILL.md)、[../skills/wfa/SKILL.md](../skills/wfa/SKILL.md) |
-| 2 | 架构无须担心平台能否接入，架构只提供"接口" | 规范 §9 即此原则："共享侧只定义接口与校验，不假定任何平台的实现方式；平台能力必须由平台声明" | WorkBuddy 全部改动限定在 `E:\ai\workbuddy\`（配置、能力声明、运行产物、Skill 源文件）+ 共享**文档**的状态注记（spec 增补行、平台接入清单注记）；**零改动** `tool/`、`agent/` 仓库内容、引擎、共享 `current.json` | 本方案全文；§4 红线 |
+| 2 | 架构无须担心平台能否接入，架构只提供"接口" | 规范 §9 即此原则："共享侧只定义接口与校验，不假定任何平台的实现方式；平台能力必须由平台声明" | WorkBuddy 全部改动限定在 `<仓根>/workbuddy\`（配置、能力声明、运行产物、Skill 源文件）+ 共享**文档**的状态注记（spec 增补行、平台接入清单注记）；**零改动** `tool/`、`agent/` 仓库内容、引擎、共享 `current.json` | 本方案全文；§4 红线 |
 | 3 | tool/agent 更新后，在平台内说"该 tool/agent 已更新，请将默认设置为新版本"即可用新版 | 共享 `current.json` 指针机制 + 平台零配置跟随（zcode / qoder / doubao 均实测 `check_follow` 零漂移） | ① WorkBuddy 配置**不硬编码任何 tool/agent 版本**，解析顺序 = 显式版本 → 共享 `current`；② "换代跟随协议"写入手册 §4：用户一句话 → 会话五步动作（盘点 → 校验 → 切换/跟随 → 冒烟 → 汇报），含"新版本目录已发布但共享 current 未切"的授权切换路径 | [invocation-manual.md](invocation-manual.md) §4 |
 | 4 | tool/agent 相互独立、可并行；不能并行的须在说明书中点明 | 规范 §10 并发结论表是唯一权威：不同 run 之间**可以**并行（doubao C1/C2 已实测）；tool 与 tool、agent 与 agent 互不影响 | ① 手册 §5 全文收录 §10 结论表，并**逐条点明 5 类不可并行场景**；② WorkBuddy 自己实测 C1/C2 两 run 并行（步骤 S7），不照抄他平台结论 | [invocation-manual.md](invocation-manual.md) §5 |
 
@@ -27,7 +27,7 @@
   ├─ /wf <workflow-id> [任务描述]   → Skill(wf)  → 读 workbuddy-config.json → runner cli.py → prepare→next→submit→stop
   ├─ /wfa <agent-id> [任务描述]     → Skill(wfa) → 同上（target.mode=agent，工作流由专家 tool-lock 决定）
   └─ "该 X 已更新，请将默认设置为新版本" → 手册 §4 换代跟随五步 → 后续调用即用新版
-所有运行产物只落 E:\ai\workbuddy\runtime\runs\<run-id>\
+所有运行产物只落 <仓根>/workbuddy\runtime\runs\<run-id>\
 共享侧（tool/agent/wf-runner/repo-lint/current.json）零改动、只读
 ```
 
@@ -39,8 +39,8 @@
 
 | 项 | 内容 |
 |---|---|
-| 动作 | 用系统 Python 3.9.13（`D:\Various_programming_languages\pycharm\python3.9\python.exe`，与 doubao 验证基线同构）建 venv：`E:\ai\workbuddy\runtime\py-env`；按 `E:\ai\tool\wf-runner\versions\0.6.0\requirements.lock` 逐版本安装 8 个依赖库；另装 matplotlib（renderer profile 需要，版本对齐 doubao 的 3.9.4 / numpy 1.26.x） |
-| 命令 | `python -m venv E:\ai\workbuddy\runtime\py-env` → `py-env\Scripts\pip install -r <requirements.lock 转换的包清单> matplotlib==3.9.4 numpy==1.26.x` |
+| 动作 | 用系统 Python 3.9.13（`D:\Various_programming_languages\pycharm\python3.9\python.exe`，与 doubao 验证基线同构）建 venv：`<仓根>/workbuddy\runtime\py-env`；按 `<仓根>/tool\wf-runner\versions\0.6.0\requirements.lock` 逐版本安装 8 个依赖库；另装 matplotlib（renderer profile 需要，版本对齐 doubao 的 3.9.4 / numpy 1.26.x） |
+| 命令 | `python -m venv <仓根>/workbuddy\runtime\py-env` → `py-env\Scripts\pip install -r <requirements.lock 转换的包清单> matplotlib==3.9.4 numpy==1.26.x` |
 | 产出 | `runtime\py-env\`、`bridge\environment.json`（逐包钉版清单，格式对齐 `doubao\bridge\environment.json`） |
 | 判据 | `py-env\Scripts\python.exe -c "import <8 库逐一 import>"` 全部成功；matplotlib Agg 出图成功 |
 | 备选 | 若 requirements.lock 与 3.9.13 不匹配，改用 managed Python 3.13.12（`<local-user-path> environment.json 记录实际版本 |
@@ -51,7 +51,7 @@
 | 项 | 内容 |
 |---|---|
 | 时点 | S1 完成后（配置引用 venv 路径） |
-| 动作 | 新建 `E:\ai\workbuddy\bridge\workbuddy-config.json`（模板见 §3.1）；现有 `bridge\bridge.json`（架构 §九要求的共享声明面）**保持不动** |
+| 动作 | 新建 `<仓根>/workbuddy\bridge\workbuddy-config.json`（模板见 §3.1）；现有 `bridge\bridge.json`（架构 §九要求的共享声明面）**保持不动** |
 | 判据 | 路径全部存在：runner 0.6.0 目录（含 manifest.json + SHA256SUMS）、contracts 0.2.1 目录、runsRoot 目录 |
 | 红线 | 不改 `tool\wf-runner\`、`tool\repo-lint\` 任何文件；不跟随共享 current 切引擎（引擎钉版是平台自决，两套机制） |
 | 回滚 | 删除该文件即回到空架子状态 |
@@ -84,7 +84,7 @@
 | 项 | 内容 |
 |---|---|
 | 动作 | 会话手工执行一次完整业务闭环：`game-sprint-plan 2.1.1` 的 `prepare → next → submit`（intake / capacity / plan 三阶段连续 completed）`→ stop`；再执行专家闭环：`agent:novel-writer@1.4.0` 经 tool-lock 解析主工作流后 `prepare → next(prompt) → stop` |
-| 命令 | `E:\ai\workbuddy\runtime\py-env\Scripts\python.exe -B E:\ai\tool\wf-runner\versions\0.6.0\cli.py --config E:\ai\workbuddy\bridge\workbuddy-config.json --request <request.json>`；环境变量 `PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`、`PYTHONDONTWRITEBYTECODE=1`（否则中文 prompt 乱码 / 向只读发布目录写 `__pycache__`） |
+| 命令 | `<仓根>/workbuddy\runtime\py-env\Scripts\python.exe -B <仓根>/tool\wf-runner\versions\0.6.0\cli.py --config <仓根>/workbuddy\bridge\workbuddy-config.json --request <request.json>`；环境变量 `PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`、`PYTHONDONTWRITEBYTECODE=1`（否则中文 prompt 乱码 / 向只读发布目录写 `__pycache__`） |
 | 产出 | `runtime\runs\workbuddy-submit-smoke-<date>\`、`runtime\runs\workbuddy-agent-smoke-<date>\`（run-lock 钉 `platform=workbuddy`） |
 | 判据 | 两闭环终态 + `doctor.py --platform workbuddy` 报 `ok:true` 零 blockers（doctor 2026-09-13 已对 workbuddy 实测过探测，无需改登记） |
 | 回滚 | run 目录保留作为证据；失败按手册 §3 错误语义排查，不改共享侧 |
@@ -93,7 +93,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 动作 | ① Skill 源文件已存档于 `E:\ai\workbuddy\skills\wf\SKILL.md`、`E:\ai\workbuddy\skills\wfa\SKILL.md`（本方案批次完成）；② 执行轮经用户确认后**复制**到用户级发现位置 `<local-user-path> |
+| 动作 | ① Skill 源文件已存档于 `<仓根>/workbuddy\skills\wf\SKILL.md`、`<仓根>/workbuddy\skills\wfa\SKILL.md`（本方案批次完成）；② 执行轮经用户确认后**复制**到用户级发现位置 `<local-user-path> |
 | 判据 | 新 WorkBuddy 会话内 `/wf` `/wfa` 可被识别；空跑一次参数解析；文本与 zcode 命令逐条语义对齐（仅平台路径/解释器/PowerShell 差异） |
 | 红线 | Skill 文本不含任何版本号硬编码；数模例外条款写入（见 skill 文件第 2 条） |
 | 回滚 | 删除用户级两目录即卸载；源文件不受影响 |
@@ -103,7 +103,7 @@
 | 项 | 内容 |
 |---|---|
 | 动作 | 跑机械矩阵，逐资源 `prepare → next → stop`（脚本阶段默认不真跑） |
-| 命令 | `E:\ai\workbuddy\runtime\py-env\Scripts\python.exe -B E:\ai\tool\architecture-ops\versions\1.2.0\architecture_ops\invocation_matrix.py --config E:/ai/workbuddy/bridge/workbuddy-config.json --out E:/ai/workbuddy/runtime/matrix-smoke/workbuddy-matrix-<stamp>.json --exceptions E:/ai/workbuddy/bridge/invocation-exceptions.json --runs-root E:/ai/workbuddy/runtime/matrix-smoke/<stamp>` |
+| 命令 | `<仓根>/workbuddy\runtime\py-env\Scripts\python.exe -B <仓根>/tool\architecture-ops\versions\1.2.0\architecture_ops\invocation_matrix.py --config <仓根>/workbuddy/bridge/workbuddy-config.json --out <仓根>/workbuddy/runtime/matrix-smoke/workbuddy-matrix-<stamp>.json --exceptions <仓根>/workbuddy/bridge/invocation-exceptions.json --runs-root <仓根>/workbuddy/runtime/matrix-smoke/<stamp>` |
 | 判据 | **`PASS 38 / NEEDS-INPUT 0 / EXPECTED 2 / FAIL 0`，退出码 0**；非 PASS 项按实测错误码逐条登记 `bridge\invocation-exceptions.json`（预期两条：wf-runner 设计例外、repo-lint 策略缺口；若实测出现新 FAIL，先排查本平台配置，禁止放宽判定凑绿） |
 | 达成后 | 更新 `platform.md` 状态行、`HANDOFF.md` §三 workbuddy 行、spec §2 矩阵表、平台接入清单 §4 表（由 workbuddy 会话改自己的记录） |
 | 回滚 | 失败不留"已接入"字样；保留矩阵 JSON 作诊断证据 |
@@ -131,14 +131,14 @@
 ```json
 {
   "platform": "workbuddy",
-  "contracts": "E:\\ai\\tool\\repo-lint\\versions\\0.2.1",
-  "toolRoot": "E:\\ai\\tool",
-  "agentRoot": "E:\\ai\\agent",
-  "bridge": "E:\\ai\\workbuddy\\bridge\\bridge.json",
-  "runner": "E:\\ai\\tool\\wf-runner\\versions\\0.6.0",
-  "capabilities": "E:\\ai\\workbuddy\\bridge\\capabilities.json",
-  "runsRoot": "E:\\ai\\workbuddy\\runtime\\runs",
-  "platformRoot": "E:\\ai\\workbuddy",
+  "contracts": "<仓根>/tool\\repo-lint\\versions\\0.2.1",
+  "toolRoot": "<仓根>/tool",
+  "agentRoot": "<仓根>/agent",
+  "bridge": "<仓根>/workbuddy\\bridge\\bridge.json",
+  "runner": "<仓根>/tool\\wf-runner\\versions\\0.6.0",
+  "capabilities": "<仓根>/workbuddy\\bridge\\capabilities.json",
+  "runsRoot": "<仓根>/workbuddy\\runtime\\runs",
+  "platformRoot": "<仓根>/workbuddy",
   "inputRoots": ["E:\\ai"],
   "notes": "workbuddy 平台显式钉版（2026-09-16 方案定稿，S2 落盘）：runner wf-runner 0.6.0、contracts repo-lint 0.2.1（契约 platform 枚举已含 workbuddy）。引擎选版与共享指针（wf-runner current 0.5.2）是两套机制，本平台钉版不改动任何共享默认。tool/agent 业务版本不在此文件钉——解析顺序为显式版本 → 共享 current，保证用户一句话换代跟随（invocation-manual.md §4）。未设置 scriptEnvironment / peerDispatcherModule 的后果见 capabilities.declaredAbsent。"
 }
@@ -158,8 +158,8 @@
 2. 不改其他平台目录（含 zcode 的 ops 脚本，只读执行）。
 3. `checks` 只增实证项；负面能力进 `declaredAbsent`/`unverified`；未验证不得写成已具备；非交稿不得称为已验证或已冻结。
 4. 数模档位：未写 = **草稿**（不 INIT 已有项目、不重跑求解器、不冻结）；WorkBuddy 无脚本隔离环境 → **求解器链不承接，交稿级转 zcode**。
-5. 共享仓库发布目录内不写任何缓存/日志/运行产物（venv、runs、matrix-smoke 全部在 `E:\ai\workbuddy\runtime\` 内）。
-6. E:\ai 根只做文档注记，不新增一级目录。
+5. 共享仓库发布目录内不写任何缓存/日志/运行产物（venv、runs、matrix-smoke 全部在 `<仓根>/workbuddy\runtime\` 内）。
+6. <仓根> 根只做文档注记，不新增一级目录。
 
 ## 5. 产物与状态对照表（执行后实测）
 

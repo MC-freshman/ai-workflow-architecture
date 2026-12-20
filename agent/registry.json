@@ -4,204 +4,256 @@
   "agents": [
     {
       "id": "agent-team",
-      "current": "agent-team/current.json",
+      "path": "agent-team",
+      "sha256": "b4c3319b3ec8",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "game-builder",
-      "current": "game-builder/current.json",
+      "path": "game-builder",
+      "sha256": "2c76a8cb9f41",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "mastermind-api-validation",
-      "current": "mastermind-api-validation/current.json",
-      "enabled": true,
-      "deprecated": true,
-      "supersededBy": "mastermind-bug-bounty",
-      "deprecationNote": "3.1-A T-P6: replaced by the merged security expert plus a scenario selection; the published bytes of this expert are unchanged and runs pinned to it still resolve and stop."
+      "path": "mastermind-api-validation",
+      "sha256": "1c1c63b248b1",
+      "state": "active",
+      "enabled": true
     },
     {
       "id": "mastermind-bug-bounty",
-      "current": "mastermind-bug-bounty/current.json",
+      "path": "mastermind-bug-bounty",
+      "sha256": "13b41c68c43d",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "mastermind-crypto-analysis",
-      "current": "mastermind-crypto-analysis/current.json",
-      "enabled": true,
-      "deprecated": true,
-      "supersededBy": "mastermind-bug-bounty",
-      "deprecationNote": "3.1-A T-P6: replaced by the merged security expert plus a scenario selection; the published bytes of this expert are unchanged and runs pinned to it still resolve and stop."
+      "path": "mastermind-crypto-analysis",
+      "sha256": "49c564bb39ab",
+      "state": "active",
+      "enabled": true
     },
     {
       "id": "mastermind-js-analysis",
-      "current": "mastermind-js-analysis/current.json",
-      "enabled": true,
-      "deprecated": true,
-      "supersededBy": "mastermind-bug-bounty",
-      "deprecationNote": "3.1-A T-P6: replaced by the merged security expert plus a scenario selection; the published bytes of this expert are unchanged and runs pinned to it still resolve and stop."
+      "path": "mastermind-js-analysis",
+      "sha256": "ee38fb1cd4f0",
+      "state": "active",
+      "enabled": true
     },
     {
       "id": "mastermind-recon",
-      "current": "mastermind-recon/current.json",
-      "enabled": true,
-      "deprecated": true,
-      "supersededBy": "mastermind-bug-bounty",
-      "deprecationNote": "3.1-A T-P6: replaced by the merged security expert plus a scenario selection; the published bytes of this expert are unchanged and runs pinned to it still resolve and stop."
+      "path": "mastermind-recon",
+      "sha256": "41a62a6a4496",
+      "state": "active",
+      "enabled": true
     },
     {
       "id": "mastermind-reporting",
-      "current": "mastermind-reporting/current.json",
-      "enabled": true,
-      "deprecated": true,
-      "supersededBy": "mastermind-bug-bounty",
-      "deprecationNote": "3.1-A T-P6: replaced by the merged security expert plus a scenario selection; the published bytes of this expert are unchanged and runs pinned to it still resolve and stop."
+      "path": "mastermind-reporting",
+      "sha256": "ae0953750888",
+      "state": "active",
+      "enabled": true
     },
     {
       "id": "mastermind-triage",
-      "current": "mastermind-triage/current.json",
-      "enabled": true,
-      "deprecated": true,
-      "supersededBy": "mastermind-bug-bounty",
-      "deprecationNote": "3.1-A T-P6: replaced by the merged security expert plus a scenario selection; the published bytes of this expert are unchanged and runs pinned to it still resolve and stop."
+      "path": "mastermind-triage",
+      "sha256": "b068288b1b47",
+      "state": "active",
+      "enabled": true
     },
     {
       "id": "math-modeling-programmer",
-      "current": "math-modeling-programmer/current.json",
+      "path": "math-modeling-programmer",
+      "sha256": "f57ff4c929db",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "novel-writer",
-      "current": "novel-writer/current.json",
+      "path": "novel-writer",
+      "sha256": "c20a54db3d6b",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "security-researcher",
-      "current": "security-researcher/current.json",
-      "enabled": true,
-      "deprecated": true,
-      "supersededBy": "mastermind-bug-bounty",
-      "deprecationNote": "3.1-A T-P6: replaced by the merged security expert plus a scenario selection; the published bytes of this expert are unchanged and runs pinned to it still resolve and stop."
+      "path": "security-researcher",
+      "sha256": "e06c01f311ea",
+      "state": "active",
+      "enabled": true
     },
     {
       "id": "software-engineer",
-      "current": "software-engineer/current.json",
+      "path": "software-engineer",
+      "sha256": "155d0ccb5c51",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "visualization-engineer",
-      "current": "visualization-engineer/current.json",
+      "path": "visualization-engineer",
+      "sha256": "8c7d51df3e13",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "framework-author",
-      "current": "framework-author/current.json",
+      "path": "framework-author",
+      "sha256": "b51ce75af461",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "paper-author",
-      "current": "paper-author/current.json",
+      "path": "paper-author",
+      "sha256": "10e6210251a1",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "software-architect",
-      "current": "software-architect/current.json",
+      "path": "software-architect",
+      "sha256": "1eb7be81a7df",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "frontend-engineer",
-      "current": "frontend-engineer/current.json",
+      "path": "frontend-engineer",
+      "sha256": "b0c4c3d35563",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "qa-engineer",
-      "current": "qa-engineer/current.json",
+      "path": "qa-engineer",
+      "sha256": "94fb87eef2d0",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "database-engineer",
-      "current": "database-engineer/current.json",
+      "path": "database-engineer",
+      "sha256": "ec590454979d",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "devops-engineer",
-      "current": "devops-engineer/current.json",
+      "path": "devops-engineer",
+      "sha256": "815800bf5741",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "automation-engineer",
-      "current": "automation-engineer/current.json",
+      "path": "automation-engineer",
+      "sha256": "1c0e0f415c21",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "data-engineer",
-      "current": "data-engineer/current.json",
+      "path": "data-engineer",
+      "sha256": "3c8eb0b18f02",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "data-analyst",
-      "current": "data-analyst/current.json",
+      "path": "data-analyst",
+      "sha256": "6b5de35b97fe",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "ml-engineer",
-      "current": "ml-engineer/current.json",
+      "path": "ml-engineer",
+      "sha256": "40cb71b2cfae",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "llm-engineer",
-      "current": "llm-engineer/current.json",
+      "path": "llm-engineer",
+      "sha256": "29fcdd8b14bf",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "modeling-analyst",
-      "current": "modeling-analyst/current.json",
+      "path": "modeling-analyst",
+      "sha256": "8f63cc0618d2",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "ui-ux-designer",
-      "current": "ui-ux-designer/current.json",
+      "path": "ui-ux-designer",
+      "sha256": "f025c5318e63",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "product-manager",
-      "current": "product-manager/current.json",
+      "path": "product-manager",
+      "sha256": "8820f0bb9ea8",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "game-designer",
-      "current": "game-designer/current.json",
+      "path": "game-designer",
+      "sha256": "1823c270b1ba",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "story-architect",
-      "current": "story-architect/current.json",
+      "path": "story-architect",
+      "sha256": "d54b03f0190c",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "research-analyst",
-      "current": "research-analyst/current.json",
+      "path": "research-analyst",
+      "sha256": "a831e5f60648",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "content-strategist",
-      "current": "content-strategist/current.json",
+      "path": "content-strategist",
+      "sha256": "ed0d96e5980d",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "document-engineer",
-      "current": "document-engineer/current.json",
+      "path": "document-engineer",
+      "sha256": "5c626a5ca122",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "spreadsheet-engineer",
-      "current": "spreadsheet-engineer/current.json",
+      "path": "spreadsheet-engineer",
+      "sha256": "d923b8e3d095",
+      "state": "active",
       "enabled": true
     },
     {
       "id": "presentation-designer",
-      "current": "presentation-designer/current.json",
+      "path": "presentation-designer",
+      "sha256": "98fc6317873e",
+      "state": "active",
       "enabled": true
     }
-  ]
+  ],
+  "typeNote": "Map 3 flat model: id / path (relative to this repository root) / sha256 / state; no current pointer and no versions/<v> directory."
 }

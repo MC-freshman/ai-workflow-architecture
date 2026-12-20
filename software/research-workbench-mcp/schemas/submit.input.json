@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai:research-workbench-mcp:submit.input:v1",
+  "title": "research_submit_result input",
+  "type": "object",
+  "required": [
+    "taskId",
+    "result"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "pattern": "^req-[0-9a-f]{24}$"
+    },
+    "result": {
+      "type": "object"
+    },
+    "agentMeta": {
+      "type": "object",
+      "properties": {
+        "agentId": {
+          "type": "string"
+        },
+        "modelLabel": {
+          "type": "string"
+        },
+        "clientVersion": {
+          "type": "string"
+        },
+        "reportedUsage": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

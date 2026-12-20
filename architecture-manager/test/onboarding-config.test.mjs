@@ -13,7 +13,7 @@ function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'manager-config-'));
   const auditRoot = join(root, 'audit');
   const put = (name, value) => { mkdirSync(dirname(join(root, name)), { recursive: true }); writeFileSync(join(root, name), value); };
-  seedRuntimeReleases(root);
+  seedRuntimeReleases(root, {flat:true});
   return { root, auditRoot, put, cleanup: () => rmSync(root, { recursive: true, force: true }) };
 }
 

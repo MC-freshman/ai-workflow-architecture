@@ -1,0 +1,182 @@
+{
+  "schema": "ai-doc-registry/v1",
+  "entries": [
+    {
+      "id": "agents-launch-pack",
+      "path": "AGENTS.md",
+      "title": "AGENTS.md 启动包",
+      "oneLine": "唯一启动入口：六块固定，模板确定性导出。",
+      "status": "current",
+      "role": "startup",
+      "sha256": "0975390d6a421f856b695ce2ae356d9c4fb2ea63ced0e826029b9595782c0b14",
+      "bytes": 2465
+    },
+    {
+      "id": "archive-agentic-workflow-master-manual",
+      "path": "inbox/archive/root-docs-20261213/root-docs-20261213.zip",
+      "title": "历史总手册（agentic-workflow-master-manual.md）",
+      "oneLine": "已归档：历史工作流改造总手册原字节。",
+      "status": "history",
+      "role": "history",
+      "sha256": "ea907b0060509e3a0557ea87d4f766b438772adcbc017d06a655cce69e0ab6bb",
+      "bytes": 24353,
+      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#agentic-workflow-master-manual.md"
+    },
+    {
+      "id": "archive-ai-architecture-system-prompt",
+      "path": "inbox/archive/root-docs-20261213/root-docs-20261213.zip",
+      "title": "历史系统提示词（AI_ARCHITECTURE_SYSTEM_PROMPT.md）",
+      "oneLine": "已归档：历史系统提示词原字节（治理规则全文）。",
+      "status": "history",
+      "role": "history",
+      "sha256": "569e13400f07dbc050e589ff44a867e67fd75aada93ea65e9d43b5ef436fd05f",
+      "bytes": 53168,
+      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#AI_ARCHITECTURE_SYSTEM_PROMPT.md"
+    },
+    {
+      "id": "archive-handoff",
+      "path": "inbox/archive/root-docs-20261213/root-docs-20261213.zip",
+      "title": "历史总框架（HANDOFF.md）",
+      "oneLine": "已归档：历史总框架原字节；平台入口已并入 README。",
+      "status": "history",
+      "role": "history",
+      "sha256": "0d62e2c8e4803a07c0361ce0f659b64679fb1df9356af6ae6a1c1f12331f3151",
+      "bytes": 45460,
+      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#HANDOFF.md"
+    },
+    {
+      "id": "archive-post-competition-closeout",
+      "path": "inbox/archive/root-docs-20261213/root-docs-20261213.zip",
+      "title": "历史赛后台账（post-competition-closeout.md）",
+      "oneLine": "已归档：历史 G1/G2/G3 收口记录原字节。",
+      "status": "history",
+      "role": "history",
+      "sha256": "ea0507db25a0323bb0620cf63648750a303adc4ecef6b78018d27ab9dd70a1c6",
+      "bytes": 26911,
+      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#post-competition-closeout.md"
+    },
+    {
+      "id": "client-map",
+      "path": "config/client-map.json",
+      "title": "客户端→运行平台映射表（client-map）",
+      "oneLine": "客户端→运行平台、dispatch、状态的唯一映射源。",
+      "status": "current",
+      "role": "spec",
+      "sha256": "60d82fd13f85d18433dbd38f8db1ba87a256d45b5429e00d78505f63d4307af7",
+      "bytes": 1534
+    },
+    {
+      "id": "dir-codebuddy",
+      "kind": "directory",
+      "path": "codebuddy/",
+      "title": "codebuddy/ 客户端目录（CodeBuddy CN）",
+      "oneLine": "CodeBuddy CN 客户端本体（委托 workbuddy；不写文件）。",
+      "status": "current",
+      "role": "manual",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "id": "dir-config",
+      "kind": "directory",
+      "path": "config/",
+      "title": "config/ 配置目录",
+      "oneLine": "客户端映射唯一源与治理清单（纯数据）。",
+      "status": "current",
+      "role": "manual",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "id": "dir-trae",
+      "kind": "directory",
+      "path": "trae/",
+      "title": "trae/ 客户端目录（Trae CN）",
+      "oneLine": "Trae CN 客户端本体（委托 doubao；不写文件）。",
+      "status": "current",
+      "role": "manual",
+      "sha256": null,
+      "bytes": null
+    },
+    {
+      "id": "docs-architecture-overview-4-0-0",
+      "path": "docs/architecture-overview-4.0.0.md",
+      "title": "架构总览 4.0.0",
+      "oneLine": "4.0 代际架构总览（历史参考）。",
+      "status": "history",
+      "role": "history",
+      "sha256": "dfeaf55076405f4ffce85bc5441cdf6a519aa9b129c16c5575692baead5b06b5",
+      "bytes": 27956
+    },
+    {
+      "id": "environment-loop-guide",
+      "path": "docs/环境环-使用与更新手册.md",
+      "title": "环境环使用与更新手册",
+      "oneLine": "六平台九客户端的原生入口、接续、同步、回滚与故障恢复。",
+      "status": "current",
+      "role": "manual",
+      "sha256": "aef11a4abb77872071f6d395919ab6444458c08d791893130514a4053c237d63",
+      "bytes": 18849
+    },
+    {
+      "id": "map3-batch01-plan",
+      "path": "docs/map3-实施-批0批1-20261213.md",
+      "title": "Map 3 实施：批 0/1 方案与执行记录",
+      "oneLine": "批 0/1 的 P 表、执行期补充与证据落点。",
+      "status": "current",
+      "role": "manual",
+      "sha256": "4b001ee7ad3381a6b6ff39bfe5ee077a16749d57b7acff200a8a56d3c058eae6",
+      "bytes": 28080
+    },
+    {
+      "id": "map3-batch2-5-plan",
+      "path": "docs/map3-实施-批2-5-20261214.md",
+      "title": "Map 3 实施：批 2–5 P 表",
+      "oneLine": "Map 3 批 2–5 的 P 步表、判据与风险（执行须当次授权）。",
+      "status": "proposal",
+      "role": "manual",
+      "sha256": "4401807c5a52ebe244bb27a4bca6632ded43e33d135f6e0ca3e2d53447356c5c",
+      "bytes": 19403
+    },
+    {
+      "id": "map3-cost-boundary",
+      "path": "docs/map3-约束-成本与采集边界-20261213.md",
+      "title": "Map 3 约束：成本与采集边界（C1–C4 / P1–P4）",
+      "oneLine": "成本与采集类约束的现行落点（#34 八条）。",
+      "status": "current",
+      "role": "spec",
+      "sha256": "7b265d32a482bf2518e1ba64503212169ebea81ab12f9e20d96f4d9f9b7f1dd2",
+      "bytes": 13301
+    },
+    {
+      "id": "readme-human-manual",
+      "path": "README.md",
+      "title": "README 人读说明书",
+      "oneLine": "人读总入口：架构介绍、一级目录、平台入口与现行状态。",
+      "status": "current",
+      "role": "manual",
+      "sha256": "e4db5cd33d2f3a99bfb15001e5d2164767ecd605a4c91477f1b0e7751ba2cebd",
+      "bytes": 61354
+    },
+    {
+      "id": "spec-invocation-adapters",
+      "path": "invocation-adapters-spec.md",
+      "title": "调用适配规范（invocation-adapters-spec.md）",
+      "oneLine": "平台接入接口与验收判据的现行规范。",
+      "status": "current",
+      "role": "spec",
+      "sha256": "eb947cd32ee3c398d79cb169d41531caaba1c142d1198d16db5c49e773837314",
+      "bytes": 65814
+    },
+    {
+      "id": "versions-bp-basics",
+      "path": "versions/架构基本原则.md",
+      "title": "架构基本原则（BP-1~BP-7，已退役）",
+      "oneLine": "已退役（历史参考）；现行地板见启动包第 4 块。",
+      "status": "history",
+      "role": "history",
+      "sha256": "bfc5e7b68707ebb4875e0f3bd864c5e1b6fff193bf92178f09129df4e9d3f7f3",
+      "bytes": 72383
+    }
+  ]
+}

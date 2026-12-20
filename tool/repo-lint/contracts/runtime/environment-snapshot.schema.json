@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/runtime/1.7/environment-snapshot.schema.json",
+  "title": "Project environment snapshot (environmentSnapshot/v1)",
+  "description": "The `environment` section of share/projects/<id>/state.json: the project-level plan (direct pins + profileRef + contract + model + previous). Closure is derived from tool-lock; run-lock records the evidence. Not a workspace manifest; no file lists, no hashes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "pins",
+    "contract",
+    "updatedAt",
+    "rev"
+  ],
+  "properties": {
+    "schema": {
+      "const": "environmentSnapshot/v1"
+    },
+    "mode": {
+      "enum": [
+        "pinned",
+        "follow-current"
+      ]
+    },
+    "pins": {
+      "description": "Directly selected resources only; transitive closure comes from tool-lock.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+          },
+          "version": {
+            "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/version"
+          }
+        },
+        "patternProperties": {
+          "^x-": true
+        }
+      }
+    },
+    "profileRef": {
+      "description": "T4: the profile is inlined under environment.domainProfile. 'inline' when embedded; a project-local name otherwise.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "contract": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "description": "User-declared model class/requirement; the loop never derives or resolves it.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "class": {
+              "type": "string",
+              "minLength": 1
+            },
+            "requirement": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      ]
+    },
+    "previous": {
+      "description": "One rollback point (the prior snapshot), or null. At most current + previous.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "domainProfile": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/domainProfile"
+        }
+      ]
+    },
+    "updatedAt": {
+      "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/time"
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "patternProperties": {
+    "^x-": true
+  },
+  "$defs": {
+    "domainProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain"
+      ],
+      "properties": {
+        "domain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+            },
+            "displayName": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "teams": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+          }
+        },
+        "experts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+          }
+        },
+        "defaultTeam": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+            }
+          ]
+        },
+        "defaultExpert": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+            }
+          ]
+        },
+        "workflow": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+            }
+          ]
+        },
+        "skills": {
+          "description": "Extra skills only; dependencies already carried by the expert tool-lock are not copied.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+          }
+        },
+        "software": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+              },
+              "binding": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "patternProperties": {
+              "^x-": true
+            }
+          }
+        },
+        "rigor": {
+          "enum": [
+            "fast",
+            "balanced",
+            "full"
+          ]
+        },
+        "gates": {
+          "oneOf": [
+            {
+              "const": "workflow-default"
+            },
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "https://contracts.local/runtime/1.1/common.schema.json#/$defs/id"
+              }
+            }
+          ]
+        },
+        "overrides": {
+          "type": "object"
+        },
+        "requires": {
+          "description": "Project environment requirements (not a copy of resource dependencies). Exact id@version match only in v1.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "native": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/idVersion"
+              }
+            },
+            "interpreters": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/idVersion"
+              }
+            },
+            "mcp": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/idVersion"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      }
+    },
+    "idVersion": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$",
+      "description": "Exact id@version; no range syntax (node>=24) in v1."
+    }
+  }
+}

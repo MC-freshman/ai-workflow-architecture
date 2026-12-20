@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai:research-workbench-mcp:status.input:v1",
+  "title": "research_task_status input",
+  "type": "object",
+  "required": [
+    "taskId"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "pattern": "^req-[0-9a-f]{24}$"
+    }
+  },
+  "additionalProperties": false
+}

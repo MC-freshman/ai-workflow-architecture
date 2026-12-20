@@ -1,5 +1,5 @@
 import { friendlyError, PLAN_WRITE_KINDS } from '../../presenter.mjs';
-import {useEffect,useMemo,useState,useRef} from 'react';
+import {useEffect,useMemo,useState,useRef,useCallback} from 'react';
 import registry from '../../../app/module-registry.json';
 import {useDomainCommands} from '../../shared/useDomainCommands.mjs';
 import {useWorkspaceState} from './useWorkspaceState.mjs';
@@ -43,6 +43,11 @@ export function useManagerController() {
   const [view, setView] = useState(() => localStorage.getItem('am-view') || 'dashboard');
   const [auditPlanId,setAuditPlanId]=useState('');
   useEffect(() => { localStorage.setItem('am-view', view); }, [view]);
+  // S1 P3：右栏检查器的选中状态提升到外壳层，run 流程图 / 构成图面板经 reportInspectorSelection 上报，
+  // 检查器只读这一份状态，不另起数据获取。回调身份稳定（useCallback 空依赖），避免面板内 effect 反复触发。
+  const [inspectorSelection, setInspectorSelection] = useState(null);
+  const reportInspectorSelection = useCallback((next) => { setInspectorSelection(next || null); }, []);
+  useEffect(() => { setInspectorSelection(null); }, [workspaceSession]);
   // Navigation is registry-driven (P3): views[] derives from app/view-definitions.json.
   const VIEWS = registry.views.map((entry) => ({ id: entry.id, label: entry.label }));
   const activeView = workspace ? view : 'platform';
@@ -135,7 +140,7 @@ export function useManagerController() {
   }, [workspace, integrationKind, integrationTargetId, integrationMode]);
 
 
-  const model={workspace,setWorkspace,workspaceSession,inventory,setInventory,busy,setBusy,message,setMessage,recordProgress,api,planPreview,setPlanPreview,planPayload,setPlanPayload,appVersion,setAppVersion,transactionProgress,setTransactionProgress,showExcluded,setShowExcluded,selectedDocument,setSelectedDocument,documentDraft,setDocumentDraft,sensitiveConfirmed,setSensitiveConfirmed,softwareResults,setSoftwareResults,gitDetails,setGitDetails,sensitiveScan,setSensitiveScan,catalogDetail,setCatalogDetail,catalogFilter,setCatalogFilter,documentFilter,setDocumentFilter,skillDetail,setSkillDetail,skillFilter,setSkillFilter,resourceFilter,setResourceFilter,targetVersions,setTargetVersions,integrationKind,setIntegrationKind,integrationTargetId,setIntegrationTargetId,integrationMode,setIntegrationMode,integrationPaths,setIntegrationPaths,integrationPath,setIntegrationPath,integrationTarget,setIntegrationTarget,integrationText,setIntegrationText,integrationTargetVersion,setIntegrationTargetVersion,platformSuggestion,setPlatformSuggestion,dark,setDark,view,setView,auditPlanId,setAuditPlanId,VIEWS,activeView,scan,refreshGit,gitState,resources,documentSummaries,visibleDocuments,software,agents,skills,integrationOptions,reloadIntegrationTarget,previewIntegration,previewPlatform,checkPlatform,addPlatformDirectory,openCatalog,previewRegistryAction,previewResource,openDocument,previewDocument,checkSoftware,previewSoftware,previewSoftwareImport,previewSoftwareRecipe,previewSoftwareLocation,previewSoftwareConnectorLaunch,previewSoftwareRevert,previewGit,executePlan,inspectAnchor,previewAnchor,previewAnchorAlignment,anchorReport,setAnchorReport,friendlyError,PLAN_WRITE_KINDS};
+  const model={workspace,setWorkspace,workspaceSession,inventory,setInventory,busy,setBusy,message,setMessage,recordProgress,api,planPreview,setPlanPreview,planPayload,setPlanPayload,appVersion,setAppVersion,transactionProgress,setTransactionProgress,showExcluded,setShowExcluded,selectedDocument,setSelectedDocument,documentDraft,setDocumentDraft,sensitiveConfirmed,setSensitiveConfirmed,softwareResults,setSoftwareResults,gitDetails,setGitDetails,sensitiveScan,setSensitiveScan,catalogDetail,setCatalogDetail,catalogFilter,setCatalogFilter,documentFilter,setDocumentFilter,skillDetail,setSkillDetail,skillFilter,setSkillFilter,resourceFilter,setResourceFilter,targetVersions,setTargetVersions,integrationKind,setIntegrationKind,integrationTargetId,setIntegrationTargetId,integrationMode,setIntegrationMode,integrationPaths,setIntegrationPaths,integrationPath,setIntegrationPath,integrationTarget,setIntegrationTarget,integrationText,setIntegrationText,integrationTargetVersion,setIntegrationTargetVersion,platformSuggestion,setPlatformSuggestion,dark,setDark,view,setView,auditPlanId,setAuditPlanId,VIEWS,activeView,scan,refreshGit,gitState,resources,documentSummaries,visibleDocuments,software,agents,skills,integrationOptions,inspectorSelection,setInspectorSelection,reportInspectorSelection,reloadIntegrationTarget,previewIntegration,previewPlatform,checkPlatform,addPlatformDirectory,openCatalog,previewRegistryAction,previewResource,openDocument,previewDocument,checkSoftware,previewSoftware,previewSoftwareImport,previewSoftwareRecipe,previewSoftwareLocation,previewSoftwareConnectorLaunch,previewSoftwareRevert,previewGit,executePlan,inspectAnchor,previewAnchor,previewAnchorAlignment,anchorReport,setAnchorReport,friendlyError,PLAN_WRITE_KINDS};
   modelRef.current=model;
   return model;
 

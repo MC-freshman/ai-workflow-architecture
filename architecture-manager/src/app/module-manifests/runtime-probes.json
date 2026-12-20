@@ -13,7 +13,6 @@
     "src/runtime/matrix_cleanup.py",
     "src/runtime/matrix_driver.py",
     "src/runtime/mcp_probe.py",
-    "src/runtime/mcp_service.py",
     "src/runtime/native_client.py",
     "src/runtime/native_mcp.py",
     "src/runtime/native_workbuddy.py",

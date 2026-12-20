@@ -27,7 +27,7 @@
 - `/wf`、`/wfa` 继续作为 `workflow-hub` 识别的兼容消息前缀，不声称是 Codex 原生自定义斜杠菜单项。
 - Agent 内部主工作流及依赖服从精确 `tool-lock`；调用方不能覆盖 Agent 的工作流。
 - 两个数模 Skill 已接入统一三档：未写 = **草稿**；只有“过图”才做非严格图表 QA；只有“交稿”才推进该问所需验证、严格 QA 与冻结。已有项目禁止 runner INIT。
-- 共享仓库只读；状态、证据、日志和工作副本只写入 `E:\ai\codex\runtime`。
+- 共享仓库只读；状态、证据、日志和工作副本只写入 `<仓根>/codex\runtime`。
 - `ai_set_platform_default` 只切 Codex 本地默认，记录审计回执；在途 run 和其他平台不受影响。
 
 ## 已验证能力与边界

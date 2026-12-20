@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "team approval",
+  "description": "人工门审批产物：一次性、精确绑定父 run 与展开图，不替代 runner 原生 software consent。",
+  "type": "object",
+  "required": [
+    "schema",
+    "approvalId",
+    "parentRunId",
+    "expandedGraphSha256",
+    "stageId",
+    "attempt",
+    "requestSha256",
+    "scope",
+    "approver",
+    "approvedAt",
+    "expiresAt",
+    "uses",
+    "state"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-team-approval/v1"
+    },
+    "approvalId": {
+      "type": "string",
+      "pattern": "^ap-[a-z0-9]{6,32}$"
+    },
+    "parentRunId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expandedGraphSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "stageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "requestSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pathRoots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "approver": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approvedAt": {
+      "type": "string",
+      "minLength": 10
+    },
+    "expiresAt": {
+      "type": "string",
+      "minLength": 10
+    },
+    "uses": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "state": {
+      "enum": [
+        "pending",
+        "used",
+        "expired",
+        "rejected"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

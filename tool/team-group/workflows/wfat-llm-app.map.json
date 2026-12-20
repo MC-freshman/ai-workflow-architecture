@@ -1,0 +1,113 @@
+{
+ "schema": "wfat-stage-map/v1",
+ "team": "wfat-llm-app",
+ "teamVersion": "1.0.0",
+ "workflowId": "team-wfat-llm-app",
+ "workflowVersion": "1.0.0",
+ "order": [
+  "INTAKE",
+  "FANOUT_1",
+  "SYNTHESIS",
+  "ARCHITECT",
+  "IMPLEMENT",
+  "REVIEW",
+  "CLOSURE"
+ ],
+ "fanout": {
+  "FANOUT_1": [
+   {
+    "stage": "RESEARCH",
+    "worker": "research",
+    "outputs": "schemas/peer-result.schema.json"
+   },
+   {
+    "stage": "LLM",
+    "worker": "llm",
+    "outputs": "schemas/peer-result.schema.json"
+   }
+  ]
+ },
+ "teamBudget": {
+  "perStage": 8000,
+  "total": 140000,
+  "maxRepair": 10,
+  "warnAtPercent": 80
+ },
+ "synthesis": {
+  "enabled": true,
+  "mustReport": [
+   "conflicts",
+   "gaps",
+   "overlaps"
+  ]
+ },
+ "critique": {
+  "dimensions": [
+   "fact",
+   "completeness",
+   "test-coverage",
+   "tool-efficiency"
+  ],
+  "maxRounds": 10,
+  "repeatLimit": 3
+ },
+ "canWrite": {
+  "research": false,
+  "llm": false,
+  "architect": false,
+  "implement": true,
+  "audit": false
+ },
+ "agents": {
+  "research": "research-analyst",
+  "llm": "llm-engineer",
+  "architect": "software-architect",
+  "implement": "software-engineer",
+  "audit": "qa-engineer"
+ },
+ "teamDisplayName": "wfat 大模型应用研发专家团",
+ "roleDisplayNames": {
+  "research": "调研员",
+  "llm": "大模型工程师",
+  "architect": "架构师",
+  "implement": "实现工程师",
+  "audit": "审计员"
+ },
+ "roleDetails": [
+  {
+   "name": "research",
+   "displayName": "调研员",
+   "agent": "research-analyst",
+   "description": "查同类实现、依赖版本、已知坑与证据边界。",
+   "canWrite": false
+  },
+  {
+   "name": "llm",
+   "displayName": "大模型工程师",
+   "agent": "llm-engineer",
+   "description": "设计上下文预算、提示词约束与失败形态。",
+   "canWrite": false
+  },
+  {
+   "name": "architect",
+   "displayName": "架构师",
+   "agent": "software-architect",
+   "description": "定模块边界与接口契约。",
+   "canWrite": false
+  },
+  {
+   "name": "implement",
+   "displayName": "实现工程师",
+   "agent": "software-engineer",
+   "description": "按契约实现最小应用并自跑测试。",
+   "canWrite": true
+  },
+  {
+   "name": "audit",
+   "displayName": "审计员",
+   "agent": "qa-engineer",
+   "description": "独立验收，不改实现。",
+   "canWrite": false
+  }
+ ]
+}

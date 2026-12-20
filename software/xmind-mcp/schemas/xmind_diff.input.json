@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "a": {
+      "type": "string",
+      "description": "A 的 docId 或路径"
+    },
+    "b": {
+      "type": "string",
+      "description": "B 的 docId 或路径"
+    },
+    "pathA": {
+      "type": "string",
+      "description": "A 路径"
+    },
+    "pathB": {
+      "type": "string",
+      "description": "B 路径"
+    },
+    "sheetA": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "sheetB": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

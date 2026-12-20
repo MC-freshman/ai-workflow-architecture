@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * docs-site 构建链共用工具（零第三方依赖，只用 Node 内置模块）。
- * 事实来源永远是 E:\ai 的原文；本文件只做读取、哈希、复制、链接重写，绝不写回原文。
+ * 事实来源永远是 <仓根> 的原文；本文件只做读取、哈希、复制、链接重写，绝不写回原文。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -104,7 +104,7 @@ export function isExcluded(relPath, patterns = loadExclude()) {
   return patterns.find((pat) => globToRe(pat.glob).test(p)) || null;
 }
 
-/** 递归列出目录下所有文件（相对 E:\\ai 的 posix 路径），带排除裁剪 */
+/** 递归列出目录下所有文件（相对 仓根 的 posix 路径），带排除裁剪 */
 export function walkFiles(absDir, opts = {}) {
   const out = [];
   const maxDepth = opts.maxDepth ?? 8;
@@ -140,7 +140,7 @@ export function sourceAbs(entry) {
     : path.join(AI_ROOT, entry.source);
 }
 
-/** 原文里出现的相对路径 / 绝对路径 → E:\ai 相对 posix 路径 */
+/** 原文里出现的相对路径 / 绝对路径 → <仓根> 相对 posix 路径 */
 export function normalizeLinkTarget(target, fromRel) {
   let t = String(target).trim().replace(/\\/g, '/');
   const drive = /^[A-Za-z]:\//;
@@ -175,6 +175,11 @@ export function rewriteLinks(md, fromRel, resolver) {
       return whole;
     }
     if (filePart.startsWith('/')) {
+      // 旧地址先按 data/redirects.json 的 from→to 改写（退役页面的链接在同步层就地改道）
+      if (typeof resolver.redirect === 'function') {
+        const mapped = resolver.redirect(filePart);
+        if (mapped && mapped !== filePart) return whole.replace(filePart, mapped);
+      }
       // 站内绝对地址：默认原样交给 Docusaurus 与 docs-conform 校验
       if (typeof resolver.siteAbs === 'function') {
         const dropTo = resolver.siteAbs(filePart);
@@ -203,7 +208,8 @@ export function rewriteLinks(md, fromRel, resolver) {
     const slug = resolver.toSlug(filePart, fromRel);
     if (slug) {
       stats.rewritten += 1;
-      return `[${label || slug}](${slug}${anchor})`;
+      const mapped = typeof resolver.redirect === 'function' ? resolver.redirect(slug) : null;
+      return `[${label || slug}](${mapped || slug}${anchor})`;
     }
     const resolved = normalizeLinkTarget(filePart, fromRel);
     const real = resolved.kind !== 'external' && exists(path.join(AI_ROOT, resolved.rel));

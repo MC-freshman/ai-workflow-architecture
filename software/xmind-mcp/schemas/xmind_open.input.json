@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": ".xmind 文件路径"
+    },
+    "view": {
+      "type": "string",
+      "description": "summary | tree | outline | flat | stats | json",
+      "default": "summary"
+    },
+    "maxDepth": {
+      "type": "number",
+      "description": "tree/outline 最大深度"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "withMeta": {
+      "type": "boolean",
+      "description": "outline 是否带标签/标记"
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

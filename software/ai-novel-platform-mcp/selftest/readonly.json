@@ -1,0 +1,21 @@
+{
+  "schema": "ai-software-selftest/v1",
+  "mode": "readonly",
+  "checks": [
+    {
+      "id": "readonly-tool",
+      "capability": "novel_project_info",
+      "arguments": {},
+      "expectedExitCode": 0,
+      "expectedOutputContains": "novel-config/v1"
+    },
+    {
+      "id": "persistent-plan-metadata",
+      "capability": "novel_capabilities",
+      "arguments": {},
+      "expectedExitCode": 0,
+      "expectedOutputContains": "ai-mcp-plan/v1"
+    }
+  ],
+  "notes": "Read-only checks only. novel_capabilities must advertise the 3.2 persistent plan schema; plan lifecycle behavior is covered by the V5-P3 persistent-plan test. Injected mindmap/grid reads need NOVEL_APP_ROOT and are excluded from the dependency-free selftest."
+}

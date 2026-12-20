@@ -1,0 +1,17 @@
+{
+ "schema": "ai-software-selftest/v1",
+ "mode": "readonly",
+ "checks": [
+  {
+   "id": "live-probe",
+   "kind": "advisory",
+   "notes": "initialize + tools/list observed on 2026-12-05 over mcp-stdio; four tools and their inputSchema hashes are recorded in the snapshot."
+  },
+  {
+   "id": "platform-install",
+   "kind": "advisory",
+   "notes": "The shared release still carries no body. Install mcp_server.py and app/ into ${platformRuntime}/software/research-workbench-mcp before a gateway live probe; verify.versionCall is intentionally null."
+  }
+ ],
+ "notes": "Frozen from a direct stdio probe and a full task cycle, not from a platform-runtime install. Do not present the gateway path as green before the install."
+}

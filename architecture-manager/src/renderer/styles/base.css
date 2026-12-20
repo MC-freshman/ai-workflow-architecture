@@ -11,7 +11,7 @@ body.dark { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 
-/* 底层网格背景：暗色 rgba(76,194,255,.04) 线，亮色降级为更淡的蓝线 */
+/* 底层网格背景：网格线色由 --grid-line 提供（浅色为极淡墨绿线，深色整体关闭） */
 body {
   margin: 0;
   min-width: 0;
@@ -21,6 +21,9 @@ body {
     repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 32px),
     var(--bg);
 }
+
+/* 深色（Codex）下不画背景网格：显式关掉 background-image，而不是只把 --grid-line 置透明 */
+body.dark { background-image: none; }
 
 button { font: inherit; }
 

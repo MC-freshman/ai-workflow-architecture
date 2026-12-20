@@ -1,0 +1,21 @@
+{
+  "schema": "ai-tool/v1",
+  "id": "environment-bridge",
+  "displayName": "环境环薄桥（摘要、分模式派发、续步与壳同步）",
+  "version": "0.1.0",
+  "entry": "bridge.py",
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "requires": [],
+  "dependencies": {
+    "kernel": "tool/wf-kernel",
+    "renderer": "tool/environment-renderer"
+  },
+  "permissions": {
+    "network": "deny",
+    "process": "allowlisted-only",
+    "filesystem": "project-scoped read"
+  },
+  "note": "P10：桥共享核心；不选版、不写状态、不存证据。"
+}

@@ -2,30 +2,21 @@
   "schema": "architecture-manager-client/v1",
   "platformId": "zcode",
   "kind": "cli",
-  "executable": "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\host\\Scripts\\python.exe",
+  "executable": "zcode/runtime/manager-environments/4eeb0cd4-7eec-4a68-809f-32eee1be5f01/host/Scripts/python.exe",
   "args": [
     "-B",
-    "E:\\ai\\zcode\\bridge\\manager-client\\cli_client.py",
-    "E:\\ai\\zcode\\bridge\\client-adapter.json"
+    "zcode/bridge/manager-client/cli_client.py",
+    "zcode/bridge/client-adapter.json"
   ],
-  "server": {
-    "executable": "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\host\\Scripts\\python.exe",
-    "args": [
-      "-B",
-      "E:\\ai\\zcode\\bridge\\manager-client\\mcp_service.py",
-      "E:\\ai\\zcode\\bridge\\zcode-config.json"
-    ]
-  },
   "preset": "architecture-json-cli",
-  "probeTool": "architecture_probe",
   "nativeVerified": false,
   "installedClient": true,
   "management": {
-    "executable": "E:\\ai\\zcode\\runtime\\manager-node\\node.exe",
+    "executable": "zcode/runtime/manager-node/node.exe",
     "executableSha256": "9a4eb5f1c29c6a2e93852ead46b999e284a6a5ca8bab4d4e241d587d025a52de",
     "args": [
-      "E:\\ai\\zcode\\bridge\\manager-client\\platform_defaults.mjs",
-      "E:\\ai\\zcode\\bridge\\zcode-config.json"
+      "zcode/bridge/manager-client/platform_defaults.mjs",
+      "zcode/bridge/zcode-config.json"
     ],
     "moduleSha256": "98af37ba5ebfb58eaea36b4818848b56e5d2f74d3e945c75a5d915df1bb5853b"
   }

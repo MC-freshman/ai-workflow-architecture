@@ -1,252 +1,175 @@
-// NP1 tests: entry-skill rendering + client-plan integration. Rendering is
-// deterministic; slots that already hold a file are never overwritten
-// (kept-identical / kept-divergent); slot-less clients are unplaced.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { sha256 } from '../src/core/hash.mjs';
-import { renderEntrySkills, collectEntrySkillFiles, entrySkillSlots } from '../src/domains/onboarding/onboarding-entry-skills.mjs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { collectEntrySkillFiles, entrySkillSlots } from '../src/domains/onboarding/onboarding-entry-skills.mjs';
 import { buildOnboardingConfigPlan, applyOnboardingConfig } from '../src/domains/onboarding/onboarding-config.mjs';
 import { buildOnboardingClientPlan } from '../src/domains/onboarding/onboarding-client.mjs';
-import { PLATFORM_IDS, allPlatformIds, isRegisteredPlatform } from '../src/core/platforms.mjs';
+import { readHarnessSync, applyHarnessSync } from '../src/domains/platforms/harness-sync.mjs';
+import { syncHarnessOnce } from '../src/renderer/features/plans/commands.mjs';
 import { seedRuntimeReleases } from './support/resources.mjs';
 
-const PYTHON = '<local-user-path>';
-
-// managementRuntimePlan validates the host node through spawnSync. Inside the
-// WorkBuddy agent process tree every spawnSync is EBUSY (environment fact
-// recorded 2026-10-10/14), so these two cases can only pass authoritatively in
-// a real terminal. D-164 replaced the single MANAGEMENT_NODE_REQUIRED code with
-// three named ones, so the skip guard has to follow the current names or it
-// silently loses the ability to skip.
-const NODE_DISCOVERY_CODES = ['NODE_SPAWN_FAILED', 'NODE_VERSION_UNSUPPORTED', 'NODE_NOT_FOUND'];
-function isHostNodeDiscoveryFailure(error) {
-  return NODE_DISCOVERY_CODES.some((code) => error.message === code || error.message.startsWith(`${code}:`));
+function fixture(t) {
+  const temp = mkdtempSync(join(tmpdir(), 'harness fixture '));
+  const root = join(temp, 'workspace');
+  const source = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+  for (const key of ['HOME', 'USERPROFILE', 'AI_ROOT']) {
+    const prior = process.env[key];
+    process.env[key] = join(temp, key === 'AI_ROOT' ? 'stale' : 'home');
+    t.after(() => { if (prior === undefined) delete process.env[key]; else process.env[key] = prior; });
+  }
+  t.after(() => rmSync(temp, { recursive: true, force: true, maxRetries: 3 }));
+  for (const dir of ['tool', 'agent', 'software']) mkdirSync(join(root, dir), { recursive: true });
+  mkdirSync(process.env.HOME);
+  for (const name of ['AGENTS.md', 'config', 'tool/harness-adapters', 'tool/wf-kernel', 'tool/environment-bridge',
+    'tool/environment-renderer', 'architecture-manager/src/runtime/entry-skills']) {
+    cpSync(join(source, name), join(root, name), { recursive: true });
+  }
+  return { workspaceRoot: root };
 }
 
-function scratch(t, label) {
-  const root = mkdtempSync(join(tmpdir(), `entry-skills-${label}-`));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  return root;
-}
-
-function putConfig(root, platformId, file, config) {
-  const path = join(root, platformId, 'bridge', file);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, JSON.stringify(config, null, 2));
-}
-
-test('renderEntrySkills fills every placeholder from on-disk config', (t) => {
-  const root = scratch(t, 'render');
-  putConfig(root, 'workbuddy', 'workbuddy-config.json', { interpreters: { '.py': PYTHON } });
-  writeFileSync(join(root, 'workbuddy', 'bridge', 'invocation-manual.md'), 'manual\n');
-  const rendered = renderEntrySkills({ workspaceRoot: root, platformId: 'workbuddy' });
-  assert.equal(rendered.entries.length, 2);
-  for (const entry of rendered.entries) {
-    assert.equal(entry.kind, 'skill');
-    assert.equal(entry.targetRel, `.workbuddy/skills/${entry.skill}/SKILL.md`);
-    assert.equal(entry.existingSha256, null);
-    assert.deepEqual(entry.issues, []);
-    assert.ok(!entry.content.includes('{{'), `residual placeholder in ${entry.skill}`);
-    // The wf template carries {{PYTHON_EXE}}; wfa delegates to "same as /wf" by
-    // design, so only its own placeholders (CONFIG_PATH) must be resolved.
-    if (entry.skill === 'wf') assert.ok(entry.content.includes(PYTHON), 'python missing in wf');
-    else assert.ok(entry.content.includes(join(root, 'workbuddy', 'bridge', 'workbuddy-config.json')), 'config path missing in wfa');
+test('all seven mapped shells use the original read-only bridge preview, including both external bundles', t => {
+  const input = fixture(t);
+  for (const platformId of ['codex', 'zcode', 'qoder', 'qoder-cn', 'workbuddy', 'codebuddy', 'trae']) {
+    const { files, summary } = collectEntrySkillFiles({ ...input, platformId });
+    assert.deepEqual(files, []);
+    assert.deepEqual(summary.exported, []);
+    assert.equal(summary.plan.shellId, platformId);
+    assert.equal(summary.plan.from.status, 'absent');
+    assert.equal(summary.plan.diff.filter(d => d.path.endsWith('SKILL.md')).length, 3);
+    assert.equal(summary.plan.diff.some(d => d.role === 'registry'), platformId.startsWith('qoder'));
+    assert(!JSON.stringify(summary).includes(input.workspaceRoot));
   }
+  assert.equal(existsSync(join(input.workspaceRoot, '.zcode')), false);
 });
 
-test('collectEntrySkillFiles keeps existing slot files and reports divergence honestly', (t) => {
-  const root = scratch(t, 'keep');
-  putConfig(root, 'workbuddy', 'workbuddy-config.json', { interpreters: { '.py': PYTHON } });
-  const first = collectEntrySkillFiles({ workspaceRoot: root, platformId: 'workbuddy' });
-  assert.equal(first.files.length, 2);
-  assert.deepEqual(first.summary.keptIdentical, []);
-  assert.deepEqual(first.summary.keptDivergent, []);
-  // Simulate a platform-specific text: lay one file with different content.
-  const wfaPath = join(root, '.workbuddy', 'skills', 'wfa', 'SKILL.md');
-  mkdirSync(dirname(wfaPath), { recursive: true });
-  writeFileSync(wfaPath, 'platform-specific wfa body');
-  const second = collectEntrySkillFiles({ workspaceRoot: root, platformId: 'workbuddy' });
-  assert.deepEqual(second.summary.keptDivergent, ['.workbuddy/skills/wfa/SKILL.md']);
-  assert.ok(!second.files.some((file) => file.path === '.workbuddy/skills/wfa/SKILL.md'));
-  assert.equal(second.summary.files.length, 1);
-  // Identical bytes are kept-identical, not rewritten.
-  mkdirSync(join(root, '.workbuddy', 'skills', 'wf'), { recursive: true });
-  writeFileSync(join(root, '.workbuddy', 'skills', 'wf', 'SKILL.md'), second.files[0].content);
-  const third = collectEntrySkillFiles({ workspaceRoot: root, platformId: 'workbuddy' });
-  assert.deepEqual(third.summary.keptIdentical, ['.workbuddy/skills/wf/SKILL.md']);
-  assert.ok(!third.files.some((file) => file.path === '.workbuddy/skills/wf/SKILL.md'));
+test('CLI onboarding carries preview metadata without installing missing skills or reviving legacy MCP', t => {
+  const input = { ...fixture(t), platformId: 'codex' };
+  const root = input.workspaceRoot;
+  seedRuntimeReleases(root, { flat: true });
+  const python = spawnSync('python', ['-c', 'import sys;print(sys.executable)'], { encoding: 'utf8' }).stdout.trim();
+  applyOnboardingConfig(buildOnboardingConfigPlan({ ...input, confirmed:true, fields: { pythonExecutable: python } }),
+    { auditRoot: join(root, 'audit') });
+  const client = join(root, 'codex/bridge/client-adapter.json');
+  const adapter = JSON.parse(readFileSync(client));
+  adapter.server = { executable: 'python', args: ['-B', 'codex/bridge/manager-client/mcp_service.py'] };
+  writeFileSync(client, JSON.stringify(adapter));
+  const plan = buildOnboardingClientPlan(input);
+  assert.equal(plan.payload.entrySkills.plan.shellId, 'codex');
+  assert(plan.payload.files.every(f => f.path.startsWith('codex/bridge/')));
+  assert(!plan.payload.files.some(f => f.path.endsWith('mcp_service.py')));
+  const next = JSON.parse(plan.payload.files.find(f => f.path.endsWith('client-adapter.json')).content);
+  assert.equal(next.server, undefined);
+  assert(next.args[1].endsWith('cli_client.py'));
+  assert(!plan.payload.files.some(f => f.path.includes('registration') || f.path.includes('/skills/')));
+  assert.equal(existsSync(join(root, 'codex/chatgpt')), false);
 });
 
-test('slot-less clients export rendered files for manual pickup; zcode renders command form without the name line', (t) => {
-  const rootDoubao = scratch(t, 'doubao');
-  putConfig(rootDoubao, 'doubao', 'doubao-config.json', { interpreters: { '.py': PYTHON } });
-  const doubao = collectEntrySkillFiles({ workspaceRoot: rootDoubao, platformId: 'doubao' });
-  // Owner ruling 2026-10-14: no local slot still means the bytes are generated
-  // (into the platform's own runtime staging area), never a silent gap.
-  assert.deepEqual(doubao.summary.exported, [
-    'doubao/runtime/entry-skills-export/wf/SKILL.md',
-    'doubao/runtime/entry-skills-export/wfa/SKILL.md'
+test('candidate and CLI-only platforms remain unplaced, invalid IDs fail early', () => {
+  for (const platformId of ['doubao', 'dsh', 'unregistered-client']) {
+    const view = collectEntrySkillFiles({ platformId });
+    assert.equal(view.summary.plan, null);
+    assert.equal(view.summary.unplaced.length, 3);
+    assert.deepEqual(view.files, []);
+  }
+  for (const id of ['../codex', '', 'A', false]) assert.throws(() => entrySkillSlots(id), /SLOT_UNKNOWN/);
+});
+
+test('the IPC boundary rejects non-whitelisted actions before invoking any bridge', async () => {
+  const valid = { workspaceRoot: tmpdir(), shellId: 'codex', action: 'apply',
+    sourceSha256: 'a'.repeat(64), rendererSha256: 'b'.repeat(64) };
+  const preview = { shellId: 'codex', to: valid };
+  for (const extra of [{ shellId: 'architecture-manager' }, { sourceSha256: 'aa' }, { retireShadows: 'false' },
+    { overwriteTamper: 1 }, { action: 'rollback' }, { action: 'remove' }, { args: [] }, { path: 'other' }]) {
+    await assert.rejects(applyHarnessSync({ ...valid, ...extra }, preview), /INVALID_REQUEST/);
+  }
+  await assert.rejects(applyHarnessSync(valid), /INVALID_REQUEST/);
+  await assert.rejects(applyHarnessSync({ workspaceRoot: tmpdir(), action: 'rollback', shellId: 'codex',
+    retireShadows: false }), /INVALID_REQUEST/);
+});
+
+test('read, compare original CLI preview, reject drift, apply once, refresh, reject damaged receipt', async t => {
+  const input = fixture(t), shellId = 'codex';
+  const before = await readHarnessSync(input);
+  assert.deepEqual(Object.keys(before).sort(), ['adapterId', 'checkedAt', 'clientMap', 'descriptors', 'plans', 'receipts', 'validation']);
+  assert.equal(before.clientMap.schema, 'ai-client-map/v1');
+  assert.equal(before.clientMap.platforms.length, 6);
+  assert.equal(before.clientMap.clients.length, 9);
+  assert.equal(before.descriptors['architecture-manager'].dispatch, 'control-only');
+  assert.equal(Object.keys(before.descriptors).length, 8);
+  assert.equal(Object.keys(before.receipts).length, 7);
+  assert.equal(before.receipts.codex, null);
+  assert.equal(before.plans['architecture-manager'], undefined);
+  const { plan } = collectEntrySkillFiles({ ...input, platformId: shellId }).summary;
+  assert.deepEqual(before.plans.codex, plan);
+  const action = { ...input, shellId, action: 'apply', ...plan.to };
+  const file = join(input.workspaceRoot, plan.writeSet[0].path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, 'changed after preview');
+  const result = await applyHarnessSync({ ...action, overwriteTamper: true }, plan);
+  assert.equal(result.ok, false);
+  assert.equal(result.machine.error.code, 'VERSION_CONFLICT');
+  assert.equal(readFileSync(file, 'utf8'), 'changed after preview');
+  const changed = (await readHarnessSync(input)).plans.codex;
+  assert.equal(changed.riskFlags.overwriteTamper, true);
+  const missingConsent = await applyHarnessSync(action, changed);
+  assert.equal(missingConsent.ok, false);
+  const success = await syncHarnessOnce({ readHarnessSync, applyHarnessSync },
+    { ...action, overwriteTamper: true }, changed);
+  assert.equal(success.response.schema, 'ai-bridge-result/v1');
+  assert.equal(success.response.ok, true);
+  assert.equal(success.snapshot.plans.codex, null);
+  assert.equal(success.snapshot.receipts.codex.rollbackAvailable, false);
+  const rollback = await applyHarnessSync({ ...input, shellId, action: 'rollback' });
+  assert.equal(rollback.ok, false);
+  assert.equal(rollback.machine.error.code, 'VERSION_CONFLICT');
+  writeFileSync(join(process.env.HOME, '.codex/harness-adapters/receipt.json'), '{}');
+  await assert.rejects(readHarnessSync(input), /VERSION_CONFLICT/);
+});
+
+test('clientMap snapshot drives grouping counts and the three-layer error matrix', async t => {
+  const input = fixture(t);
+  const snapshot = await readHarnessSync(input);
+  assert.deepEqual(snapshot.clientMap.platforms, ['codex', 'dsh', 'workbuddy', 'zcode', 'qoder', 'doubao']);
+  const operable = snapshot.clientMap.clients
+    .filter((row) => row.status === 'active' && ['runnable', 'delegated'].includes(row.dispatch))
+    .map((row) => row.client);
+  assert.deepEqual(operable, ['workbuddy', 'codebuddy', 'trae', 'qoder', 'qoder-cn', 'codex', 'zcode']);
+  const readOnlyInfo = snapshot.clientMap.clients.filter((row) => !operable.includes(row.client));
+  assert.deepEqual(readOnlyInfo.map((row) => [row.client, row.dispatch, row.status]), [
+    ['doubao', 'cli', 'active'],
+    ['dsh', 'runnable', 'unverified']
   ]);
-  // D-162: `files` is wider than `exported` now — the same bytes also leave as a plugin package.
-  assert.ok(doubao.summary.exported.every((path) => doubao.summary.files.includes(path)));
-  assert.ok(doubao.summary.pluginPackage, 'a slot-less client also gets a plugin package');
-  assert.equal(doubao.summary.unplaced.length, 2);
-  for (const row of doubao.summary.unplaced) {
-    assert.equal(row.reason, 'NO_LOCAL_COMMAND_SLOT');
-    assert.ok(row.exportRel && doubao.summary.exported.includes(row.exportRel), 'unplaced row must point at its export file');
+  assert.equal(Object.keys(snapshot.descriptors).length, 8);
+  assert.equal(Object.keys(snapshot.receipts).length, 7);
+  assert.equal(Object.keys(snapshot.plans).length, 7);
+  const mapPath = join(input.workspaceRoot, 'config', 'client-map.json');
+  const original = readFileSync(mapPath, 'utf8');
+  writeFileSync(mapPath, '{"schema":"wrong"}');
+  await assert.rejects(readHarnessSync(input), /CLIENT_MAP_INVALID/);
+  writeFileSync(mapPath, original);
+  for (const shellId of ['doubao', 'dsh', 'architecture-manager']) {
+    await assert.rejects(applyHarnessSync({ workspaceRoot: input.workspaceRoot, shellId, action: 'rollback' }), /INVALID_REQUEST/);
   }
-  for (const file of doubao.files) assert.ok(!file.content.includes('{{'), 'export must carry no residual placeholder');
-  // Staging is deterministic: a second collect reproduces identical bytes.
-  const again = collectEntrySkillFiles({ workspaceRoot: rootDoubao, platformId: 'doubao' });
-  assert.equal(JSON.stringify(again.summary), JSON.stringify(doubao.summary));
-
-  const rootZcode = scratch(t, 'zcode');
-  putConfig(rootZcode, 'zcode', 'zcode-config.json', { interpreters: { '.py': PYTHON } });
-  writeFileSync(join(rootZcode, 'zcode', 'bridge', 'invocation-manual.md'), 'manual\n');
-  const zcode = collectEntrySkillFiles({ workspaceRoot: rootZcode, platformId: 'zcode' });
-  assert.deepEqual(zcode.summary.files, ['.zcode/commands/wf.md', '.zcode/commands/wfa.md']);
-  for (const file of zcode.files) assert.ok(!/^name: /m.test(file.content), 'command head must not carry a name line');
+  const changed = JSON.parse(original);
+  changed.clients.find((row) => row.client === 'codex').dispatch = 'cli';
+  writeFileSync(mapPath, JSON.stringify(changed, null, 2));
+  await assert.rejects(readHarnessSync(input), /VERSION_CONFLICT/);
+  writeFileSync(mapPath, original);
 });
 
-test('client plan carries entry skills through the transaction payload', (t) => {
-  const root = scratch(t, 'plan');
-  seedRuntimeReleases(root);
-  const configPlan = buildOnboardingConfigPlan({ workspaceRoot: root, platformId: 'workbuddy', confirmed: true, fields: { pythonExecutable: PYTHON } });
-  applyOnboardingConfig(configPlan, { auditRoot: join(root, 'audit') });
-  let plan;
-  try {
-    plan = buildOnboardingClientPlan({ workspaceRoot: root, platformId: 'workbuddy' });
-  } catch (error) {
-    // managementRuntimePlan validates the host node via spawnSync; inside the
-    // WorkBuddy agent process tree every spawnSync is EBUSY (environment fact
-    // recorded 2026-10-10/14), so the authoritative run of this case belongs
-    // to a real terminal. Rendering itself is covered by the cases above.
-    if (isHostNodeDiscoveryFailure(error)) { t.skip('host cannot spawnSync (agent tree); run in a user terminal for the authoritative pass'); return; }
-    throw error;
-  }
-  assert.ok(plan.payload.entrySkills, 'entrySkills summary missing from payload');
-  assert.equal(plan.payload.entrySkills.schema, 'entry-skills-plan/v1');
-  assert.deepEqual(plan.payload.entrySkills.files, ['.workbuddy/skills/wf/SKILL.md', '.workbuddy/skills/wfa/SKILL.md']);
-  for (const rel of plan.payload.entrySkills.files) {
-    const file = plan.payload.files.find((row) => row.path === rel);
-    assert.ok(file, `${rel} not in payload.files`);
-    assert.equal(file.entrySkill, true);
-    assert.equal(file.beforeSha256, null);
-  }
-  const entrySteps = plan.steps.filter((step) => step.operation === 'install-entry-skill');
-  assert.equal(entrySteps.length, 2);
-  assert.ok(entrySteps.every((step) => step.target.startsWith('.workbuddy/skills/')));
-  // Rendering is deterministic: rebuilding the plan reproduces the same summary bytes.
-  const rebuilt = buildOnboardingClientPlan({ workspaceRoot: root, platformId: 'workbuddy', now: plan.generatedAt });
-  assert.equal(JSON.stringify(rebuilt.payload.entrySkills), JSON.stringify(plan.payload.entrySkills));
-});
-
-// ---- D-158 (registered 2026-10-15) ----------------------------------------
-// The slot table covers the six surveyed platforms only. A platform outside it
-// must DEGRADE to the slot-less export path, not throw: onboarding a seventh
-// client is a production route (domains/intake/platform-body.mjs -> 
-// buildOnboardingClientPlan). Before the fix every case below threw
-// ENTRY_SKILL_SLOT_UNKNOWN, so any platform outside the table could not even
-// get a plan built.
-
-test('D-158: a platform outside the slot table degrades to the export path instead of throwing', (t) => {
-  const root = scratch(t, 'unknown-slot');
-  putConfig(root, 'brand-new-client', 'brand-new-client-config.json', { interpreters: { '.py': PYTHON } });
-  const collected = collectEntrySkillFiles({ workspaceRoot: root, platformId: 'brand-new-client' });
-  assert.equal(collected.summary.slotKind, 'none');
-  assert.equal(collected.summary.derivedSlot, true, 'a derived slot must be recorded, not silently treated as a surveyed slot-less client');
-  assert.deepEqual(collected.summary.exported, [
-    'brand-new-client/runtime/entry-skills-export/wf/SKILL.md',
-    'brand-new-client/runtime/entry-skills-export/wfa/SKILL.md'
-  ]);
-  assert.ok(collected.summary.pluginPackage, 'D-162: a derived slot gets the plugin package too');
-  assert.equal(collected.summary.unplaced.length, 2);
-  for (const row of collected.summary.unplaced) {
-    assert.equal(row.reason, 'NO_LOCAL_COMMAND_SLOT');
-    assert.ok(row.exportRel && collected.summary.exported.includes(row.exportRel));
-  }
-  for (const file of collected.files) assert.ok(!file.content.includes('{{'), 'export must carry no residual placeholder');
-});
-
-test('D-158: a derived slot still resolves python from the platform config, never renders an empty interpreter', (t) => {
-  // Rung 1: <id>/bridge/<id>-config.json (the shape buildOnboardingConfigPlan writes).
-  const rootConfig = scratch(t, 'derived-config');
-  putConfig(rootConfig, 'brand-new-client', 'brand-new-client-config.json', { interpreters: { '.py': PYTHON } });
-  const fromConfig = renderEntrySkills({ workspaceRoot: rootConfig, platformId: 'brand-new-client' });
-  for (const entry of fromConfig.entries) {
-    assert.deepEqual(entry.issues, [], `${entry.skill} must not report PYTHON_UNRESOLVED when the config carries an interpreter`);
-    if (entry.skill === 'wf') assert.ok(entry.content.includes(PYTHON), 'python missing in wf');
-  }
-  // Rung 2: <id>/bridge/runner-config.json (the codex/dsh shape).
-  const rootRunner = scratch(t, 'derived-runner');
-  putConfig(rootRunner, 'runner-shape', 'runner-config.json', { interpreters: { '.py': PYTHON } });
-  const fromRunner = renderEntrySkills({ workspaceRoot: rootRunner, platformId: 'runner-shape' });
-  for (const entry of fromRunner.entries) assert.deepEqual(entry.issues, []);
-  // Rung 3: <id>/bridge.json runner.python.
-  const rootBridge = scratch(t, 'derived-bridge');
-  mkdirSync(join(rootBridge, 'bridge-shape', 'bridge'), { recursive: true });
-  writeFileSync(join(rootBridge, 'bridge-shape', 'bridge.json'), JSON.stringify({ runner: { python: PYTHON } }));
-  const fromBridge = renderEntrySkills({ workspaceRoot: rootBridge, platformId: 'bridge-shape' });
-  for (const entry of fromBridge.entries) assert.deepEqual(entry.issues, []);
-  // Nothing resolvable still reports the gap honestly instead of inventing one.
-  const rootBare = scratch(t, 'derived-bare');
-  const bare = renderEntrySkills({ workspaceRoot: rootBare, platformId: 'bare-shape' });
-  for (const entry of bare.entries) assert.deepEqual(entry.issues, ['PYTHON_UNRESOLVED']);
-});
-
-// 方案Q（2026-11-27）：qoder-cn 仅保留客户端安装位，不再进入平台接入分母。
-test('the retired qoder-cn client directory is not an onboarding platform', (t) => {
-  const root = scratch(t, 'qoder-cn-retired');
-  putConfig(root, 'qoder-cn', 'qoder-cn-config.json', { interpreters: { '.py': PYTHON } });
-  assert.equal(isRegisteredPlatform(root, 'qoder-cn'), false);
-  assert.deepEqual(allPlatformIds(root), PLATFORM_IDS);
-});
-
-// Guard rail: the degradation above must not turn into a blanket accept.
-test('D-158: an empty or malformed platform id still fails closed', () => {
-  for (const bad of ['', null, undefined, 'Not A Platform', '../escape', '-leading', 'UPPER']) {
-    assert.throws(
-      () => collectEntrySkillFiles({ workspaceRoot: join(tmpdir(), 'd158-never-created'), platformId: bad }),
-      /ENTRY_SKILL_SLOT_UNKNOWN/,
-      `platformId ${String(bad)} must fail closed`
-    );
-  }
-  // Prototype safety: a bare SLOTS[id] read returns Object.prototype members
-  // ('constructor', 'toString') as truthy values, which used to slip through
-  // instead of failing closed. They are syntactically valid ids, so they must
-  // now degrade to a derived slot -- never resolve to a prototype function.
-  // 'constructor' is all-lowercase and therefore a syntactically valid id, so
-  // it degrades to a derived slot. 'toString'/'valueOf' fail the id shape and
-  // keep failing closed. None of them may resolve to a prototype function.
-  const derived = entrySkillSlots('constructor');
-  assert.equal(typeof derived, 'object', 'constructor must not resolve to a prototype member');
-  assert.equal(derived.derived, true, 'constructor is a syntactically valid id, so it degrades to a derived slot');
-  for (const name of ['toString', 'valueOf']) {
-    assert.throws(() => entrySkillSlots(name), /ENTRY_SKILL_SLOT_UNKNOWN/, `${name} must fail closed`);
-  }
-});
-
-test('D-158: the client plan carries entry skills for a platform outside the slot table', (t) => {
-  const root = scratch(t, 'plan-unknown');
-  seedRuntimeReleases(root);
-  const configPlan = buildOnboardingConfigPlan({ workspaceRoot: root, platformId: 'brand-new-client', confirmed: true, fields: { pythonExecutable: PYTHON } });
-  applyOnboardingConfig(configPlan, { auditRoot: join(root, 'audit') });
-  let plan;
-  try {
-    plan = buildOnboardingClientPlan({ workspaceRoot: root, platformId: 'brand-new-client' });
-  } catch (error) {
-    if (isHostNodeDiscoveryFailure(error)) { t.skip('host cannot spawnSync (agent tree); run in a user terminal for the authoritative pass'); return; }
-    throw error;
-  }
-  assert.equal(plan.payload.entrySkills.derivedSlot, true);
-  assert.deepEqual(plan.payload.entrySkills.exported, [
-    'brand-new-client/runtime/entry-skills-export/wf/SKILL.md',
-    'brand-new-client/runtime/entry-skills-export/wfa/SKILL.md'
-  ]);
-  assert.ok(plan.payload.entrySkills.pluginPackage, 'D-162: the client plan carries the package');
-  const rebuilt = buildOnboardingClientPlan({ workspaceRoot: root, platformId: 'brand-new-client', now: plan.generatedAt });
-  assert.equal(JSON.stringify(rebuilt.payload.entrySkills), JSON.stringify(plan.payload.entrySkills));
+test('read failure preserves the successful write response and never retries the write', async () => {
+  const calls = [];
+  const response = { ok: true, machine: { shellId: 'qoder' } };
+  const api = {
+    applyHarnessSync: async () => { calls.push('apply'); return response; },
+    readHarnessSync: async () => { calls.push('read'); throw Error('disk offline'); }
+  };
+  const result = await syncHarnessOnce(api, { workspaceRoot: tmpdir() });
+  assert.equal(result.response, response);
+  assert.equal(result.refreshError, 'disk offline');
+  assert.deepEqual(calls, ['apply', 'read']);
 });

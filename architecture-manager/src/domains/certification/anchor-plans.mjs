@@ -6,7 +6,7 @@
 // cannot be applied to this one.
 import {existsSync,readFileSync,mkdirSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {dirname,join,relative} from 'node:path';
+import {dirname,isAbsolute,join,relative,resolve} from 'node:path';
 import {platformConfigPath} from './binding.mjs';
 import {sha256} from '../../core/hash.mjs';
 import {readJson} from '../../core/json.mjs';
@@ -91,40 +91,56 @@ export function buildAnchorAlignmentPlan({workspaceRoot,platformId,now=new Date(
   const warnings=[...alignment.warnings];
   const notes=[];
 
-  // Paths are written in the platform-absolute form the engine reads, exactly as onboarding does.
+  const portable=(value)=>{
+    if(typeof value!=='string'||!value) throw Error('CONFIGURATION_PATH_MISMATCH');
+    const rel=relative(root,resolve(root,value)).replaceAll('\\','/');
+    if(!rel || isAbsolute(rel) || rel==='..' || rel.startsWith('../') || /[${}<>%]/.test(rel))throw Error('CONFIGURATION_PATH_MISMATCH');
+    targetPath(root,rel);
+    return rel;
+  };
+  const flat=(value)=>portable(value).replace(/\/versions\/\d+\.\d+\.\d+\/?$/,'');
+  // Paths are written repo-root relative, matching the configuration contract the consumers resolve.
   const nextConfig={...config};
   nextConfig.platform ??= platformId;
-  nextConfig.platformRoot ??= join(root,platformId);
-  nextConfig.toolRoot ??= join(root,'tool');
-  nextConfig.agentRoot ??= join(root,'agent');
-  nextConfig.softwareRoot ??= join(root,'software');
-  nextConfig.runsRoot ??= join(root,platformId,'runtime/runs');
-  nextConfig.bridge=join(root,compatibility.canonical);
-  nextConfig.runner=join(root,anchor.engine.path);
-  nextConfig.contracts=join(root,anchor.contracts.path);
-  nextConfig.scannerRelease=join(root,anchor.checker.path);
-  nextConfig.invocationMatrixRelease=join(root,anchor.judge.path);
+  nextConfig.platformRoot=platformId;
+  nextConfig.toolRoot='tool';
+  nextConfig.agentRoot='agent';
+  nextConfig.softwareRoot='software';
+  nextConfig.runsRoot=`${platformId}/runtime/runs`;
+  for(const key of ['softwareGatewayConfig','softwareRuntimeRoot','softwareEnvironment','environmentManifest',
+    'hostEnvironmentManifest','resourceEnvironmentManifest','scriptEnvironment','executionBackend','capabilities',
+    'peerDispatcherModule','peerContentRoot']) if(nextConfig[key])nextConfig[key]=portable(nextConfig[key]);
+  nextConfig.bridge=portable(compatibility.canonical);
+  nextConfig.runner=flat(anchor.engine.path);
+  nextConfig.contracts=flat(anchor.contracts.path);
+  nextConfig.scannerRelease=flat(anchor.checker.path);
+  nextConfig.invocationMatrixRelease=flat(anchor.judge.path);
 
-  const connectorEntry=join(root,`software/_connector/versions/${anchor.software.connector || ''}/connector.py`);
+  const connectorEntry=targetPath(root,'software/_connector/connector.py');
   if(anchor.software.connector && existsSync(connectorEntry)) {
-    nextConfig.softwareRoot=join(root,'software');
-    nextConfig.softwareRuntimeRoot ??= join(root,platformId,'runtime/software');
-    nextConfig.softwareGateway=connectorEntry;
+    nextConfig.softwareRoot='software';
+    nextConfig.softwareRuntimeRoot ??= `${platformId}/runtime/software`;
+    nextConfig.softwareGateway='software/_connector/connector.py';
   } else {
     notes.push('SOFTWARE_CONNECTOR_ENTRY_MISSING: the anchor names a connector release that is not on disk, so no software gateway key was planned');
   }
-  nextConfig.softwareGatewayConfig ??= join(root,platformId,'bridge/software-gateway-config.json');
+  nextConfig.softwareGatewayConfig ??= `${platformId}/bridge/software-gateway-config.json`;
 
   const nextBridge={...bridge};
   nextBridge.schema ??= 'ai-platform-bridge/v1.1';
   nextBridge.platform ??= platformId;
   nextBridge.displayName ??= bridge.displayName || platformId;
-  nextBridge.shared={...bridge.shared,toolRegistry:join(root,'tool/registry.json'),agentRegistry:join(root,'agent/registry.json'),softwareRegistry:join(root,'software/registry.json'),architecturePrompt:join(root,'AI_ARCHITECTURE_SYSTEM_PROMPT.md'),readOnly:true};
-  nextBridge.runtimeRoot ??= join(root,platformId,'runtime');
+  nextBridge.shared={...bridge.shared,toolRegistry:'tool/registry.json',agentRegistry:'agent/registry.json',softwareRegistry:'software/registry.json',architecturePrompt:'AGENTS.md',readOnly:true};
+  nextBridge.runtimeRoot= `${platformId}/runtime`;
   nextBridge.modes ??= ['workflow','agent-workflow'];
   nextBridge.defaults={...bridge.defaults,workflowVersions:{...(bridge.defaults?.workflowVersions || {}),'repo-lint':anchor.checker.version}};
-  nextBridge.runner={...normaliseRunner(bridge.runner),enabled:bridge.runner?.enabled ?? true,config:join(root,configRelative),release:join(root,anchor.engine.path)};
-  nextBridge.runner.version=anchor.engine.version;
+  nextBridge.runner={...normaliseRunner(bridge.runner),enabled:bridge.runner?.enabled ?? true,config:portable(configRelative),release:flat(anchor.engine.path)};
+  if(existsSync(targetPath(root,'tool/wf-runner/manifest.json'))) {
+    delete nextBridge.runner.version;
+    delete nextBridge.runner.release;
+    delete nextBridge.defaults.workflowVersions;
+  } else nextBridge.runner.version=anchor.engine.version;
+  if(nextBridge.runner.python)nextBridge.runner.python=portable(nextBridge.runner.python);
 
   const files=[];
   const add=(relative,content)=>{
@@ -158,7 +174,9 @@ export function verifyAnchorAlignment(plan) {
   // platform must line up with the anchor on every key the anchor names.
   if(plan.payload.targetIsExplicit) {
     const config=readJson(platformConfigPath(plan.workspaceRoot,plan.target.platformId)),anchor=plan.payload.anchor;
-    const differences=['runner','contracts','scannerRelease','invocationMatrixRelease'].filter((key)=>config[key]!==join(plan.workspaceRoot,anchor[{runner:'engine',contracts:'contracts',scannerRelease:'checker',invocationMatrixRelease:'judge'}[key]].path));
+    const root=plan.workspaceRoot;
+    const expected=(value)=>{const absolute=isAbsolute(value)?resolve(value):resolve(root,value);return relative(root,absolute).replaceAll('\\','/').replace(/\/versions\/\d+\.\d+\.\d+\/?$/,'');};
+    const differences=['runner','contracts','scannerRelease','invocationMatrixRelease'].filter((key)=>expected(config[key]||'')!==expected(anchor[{runner:'engine',contracts:'contracts',scannerRelease:'checker',invocationMatrixRelease:'judge'}[key]].path));
     return {schema:'architecture-manager-verification/v1',ok:files.length>0 && !differences.length,files,differences,writePerformed:false};
   }
   const alignment=anchorAlignment({workspaceRoot:plan.workspaceRoot,platformId:plan.target.platformId});

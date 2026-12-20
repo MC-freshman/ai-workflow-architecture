@@ -32,7 +32,9 @@
     "write": [],
     "channels": []
   },
-  "dependsOn": [],
+  "dependsOn": [
+    "mech-core"
+  ],
   "runtimeCoupling": [],
   "replacement": {
     "replaceable": true,

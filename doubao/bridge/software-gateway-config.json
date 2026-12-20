@@ -2,60 +2,70 @@
   "schema": "ai-software-gateway-config/v1",
   "platformId": "doubao",
   "platform": "windows",
-  "softwareRoot": "E:\\ai\\software",
-  "lockRoot": "E:\\ai\\doubao\\runtime\\software\\locks",
-  "evidenceRoot": "E:\\ai\\doubao\\runtime\\software\\evidence",
+  "softwareRoot": "software",
+  "lockRoot": "doubao/runtime/software/locks",
+  "evidenceRoot": "doubao/runtime/software/evidence",
   "bodies": {
-    "nmap": "E:/ai/doubao/runtime/software/nmap/nmap.exe",
-    "dirsearch": "E:/ai/doubao/runtime/software/dirsearch/dirsearch.py",
-    "mysql-cli": "E:/ai/doubao/runtime/software/mysql-cli/mysql.exe",
-    "wireshark-cli": "E:/ai/doubao/runtime/software/wireshark-cli/tshark.exe",
-    "veracrypt": "E:/ai/doubao/runtime/software/veracrypt/VeraCrypt.exe",
-    "burp-suite": "E:/ai/doubao/runtime/software/burp-suite/jre/bin/java.exe",
-    "architecture-manager-mcp": "E:/ai/doubao/runtime/software/architecture-manager-mcp/src/server.mjs",
-    "ai-novel-platform-mcp": "E:/ai/doubao/runtime/software/ai-novel-platform-mcp/src/server.mjs",
-    "vmware-workstation": "E:/ai/doubao/runtime/software/vmware-workstation/src/server.mjs",
-    "xmind-mcp": "E:/ai/doubao/runtime/software/xmind-mcp/server.mjs"
+    "nmap": "doubao/runtime/software/nmap/nmap.exe",
+    "dirsearch": "doubao/runtime/software/dirsearch/dirsearch.py",
+    "mysql-cli": "doubao/runtime/software/mysql-cli/mysql.exe",
+    "wireshark-cli": "doubao/runtime/software/wireshark-cli/tshark.exe",
+    "veracrypt": "doubao/runtime/software/veracrypt/VeraCrypt.exe",
+    "burp-suite": "doubao/runtime/software/burp-suite/jre/bin/java.exe",
+    "architecture-manager-mcp": "doubao/runtime/software/architecture-manager-mcp/src/server.mjs",
+    "ai-novel-platform-mcp": "doubao/runtime/software/ai-novel-platform-mcp/src/server.mjs",
+    "vmware-workstation": "doubao/runtime/software/vmware-workstation/src/server.mjs",
+    "xmind-mcp": "doubao/runtime/software/xmind-mcp/server.mjs",
+    "research-workbench-mcp": "doubao/runtime/software/research-workbench-mcp/mcp_server.py"
+  },
+  "mcpSessions": {
+    "research-workbench-mcp": {
+      "mode": "persistent",
+      "idleTimeoutSeconds": 60,
+      "startupTimeoutSeconds": 20,
+      "callTimeoutSeconds": 120,
+      "authTokenEnv": null
+    }
   },
   "interpreters": {
-    ".py": "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe"
+    ".py": "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe"
   },
   "interpreterAliases": {},
   "credentialProvider": [
-    "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
+    "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\doubao\\bridge\\manager-providers\\platform_provider.py",
+    "doubao/bridge/manager-providers/platform_provider.py",
     "credential",
-    "E:\\ai\\doubao\\runtime\\software\\provider-state"
+    "doubao/runtime/software/provider-state"
   ],
   "sessionLaunch": [
-    "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
+    "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\doubao\\bridge\\manager-providers\\platform_provider.py",
+    "doubao/bridge/manager-providers/platform_provider.py",
     "launch",
-    "E:\\ai\\doubao\\runtime\\software\\provider-state"
+    "doubao/runtime/software/provider-state"
   ],
   "sessionLiveness": [
-    "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
+    "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\doubao\\bridge\\manager-providers\\platform_provider.py",
+    "doubao/bridge/manager-providers/platform_provider.py",
     "liveness",
-    "E:\\ai\\doubao\\runtime\\software\\provider-state"
+    "doubao/runtime/software/provider-state"
   ],
   "sessionTerminate": [
-    "E:/ai/doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
+    "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
     "-B",
-    "E:\\ai\\doubao\\bridge\\manager-providers\\platform_provider.py",
+    "doubao/bridge/manager-providers/platform_provider.py",
     "terminate",
-    "E:\\ai\\doubao\\runtime\\software\\provider-state"
+    "doubao/runtime/software/provider-state"
   ],
-  "credentialWorkspace": "E:\\ai\\doubao\\runtime\\software\\credentials",
+  "credentialWorkspace": "doubao/runtime/software/credentials",
   "allowGuiLaunch": false,
   "projectWriteRoots": [
-    "E:\\ai\\doubao\\workspaces"
+    "doubao/workspaces"
   ],
   "artifactRoots": [
-    "E:\\ai\\doubao\\runtime\\software"
+    "doubao/runtime/software"
   ],
   "softwareProfiles": {
     "readonly-version": {

@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "team-group",
+ "version": "1.2.1",
+ "derivedFrom": "1.2.0",
+ "reason": "Map 54 P8/P9 使团队发布帮助及 P0、P4、P5 测试按当前仓根定位，测试只在独立临时目录读写运行数据。",
+ "date": "2026-12-17"
+}

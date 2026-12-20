@@ -1,7 +1,8 @@
 import React from 'react';
+import { Icon } from '../shared/Icon.jsx';
 
 export function SafetyPanel() {
-  return <section className="panel"><div className="panel-title"><span>安全边界</span><span className="muted">P1–P4</span></div><ul className="checks"><li><span className="check">✓</span>页面没有 Node 文件系统权限</li><li><span className="check">✓</span>扫描器明确标记 writePerformed=false</li><li><span className="check">✓</span>路径越界在 API 层拒绝</li><li><span className="check">✓</span>后续写入必须经过计划层</li></ul></section>;
+  return <section className="panel"><div className="panel-title"><span>安全边界</span><span className="muted">P1–P4</span></div><ul className="checks"><li><span className="check"><Icon name="check" size={13} className="status-glyph" /><span className="visually-hidden">已满足：</span></span>页面没有 Node 文件系统权限</li><li><span className="check"><Icon name="check" size={13} className="status-glyph" /><span className="visually-hidden">已满足：</span></span>扫描器明确标记 writePerformed=false</li><li><span className="check"><Icon name="check" size={13} className="status-glyph" /><span className="visually-hidden">已满足：</span></span>路径越界在 API 层拒绝</li><li><span className="check"><Icon name="check" size={13} className="status-glyph" /><span className="visually-hidden">已满足：</span></span>后续写入必须经过计划层</li></ul></section>;
 }
 
 export function HelpPanel() {

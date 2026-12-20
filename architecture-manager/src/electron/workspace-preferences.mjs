@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { statSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseJson } from '../core/json.mjs';
 
@@ -13,4 +13,11 @@ export function workspacePreferences(directory) {
       recent: [root, ...(read().recent || []).filter(value => value !== root)].slice(0, 8)}));
   };
   return {read, remember};
+}
+
+export function availableWorkspace(preferred, saved) {
+  const candidate=preferred || saved;
+  if(typeof candidate!=='string' || !candidate) return null;
+  try { return statSync(candidate).isDirectory()?candidate:null; }
+  catch { return null; }
 }

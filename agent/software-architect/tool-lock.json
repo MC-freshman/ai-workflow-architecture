@@ -1,0 +1,34 @@
+{
+  "schema": "ai-tool-lock/v2",
+  "skills": {
+    "domain-core-software-architect": "1.0.0",
+    "domain-source-catalog": "1.0.0",
+    "software-architect-task-01": "1.0.0",
+    "software-architect-task-02": "1.0.0",
+    "software-architect-task-03": "1.0.0",
+    "software-architect-task-04": "1.0.0",
+    "software-architect-task-05": "1.0.0",
+    "software-architect-task-06": "1.0.0",
+    "matt-wayfinder": "1.0.0",
+    "matt-grilling": "1.0.0",
+    "matt-domain-modeling": "1.0.0",
+    "matt-research": "1.0.0",
+    "matt-prototype": "1.0.0",
+    "matt-setup-matt-pocock-skills": "1.0.0",
+    "matt-glossary-format": "1.0.0",
+    "matt-adr-format": "1.0.0",
+    "matt-context-format": "1.0.0",
+    "matt-logic": "1.0.0",
+    "matt-ui": "1.0.0",
+    "matt-domain": "1.0.0",
+    "matt-triage-labels": "1.0.0",
+    "matt-issue-tracker-github": "1.0.0",
+    "matt-issue-tracker-gitlab": "1.0.0",
+    "matt-issue-tracker-local": "1.0.0"
+  },
+  "workflows": {
+    "software-architect-pipeline": "1.0.0"
+  },
+  "packs": {},
+  "profiles": {}
+}

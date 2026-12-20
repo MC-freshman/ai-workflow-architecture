@@ -1,0 +1,81 @@
+{
+  "shellId": "codex",
+  "client": "codex",
+  "platform": "codex",
+  "dispatch": "runnable",
+  "targets": [
+    {
+      "root": "repo",
+      "path": "codex/chatgpt/userdata/codex-home/skills",
+      "role": "primary"
+    }
+  ],
+  "projection": {
+    "forms": [
+      "skill"
+    ],
+    "artifacts": [
+      "wf/SKILL.md",
+      "wf/agents/openai.yaml",
+      "wfa/SKILL.md",
+      "wfa/agents/openai.yaml",
+      "wfat/SKILL.md",
+      "wfat/agents/openai.yaml"
+    ]
+  },
+  "writeSet": [
+    {
+      "root": "repo",
+      "path": "codex/chatgpt/userdata/codex-home/skills/wf/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": "codex/chatgpt/userdata/codex-home/skills/wf/agents/openai.yaml"
+    },
+    {
+      "root": "repo",
+      "path": "codex/chatgpt/userdata/codex-home/skills/wfa/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": "codex/chatgpt/userdata/codex-home/skills/wfa/agents/openai.yaml"
+    },
+    {
+      "root": "repo",
+      "path": "codex/chatgpt/userdata/codex-home/skills/wfat/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": "codex/chatgpt/userdata/codex-home/skills/wfat/agents/openai.yaml"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "frontmatter",
+      "rule": "统一补齐 YAML frontmatter",
+      "blocking": false
+    }
+  ],
+  "shadowPaths": [
+    {
+      "root": "repo",
+      "path": "codex/bridge/skills"
+    },
+    {
+      "root": "repo",
+      "path": "codex/chatgpt/userdata/codex-home/skills/workflow-hub"
+    }
+  ],
+  "rollbackSlot": {
+    "root": "repo",
+    "path": "inbox/backup/harness-shell-vault/codex"
+  },
+  "reload": {
+    "kind": "restart-client",
+    "hint": "重启桌面会话并核对原生技能选择器"
+  },
+  "activation": {
+    "signal": "新会话由 /wf、/wfa 或 /wfat 产生 codex/runtime/runs 证据且未借旧 MCP且 objective 带 [client:codex]",
+    "status": "verified"
+  }
+}

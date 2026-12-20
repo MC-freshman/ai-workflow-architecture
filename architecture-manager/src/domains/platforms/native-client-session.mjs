@@ -1,3 +1,4 @@
+import {nativeService, frozenReleasePins} from './native-binding.mjs';
 import fs from 'node:fs';
 import {join} from 'node:path';
 import {homedir} from 'node:os';
@@ -28,25 +29,15 @@ function openAttempt({workspaceRoot,platformId,attemptId}) {
   if(!record.registered||record.profile?.kind!=='workspace-mcp'||record.profile?.vendor!=='Qoder')throw Error('NATIVE_CLIENT_SESSION_PROOF_UNSUPPORTED');
   const profile=selectNativeProfile(workspaceRoot,platformId,record.profile.bodyPath);
   if(json(profile)!==json(record.profile)||sha256File(profile.configPath)!==record.nativeConfigSha256)throw Error('NATIVE_CLIENT_BINDING_CHANGED');
-  const service=read(targetPath(workspaceRoot,`${platformId}/bridge/client-adapter.json`)).server;
-  if(!service||service.executable!==record.entry.command||json(service.args)!==json(record.entry.args))throw Error('NATIVE_CLIENT_BINDING_CHANGED');
+  const service=nativeService(workspaceRoot,platformId);
+  if(service.digest!==record.serviceSha256||service.executable!==record.entry.command||json(service.args)!==json(record.entry.args))throw Error('NATIVE_CLIENT_BINDING_CHANGED');
   const cwd=targetPath(workspaceRoot,`${platformId}/runtime/maintenance/manager-native/session-${attemptId}`);
-  return {record,profile,service,cwd,serviceSha256:sha256File(service.args.find(path=>String(path).endsWith('mcp_service.py')))};
-}
-
-function frozenReleasePins(workspaceRoot) {
-  const releases={};
-  for(const [repo,key] of [['tool','workflows'],['agent','agents'],['software','software']]){
-    const row=read(targetPath(workspaceRoot,repo+'/registry.json'))[key]?.find(item=>item.enabled!==false&&/^[a-z0-9][a-z0-9._-]*$/.test(item.id));
-    if(!row)throw Error('NATIVE_CLIENT_FROZEN_RELEASE_REQUIRED');
-    const pointer=read(targetPath(workspaceRoot,`${repo}/${row.id}/current.json`));
-    releases[repo]={id:row.id,version:pointer.version,hashManifestSha256:sha256File(targetPath(workspaceRoot,`${repo}/${row.id}/versions/${pointer.version}/SHA256SUMS`))};
-  }
-  return releases;
+  return {record,profile,service,cwd,serviceSha256:service.digest};
 }
 
 // The client only reads MCP servers from its user-level settings, so the verification channel is registered there for the duration of one challenge.
 export function writeSessionProbeConfig({configPath,service,probeFile,attemptId,allowReplace=false}) {
+  if (service.args.some(arg => /(?:^|[\\/])mcp_service\.py$/i.test(arg))) throw Error('NATIVE_SERVICE_UPDATE_REQUIRED');
   const before=fs.existsSync(configPath)?fs.readFileSync(configPath,'utf8'):null;
   const document=before===null?{}:parseJsonc(before);
   document.mcpServers ||= {};

@@ -1,0 +1,97 @@
+schema: ai-team/v1
+id: research
+version: 1.0.0
+displayName: 文献研究团（4 人）
+description: 检索与背景并行、合成后统一分析、独立评审来源质量。适合论文讲解、多源对比、事实核查。
+
+roles:
+  - name: scout
+    agent: research-analyst
+    tools: [repo-read, pdf-extract, web-search, doc-search]
+    canWrite: false
+    description: 只做检索与摘录，给出候选来源清单；不做结论。
+
+  - name: analyst
+    agent: research-analyst
+    tools: [repo-read, pdf-extract]
+    canWrite: false
+    description: 把材料拆成可证实主张，标出证据强度与矛盾；负责背景梳理与最终分析。
+
+  - name: writer
+    agent: paper-author
+    tools: [repo-read]
+    canWrite: false
+    description: 在分析结论上成稿，不引入新材料；引用必须可回溯到 scout 给的来源。
+
+  - name: audit
+    agent: qa-engineer
+    tools: [repo-read]
+    canWrite: false
+    description: 独立核查事实与引用是否一致；不改稿，只出结构化缺陷。
+
+graph:
+  - stage: INTAKE
+  - group: [SEARCH, BACKGROUND]
+  - stage: SYNTHESIS
+  - stage: ANALYZE
+  - stage: DRAFT
+  - stage: REVIEW
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: analyst
+    outputs: schemas/intake.schema.json
+  SEARCH:
+    worker: scout
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  BACKGROUND:
+    worker: analyst
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  SYNTHESIS:
+    worker: analyst
+    dependsOn: [SEARCH, BACKGROUND]
+    outputs: schemas/synthesis.schema.json
+  ANALYZE:
+    worker: analyst
+    dependsOn: [SYNTHESIS]
+    outputs: schemas/peer-result.schema.json
+  DRAFT:
+    worker: writer
+    dependsOn: [ANALYZE]
+    outputs: schemas/peer-result.schema.json
+  REVIEW:
+    worker: audit
+    dependsOn: [DRAFT]
+    onFail: repair
+    maxIterations: 10
+    outputs: schemas/critique.schema.json
+  CLOSURE:
+    worker: analyst
+    dependsOn: [REVIEW]
+    outputs: schemas/closure.schema.json
+
+gates:
+  - stage: SYNTHESIS
+    type: output-schema
+    schema: schemas/synthesis.schema.json
+  - stage: REVIEW
+    type: output-schema
+    schema: schemas/critique.schema.json
+
+budget:
+  perStage: 8000
+  total: 100000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps, overlaps]
+
+critique:
+  dimensions: [fact, citation, completeness, source-quality]
+  maxRounds: 10
+  repeatLimit: 3

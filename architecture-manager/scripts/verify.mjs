@@ -14,7 +14,7 @@ import { inspectInbox } from '../src/domains/intake/inbox.mjs';
 import { inspectGit } from '../src/domains/git/git.mjs';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const workspaceRoot = process.argv[2] || 'E:/ai';
+const workspaceRoot = process.argv[2] || join(repoRoot, '..');
 const results = { schema: 'architecture-manager-verify/v1', generatedAt: new Date().toISOString(), workspaceRoot };
 
 const testRun = spawnSync(process.execPath, ['--test'], { cwd: repoRoot, encoding: 'utf8', timeout: 300000, shell: false });

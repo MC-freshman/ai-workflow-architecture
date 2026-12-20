@@ -1,0 +1,92 @@
+schema: ai-team/v1
+id: novel
+version: 1.0.0
+displayName: 小说创作团（4 人）
+description: 世界观与剧情并行、合成成大纲、正文写作、独立评审设定一致性。
+
+roles:
+  - name: worldbuilder
+    agent: story-architect
+    tools: [repo-read]
+    canWrite: false
+    description: 只负责世界观、规则与人物设定；不写正文。
+
+  - name: plotter
+    agent: story-architect
+    tools: [repo-read]
+    canWrite: false
+    description: 只负责结构、冲突与节奏；与世界观并行，互不可见。
+
+  - name: writer
+    agent: novel-writer
+    tools: [repo-read, fs-write]
+    canWrite: true
+    description: 按合成后的大纲写正文；不得引入大纲外的设定。
+
+  - name: critic
+    agent: qa-engineer
+    tools: [repo-read]
+    canWrite: false
+    description: 独立核查设定一致性与是否越出大纲；不改正文，只出缺陷。
+
+graph:
+  - stage: INTAKE
+  - group: [WORLD, PLOT]
+  - stage: SYNTHESIS
+  - stage: DRAFT
+  - stage: REVIEW
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: worldbuilder
+    outputs: schemas/intake.schema.json
+  WORLD:
+    worker: worldbuilder
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  PLOT:
+    worker: plotter
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  SYNTHESIS:
+    worker: worldbuilder
+    dependsOn: [WORLD, PLOT]
+    outputs: schemas/synthesis.schema.json
+  DRAFT:
+    worker: writer
+    dependsOn: [SYNTHESIS]
+    outputs: schemas/peer-result.schema.json
+  REVIEW:
+    worker: critic
+    dependsOn: [DRAFT]
+    onFail: repair
+    maxIterations: 10
+    outputs: schemas/critique.schema.json
+  CLOSURE:
+    worker: worldbuilder
+    dependsOn: [REVIEW]
+    outputs: schemas/closure.schema.json
+
+gates:
+  - stage: SYNTHESIS
+    type: output-schema
+    schema: schemas/synthesis.schema.json
+  - stage: REVIEW
+    type: output-schema
+    schema: schemas/critique.schema.json
+
+budget:
+  perStage: 8000
+  total: 80000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps]
+
+critique:
+  dimensions: [completeness, fact]
+  maxRounds: 10
+  repeatLimit: 3

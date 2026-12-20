@@ -1,14 +1,14 @@
 # Tool Hub Resolution Contract (2026-09-05)
 
-The compact `E:\ai\tool\registry.json` contains eight `skill-catalog` entries,
+The compact `<仓根>/tool\registry.json` contains eight `skill-catalog` entries,
 eight Pack entries, and Workflow entries. Skill catalog entries use `path` and
 are sharded by source so a bridge can read one catalog below its bounded-file
-limit. The full audit catalog remains in `E:\ai\tool\_registry\skills.json`.
+limit. The full audit catalog remains in `<仓根>/tool\_registry\skills.json`.
 
 This is the required resolution contract for new execution paths. Existing
 bridges may implement only part of it; implementation limits are listed below.
 Implementation timing and freeze decisions are defined in
-`E:\ai\agentic-workflow-master-manual.md` (the 2026-09-07 draft plan was retired
+`<仓根>/agentic-workflow-master-manual.md` (the 2026-09-07 draft plan was retired
 on 2026-09-30).
 
 ## Required Resolution
@@ -42,7 +42,7 @@ minor-version following is allowed.
 
 ## Current Codex Implementation
 
-As of 2026-09-05, E:\ai\codex\bridge\server.mjs resolves top-level versions,
+As of 2026-09-05, <仓根>/codex\bridge\server.mjs resolves top-level versions,
 verifies files listed in SHA256SUMS, writes ai-run-lock/v1 with prepared status,
 and returns a model-orchestrated plan. Agent mode also resolves resources listed
 directly in tool-lock. Direct Workflow mode records an empty dependencies array.

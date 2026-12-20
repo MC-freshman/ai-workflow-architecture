@@ -19,7 +19,7 @@
 作者是派发时刻的宿主会话（本模块只搬运与密封该会话预先落盘的文件）。该边界与
 ZP-9 的诚实声明一脉相承。
 
-红线：只写 E:/ai/zcode/runtime/ 与本模块自身目录；不触共享发布目录/其它平台。
+红线：只写 `<仓根>/zcode/runtime/` 与本模块自身目录；不触共享发布目录/其它平台。
 """
 from __future__ import annotations
 
@@ -34,8 +34,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 VERSION = "zcode-peer-dispatcher/1.0.0"
-DEFAULT_CONFIG = "E:/ai/zcode/bridge/zcode-config-pilot.json"
+ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_CONFIG = "zcode/bridge/zcode-config.json"
 MAX_STAGES = 12
+
+
+def _anchored(value):
+    path = Path(value)
+    return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
 
 
 def _now() -> str:
@@ -62,19 +68,19 @@ class ZcodePeerDispatcher:
         self.calls_log = Path(calls_log)
         self.dispatch_dir = self.calls_log.parent
         self.scenario = scenario
-        config_path = Path(os.environ.get("ZCODE_CONFIG", DEFAULT_CONFIG))
+        config_path = _anchored(os.environ.get("ZCODE_CONFIG", DEFAULT_CONFIG))
         self.config = json.loads(config_path.read_text(encoding="utf-8-sig"))
-        self.python = str(Path(self.config["platformRoot"]) / "runtime" / "py-env" / "Scripts" / "python.exe")
-        self.runner = Path(self.config["runner"])
-        self.runs = Path(self.config["runsRoot"])
-        self.content_root = Path(self.config["peerContentRoot"])
-        self.tmp = Path(self.config["platformRoot"]) / "runtime" / "tmp" / "v6" / "dispatch"
+        self.python = str(_anchored(self.config["platformRoot"]) / "runtime" / "py-env" / "Scripts" / "python.exe")
+        self.runner = _anchored(self.config["runner"])
+        self.runs = _anchored(self.config["runsRoot"])
+        self.content_root = _anchored(self.config["peerContentRoot"])
+        self.tmp = _anchored(self.config["platformRoot"]) / "runtime" / "tmp" / "v6" / "dispatch"
         self.tmp.mkdir(parents=True, exist_ok=True)
         self.env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
-                        PYTHONPYCACHEPREFIX=str(Path(self.config["platformRoot"]) / "runtime" / "tmp" / "v6" / "cache"),
+                        PYTHONPYCACHEPREFIX=str(_anchored(self.config["platformRoot"]) / "runtime" / "tmp" / "v6" / "cache"),
                         ZCODE_CONFIG=str(config_path))
         # 引擎同款 canonical 哈希（sha256-cjson-safe），使 resultSha256 可被验收侧复算。
-        self.canon = _load(Path(self.config["contracts"]) / "contracts" / "runtime" / "validate_contracts.py",
+        self.canon = _load(_anchored(self.config["contracts"]) / "contracts" / "runtime" / "validate_contracts.py",
                            "peer_dispatcher_contracts")
 
     # -- runner protocol helpers ---------------------------------------------
@@ -100,7 +106,7 @@ class ZcodePeerDispatcher:
                                            "message": (proc.stdout + proc.stderr)[-240:]}}
 
     def config_path(self):
-        return Path(os.environ.get("ZCODE_CONFIG", DEFAULT_CONFIG))
+        return _anchored(os.environ.get("ZCODE_CONFIG", DEFAULT_CONFIG))
 
     def _record(self, value):
         path = Path(value)

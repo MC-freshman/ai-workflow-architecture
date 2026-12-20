@@ -1,3 +1,6 @@
+import {readHarnessSync, applyHarnessSync} from '../domains/platforms/harness-sync.mjs';
+import {availableWorkspace} from './workspace-preferences.mjs';
+import {buildMachineLocalPlan} from '../domains/platforms/machine-local.mjs';
 import {buildGatewayMigrationPlan} from '../domains/software/gateway-migration.mjs';
 import {buildGlobalUpdatePlan,buildGlobalUpdateRestorePlan,cancelGlobalUpdate,readGlobalUpdateHistory} from '../domains/platforms/global-update.mjs';
 import {readPlatformResourceVersions,buildPlatformResourceDefaultPlan} from '../domains/platforms/resource-defaults.mjs';
@@ -63,6 +66,10 @@ import {
   inspectPlatformDirectory,
   inspectPlatformConnection,
   inspectRunTimeline,
+  inspectRunGraph,
+  readRunArtifact,
+  listDefinitions,
+  inspectDefinition,
   previewPlatformCheck,
   inspectRegistration,
   listIntegrationTargets,
@@ -115,7 +122,7 @@ export function registerOperations(options) {
     const result = await dialog.showMessageBox({ type: 'question', title: '确认操作', message: String(message), buttons: ['取消', '确认'], defaultId: 0, cancelId: 0 });
     return result.response === 1;
   });
-  handleOperation('workspace:default', () => defaultWorkspace || (existsSync(preferences().lastWorkspace || '') ? preferences().lastWorkspace : null));
+  handleOperation('workspace:default', () => availableWorkspace(defaultWorkspace,preferences().lastWorkspace));
   handleOperation('workspace:select', async () => {
     const result = await dialog.showOpenDialog({
       title: '选择架构工作区',
@@ -210,6 +217,10 @@ export function registerOperations(options) {
   handleOperation('resources:module-shelf', (_event, input) => listModuleShelf(input));
   handleOperation('runs:ledger', (_event, root) => listRunLedger(root));
   handleOperation('runs:detail', (_event, input) => inspectRunTimeline(input));
+  handleOperation('runs:graph', (_event, input) => inspectRunGraph(input));
+  handleOperation('runs:artifact', (_event, input) => readRunArtifact(input));
+  handleOperation('definitions:list', (_event, input) => listDefinitions(input || {}));
+  handleOperation('definitions:graph', (_event, input) => inspectDefinition(input));
   handleOperation('runs:start', (event, input) => lifecycle.track(() => startRun(input, { onProgress: (progress) => event.sender.send('transaction:progress', progress) })));
   handleOperation('defects:read', (_event, root) => readDefectBook(root));
   handleOperation('defects:verify', (_event, root) => verifyDefectBook(root));
@@ -226,7 +237,10 @@ export function registerOperations(options) {
   handleOperation('docs:conform', (_event, root) => checkDocsLinks(root));
   handleOperation('document:diff', (_event, input) => diffDocument(input.workspaceRoot, input.relativePath));
   handleOperation('plan:platform-scaffold', (_event, input) => buildPlatformScaffoldPlan(input));
+  handleOperation('platform:harness-sync-read', (_event, input) => readHarnessSync(input));
+  handleOperation('platform:harness-sync-apply', (_event, input, preview) => applyHarnessSync(input, preview));
   handleOperation('onboarding:config', (_event, input) => readOnboardingConfig(input));
+  handleOperation('plan:platform-machine-local', (_event, input) => buildMachineLocalPlan(input));
   handleOperation('plan:platform-configuration', (_event, input) => buildOnboardingConfigPlan(input));
   handleOperation('onboarding:runtime-detect', (_event, input) => detectRuntime(input));
   handleOperation('plan:platform-runtime', (_event, input) => buildOnboardingRuntimePlan(input));

@@ -26,7 +26,7 @@ function verifiedClientEvidence(workspaceRoot,platformId) {
   try {
     const report=load(path),binding=clientBinding(workspaceRoot,platformId);
     if(report.status!=='passed' || !['platformId','configSha256','versionsSha256','adapterSha256'].every(key=>report[key]===binding[key])) return null;
-    validateClientReceipt(report.receipt,{...binding,challenge:report.challenge,clientIdentity:report.clientIdentity});
+    validateClientReceipt(report.receipt,{...binding,challenge:report.challenge,clientIdentity:report.clientIdentity,standard:report.standard});
     return {evidencePath:path,evidenceSha256:sha256(readFileSync(path))};
   } catch {return null;}
 }
@@ -60,7 +60,7 @@ export async function probeOnboardingCapabilities({ workspaceRoot, platformId },
   }
   const directory = targetPath(workspaceRoot, `${platformId}/runtime/maintenance/manager-onboarding/capabilities/${randomUUID()}`); mkdirSync(directory, { recursive: true });
   const output = join(directory, 'probe.json'); onProgress({ platformId, phase: '验证隔离、调用、委派与软件边界' });
-  const process = await probeRunner({ python: snapshot.fields.pythonExecutable, args: ['-B', runtimeFile('capability_probe.py'), targetPath(workspaceRoot, snapshot.configPath), output], cwd: directory, timeout: 1800000, registerCancel });
+  const process = await probeRunner({ python: snapshot.fields.pythonExecutable, args: ['-B', runtimeFile('capability_probe.py'), targetPath(workspaceRoot, snapshot.configPath), output], cwd: directory, env: { ...globalThis.process.env, AI_ROOT: workspaceRoot }, timeout: 1800000, registerCancel });
   if (process.cancelled) throw new Error('ONBOARDING_CANCELLED');
   if (process.exitCode !== 0 || !existsSync(output)) throw new Error('ONBOARDING_CAPABILITY_PROBE_FAILED');
   const proof={...load(output), evidencePath: output, evidenceSha256: sha256(readFileSync(output)), writePerformed: true, reused:false};

@@ -2,11 +2,11 @@
 
 Codex uses the shared read-only three-repository surface:
 
-- E:\ai\agent\registry.json
-- E:\ai\tool\registry.json
-- E:\ai\software\registry.json
+- <仓根>/agent\registry.json
+- <仓根>/tool\registry.json
+- <仓根>/software\registry.json
 
-Write run locks, logs and outputs below E:\ai\codex\runtime.
+Write run locks, logs and outputs below <仓根>/codex\runtime.
 
 Machine-readable bridge settings are in `bridge.json`. Both `workflow` and
 `agent-workflow` modes resolve versions from the shared registries and write
@@ -55,7 +55,7 @@ to expose the refreshed tools.
 Workflow and Agent resolution uses an explicit version first, then the matching Codex
 default, then the shared pointer. `ai_set_platform_default` validates the release and
 its hashes, atomically updates only `bridge.json`, and writes an audit receipt below
-`E:\ai\codex\runtime\default-switches`. Existing runs stay pinned and shared pointers
+`<仓根>/codex\runtime\default-switches`. Existing runs stay pinned and shared pointers
 do not change.
 
 ai_run_workflow and ai_run_agent prepare model-orchestrated plans and create
@@ -75,5 +75,5 @@ snapshots are readable but remain `frozen:false`, so real software calls fail cl
 before dispatch with `CAPABILITY_UNAVAILABLE`.
 
 Current implementation status is maintained in
-`E:\ai\agentic-workflow-master-manual.md`; remaining gates are tracked in
-`E:\ai\post-competition-closeout.md`.
+`<仓根>/agentic-workflow-master-manual.md`; remaining gates are tracked in
+`<仓根>/post-competition-closeout.md`.

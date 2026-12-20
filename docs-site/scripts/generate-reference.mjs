@@ -246,19 +246,27 @@ for (const [key, g] of Object.entries(groups)) {
 // 契约：runtime-contracts 当前版本的契约文本同步进 generated/contracts
 {
   const rc = inspectItem('tool', toolReg.contracts[0]);
+  // Map 3 批 1 flatten：registry 不再带 current.json 指针，回退到资源根的 manifest.json 与 contracts/。
+  const rcRootAbs = path.join(AI_ROOT, 'tool', String(rc.registry.path || rc.id));
+  const rcManifest = rc.manifest || readIfJson(path.join(rcRootAbs, 'manifest.json'));
+  const rcVersion = rc.version ?? rcManifest?.version ?? null;
   fs.mkdirSync(path.join(OUT_FOR(profile), 'contracts'), { recursive: true });
   category('contracts');
-  cardPages([rc], { dir: 'contracts', positionBase: 1, sources: ['tool/registry.json', 'tool/runtime-contracts/current.json'] });
-  const contractFiles = rc.versionDirRel
-    ? walkFiles(path.join(AI_ROOT, rc.versionDirRel, 'contracts'), { exts: ['.md'], maxDepth: 3 })
+  cardPages([rc], { dir: 'contracts', positionBase: 1, sources: ['tool/registry.json', 'tool/runtime-contracts/manifest.json', 'tool/runtime-contracts/SHA256SUMS'] });
+  const contractsDir = rc.versionDirRel
+    ? path.join(AI_ROOT, rc.versionDirRel, 'contracts')
+    : path.join(rcRootAbs, 'contracts');
+  const contractFiles = exists(contractsDir)
+    ? walkFiles(contractsDir, { exts: ['.md'], maxDepth: 3 })
     : [];
   let pos = 10;
   for (const f of contractFiles) {
     const raw = fs.readFileSync(f.abs, 'utf8');
     const name = path.basename(f.rel, '.md');
+    const relPath = path.relative(AI_ROOT, f.abs).split(path.sep).join('/');
     const first = /^# +(.+)$/m.exec(raw);
     // 契约原文里的相对链接指向 tool 仓内部路径，本站不发布它们 → 降级成文字，避免断链
-    const body = rewriteLinks(raw.replace(/^# +.+$/m, '').trim(), f.rel, {
+    const body = rewriteLinks(raw.replace(/^# +.+$/m, '').trim(), relPath, {
       toSlug: () => null,
       image: () => null,
     }).text;
@@ -268,18 +276,18 @@ for (const [key, g] of Object.entries(groups)) {
       sidebar_label: first ? first[1].trim() : name,
       sidebar_position: pos++,
       slug: `${REF_BASE}/contracts/${name}`,
-      description: `runtime-contracts ${rc.version} 的 ${name} 契约（原样同步）`,
+      description: `runtime-contracts ${rcVersion ?? '版本未登记'} 的 ${name} 契约（原样同步）`,
     }, [
       `# ${first ? first[1].trim() : name}`,
       '',
       tbl(['字段', '值'], [
-        ['契约包', code(`runtime-contracts@${rc.version}`)],
-        ['原文路径', code(f.rel)],
+        ['契约包', code(`runtime-contracts@${rcVersion ?? '版本未登记'}`)],
+        ['原文路径', code(relPath)],
         ['源文件 SHA-256', code(shortHash(sha256File(f.abs)))],
       ]),
       '',
       body,
-    ].join('\n'), [f.rel]);
+    ].join('\n'), [relPath]);
     built.counts[`contract-${name}`] = 1;
   }
   built.repos.contracts = [{ id: rc.id, version: rc.version, versions: rc.versions, sums: rc.sumsCount }];
@@ -463,6 +471,17 @@ function softwareIndexNote(list) {
 }
 
 const genDigest = shortHash(sha256Text(JSON.stringify(built)));
+const lockForHome = readIfJson(path.join(SITE_DIR, 'data', `source-lock.${profile}.json`));
+writeText(path.join(SITE_DIR, 'data', 'home-summary.json'), JSON.stringify({
+  schema: 'ai-docs-home-summary/v1',
+  generatedAt: nowStamp(),
+  profile,
+  lockEntries: lockForHome?.counts?.entries ?? null,
+  workflows: built.counts?.workflows ?? null,
+  agents: built.counts?.agents ?? null,
+  software: built.counts?.software ?? null,
+  platforms: built.counts?.platforms ?? built.platforms?.length ?? null
+}, null, 2) + '\n');
 writeText(path.join(SITE_DIR, 'data', `generated-report.${profile}.json`), JSON.stringify({
   schema: 'ai-docs-generated/v1',
   generatedAt: nowStamp(),

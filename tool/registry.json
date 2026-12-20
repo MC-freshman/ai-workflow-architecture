@@ -1,915 +1,3640 @@
 {
- "schema": "ai-tool-registry/v2",
- "version": 20,
- "skills": [
-  {
-   "id": "skills-awesome-coding",
-   "path": "_registry/skills-awesome-coding.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-ecc",
-   "path": "_registry/skills-ecc.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-framework-author",
-   "path": "_registry/skills-framework-author.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-game-pipeline",
-   "path": "_registry/skills-game-pipeline.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-gameforge",
-   "path": "_registry/skills-gameforge.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-math-modeling-programmer",
-   "path": "_registry/skills-math-modeling-programmer.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-math-modeling-skill",
-   "path": "_registry/skills-math-modeling-skill.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-mattpocock",
-   "path": "_registry/skills-mattpocock.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-nature-skills",
-   "path": "_registry/skills-nature-skills.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-novelhub",
-   "path": "_registry/skills-novelhub.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-paper-author",
-   "path": "_registry/skills-paper-author.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-security-mastermind",
-   "path": "_registry/skills-security-mastermind.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-domain-expansion",
-   "path": "_registry/skills-domain-expansion.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-research-paper",
-   "path": "_registry/skills-research-paper.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "skills-prompt-lab",
-   "path": "_registry/skills-prompt-lab.json",
-   "kind": "skill-catalog",
-   "enabled": true,
-   "invocable": false
-  }
- ],
- "packs": [
-  {
-   "id": "game-core",
-   "current": "packs/game-core/current.json",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "game-engine-godot",
-   "current": "packs/game-engine-godot/current.json",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "game-engine-unity",
-   "current": "packs/game-engine-unity/current.json",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "game-engine-unreal",
-   "current": "packs/game-engine-unreal/current.json",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "novel-writing",
-   "current": "packs/novel-writing/current.json",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "security-audit",
-   "current": "packs/security-audit/current.json",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "software-engineering",
-   "current": "packs/software-engineering/current.json",
-   "enabled": true,
-   "invocable": false
-  },
-  {
-   "id": "visualization-quality",
-   "current": "packs/visualization-quality/current.json",
-   "enabled": true,
-   "invocable": false
-  }
- ],
- "workflows": [
-  {
-   "id": "team-group",
-   "current": "team-group/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "team-sw-dev",
-   "current": "team-sw-dev/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "team-research",
-   "current": "team-research/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "team-novel",
-   "current": "team-novel/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "team-wfat-architecture-review",
-   "current": "team-wfat-architecture-review/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "team-wfat-llm-app",
-   "current": "team-wfat-llm-app/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "team-wfat-tech-research",
-   "current": "team-wfat-tech-research/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "team-wfat-data-science",
-   "current": "team-wfat-data-science/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "team-wfat-security-audit",
-   "current": "team-wfat-security-audit/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "team-wfat-game-production",
-   "current": "team-wfat-game-production/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true
-  },
-  {
-   "id": "game-analytics-setup",
-   "current": "game-analytics-setup/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-balance-check",
-   "current": "game-balance-check/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-brainstorm",
-   "current": "game-brainstorm/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-ci-pipeline",
-   "current": "game-ci-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-code-review",
-   "current": "game-code-review/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-design-review",
-   "current": "game-design-review/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-gdd-author",
-   "current": "game-gdd-author/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-jam-mode",
-   "current": "game-jam-mode/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-launch",
-   "current": "game-launch/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-localization-manager",
-   "current": "game-localization-manager/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-market-research",
-   "current": "game-market-research/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-playtest",
-   "current": "game-playtest/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-postmortem",
-   "current": "game-postmortem/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-prototype",
-   "current": "game-prototype/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-retrospective",
-   "current": "game-retrospective/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-reverse-document",
-   "current": "game-reverse-document/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "game-scope-check",
-   "current": "game-scope-check/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-sprint-plan",
-   "current": "game-sprint-plan/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-start",
-   "current": "game-start/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-team-orchestrator",
-   "current": "game-team-orchestrator/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ],
-   "deprecated": true,
-   "supersededBy": "game-pipeline",
-   "deprecationNote": "3.1-A T-P7: collapsed into game-pipeline as a scenario; the prompt body moved verbatim into game-scenario-<slug>, and runs pinned to this release keep resolving because its bytes were not touched."
-  },
-  {
-   "id": "mastermind-bug-bounty",
-   "current": "mastermind-bug-bounty/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "mastermind-peer-task",
-   "current": "mastermind-peer-task/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "expert-task",
-   "current": "expert-task/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "math-modeling-programmer",
-   "current": "math-modeling-programmer/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "visualization-qa",
-   "current": "visualization-qa/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "repo-lint",
-   "current": "repo-lint/current.json",
-   "enabled": true,
-   "kind": "governance-workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json"
-   ]
-  },
-  {
-   "id": "wf-runner",
-   "current": "wf-runner/current.json",
-   "enabled": true,
-   "kind": "engine",
-   "invocable": false,
-   "transports": []
-  },
-  {
-   "id": "game-pipeline",
-   "current": "game-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "novel-pipeline",
-   "current": "novel-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "se-pipeline",
-   "current": "se-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "framework-pipeline",
-   "current": "framework-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json"
-   ]
-  },
-  {
-   "id": "paper-pipeline",
-   "current": "paper-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json"
-   ]
-  },
-  {
-   "id": "software-architect-pipeline",
-   "current": "software-architect-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "frontend-engineer-pipeline",
-   "current": "frontend-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "qa-engineer-pipeline",
-   "current": "qa-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "database-engineer-pipeline",
-   "current": "database-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "devops-engineer-pipeline",
-   "current": "devops-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "automation-engineer-pipeline",
-   "current": "automation-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "data-engineer-pipeline",
-   "current": "data-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "data-analyst-pipeline",
-   "current": "data-analyst-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "ml-engineer-pipeline",
-   "current": "ml-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "llm-engineer-pipeline",
-   "current": "llm-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "modeling-analyst-pipeline",
-   "current": "modeling-analyst-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "ui-ux-designer-pipeline",
-   "current": "ui-ux-designer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "product-manager-pipeline",
-   "current": "product-manager-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "game-designer-pipeline",
-   "current": "game-designer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "story-architect-pipeline",
-   "current": "story-architect-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "research-analyst-pipeline",
-   "current": "research-analyst-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "content-strategist-pipeline",
-   "current": "content-strategist-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "document-engineer-pipeline",
-   "current": "document-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "spreadsheet-engineer-pipeline",
-   "current": "spreadsheet-engineer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  },
-  {
-   "id": "presentation-designer-pipeline",
-   "current": "presentation-designer-pipeline/current.json",
-   "enabled": true,
-   "kind": "workflow",
-   "invocable": true,
-   "transports": [
-    "cli-json",
-    "mcp",
-    "skill"
-   ]
-  }
- ],
- "contracts": [
-  {
-   "id": "runtime-contracts",
-   "current": "runtime-contracts/current.json",
-   "kind": "contracts",
-   "invocable": false,
-   "enabled": true,
-   "transports": []
-  }
- ],
- "typeNote": "C6: kind/invocable drive the /wf+/wfa denominator. Non-invocable resources (engine/contracts/pack/skill-catalog) are excluded by type (ENTRY-04), never counted as EXPECTED business failures.",
- "governance": [
-  {
-   "id": "platform-conformance",
-   "current": "platform-conformance/current.json",
-   "kind": "governance-tool",
-   "invocable": false,
-   "enabled": true
-  },
-  {
-   "id": "architecture-ops",
-   "current": "architecture-ops/current.json",
-   "kind": "governance-tool",
-   "invocable": false,
-   "enabled": true
-  }
- ],
- "tools": [
-  {
-   "id": "wf-kernel",
-   "current": "wf-kernel/current.json",
-   "enabled": true,
-   "kind": "tool"
-  }
- ]
+  "schema": "ai-tool-registry/v2",
+  "version": 20,
+  "skills": [
+    {
+      "id": "automation-engineer-task-01",
+      "path": "skills/automation-engineer-task-01",
+      "sha256": "63d81722c154",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "automation-engineer-task-02",
+      "path": "skills/automation-engineer-task-02",
+      "sha256": "ceb1d55412a2",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "automation-engineer-task-03",
+      "path": "skills/automation-engineer-task-03",
+      "sha256": "8ef008762478",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "automation-engineer-task-04",
+      "path": "skills/automation-engineer-task-04",
+      "sha256": "495899ea2446",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "automation-engineer-task-05",
+      "path": "skills/automation-engineer-task-05",
+      "sha256": "71293e229429",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "automation-engineer-task-06",
+      "path": "skills/automation-engineer-task-06",
+      "sha256": "92844863736f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "coding-api-design",
+      "path": "skills/coding-api-design",
+      "sha256": "2ec86ade94d6",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-ci-cd-pipeline",
+      "path": "skills/coding-ci-cd-pipeline",
+      "sha256": "ef74312276cf",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-code-review-self",
+      "path": "skills/coding-code-review-self",
+      "sha256": "d6d0182a3868",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-core-discipline",
+      "path": "skills/coding-core-discipline",
+      "sha256": "55999e84786d",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-frontend-best-practices",
+      "path": "skills/coding-frontend-best-practices",
+      "sha256": "ba23f9260cf4",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-input-validation",
+      "path": "skills/coding-input-validation",
+      "sha256": "c616edd95c96",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-python-idioms",
+      "path": "skills/coding-python-idioms",
+      "sha256": "01a192cdefab",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-requirement-delivery",
+      "path": "skills/coding-requirement-delivery",
+      "sha256": "84d7e983dfc6",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-secrets-handling",
+      "path": "skills/coding-secrets-handling",
+      "sha256": "1db40e6e39c4",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-security-review",
+      "path": "skills/coding-security-review",
+      "sha256": "e4701378de7b",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-systematic-debugging",
+      "path": "skills/coding-systematic-debugging",
+      "sha256": "835529c907d4",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-test-driven",
+      "path": "skills/coding-test-driven",
+      "sha256": "d3682a6c1fab",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-writing-docs",
+      "path": "skills/coding-writing-docs",
+      "sha256": "d7cc4776b0c0",
+      "state": "active",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "content-strategist-task-01",
+      "path": "skills/content-strategist-task-01",
+      "sha256": "579bfcd4db4a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "content-strategist-task-02",
+      "path": "skills/content-strategist-task-02",
+      "sha256": "58bfe02265d8",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "content-strategist-task-03",
+      "path": "skills/content-strategist-task-03",
+      "sha256": "965cf6acc800",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "content-strategist-task-04",
+      "path": "skills/content-strategist-task-04",
+      "sha256": "ace78ffa7b50",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "content-strategist-task-05",
+      "path": "skills/content-strategist-task-05",
+      "sha256": "65cb903fa8b8",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "content-strategist-task-06",
+      "path": "skills/content-strategist-task-06",
+      "sha256": "0e616ddf4ebd",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "context-pack",
+      "path": "skills/context-pack",
+      "sha256": "bd1aeab2f86b",
+      "state": "active",
+      "sourceId": "unindexed"
+    },
+    {
+      "id": "data-analyst-task-01",
+      "path": "skills/data-analyst-task-01",
+      "sha256": "a72c9d4b982e",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-analyst-task-02",
+      "path": "skills/data-analyst-task-02",
+      "sha256": "9906594049d5",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-analyst-task-03",
+      "path": "skills/data-analyst-task-03",
+      "sha256": "7dd14fe83fdc",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-analyst-task-04",
+      "path": "skills/data-analyst-task-04",
+      "sha256": "ea62c65b3bc0",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-analyst-task-05",
+      "path": "skills/data-analyst-task-05",
+      "sha256": "2a7f4c1736d5",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-analyst-task-06",
+      "path": "skills/data-analyst-task-06",
+      "sha256": "eb79eaa813d2",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-engineer-task-01",
+      "path": "skills/data-engineer-task-01",
+      "sha256": "b963d1d8f4bf",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-engineer-task-02",
+      "path": "skills/data-engineer-task-02",
+      "sha256": "453d23a2b45e",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-engineer-task-03",
+      "path": "skills/data-engineer-task-03",
+      "sha256": "0642d3fcd098",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-engineer-task-04",
+      "path": "skills/data-engineer-task-04",
+      "sha256": "3992b8631c2e",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-engineer-task-05",
+      "path": "skills/data-engineer-task-05",
+      "sha256": "dc2e2f57c6b5",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "data-engineer-task-06",
+      "path": "skills/data-engineer-task-06",
+      "sha256": "b69d800a301e",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "database-engineer-task-01",
+      "path": "skills/database-engineer-task-01",
+      "sha256": "a84082c67e49",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "database-engineer-task-02",
+      "path": "skills/database-engineer-task-02",
+      "sha256": "f56929f371ce",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "database-engineer-task-03",
+      "path": "skills/database-engineer-task-03",
+      "sha256": "4a2e5af0993e",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "database-engineer-task-04",
+      "path": "skills/database-engineer-task-04",
+      "sha256": "c8e8d0911e44",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "database-engineer-task-05",
+      "path": "skills/database-engineer-task-05",
+      "sha256": "3e1cf1ccc866",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "database-engineer-task-06",
+      "path": "skills/database-engineer-task-06",
+      "sha256": "6394aaee93ee",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "devops-engineer-task-01",
+      "path": "skills/devops-engineer-task-01",
+      "sha256": "90dc5e536525",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "devops-engineer-task-02",
+      "path": "skills/devops-engineer-task-02",
+      "sha256": "3e68f80f6ace",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "devops-engineer-task-03",
+      "path": "skills/devops-engineer-task-03",
+      "sha256": "acb191e53ee2",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "devops-engineer-task-04",
+      "path": "skills/devops-engineer-task-04",
+      "sha256": "2edf3f2e735a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "devops-engineer-task-05",
+      "path": "skills/devops-engineer-task-05",
+      "sha256": "bd497a300d7f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "devops-engineer-task-06",
+      "path": "skills/devops-engineer-task-06",
+      "sha256": "d61f1e65535d",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "document-engineer-task-01",
+      "path": "skills/document-engineer-task-01",
+      "sha256": "d3226eaf6722",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "document-engineer-task-02",
+      "path": "skills/document-engineer-task-02",
+      "sha256": "0941e0bc3ba7",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "document-engineer-task-03",
+      "path": "skills/document-engineer-task-03",
+      "sha256": "0dd626f23fe9",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "document-engineer-task-04",
+      "path": "skills/document-engineer-task-04",
+      "sha256": "b94a22d3fe21",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "document-engineer-task-05",
+      "path": "skills/document-engineer-task-05",
+      "sha256": "748b8949df1a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "document-engineer-task-06",
+      "path": "skills/document-engineer-task-06",
+      "sha256": "760f68791bf9",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-automation-engineer",
+      "path": "skills/domain-core-automation-engineer",
+      "sha256": "3ab81897c364",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-content-strategist",
+      "path": "skills/domain-core-content-strategist",
+      "sha256": "789b8057707c",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-data-analyst",
+      "path": "skills/domain-core-data-analyst",
+      "sha256": "07b87c2b0af1",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-data-engineer",
+      "path": "skills/domain-core-data-engineer",
+      "sha256": "da72b535b617",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-database-engineer",
+      "path": "skills/domain-core-database-engineer",
+      "sha256": "b79f7e5d343c",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-devops-engineer",
+      "path": "skills/domain-core-devops-engineer",
+      "sha256": "e3e9aa75a700",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-document-engineer",
+      "path": "skills/domain-core-document-engineer",
+      "sha256": "74353c963117",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-framework-author",
+      "path": "skills/domain-core-framework-author",
+      "sha256": "c7900bbf3e12",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-frontend-engineer",
+      "path": "skills/domain-core-frontend-engineer",
+      "sha256": "7bcff93c6610",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-game-builder",
+      "path": "skills/domain-core-game-builder",
+      "sha256": "668eaab480cf",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-game-designer",
+      "path": "skills/domain-core-game-designer",
+      "sha256": "94804779b90a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-llm-engineer",
+      "path": "skills/domain-core-llm-engineer",
+      "sha256": "f8d4142e0145",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-mastermind-bug-bounty",
+      "path": "skills/domain-core-mastermind-bug-bounty",
+      "sha256": "83f416184439",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-math-modeling-programmer",
+      "path": "skills/domain-core-math-modeling-programmer",
+      "sha256": "54b096c91411",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-ml-engineer",
+      "path": "skills/domain-core-ml-engineer",
+      "sha256": "41bed2647db4",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-modeling-analyst",
+      "path": "skills/domain-core-modeling-analyst",
+      "sha256": "2b47aa7d1465",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-novel-writer",
+      "path": "skills/domain-core-novel-writer",
+      "sha256": "2c422a41b70f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-paper-author",
+      "path": "skills/domain-core-paper-author",
+      "sha256": "76469e6dde38",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-presentation-designer",
+      "path": "skills/domain-core-presentation-designer",
+      "sha256": "a9ff7381a47d",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-product-manager",
+      "path": "skills/domain-core-product-manager",
+      "sha256": "b134e7d8dfa5",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-qa-engineer",
+      "path": "skills/domain-core-qa-engineer",
+      "sha256": "fb3ff7a2f34c",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-research-analyst",
+      "path": "skills/domain-core-research-analyst",
+      "sha256": "ec435caf8d6f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-software-architect",
+      "path": "skills/domain-core-software-architect",
+      "sha256": "c76128ff8f51",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-software-engineer",
+      "path": "skills/domain-core-software-engineer",
+      "sha256": "ab124685048a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-spreadsheet-engineer",
+      "path": "skills/domain-core-spreadsheet-engineer",
+      "sha256": "24f7886faeff",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-story-architect",
+      "path": "skills/domain-core-story-architect",
+      "sha256": "9e8d82032763",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-ui-ux-designer",
+      "path": "skills/domain-core-ui-ux-designer",
+      "sha256": "0996ed2f44a1",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-core-visualization-engineer",
+      "path": "skills/domain-core-visualization-engineer",
+      "sha256": "cb5f274a950c",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "domain-source-catalog",
+      "path": "skills/domain-source-catalog",
+      "sha256": "31f7e1b40d1d",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-author-task-01",
+      "path": "skills/framework-author-task-01",
+      "sha256": "21857a78da36",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-author-task-02",
+      "path": "skills/framework-author-task-02",
+      "sha256": "4ae34f7756f9",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-author-task-03",
+      "path": "skills/framework-author-task-03",
+      "sha256": "70252f0c04e8",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-author-task-04",
+      "path": "skills/framework-author-task-04",
+      "sha256": "1518785b927f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-author-task-05",
+      "path": "skills/framework-author-task-05",
+      "sha256": "2271f409334d",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-author-task-06",
+      "path": "skills/framework-author-task-06",
+      "sha256": "9173609ee74e",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-scenario-adoption-wave",
+      "path": "skills/framework-scenario-adoption-wave",
+      "sha256": "2dd6192dc546",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-scenario-conform-gate",
+      "path": "skills/framework-scenario-conform-gate",
+      "sha256": "49e6713f0d1a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-scenario-context-budget",
+      "path": "skills/framework-scenario-context-budget",
+      "sha256": "4273d4189083",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-scenario-defect-register",
+      "path": "skills/framework-scenario-defect-register",
+      "sha256": "c5b9288b0cca",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-scenario-governance-edit",
+      "path": "skills/framework-scenario-governance-edit",
+      "sha256": "ea3c8aec4f2d",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-scenario-resource-audit",
+      "path": "skills/framework-scenario-resource-audit",
+      "sha256": "5aef1785d50c",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-scenario-resource-author",
+      "path": "skills/framework-scenario-resource-author",
+      "sha256": "058dc2debacc",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "framework-scenario-run-discipline",
+      "path": "skills/framework-scenario-run-discipline",
+      "sha256": "7f9a528c30cb",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "frontend-engineer-task-01",
+      "path": "skills/frontend-engineer-task-01",
+      "sha256": "36a7a23c75ac",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "frontend-engineer-task-02",
+      "path": "skills/frontend-engineer-task-02",
+      "sha256": "a16ee034cf6f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "frontend-engineer-task-03",
+      "path": "skills/frontend-engineer-task-03",
+      "sha256": "444095d62812",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "frontend-engineer-task-04",
+      "path": "skills/frontend-engineer-task-04",
+      "sha256": "5033151ebd93",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "frontend-engineer-task-05",
+      "path": "skills/frontend-engineer-task-05",
+      "sha256": "e8ae8421903c",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "frontend-engineer-task-06",
+      "path": "skills/frontend-engineer-task-06",
+      "sha256": "9e44464c5959",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-builder-task-01",
+      "path": "skills/game-builder-task-01",
+      "sha256": "1ae1d05e4f15",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-builder-task-02",
+      "path": "skills/game-builder-task-02",
+      "sha256": "f1e52bcbf90f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-builder-task-03",
+      "path": "skills/game-builder-task-03",
+      "sha256": "420f5ca5afe7",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-builder-task-04",
+      "path": "skills/game-builder-task-04",
+      "sha256": "7606d20c54e6",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-builder-task-05",
+      "path": "skills/game-builder-task-05",
+      "sha256": "a32cdecacaec",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-builder-task-06",
+      "path": "skills/game-builder-task-06",
+      "sha256": "1a6bcfc534ad",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-designer-task-01",
+      "path": "skills/game-designer-task-01",
+      "sha256": "4e772b604b01",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-designer-task-02",
+      "path": "skills/game-designer-task-02",
+      "sha256": "19bcde104db4",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-designer-task-03",
+      "path": "skills/game-designer-task-03",
+      "sha256": "f01bb7c46738",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-designer-task-04",
+      "path": "skills/game-designer-task-04",
+      "sha256": "1676cad7b86a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-designer-task-05",
+      "path": "skills/game-designer-task-05",
+      "sha256": "502ed0eee587",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-designer-task-06",
+      "path": "skills/game-designer-task-06",
+      "sha256": "adc45558922f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-game-accessibility-specialist",
+      "path": "skills/game-game-accessibility-specialist",
+      "sha256": "65fe8e012518",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-art-director",
+      "path": "skills/game-game-art-director",
+      "sha256": "beb6dbb16be7",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-audio-director",
+      "path": "skills/game-game-audio-director",
+      "sha256": "456436836a66",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-creative-director",
+      "path": "skills/game-game-creative-director",
+      "sha256": "446731576757",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-designer",
+      "path": "skills/game-game-designer",
+      "sha256": "a938aa24b99d",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-economy-designer",
+      "path": "skills/game-game-economy-designer",
+      "sha256": "357919ab243c",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-narrative-director",
+      "path": "skills/game-game-narrative-director",
+      "sha256": "75007434ec98",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-producer",
+      "path": "skills/game-game-producer",
+      "sha256": "b31d7b1dac24",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-qa-lead",
+      "path": "skills/game-game-qa-lead",
+      "sha256": "a7cb453b020f",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-technical-director",
+      "path": "skills/game-game-technical-director",
+      "sha256": "c7049c22e667",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-ux-designer",
+      "path": "skills/game-game-ux-designer",
+      "sha256": "19e8ba237ede",
+      "state": "active",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-scenario-balance",
+      "path": "skills/game-scenario-balance",
+      "sha256": "1139bcc8ba1b",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-brainstorm",
+      "path": "skills/game-scenario-brainstorm",
+      "sha256": "f134df69cd48",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-ci",
+      "path": "skills/game-scenario-ci",
+      "sha256": "42d9edb1caf6",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-code-review",
+      "path": "skills/game-scenario-code-review",
+      "sha256": "a1caf86f9753",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-gdd",
+      "path": "skills/game-scenario-gdd",
+      "sha256": "ea1ed4e2b6a1",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-launch",
+      "path": "skills/game-scenario-launch",
+      "sha256": "6409e9abb944",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-localization",
+      "path": "skills/game-scenario-localization",
+      "sha256": "e9ed47a44b25",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-orchestrator",
+      "path": "skills/game-scenario-orchestrator",
+      "sha256": "25e2941bc974",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-playtest",
+      "path": "skills/game-scenario-playtest",
+      "sha256": "cbc273f7aee3",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-prototype",
+      "path": "skills/game-scenario-prototype",
+      "sha256": "24328592b9e1",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "game-scenario-reverse-doc",
+      "path": "skills/game-scenario-reverse-doc",
+      "sha256": "b595c7f7956a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "interface-copy",
+      "path": "skills/interface-copy",
+      "sha256": "9ac32854f121",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "interface-visual-design",
+      "path": "skills/interface-visual-design",
+      "sha256": "2b29e996b374",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "interface-visual-review",
+      "path": "skills/interface-visual-review",
+      "sha256": "9465f84796e4",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "llm-engineer-task-01",
+      "path": "skills/llm-engineer-task-01",
+      "sha256": "525e819179e5",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "llm-engineer-task-02",
+      "path": "skills/llm-engineer-task-02",
+      "sha256": "cc18f659943e",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "llm-engineer-task-03",
+      "path": "skills/llm-engineer-task-03",
+      "sha256": "ce49736395ac",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "llm-engineer-task-04",
+      "path": "skills/llm-engineer-task-04",
+      "sha256": "c5c91af2059f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "llm-engineer-task-05",
+      "path": "skills/llm-engineer-task-05",
+      "sha256": "16d2b807cfec",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "llm-engineer-task-06",
+      "path": "skills/llm-engineer-task-06",
+      "sha256": "7245ec6ebf38",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "mastermind-bug-bounty-task-01",
+      "path": "skills/mastermind-bug-bounty-task-01",
+      "sha256": "8650c0da303c",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "mastermind-bug-bounty-task-02",
+      "path": "skills/mastermind-bug-bounty-task-02",
+      "sha256": "f8da258f8f67",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "mastermind-bug-bounty-task-03",
+      "path": "skills/mastermind-bug-bounty-task-03",
+      "sha256": "bba5d522b2c9",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "mastermind-bug-bounty-task-04",
+      "path": "skills/mastermind-bug-bounty-task-04",
+      "sha256": "3ddebd10f418",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "mastermind-bug-bounty-task-05",
+      "path": "skills/mastermind-bug-bounty-task-05",
+      "sha256": "9957098e6229",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "mastermind-bug-bounty-task-06",
+      "path": "skills/mastermind-bug-bounty-task-06",
+      "sha256": "790361dc9660",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "math-modeling-programmer-task-01",
+      "path": "skills/math-modeling-programmer-task-01",
+      "sha256": "2e2bc43cc97b",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "math-modeling-programmer-task-02",
+      "path": "skills/math-modeling-programmer-task-02",
+      "sha256": "52f363299170",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "math-modeling-programmer-task-03",
+      "path": "skills/math-modeling-programmer-task-03",
+      "sha256": "2da432e06995",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "math-modeling-programmer-task-04",
+      "path": "skills/math-modeling-programmer-task-04",
+      "sha256": "bd09e6bc2da3",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "math-modeling-programmer-task-05",
+      "path": "skills/math-modeling-programmer-task-05",
+      "sha256": "da6d64a4e5ce",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "math-modeling-programmer-task-06",
+      "path": "skills/math-modeling-programmer-task-06",
+      "sha256": "d32529f967f7",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "matt-adr-format",
+      "path": "skills/matt-adr-format",
+      "sha256": "db505d68be73",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-context-format",
+      "path": "skills/matt-context-format",
+      "sha256": "c2d336866ff8",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-domain",
+      "path": "skills/matt-domain",
+      "sha256": "735fd067ea47",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-domain-modeling",
+      "path": "skills/matt-domain-modeling",
+      "sha256": "89ed4a3f4d53",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-glossary-format",
+      "path": "skills/matt-glossary-format",
+      "sha256": "33cedff02759",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-grilling",
+      "path": "skills/matt-grilling",
+      "sha256": "0dca0bf0b469",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-issue-tracker-github",
+      "path": "skills/matt-issue-tracker-github",
+      "sha256": "e881ce2bd2a9",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-issue-tracker-gitlab",
+      "path": "skills/matt-issue-tracker-gitlab",
+      "sha256": "52b4f5db526b",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-issue-tracker-local",
+      "path": "skills/matt-issue-tracker-local",
+      "sha256": "50a037d6301c",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-logic",
+      "path": "skills/matt-logic",
+      "sha256": "b2d53a21ea34",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-prototype",
+      "path": "skills/matt-prototype",
+      "sha256": "bc38e6dffd54",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-research",
+      "path": "skills/matt-research",
+      "sha256": "deb9fe6d261a",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-setup-matt-pocock-skills",
+      "path": "skills/matt-setup-matt-pocock-skills",
+      "sha256": "c999fd5456d1",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-triage-labels",
+      "path": "skills/matt-triage-labels",
+      "sha256": "5c72ff575b7d",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-ui",
+      "path": "skills/matt-ui",
+      "sha256": "1f9cc0abb9a3",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "matt-wayfinder",
+      "path": "skills/matt-wayfinder",
+      "sha256": "d76380f09d18",
+      "state": "active",
+      "sourceId": "mattpocock"
+    },
+    {
+      "id": "ml-engineer-task-01",
+      "path": "skills/ml-engineer-task-01",
+      "sha256": "7bd66770272c",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ml-engineer-task-02",
+      "path": "skills/ml-engineer-task-02",
+      "sha256": "fd615c0c5e49",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ml-engineer-task-03",
+      "path": "skills/ml-engineer-task-03",
+      "sha256": "b8a56ec9d941",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ml-engineer-task-04",
+      "path": "skills/ml-engineer-task-04",
+      "sha256": "1717123e0ddf",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ml-engineer-task-05",
+      "path": "skills/ml-engineer-task-05",
+      "sha256": "c2c920ce3b74",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ml-engineer-task-06",
+      "path": "skills/ml-engineer-task-06",
+      "sha256": "4bfead57b047",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "modeling-analyst-task-01",
+      "path": "skills/modeling-analyst-task-01",
+      "sha256": "d8ca5f28fef6",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "modeling-analyst-task-02",
+      "path": "skills/modeling-analyst-task-02",
+      "sha256": "f977368165ad",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "modeling-analyst-task-03",
+      "path": "skills/modeling-analyst-task-03",
+      "sha256": "eeeb8cc02766",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "modeling-analyst-task-04",
+      "path": "skills/modeling-analyst-task-04",
+      "sha256": "dc872ba1b6d8",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "modeling-analyst-task-05",
+      "path": "skills/modeling-analyst-task-05",
+      "sha256": "2c92f5573d90",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "modeling-analyst-task-06",
+      "path": "skills/modeling-analyst-task-06",
+      "sha256": "7d59b7a5c7be",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "nature-ai-graphical-abstract-workflow",
+      "path": "skills/nature-ai-graphical-abstract-workflow",
+      "sha256": "66e95062825e",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-chinese-author-alignment",
+      "path": "skills/nature-chinese-author-alignment",
+      "sha256": "d8c8498d3f47",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-chinese-author-workflow",
+      "path": "skills/nature-chinese-author-workflow",
+      "sha256": "deb09711fd06",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-chinese-mode-core",
+      "path": "skills/nature-chinese-mode-core",
+      "sha256": "e6e9180740d3",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-chinese-review-writing-style",
+      "path": "skills/nature-chinese-review-writing-style",
+      "sha256": "9529c4ba7fdb",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-conflicting-reviewers",
+      "path": "skills/nature-conflicting-reviewers",
+      "sha256": "eba41baa05a7",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-conflicting-reviewers-tests",
+      "path": "skills/nature-conflicting-reviewers-tests",
+      "sha256": "0cda5a7a63a7",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-consistency-sweep",
+      "path": "skills/nature-consistency-sweep",
+      "sha256": "4694c463a195",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-corpus-pair-audit",
+      "path": "skills/nature-corpus-pair-audit",
+      "sha256": "a92780c3ea00",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-defensive-draft-audit",
+      "path": "skills/nature-defensive-draft-audit",
+      "sha256": "33bca5f8680f",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-disclosure-builder",
+      "path": "skills/nature-disclosure-builder",
+      "sha256": "8874654618a1",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-disclosure-self-check",
+      "path": "skills/nature-disclosure-self-check",
+      "sha256": "f3628732f8b9",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-discussion-argument-language",
+      "path": "skills/nature-discussion-argument-language",
+      "sha256": "3e78a0f1534f",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-discussion-section",
+      "path": "skills/nature-discussion-section",
+      "sha256": "d702b11cbe83",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-ethics",
+      "path": "skills/nature-ethics",
+      "sha256": "47e6df33b1e6",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-evidence-and-provenance",
+      "path": "skills/nature-evidence-and-provenance",
+      "sha256": "5acfeb39d7c7",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-experiments-section",
+      "path": "skills/nature-experiments-section",
+      "sha256": "9923f1f0b564",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-figure-assets",
+      "path": "skills/nature-figure-assets",
+      "sha256": "43f5a3b3572c",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-figure-contract",
+      "path": "skills/nature-figure-contract",
+      "sha256": "ac256cdc4db7",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-figure-legend-conventions",
+      "path": "skills/nature-figure-legend-conventions",
+      "sha256": "511a2a4bd1b9",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-figure-statistics",
+      "path": "skills/nature-figure-statistics",
+      "sha256": "e7cee438d7d6",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-gap-analysis",
+      "path": "skills/nature-gap-analysis",
+      "sha256": "6d86e79c5ac7",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-hypothesis-paper-type",
+      "path": "skills/nature-hypothesis-paper-type",
+      "sha256": "5852ddb2a21e",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-impossible-experiment",
+      "path": "skills/nature-impossible-experiment",
+      "sha256": "bcacaf3c3faf",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-introduction",
+      "path": "skills/nature-introduction",
+      "sha256": "aea5227253af",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-journal-scope",
+      "path": "skills/nature-journal-scope",
+      "sha256": "dbf3d2823103",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-literature-push-template",
+      "path": "skills/nature-literature-push-template",
+      "sha256": "7c92b6ad5403",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-major-revision-missing-evidence",
+      "path": "skills/nature-major-revision-missing-evidence",
+      "sha256": "c5dae616be1e",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-methods-paper-type",
+      "path": "skills/nature-methods-paper-type",
+      "sha256": "dcac3e976cbb",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-minor-revision",
+      "path": "skills/nature-minor-revision",
+      "sha256": "a65b179e9d70",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-minor-revision-tests",
+      "path": "skills/nature-minor-revision-tests",
+      "sha256": "6a166510faea",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-multipanel-evidence-architecture",
+      "path": "skills/nature-multipanel-evidence-architecture",
+      "sha256": "a03979ac73fd",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-nat-comms-journal-formats",
+      "path": "skills/nature-nat-comms-journal-formats",
+      "sha256": "46478a37c2e7",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-nature-introduction",
+      "path": "skills/nature-nature-introduction",
+      "sha256": "dfb3b57ddc54",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-nature-journal-formats",
+      "path": "skills/nature-nature-journal-formats",
+      "sha256": "ab9a404b4957",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-nature-proposal-writer",
+      "path": "skills/nature-nature-proposal-writer",
+      "sha256": "a7f1e7c670b0",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-nature-results-discussion",
+      "path": "skills/nature-nature-results-discussion",
+      "sha256": "fc312493f45b",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-package-consistency-audit",
+      "path": "skills/nature-package-consistency-audit",
+      "sha256": "f9cb243d42b6",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-prior-art-search",
+      "path": "skills/nature-prior-art-search",
+      "sha256": "0ec9b8e94c8b",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-punctuation-style",
+      "path": "skills/nature-punctuation-style",
+      "sha256": "b48c3af56c5b",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-research-anti-slop",
+      "path": "skills/nature-research-anti-slop",
+      "sha256": "85c366bcc24b",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-results",
+      "path": "skills/nature-results",
+      "sha256": "ad1cf9876f5e",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-search-strategy",
+      "path": "skills/nature-search-strategy",
+      "sha256": "53142ee44c95",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-statistical-reporting",
+      "path": "skills/nature-statistical-reporting",
+      "sha256": "4b7ca31dffdf",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-style-guardrails",
+      "path": "skills/nature-style-guardrails",
+      "sha256": "d55c66fcfe1a",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-within-approved-proposal",
+      "path": "skills/nature-within-approved-proposal",
+      "sha256": "8731c6273c7e",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-zh-to-en",
+      "path": "skills/nature-zh-to-en",
+      "sha256": "1fd73376ff54",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "nature-zh-to-en-language",
+      "path": "skills/nature-zh-to-en-language",
+      "sha256": "610896631cd2",
+      "state": "active",
+      "sourceId": "nature-skills"
+    },
+    {
+      "id": "novel-analyzing-tls-config-security",
+      "path": "skills/novel-analyzing-tls-config-security",
+      "sha256": "341fe3e2affb",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-auditing-cors-policy-security",
+      "path": "skills/novel-auditing-cors-policy-security",
+      "sha256": "62ab328ff7a6",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-avoid-ai-writing-writing",
+      "path": "skills/novel-avoid-ai-writing-writing",
+      "sha256": "f97e804bd9d6",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-checking-http-security-headers-security",
+      "path": "skills/novel-checking-http-security-headers-security",
+      "sha256": "0ca0ab492659",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-checking-license-compliance-security",
+      "path": "skills/novel-checking-license-compliance-security",
+      "sha256": "2a819c6bcdf6",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-composing-vulnerability-report-security",
+      "path": "skills/novel-composing-vulnerability-report-security",
+      "sha256": "936156ce31a3",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-confirming-pentest-authorization-security",
+      "path": "skills/novel-confirming-pentest-authorization-security",
+      "sha256": "f2b62011ae9a",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-defining-pentest-scope-security",
+      "path": "skills/novel-defining-pentest-scope-security",
+      "sha256": "cf09debfb050",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-detecting-command-injection-patterns-security",
+      "path": "skills/novel-detecting-command-injection-patterns-security",
+      "sha256": "48b6eeb258b3",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-detecting-debug-endpoints-security",
+      "path": "skills/novel-detecting-debug-endpoints-security",
+      "sha256": "5e25bf506c84",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-detecting-directory-listing-security",
+      "path": "skills/novel-detecting-directory-listing-security",
+      "sha256": "322da68c7973",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-detecting-eval-exec-usage-security",
+      "path": "skills/novel-detecting-eval-exec-usage-security",
+      "sha256": "4fefefcd76cc",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-detecting-exposed-secrets-files-security",
+      "path": "skills/novel-detecting-exposed-secrets-files-security",
+      "sha256": "142b6a74fdb2",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-detecting-insecure-deserialization-security",
+      "path": "skills/novel-detecting-insecure-deserialization-security",
+      "sha256": "6f37ec06c233",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-detecting-sql-injection-patterns-security",
+      "path": "skills/novel-detecting-sql-injection-patterns-security",
+      "sha256": "e9b4e8629fe7",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-detecting-ssl-cert-issues-security",
+      "path": "skills/novel-detecting-ssl-cert-issues-security",
+      "sha256": "47c276c981ee",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-detecting-weak-cryptography-security",
+      "path": "skills/novel-detecting-weak-cryptography-security",
+      "sha256": "b18ec0ce966f",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-fingerprinting-server-software-security",
+      "path": "skills/novel-fingerprinting-server-software-security",
+      "sha256": "7e100c43708c",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-generating-executive-summary-security",
+      "path": "skills/novel-generating-executive-summary-security",
+      "sha256": "523471716ec1",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-recording-pentest-engagement-security",
+      "path": "skills/novel-recording-pentest-engagement-security",
+      "sha256": "41f84588a798",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-scanning-for-hardcoded-secrets-security",
+      "path": "skills/novel-scanning-for-hardcoded-secrets-security",
+      "sha256": "0ea2b0b3c81d",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-chinese",
+      "path": "skills/novel-story-chinese",
+      "sha256": "5dc341461f35",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-cover-chinese",
+      "path": "skills/novel-story-cover-chinese",
+      "sha256": "46204082f55f",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-deslop-chinese",
+      "path": "skills/novel-story-deslop-chinese",
+      "sha256": "3b1f2c2b6ab2",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-import-chinese",
+      "path": "skills/novel-story-import-chinese",
+      "sha256": "4f6bb63b460c",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-long-analyze-chinese",
+      "path": "skills/novel-story-long-analyze-chinese",
+      "sha256": "fcbaee3a4756",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-long-scan-chinese",
+      "path": "skills/novel-story-long-scan-chinese",
+      "sha256": "11d7c9f35acd",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-long-write-chinese",
+      "path": "skills/novel-story-long-write-chinese",
+      "sha256": "ca7699491c50",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-review-chinese",
+      "path": "skills/novel-story-review-chinese",
+      "sha256": "ba84151acb33",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-setup-chinese",
+      "path": "skills/novel-story-setup-chinese",
+      "sha256": "6720df2721ae",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-short-analyze-chinese",
+      "path": "skills/novel-story-short-analyze-chinese",
+      "sha256": "d8c19c590d51",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-short-scan-chinese",
+      "path": "skills/novel-story-short-scan-chinese",
+      "sha256": "c5cddc64d175",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-story-short-write-chinese",
+      "path": "skills/novel-story-short-write-chinese",
+      "sha256": "f422a61dac26",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-tracing-transitive-vulnerabilities-security",
+      "path": "skills/novel-tracing-transitive-vulnerabilities-security",
+      "sha256": "c5af843e5168",
+      "state": "active",
+      "sourceId": "novelhub"
+    },
+    {
+      "id": "novel-writer-task-01",
+      "path": "skills/novel-writer-task-01",
+      "sha256": "6306b00ea9bb",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "novel-writer-task-02",
+      "path": "skills/novel-writer-task-02",
+      "sha256": "a6b9ba17c992",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "novel-writer-task-03",
+      "path": "skills/novel-writer-task-03",
+      "sha256": "08799af86ae3",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "novel-writer-task-04",
+      "path": "skills/novel-writer-task-04",
+      "sha256": "58ba995ba930",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "novel-writer-task-05",
+      "path": "skills/novel-writer-task-05",
+      "sha256": "c85a899b3e44",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "novel-writer-task-06",
+      "path": "skills/novel-writer-task-06",
+      "sha256": "8245b1c2b558",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "novel-writing-resources",
+      "path": "skills/novel-writing-resources",
+      "sha256": "13366f7f0a42",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-author-task-01",
+      "path": "skills/paper-author-task-01",
+      "sha256": "d5144a29e129",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-author-task-02",
+      "path": "skills/paper-author-task-02",
+      "sha256": "63dd122b8bc2",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-author-task-03",
+      "path": "skills/paper-author-task-03",
+      "sha256": "bbc4837e4819",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-author-task-04",
+      "path": "skills/paper-author-task-04",
+      "sha256": "010310eaeca6",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-author-task-05",
+      "path": "skills/paper-author-task-05",
+      "sha256": "091330a4c9a5",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-author-task-06",
+      "path": "skills/paper-author-task-06",
+      "sha256": "a78927f53f19",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-figure",
+      "path": "skills/paper-figure",
+      "sha256": "55b5ab8d71d3",
+      "state": "active",
+      "sourceId": "math-modeling-skill"
+    },
+    {
+      "id": "paper-programmer-visualization",
+      "path": "skills/paper-programmer-visualization",
+      "sha256": "659df073eaea",
+      "state": "active",
+      "sourceId": "math-modeling-programmer"
+    },
+    {
+      "id": "paper-scenario-argument-design",
+      "path": "skills/paper-scenario-argument-design",
+      "sha256": "4881f03a4d56",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-chinese-mode",
+      "path": "skills/paper-scenario-chinese-mode",
+      "sha256": "32d25e9157b9",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-data-report",
+      "path": "skills/paper-scenario-data-report",
+      "sha256": "b6075113cf32",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-evidence-mapping",
+      "path": "skills/paper-scenario-evidence-mapping",
+      "sha256": "74cdc44a50c4",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-experiment-plan",
+      "path": "skills/paper-scenario-experiment-plan",
+      "sha256": "67a29bb04234",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-figure-contract",
+      "path": "skills/paper-scenario-figure-contract",
+      "sha256": "e046c991a4a8",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-integrity-check",
+      "path": "skills/paper-scenario-integrity-check",
+      "sha256": "f02575470e27",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-literature-canon",
+      "path": "skills/paper-scenario-literature-canon",
+      "sha256": "5407fefee3b7",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-proposal-assignment",
+      "path": "skills/paper-scenario-proposal-assignment",
+      "sha256": "d79386c95a06",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-reviewer-response",
+      "path": "skills/paper-scenario-reviewer-response",
+      "sha256": "ca9803a38b37",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-scope-mapping",
+      "path": "skills/paper-scenario-scope-mapping",
+      "sha256": "792e590d5b18",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-section-draft",
+      "path": "skills/paper-scenario-section-draft",
+      "sha256": "984733b510eb",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "paper-scenario-style-polish",
+      "path": "skills/paper-scenario-style-polish",
+      "sha256": "e2e583426f70",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "presentation-designer-task-01",
+      "path": "skills/presentation-designer-task-01",
+      "sha256": "82eeec46a1bd",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "presentation-designer-task-02",
+      "path": "skills/presentation-designer-task-02",
+      "sha256": "850c44266b62",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "presentation-designer-task-03",
+      "path": "skills/presentation-designer-task-03",
+      "sha256": "59ccb84fbd24",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "presentation-designer-task-04",
+      "path": "skills/presentation-designer-task-04",
+      "sha256": "2118e70463ef",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "presentation-designer-task-05",
+      "path": "skills/presentation-designer-task-05",
+      "sha256": "7fe10e1c2498",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "presentation-designer-task-06",
+      "path": "skills/presentation-designer-task-06",
+      "sha256": "1904de75408f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "product-manager-task-01",
+      "path": "skills/product-manager-task-01",
+      "sha256": "3020bed5aaa4",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "product-manager-task-02",
+      "path": "skills/product-manager-task-02",
+      "sha256": "68abfdbe369f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "product-manager-task-03",
+      "path": "skills/product-manager-task-03",
+      "sha256": "1fcdfaee721b",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "product-manager-task-04",
+      "path": "skills/product-manager-task-04",
+      "sha256": "f9f64b48bbd8",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "product-manager-task-05",
+      "path": "skills/product-manager-task-05",
+      "sha256": "10284921c509",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "product-manager-task-06",
+      "path": "skills/product-manager-task-06",
+      "sha256": "4fed452e50a1",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "product-onboarding",
+      "path": "skills/product-onboarding",
+      "sha256": "31a82b732b9e",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "qa-engineer-task-01",
+      "path": "skills/qa-engineer-task-01",
+      "sha256": "432a7f5592bb",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "qa-engineer-task-02",
+      "path": "skills/qa-engineer-task-02",
+      "sha256": "c4b336712a91",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "qa-engineer-task-03",
+      "path": "skills/qa-engineer-task-03",
+      "sha256": "cafff332785b",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "qa-engineer-task-04",
+      "path": "skills/qa-engineer-task-04",
+      "sha256": "865898bae2e6",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "qa-engineer-task-05",
+      "path": "skills/qa-engineer-task-05",
+      "sha256": "70e3fcb04b70",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "qa-engineer-task-06",
+      "path": "skills/qa-engineer-task-06",
+      "sha256": "3de4e2330b06",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "qa-engineer-task-07",
+      "path": "skills/qa-engineer-task-07",
+      "sha256": "92406331de21",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "research-analyst-task-01",
+      "path": "skills/research-analyst-task-01",
+      "sha256": "d3daf542a261",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "research-analyst-task-02",
+      "path": "skills/research-analyst-task-02",
+      "sha256": "8badd2d6d905",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "research-analyst-task-03",
+      "path": "skills/research-analyst-task-03",
+      "sha256": "44f02407cd7b",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "research-analyst-task-04",
+      "path": "skills/research-analyst-task-04",
+      "sha256": "eb2c2382eb12",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "research-analyst-task-05",
+      "path": "skills/research-analyst-task-05",
+      "sha256": "626fd0543c1c",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "research-analyst-task-06",
+      "path": "skills/research-analyst-task-06",
+      "sha256": "e42cb45aa13f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "research-paper-card",
+      "path": "skills/research-paper-card",
+      "sha256": "74a944bb3a66",
+      "state": "active",
+      "sourceId": "unindexed"
+    },
+    {
+      "id": "research-paper-reader",
+      "path": "skills/research-paper-reader",
+      "sha256": "fe2ea3ae7c1d",
+      "state": "active",
+      "sourceId": "unindexed"
+    },
+    {
+      "id": "security-scenario-api",
+      "path": "skills/security-scenario-api",
+      "sha256": "ed7cde85ff80",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-crypto",
+      "path": "skills/security-scenario-crypto",
+      "sha256": "cdce90fa55d7",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-engagement-gate",
+      "path": "skills/security-scenario-engagement-gate",
+      "sha256": "0be4ca744026",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-evidence-pack",
+      "path": "skills/security-scenario-evidence-pack",
+      "sha256": "4dcc0e080182",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-injection-detect",
+      "path": "skills/security-scenario-injection-detect",
+      "sha256": "0ed6463893d4",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-js",
+      "path": "skills/security-scenario-js",
+      "sha256": "73f23c14ea26",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-recon",
+      "path": "skills/security-scenario-recon",
+      "sha256": "a3ef8a28b0a5",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-report",
+      "path": "skills/security-scenario-report",
+      "sha256": "6165b6167ec1",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-secrets-supply-chain",
+      "path": "skills/security-scenario-secrets-supply-chain",
+      "sha256": "5eb56ea7f22b",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-surface-hygiene",
+      "path": "skills/security-scenario-surface-hygiene",
+      "sha256": "09b880710eec",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-scenario-triage",
+      "path": "skills/security-scenario-triage",
+      "sha256": "1e9655c5fa0a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "security-web-resources",
+      "path": "skills/security-web-resources",
+      "sha256": "115c9f856468",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-architect-task-01",
+      "path": "skills/software-architect-task-01",
+      "sha256": "c5aaa46d5f96",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-architect-task-02",
+      "path": "skills/software-architect-task-02",
+      "sha256": "da0a3c9a8d57",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-architect-task-03",
+      "path": "skills/software-architect-task-03",
+      "sha256": "e96b66607a9d",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-architect-task-04",
+      "path": "skills/software-architect-task-04",
+      "sha256": "370ecf388647",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-architect-task-05",
+      "path": "skills/software-architect-task-05",
+      "sha256": "fef2353747ea",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-architect-task-06",
+      "path": "skills/software-architect-task-06",
+      "sha256": "fb348deccb31",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-engineer-task-01",
+      "path": "skills/software-engineer-task-01",
+      "sha256": "bb5fd35976ac",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-engineer-task-02",
+      "path": "skills/software-engineer-task-02",
+      "sha256": "586c2f9d4c4f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-engineer-task-03",
+      "path": "skills/software-engineer-task-03",
+      "sha256": "8b2eee0efbd6",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-engineer-task-04",
+      "path": "skills/software-engineer-task-04",
+      "sha256": "7d8315b27dbb",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-engineer-task-05",
+      "path": "skills/software-engineer-task-05",
+      "sha256": "3264760f3169",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-engineer-task-06",
+      "path": "skills/software-engineer-task-06",
+      "sha256": "3606256441fa",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "software-product-experience",
+      "path": "skills/software-product-experience",
+      "sha256": "7fce104a58a5",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "spreadsheet-engineer-task-01",
+      "path": "skills/spreadsheet-engineer-task-01",
+      "sha256": "05a37934f55d",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "spreadsheet-engineer-task-02",
+      "path": "skills/spreadsheet-engineer-task-02",
+      "sha256": "df665c8df7fc",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "spreadsheet-engineer-task-03",
+      "path": "skills/spreadsheet-engineer-task-03",
+      "sha256": "5f8484db6eba",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "spreadsheet-engineer-task-04",
+      "path": "skills/spreadsheet-engineer-task-04",
+      "sha256": "69a7a503f8ef",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "spreadsheet-engineer-task-05",
+      "path": "skills/spreadsheet-engineer-task-05",
+      "sha256": "b75a2d915ed2",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "spreadsheet-engineer-task-06",
+      "path": "skills/spreadsheet-engineer-task-06",
+      "sha256": "dd49f923636f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "story-architect-task-01",
+      "path": "skills/story-architect-task-01",
+      "sha256": "492cd703b8d0",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "story-architect-task-02",
+      "path": "skills/story-architect-task-02",
+      "sha256": "7259673491cf",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "story-architect-task-03",
+      "path": "skills/story-architect-task-03",
+      "sha256": "2237ecc1dab8",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "story-architect-task-04",
+      "path": "skills/story-architect-task-04",
+      "sha256": "cc7ba524c806",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "story-architect-task-05",
+      "path": "skills/story-architect-task-05",
+      "sha256": "02dd15f60626",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "story-architect-task-06",
+      "path": "skills/story-architect-task-06",
+      "sha256": "610a7b176185",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ui-design-reference-library",
+      "path": "skills/ui-design-reference-library",
+      "sha256": "b2fca133439f",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ui-ux-designer-task-01",
+      "path": "skills/ui-ux-designer-task-01",
+      "sha256": "8130540b9b96",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ui-ux-designer-task-02",
+      "path": "skills/ui-ux-designer-task-02",
+      "sha256": "7d58c97f610a",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ui-ux-designer-task-03",
+      "path": "skills/ui-ux-designer-task-03",
+      "sha256": "f204a69379f4",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ui-ux-designer-task-04",
+      "path": "skills/ui-ux-designer-task-04",
+      "sha256": "74d1fc4af8ce",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ui-ux-designer-task-05",
+      "path": "skills/ui-ux-designer-task-05",
+      "sha256": "1b07b8dcc246",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "ui-ux-designer-task-06",
+      "path": "skills/ui-ux-designer-task-06",
+      "sha256": "bbe0e7ad46e5",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "visualization-engineer-task-01",
+      "path": "skills/visualization-engineer-task-01",
+      "sha256": "8443dceb643b",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "visualization-engineer-task-02",
+      "path": "skills/visualization-engineer-task-02",
+      "sha256": "a1cd9bfe08aa",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "visualization-engineer-task-03",
+      "path": "skills/visualization-engineer-task-03",
+      "sha256": "c9ebb581d1d1",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "visualization-engineer-task-04",
+      "path": "skills/visualization-engineer-task-04",
+      "sha256": "b5d8189d47ff",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "visualization-engineer-task-05",
+      "path": "skills/visualization-engineer-task-05",
+      "sha256": "067212d92922",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "visualization-engineer-task-06",
+      "path": "skills/visualization-engineer-task-06",
+      "sha256": "5f6393366edc",
+      "state": "active",
+      "sourceId": null
+    },
+    {
+      "id": "visualization-layout",
+      "path": "skills/visualization-layout",
+      "sha256": "6c54e77824a3",
+      "state": "active",
+      "sourceId": "math-modeling-skill-main"
+    },
+    {
+      "id": "coding-godot-gdscript",
+      "path": "skills/coding-godot-gdscript",
+      "sha256": "66a5b4f5229e",
+      "state": "declared",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-unity-csharp",
+      "path": "skills/coding-unity-csharp",
+      "sha256": "8736afc6309a",
+      "state": "declared",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "coding-unreal-cpp",
+      "path": "skills/coding-unreal-cpp",
+      "sha256": "f56646ca2e98",
+      "state": "declared",
+      "sourceId": "awesome-coding"
+    },
+    {
+      "id": "game-game-godot-specialist",
+      "path": "skills/game-game-godot-specialist",
+      "sha256": "370c81d546d7",
+      "state": "declared",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-unity-specialist",
+      "path": "skills/game-game-unity-specialist",
+      "sha256": "72881c1b5bc7",
+      "state": "declared",
+      "sourceId": "gameforge"
+    },
+    {
+      "id": "game-game-unreal-specialist",
+      "path": "skills/game-game-unreal-specialist",
+      "sha256": "fcdccdfe4741",
+      "state": "declared",
+      "sourceId": "gameforge"
+    }
+  ],
+  "packs": [
+    {
+      "id": "game-core",
+      "path": "packs/game-core",
+      "sha256": "c0d64f51ee95",
+      "state": "active",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "game-engine-godot",
+      "path": "packs/game-engine-godot",
+      "sha256": "91c8c5d76828",
+      "state": "active",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "game-engine-unity",
+      "path": "packs/game-engine-unity",
+      "sha256": "98d471e59002",
+      "state": "active",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "game-engine-unreal",
+      "path": "packs/game-engine-unreal",
+      "sha256": "62ea307419d0",
+      "state": "active",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "novel-writing",
+      "path": "packs/novel-writing",
+      "sha256": "b7222142de8f",
+      "state": "active",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "security-audit",
+      "path": "packs/security-audit",
+      "sha256": "71489ff1d7ba",
+      "state": "active",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "software-engineering",
+      "path": "packs/software-engineering",
+      "sha256": "62cf305f6aeb",
+      "state": "active",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "visualization-quality",
+      "path": "packs/visualization-quality",
+      "sha256": "08b0e1ce4493",
+      "state": "active",
+      "invocable": false,
+      "enabled": true
+    }
+  ],
+  "workflows": [
+    {
+      "id": "team-group",
+      "path": "team-group",
+      "sha256": "47554130c3fa",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "team-sw-dev",
+      "path": "team-sw-dev",
+      "sha256": "20b1627d1c9b",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "team-research",
+      "path": "team-research",
+      "sha256": "b8e3487ed63e",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "team-novel",
+      "path": "team-novel",
+      "sha256": "040bd2cb31f1",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "team-wfat-architecture-review",
+      "path": "team-wfat-architecture-review",
+      "sha256": "0c86210e11d9",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "team-wfat-llm-app",
+      "path": "team-wfat-llm-app",
+      "sha256": "b4d7a23c8e23",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "team-wfat-tech-research",
+      "path": "team-wfat-tech-research",
+      "sha256": "522549f7e8cf",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "team-wfat-data-science",
+      "path": "team-wfat-data-science",
+      "sha256": "0827edfcadf6",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "team-wfat-security-audit",
+      "path": "team-wfat-security-audit",
+      "sha256": "62b98361743d",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "team-wfat-game-production",
+      "path": "team-wfat-game-production",
+      "sha256": "d49d2a7b71f1",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "enabled": true
+    },
+    {
+      "id": "game-analytics-setup",
+      "path": "game-analytics-setup",
+      "sha256": "6cb93ff03cee",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-balance-check",
+      "path": "game-balance-check",
+      "sha256": "06e1a5a59e94",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-brainstorm",
+      "path": "game-brainstorm",
+      "sha256": "b9e9a34f83b9",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-ci-pipeline",
+      "path": "game-ci-pipeline",
+      "sha256": "1c5bc4ba4c92",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-code-review",
+      "path": "game-code-review",
+      "sha256": "ed659ba885b8",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-design-review",
+      "path": "game-design-review",
+      "sha256": "566740d6fb8d",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-gdd-author",
+      "path": "game-gdd-author",
+      "sha256": "89b8c2d8d5bb",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-jam-mode",
+      "path": "game-jam-mode",
+      "sha256": "35321dc5ae23",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-launch",
+      "path": "game-launch",
+      "sha256": "fffd5deb857c",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-localization-manager",
+      "path": "game-localization-manager",
+      "sha256": "f03b712d1236",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-market-research",
+      "path": "game-market-research",
+      "sha256": "6dcc979a7d47",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-playtest",
+      "path": "game-playtest",
+      "sha256": "52d55e4b71c9",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-postmortem",
+      "path": "game-postmortem",
+      "sha256": "20600e0dfe1e",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-prototype",
+      "path": "game-prototype",
+      "sha256": "219b582fd4f9",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-retrospective",
+      "path": "game-retrospective",
+      "sha256": "3b85d97fd6a0",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-reverse-document",
+      "path": "game-reverse-document",
+      "sha256": "a4b2ae4fe61b",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-scope-check",
+      "path": "game-scope-check",
+      "sha256": "650a63954b01",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-sprint-plan",
+      "path": "game-sprint-plan",
+      "sha256": "a13ddea341ee",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-start",
+      "path": "game-start",
+      "sha256": "b2e27493f44e",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-team-orchestrator",
+      "path": "game-team-orchestrator",
+      "sha256": "6d9258dc3047",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "mastermind-bug-bounty",
+      "path": "mastermind-bug-bounty",
+      "sha256": "7f983994c10e",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "mastermind-peer-task",
+      "path": "mastermind-peer-task",
+      "sha256": "489f3bda95c4",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "expert-task",
+      "path": "expert-task",
+      "sha256": "2b8846fa64dc",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "math-modeling-programmer",
+      "path": "math-modeling-programmer",
+      "sha256": "ad009abb6495",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "visualization-qa",
+      "path": "visualization-qa",
+      "sha256": "1fdfe403aaae",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "repo-lint",
+      "path": "repo-lint",
+      "sha256": "04e18809d117",
+      "state": "active",
+      "kind": "governance-workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "wf-runner",
+      "path": "wf-runner",
+      "sha256": "ba1549fa7646",
+      "state": "active",
+      "kind": "engine",
+      "invocable": false,
+      "transports": [],
+      "enabled": true
+    },
+    {
+      "id": "game-pipeline",
+      "path": "game-pipeline",
+      "sha256": "27bf24ae4158",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "novel-pipeline",
+      "path": "novel-pipeline",
+      "sha256": "5737a9424671",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "se-pipeline",
+      "path": "se-pipeline",
+      "sha256": "a9c6587e3241",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "framework-pipeline",
+      "path": "framework-pipeline",
+      "sha256": "ef7f9c30991f",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "paper-pipeline",
+      "path": "paper-pipeline",
+      "sha256": "712558838426",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "software-architect-pipeline",
+      "path": "software-architect-pipeline",
+      "sha256": "a90e37e9c5d3",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "frontend-engineer-pipeline",
+      "path": "frontend-engineer-pipeline",
+      "sha256": "4d9f5da68662",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "qa-engineer-pipeline",
+      "path": "qa-engineer-pipeline",
+      "sha256": "9f7977b9cd94",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "database-engineer-pipeline",
+      "path": "database-engineer-pipeline",
+      "sha256": "ff49c0faab24",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "devops-engineer-pipeline",
+      "path": "devops-engineer-pipeline",
+      "sha256": "bfe87edf8c96",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "automation-engineer-pipeline",
+      "path": "automation-engineer-pipeline",
+      "sha256": "e0e023cb985c",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "data-engineer-pipeline",
+      "path": "data-engineer-pipeline",
+      "sha256": "31e8afff5095",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "data-analyst-pipeline",
+      "path": "data-analyst-pipeline",
+      "sha256": "32d5031f24d9",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ml-engineer-pipeline",
+      "path": "ml-engineer-pipeline",
+      "sha256": "7646dfbf8e02",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "llm-engineer-pipeline",
+      "path": "llm-engineer-pipeline",
+      "sha256": "453559827260",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "modeling-analyst-pipeline",
+      "path": "modeling-analyst-pipeline",
+      "sha256": "e87c2542473d",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ui-ux-designer-pipeline",
+      "path": "ui-ux-designer-pipeline",
+      "sha256": "e65b83b7e480",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "product-manager-pipeline",
+      "path": "product-manager-pipeline",
+      "sha256": "3e098f515d87",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "game-designer-pipeline",
+      "path": "game-designer-pipeline",
+      "sha256": "6be79c0bac02",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "story-architect-pipeline",
+      "path": "story-architect-pipeline",
+      "sha256": "4e692e442ab2",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "research-analyst-pipeline",
+      "path": "research-analyst-pipeline",
+      "sha256": "dca5dd31ba46",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "content-strategist-pipeline",
+      "path": "content-strategist-pipeline",
+      "sha256": "462594bfe48e",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "document-engineer-pipeline",
+      "path": "document-engineer-pipeline",
+      "sha256": "5f3eb125f9b2",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "spreadsheet-engineer-pipeline",
+      "path": "spreadsheet-engineer-pipeline",
+      "sha256": "7b2c63634bba",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "presentation-designer-pipeline",
+      "path": "presentation-designer-pipeline",
+      "sha256": "bd7b437678c9",
+      "state": "active",
+      "kind": "workflow",
+      "invocable": true,
+      "transports": [
+        "cli-json",
+        "mcp",
+        "skill"
+      ],
+      "enabled": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "runtime-contracts",
+      "path": "runtime-contracts",
+      "sha256": "5091e8308a85",
+      "state": "active",
+      "kind": "contracts",
+      "invocable": false,
+      "transports": [],
+      "enabled": true
+    }
+  ],
+  "typeNote": "Map 3 flat model: id / path (relative to this repository root) / sha256 (first 12 of the root SHA256SUMS digest) / state; no current pointer and no versions/<v> directory. The 1,646 zero-reference skill directories remain on disk as the market and are deliberately not registered.",
+  "governance": [
+    {
+      "id": "platform-conformance",
+      "path": "platform-conformance",
+      "sha256": "774c27688e29",
+      "state": "active",
+      "kind": "governance-tool",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "architecture-ops",
+      "path": "architecture-ops",
+      "sha256": "9ca1fffd6cc0",
+      "state": "active",
+      "kind": "governance-tool",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "environment-renderer",
+      "path": "environment-renderer",
+      "sha256": "66f17704630d",
+      "state": "active",
+      "kind": "governance-tool",
+      "invocable": false,
+      "enabled": true
+    },
+    {
+      "id": "environment-probe",
+      "path": "environment-probe",
+      "sha256": "51050e4f459c",
+      "state": "active",
+      "kind": "governance-tool",
+      "invocable": false,
+      "enabled": true
+    }
+  ],
+  "tools": [
+    {
+      "id": "wf-kernel",
+      "path": "wf-kernel",
+      "sha256": "10bb783a6578",
+      "state": "active",
+      "kind": "tool",
+      "enabled": true
+    },
+    {
+      "id": "harness-adapters",
+      "path": "harness-adapters",
+      "sha256": "afbd20f2d346",
+      "state": "active",
+      "kind": "tool",
+      "enabled": true
+    },
+    {
+      "id": "environment-bridge",
+      "path": "environment-bridge",
+      "sha256": "cf4961153843",
+      "state": "active",
+      "kind": "tool",
+      "enabled": true
+    }
+  ]
 }

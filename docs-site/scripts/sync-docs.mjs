@@ -3,7 +3,7 @@
  * P3 同步链路：把白名单里的原文复制成 docs/ 下的构建输入。
  *
  * 铁律：
- *  1. 只读 E:\ai 原文，一个字节都不写回去；
+ *  1. 只读 <仓根> 原文，一个字节都不写回去；
  *  2. docs/ 是生成物（.gitignore 已排除），要改内容改原文或白名单，不改 docs/；
  *  3. 每份同步下来的文件都记源路径 + 源 SHA-256 + 原文 mtime，供 docs-conform 复算。
  *
@@ -48,7 +48,18 @@ for (const e of allEntries) {
 const publicSlugs = new Set(allEntries.filter((e) => e.visibility === 'public').map((e) => e.slug));
 const REF_SHAREABLE_DIRS = ['', 'workflows', 'packs', 'governance', 'agents', 'software', 'contracts', 'skills', 'meta'];
 
+const redirectMap = new Map();
+try {
+  for (const r of readJson(path.join(SITE_DIR, 'data', 'redirects.json')).redirects || []) {
+    redirectMap.set(String(r.from).replace(/\/+$/, '') || '/', String(r.to).replace(/\/+$/, '') || '/');
+  }
+} catch { /* 可选：无 redirects.json 时不改道 */ }
+
 const resolver = {
+  /** 站内旧地址：按 redirects.json 的 from→to 改道 */
+  redirect(target) {
+    return redirectMap.get(String(target).replace(/\/+$/, '') || '/') || null;
+  },
   /** 站内绝对链接：shareable 档要把未收录的目标降级成文字 */
   siteAbs(target) {
     if (profile !== 'shareable') return false;

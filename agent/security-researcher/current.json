@@ -1,6 +1,0 @@
-{
-  "schema": "ai-agent-pointer/v1",
-  "id": "security-researcher",
-  "version": "1.4.1",
-  "hashManifest": "SHA256SUMS"
-}

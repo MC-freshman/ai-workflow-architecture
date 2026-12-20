@@ -5,13 +5,13 @@
     "kind": "workspace-mcp",
     "vendor": "ZCode",
     "label": "ZCode 原生工作区 MCP 配置",
-    "bodyPath": "E:\\ai\\zcode\\ZCode.exe",
+    "bodyPath": "zcode/ZCode.exe",
     "bodySha256": "e853398ea2023e3e472fd2799389ad02445df5c2bfd36b2ed1f1e3dfe3dc958e",
-    "archive": "E:\\ai\\zcode\\resources\\app.asar",
+    "archive": "zcode/resources/app.asar",
     "archiveSha256": "4c0b8510a1ff7f1142714a1dc37139058254b784ad72b70ba781f09334b0c131",
     "version": "3.18.2",
-    "project": "E:\\ai\\zcode\\workspaces\\architecture-native",
-    "configPath": "E:\\ai\\zcode\\workspaces\\architecture-native\\.zcode\\config.json",
+    "project": "zcode/workspaces/architecture-native",
+    "configPath": "zcode/workspaces/architecture-native/.zcode/config.json",
     "configKeys": [
       "mcp",
       "servers"
@@ -20,20 +20,12 @@
     "supportsDirectProbe": false,
     "reason": "原生工作区配置可自动登记；客户端须加载该项目，真实工具回执仍须独立验证。"
   },
-  "entry": {
-    "command": "E:\\ai\\zcode\\runtime\\manager-environments\\1247c7a9-da10-4227-a9a3-ff41b6110a6e\\host\\Scripts\\python.exe",
-    "args": [
-      "-B",
-      "E:\\ai\\zcode\\bridge\\manager-client\\mcp_service.py",
-      "E:\\ai\\zcode\\bridge\\zcode-config.json"
-    ],
-    "enabled": true
-  },
-  "registered": true,
+  "entry": null,
+  "registered": false,
   "nativeConfigSha256": "b844fc8fb65c50a323d0ec5179e032266b40ebc5f2d1db3639221cd70f6f0f3b",
   "nativeVendorClientVerified": false,
-  "status": "registered-pending-native-call",
-  "reason": "原生工作区配置可自动登记；客户端须加载该项目，真实工具回执仍须独立验证。",
-  "backupPath": "E:\\ai\\inbox\\backup\\zcode\\manager-native\\native-f7551ed7-ca8f-4030-a8c2-2fb9e1fcce76\\config.before.dpapi.json",
+  "status": "interface-required",
+  "reason": "仓内已停用旧共享服务登记。厂商客户端配置未修改，原生调用待核验。",
+  "backupPath": "inbox/backup/zcode/manager-native/native-f7551ed7-ca8f-4030-a8c2-2fb9e1fcce76/config.before.dpapi.json",
   "registeredAt": "2026-11-17T03:37:10.564Z"
 }

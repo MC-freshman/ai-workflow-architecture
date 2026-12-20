@@ -1,0 +1,11 @@
+{
+  "schema": "ai-tool/v1",
+  "id": "harness-adapters",
+  "displayName": "环境环 Harness 适配源与投射器",
+  "version": "1.0.0",
+  "entry": "projector.py",
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "note": "单源投射，可独立拆卸。桥、内核、引擎与契约不导入本包。"
+}

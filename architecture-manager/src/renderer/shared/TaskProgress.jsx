@@ -1,5 +1,6 @@
 import React from 'react';
 import {cancelTaskProgress} from './task-client.mjs';
+import { Icon } from './Icon.jsx';
 
 const seconds = (value) => (value / 1000).toFixed(1);
 
@@ -101,10 +102,10 @@ export function TaskProgress({progress, api, workspace, session, setMessage}) {
         const state = step.done ? 'done' : step.active ? 'active' : 'todo';
         return <React.Fragment key={step.key}>
           <div className={`progress-step ${state}`} aria-current={state === 'active' ? 'step' : undefined} title={step.label}>
-            <span className="progress-step-dot">{state === 'done' ? '✓' : index + 1}</span>
+            <span className="progress-step-dot">{state === 'done' ? <><Icon name="check" size={12} className="status-glyph" /><span className="visually-hidden">已完成</span></> : index + 1}</span>
             <span className="progress-step-label">{step.label}</span>
           </div>
-          {index < steps.steps.length - 1 && <span className={`progress-arrow ${state === 'done' ? 'done' : ''}`} aria-hidden="true">→</span>}
+          {index < steps.steps.length - 1 && <span className={`progress-arrow ${state === 'done' ? 'done' : ''}`} aria-hidden="true"><Icon name="arrow-right" size={12} /></span>}
         </React.Fragment>;
       })}
     </div>}

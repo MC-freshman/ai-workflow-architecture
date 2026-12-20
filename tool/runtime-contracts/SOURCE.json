@@ -1,0 +1,9 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "runtime-contracts",
+  "version": "1.8.0",
+  "derivedFrom": "runtime-contracts@1.7.0",
+  "change": "MP1: environment snapshot v1, run-handoff v1.0, run-lock v1.4 environmentSnapshot, error reason enum v2.1；P8/P9：校验脚本夹具路径去真实盘位",
+  "author": "workspace maintainer",
+  "license": "existing release terms for unchanged bytes; new operational implementation by workspace maintainer"
+}

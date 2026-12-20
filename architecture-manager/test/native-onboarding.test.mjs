@@ -60,7 +60,7 @@ test('native receipt refuses facade acknowledgement, replay, software omission a
  assert.throws(()=>validateNativeReceipt({...response,transport:'mcp-stdio'},expected),/MISMATCH/);
 });
 test('automatic discovery rejects old host/guest versions and selects real compatible facilities',async t=>{
- const f=fixture(t);seedRuntimeReleases(f.root);const executable=execFileSync(process.env.ARCHITECTURE_MANAGER_TEST_PYTHON || 'python',['-c','import sys;print(sys.executable)'],{encoding:'utf8',windowsHide:true}).trim();
+ const f=fixture(t);seedRuntimeReleases(f.root,{flat:true});const executable=execFileSync(process.env.ARCHITECTURE_MANAGER_TEST_PYTHON || 'python',['-c','import sys;print(sys.executable)'],{encoding:'utf8',windowsHide:true}).trim();
  applyOnboardingConfig(buildOnboardingConfigPlan({workspaceRoot:f.root,platformId:f.id,confirmed:true,fields:{pythonExecutable:executable}}),{auditRoot:join(f.root,'audit')});
  const probe=async()=>({python:{version:[3,12,4]},wslExecutable:'fixture-wsl',distributions:['wrong','right']});
  const result=await discoverOnboardingRuntime({workspaceRoot:f.root,platformId:f.id},{probe,guestRun:async(_path,args)=>({stdout:args.includes('wrong')?'[3,12,1]':'[3,10,12]'})});

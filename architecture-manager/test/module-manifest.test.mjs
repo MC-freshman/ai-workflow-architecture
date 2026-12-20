@@ -93,12 +93,12 @@ function loadCommittedManifests() {
   return files.map((name) => ({ name, manifest: JSON.parse(fs.readFileSync(path.join(manifestsDir, name), 'utf8')) }));
 }
 
-test('78 independent manifests exist and each satisfies the manifest schema', () => {
+test('85 independent manifests exist and each satisfies the manifest schema', () => {
   const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
   const validate = new Ajv({ strict: false }).compile(schema);
   const entries = loadCommittedManifests();
   assert.equal(entries.length, registry.modules.length);
-  assert.equal(entries.length, 78);
+  assert.equal(entries.length, 85);
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length, 'duplicate manifest filename');
   const registryIds = new Set(registry.modules.map((m) => m.id));
   assert.deepEqual([...new Set(entries.map((e) => e.manifest.id))].sort(), [...registryIds].sort());
@@ -183,11 +183,11 @@ test('detachment closure covers load and runtime dependents and refuses protecte
 test('panel, view and channel counts derive from manifests rather than hardcoded prose', () => {
   const entries = loadCommittedManifests().map((e) => e.manifest);
   const counts = deriveCounts(entries);
-  assert.equal(counts.moduleCount, 78);
+  assert.equal(counts.moduleCount, 85);
   assert.equal(counts.domainCount, 12);
-  assert.equal(counts.panelCount, 25);
-  assert.equal(counts.viewCount, 12);
-  assert.equal(counts.channelCount, 120);
+  assert.equal(counts.panelCount, 28);
+  assert.equal(counts.viewCount, 13);
+  assert.equal(counts.channelCount, 127);
   assert.deepEqual(counts, {
     moduleCount: registry.summary.moduleCount,
     domainCount: registry.summary.domainCount,

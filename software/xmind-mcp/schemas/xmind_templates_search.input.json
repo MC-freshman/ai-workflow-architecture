@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "关键词"
+    },
+    "category": {
+      "type": "string",
+      "description": "分类 slug，如 study/learning-roadmap"
+    },
+    "lang": {
+      "type": "string",
+      "description": "en | zh",
+      "default": "en"
+    },
+    "limit": {
+      "type": "number",
+      "description": "返回条数",
+      "default": 20
+    },
+    "withDetails": {
+      "type": "boolean",
+      "description": "逐条抓详情页标题/描述/预览图（较慢）"
+    }
+  },
+  "required": [],
+  "additionalProperties": true
+}

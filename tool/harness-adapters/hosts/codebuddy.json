@@ -1,0 +1,70 @@
+{
+  "shellId": "codebuddy",
+  "client": "codebuddy",
+  "platform": "workbuddy",
+  "dispatch": "delegated",
+  "targets": [
+    {
+      "root": "repo",
+      "path": ".codebuddy/skills",
+      "role": "primary"
+    }
+  ],
+  "projection": {
+    "forms": [
+      "skill"
+    ],
+    "artifacts": [
+      "wf/SKILL.md",
+      "wfa/SKILL.md",
+      "wfat/SKILL.md"
+    ]
+  },
+  "writeSet": [
+    {
+      "root": "repo",
+      "path": ".codebuddy/skills/wf/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": ".codebuddy/skills/wfa/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": ".codebuddy/skills/wfat/SKILL.md"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "frontmatter",
+      "rule": "统一补齐 YAML frontmatter",
+      "blocking": false
+    }
+  ],
+  "shadowPaths": [
+    {
+      "root": "user-home",
+      "path": ".codebuddy/skills/wf"
+    },
+    {
+      "root": "user-home",
+      "path": ".codebuddy/skills/wfa"
+    },
+    {
+      "root": "user-home",
+      "path": ".codebuddy/skills/wfat"
+    }
+  ],
+  "rollbackSlot": {
+    "root": "repo",
+    "path": "inbox/backup/harness-shell-vault/codebuddy"
+  },
+  "reload": {
+    "kind": "new-session",
+    "hint": "新会话核对项目级 .codebuddy/skills 独立入口与来源标记"
+  },
+  "activation": {
+    "signal": "新会话由 /wf、/wfa 或 /wfat 产生 workbuddy/runtime/runs 证据且 objective 带 [client:codebuddy]",
+    "status": "verified"
+  }
+}

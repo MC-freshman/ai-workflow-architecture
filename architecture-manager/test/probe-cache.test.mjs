@@ -78,7 +78,7 @@ test('cache writer rejects a platform mismatch before writing bytes',async t=>{
 test('the real onboarding probe entry reuses the cache without a second probe run',async t=>{
   const root=rootFixture(t);const liveId='probe-cache-live';
   const put=(path,value)=>{const file=join(root,path);fs.mkdirSync(dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n');};
-  seedRuntimeReleases(root);for(const [repo,key] of [['tool','workflows'],['agent','agents'],['software','software']])put(repo+'/registry.json',{[key]:[]});
+  seedRuntimeReleases(root,{flat:true});for(const [repo,key] of [['tool','workflows'],['agent','agents'],['software','software']])put(repo+'/registry.json',{[key]:[]});
   const python=execFileSync('python',['-B','-c','import sys;print(sys.executable)'],{encoding:'utf8',windowsHide:true}).trim();
   const input={workspaceRoot:root,platformId:liveId};
   applyOnboardingConfig(buildOnboardingConfigPlan({...input,confirmed:true,fields:{pythonExecutable:python}}),{auditRoot:join(root,'audit')});

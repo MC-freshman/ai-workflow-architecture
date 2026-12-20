@@ -1,5 +1,5 @@
 import {existsSync} from 'node:fs';
-import {isAbsolute} from 'node:path';
+import {resolveMachineTool} from './machine-local.mjs';
 import {targetPath} from '../../core/paths.mjs';
 import {readJson} from '../../core/json.mjs';
 
@@ -12,8 +12,9 @@ export function platformPython(workspaceRoot,platformId) {
     if(!existsSync(file)) continue;
     const config=readJson(file);
     if(config.platform!==platformId) throw Error('PLATFORM_CONFIG_ID_MISMATCH');
-    const python=bridge.runner?.python || config.interpreters?.['.py'];
-    if(typeof python==='string' && isAbsolute(python) && existsSync(python)) return {python,configPath:file,config};
+    const resolvedFrom=resolveMachineTool({root:workspaceRoot,id:platformId,key:'interpreters[.py]',
+      bundled:config.interpreters?.['.py'] ?? bridge.runner?.python});
+    if(resolvedFrom) return {python:resolvedFrom.path,configPath:file,config,resolvedFrom};
   }
   throw Error('RUNTIME_PYTHON_REQUIRED');
 }

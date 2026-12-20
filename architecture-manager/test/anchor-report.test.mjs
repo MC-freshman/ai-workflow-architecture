@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {mkdtempSync,rmSync,mkdirSync,writeFileSync,readdirSync,readFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
+import {sha256} from '../src/core/hash.mjs';
 import {seedRelease,seedPointer,seedRuntimeReleases} from './support/resources.mjs';
 import {readAnchorReport,listAnchorPlatforms} from '../src/domains/certification/anchor-report.mjs';
 import {buildAnchorMaterialisationPlan,applyAnchorMaterialisation} from '../src/domains/certification/anchor-plans.mjs';
@@ -34,8 +36,12 @@ test('the report names every platform that carries a bridge, and says why the an
 
   // A usable engine and judge make the anchor computable, and the per-platform rows compare against it.
   const copyDirectory=(from,to)=>{for(const entry of readdirSync(from,{withFileTypes:true})){const source=join(from,entry.name),target=join(to,entry.name);if(entry.isDirectory()){mkdirSync(target,{recursive:true});copyDirectory(source,target);}else writeFileSync(target,readFileSync(source));}};
-  copyDirectory('E:/ai/tool/wf-runner/versions/0.12.2',join(root,'tool/wf-runner/versions/0.12.2'));
-  seedRelease(root,'tool','repo-lint','0.6.5',{'scripts/repo_lint.py':'# fixture only\n'});
+  const engineDir=join(root,'tool/wf-runner/versions/0.12.2');
+  copyDirectory(join(dirname(dirname(fileURLToPath(import.meta.url))),'..','tool','wf-runner'),engineDir);
+  const engineManifest=JSON.parse(readFileSync(join(engineDir,'manifest.json'),'utf8')); engineManifest.version='0.12.2'; writeFileSync(join(engineDir,'manifest.json'),JSON.stringify(engineManifest,null,2)+'\n');
+  const engineWorkflow=JSON.parse(readFileSync(join(engineDir,'workflow.yaml'),'utf8')); engineWorkflow.version='0.12.2'; writeFileSync(join(engineDir,'workflow.yaml'),JSON.stringify(engineWorkflow,null,2)+'\n');
+  const sums=[]; const walk=(current,prefix='')=>{for(const entry of readdirSync(current,{withFileTypes:true})){if(entry.name==='SHA256SUMS') continue; const relative=prefix?`${prefix}/${entry.name}`:entry.name; if(entry.isDirectory()) walk(join(current,entry.name),relative); else sums.push(`${sha256(readFileSync(join(current,entry.name)))}  ${relative}`);}}; walk(engineDir); writeFileSync(join(engineDir,'SHA256SUMS'),sums.sort().join('\n')+'\n');
+  seedRelease(root,'tool','repo-lint','0.11.0',{'scripts/repo_lint.py':'# fixture only\n'});
   seedRelease(root,'tool','architecture-ops','1.5.2',{'manifest.json':{schema:'ai-governance-tool/v1',id:'architecture-ops',version:'1.5.2',interface:{invocationSmoke:'ai-invocation-smoke/v1'}},'architecture_ops/invocation_matrix.py':'# fixture only\n'});
   seedPointer(root,'tool','architecture-ops','1.5.2');
   seedRelease(root,'tool','platform-conformance','1.5.1',{'manifest.json':{schema:'ai-governance-tool/v1',id:'platform-conformance',version:'1.5.1'},'conformance/conform.py':'# fixture only\n'});

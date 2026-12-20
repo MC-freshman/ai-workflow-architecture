@@ -1,0 +1,21 @@
+{
+  "schema": "ai-delegate-pointers/v1",
+  "note": "委托端机器可读指针。客户端安装位本身无 bridge/config/MCP，run 由被委托的运行平台承接；本文件是这些委托关系的唯一机器可读登记处，由 architecture-manager/scripts/check-governance-drift.mjs 校验。",
+  "source": "docs/ui-and-harness-integration-proposal.md §3.2（2026-12-06）；AGENTS.md 2026-12-02 段「trae 委托 doubao」；2026-12-14 Map 3 D-198 登记（README §14 22 目录清单 + docs/doc-registry.json dir-trae/dir-codebuddy 目录条目 + 本文件 registeredFirstLevel=true）",
+  "pointers": [
+    {
+      "client": "trae",
+      "clientPath": "trae/",
+      "delegatesTo": "doubao",
+      "registeredFirstLevel": true,
+      "note": "已登记为一级目录（2026-12-14）；不向该目录写文件。"
+    },
+    {
+      "client": "codebuddy",
+      "clientPath": "codebuddy/",
+      "delegatesTo": "workbuddy",
+      "registeredFirstLevel": true,
+      "note": "已登记为一级目录（2026-12-14）；不向该目录写文件。"
+    }
+  ]
+}

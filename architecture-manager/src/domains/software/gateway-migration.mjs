@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {gatewayBinding,gatewayDifferences} from './gateway-binding.mjs';
-import {platformPath} from '../../core/platform-path.mjs';
+import {platformPath,portableGateway} from '../../core/platform-path.mjs';
+import {readMachineLocal} from '../platforms/machine-local.mjs';
 import {targetPath} from '../../core/paths.mjs';
 import {readJson} from '../../core/json.mjs';
 import {sha256} from '../../core/hash.mjs';
@@ -25,8 +26,9 @@ export function buildGatewayMigrationPlan({workspaceRoot,platformId,sourcePath,c
     }else if(conflictChoice==='source')value[key]=item;
   }
   assertConfigurationReferences(value);
-  const config={...snapshot.config,softwareGatewayConfig:binding.path};
-  const files=plannedFiles(workspaceRoot,[{path:snapshot.configPath,content:json(config)},{path:binding.relativePath,content:json(value)}]);
+  const portable=portableGateway(workspaceRoot,platformId,value,readMachineLocal(workspaceRoot,platformId));
+  const config={...snapshot.config,softwareGatewayConfig:binding.relativePath};
+  const files=plannedFiles(workspaceRoot,[{path:snapshot.configPath,content:json(config)},{path:binding.relativePath,content:json(portable)}]);
   return {schema:'architecture-manager-plan/v1',kind:'software-binding-migration',planId:'gateway-migration-'+randomUUID(),workspaceRoot,generatedAt:now,applyMode:'confirmation-required',writePerformed:false,target:{platformId,sourcePath,conflictChoice,activePath:binding.relativePath},payload:{files,sourceSha256:sha256(fs.readFileSync(source))},migration:{...differences,sourcePath,activePath:binding.relativePath,conflictChoice},steps:files.map(file=>({operation:'migrate-software-bindings',target:file.path,oldSha256:file.beforeSha256,newSha256:file.newSha256})),verification:['explicit source and conflict choice','original source preserved','baseline hashes, checkpoint, atomic rollback','configuration changes are not callable proof']};
 }
 export function applyGatewayMigration(plan,options){return applyGeneratedFiles(plan,()=>buildGatewayMigrationPlan({workspaceRoot:plan.workspaceRoot,...plan.target,now:plan.generatedAt}),options);}

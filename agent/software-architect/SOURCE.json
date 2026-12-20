@@ -1,0 +1,53 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "software-architect",
+  "version": "1.0.2",
+  "origin": "mattpocock/skills wayfinder integration on top of the approved 20261009 domain boundary",
+  "sources": [
+    {
+      "resource": "matt-wayfinder",
+      "version": "1.0.0",
+      "path": "E:/ai/tool/skills/matt-wayfinder/versions/1.0.0/SKILL.md",
+      "sha256": "5faf3fc7b4beb2db8cf1f9d1e2610225f2d8d3e8fd0a7d47cf5818590ed15827",
+      "when": "范围超过一个会话或路线未明时，按它画图与推进决策票"
+    },
+    {
+      "resource": "matt-grilling",
+      "version": "1.0.0",
+      "path": "E:/ai/tool/skills/matt-grilling/versions/1.0.0/SKILL.md",
+      "sha256": "f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb",
+      "when": "定终点、横扫前沿、解 grilling 票时调用"
+    },
+    {
+      "resource": "matt-domain-modeling",
+      "version": "1.0.0",
+      "path": "E:/ai/tool/skills/matt-domain-modeling/versions/1.0.0/SKILL.md",
+      "sha256": "d0ad21ef16c6d77ef309b24916c4a0fa38f54fed61b9ec07d31e6f26ac967092",
+      "when": "与 grilling 成对调用，维护 GLOSSARY.md 与 ADR"
+    },
+    {
+      "resource": "matt-research",
+      "version": "1.0.0",
+      "path": "E:/ai/tool/skills/matt-research/versions/1.0.0/SKILL.md",
+      "sha256": "1f629e18ab899412683bc6a1c4efb4339999e27c2fdac328f26ee10a8c031d33",
+      "when": "research 票由新上下文子 agent 执行时"
+    },
+    {
+      "resource": "matt-prototype",
+      "version": "1.0.0",
+      "path": "E:/ai/tool/skills/matt-prototype/versions/1.0.0/SKILL.md",
+      "sha256": "04a5df3294f0af9d45607555c356cb80853ae13c6e93cfa5eb7eb8f8e22aff7a",
+      "when": "prototype 票需要便宜可看的试制品时"
+    },
+    {
+      "resource": "matt-setup-matt-pocock-skills",
+      "version": "1.0.0",
+      "path": "E:/ai/tool/skills/matt-setup-matt-pocock-skills/versions/1.0.0/SKILL.md",
+      "sha256": "14c6910d9475413c7f5bc515de24d2e1534b221b0e41ef13cc3fc828b66e43f5",
+      "when": "项目还没有 tracker 规范时，先配一次 tracker 与 triage 标签"
+    }
+  ],
+  "derivedFrom": "software-architect@1.0.1",
+  "change": "prompt.md 增加「大体量规划（wayfinder）」段；tool-lock 纳入 wayfinder 闭包 15 项；x-taskCategories 增「大体量规划/决策拆票」",
+  "authorSession": "wayfinder 接入 2026-12-10"
+}

@@ -10,17 +10,21 @@
 !/.gitignore
 !/.gitattributes
 
-# ── 根级治理文档（README / AGENTS / 系统提示词 / 总手册 / 总框架 / 调用适配规范 / 赛后台账）
+# ── 根级治理文档（README 人读说明书 / AGENTS 启动包 / 调用适配规范）
+#    系统提示词 / 总手册 / HANDOFF / 赛后台账已归档（inbox/archive/root-docs-20261213），不再白名单
 !/README.md
 !/AGENTS.md
-!/AI_ARCHITECTURE_SYSTEM_PROMPT.md
-!/agentic-workflow-master-manual.md
-!/HANDOFF.md
 !/invocation-adapters-spec.md
-!/post-competition-closeout.md
 
 # ── 架构版本文档区（含 架构基本原则.md = BP-1~BP-4 权威文本）
 !/versions/
+
+# ── 方案与报告区（2026-12-06 经用户裁定纳入）：只放方案/报告 Markdown，
+#    不放运行产物、凭据与项目正文；本轮只改本文件，未做任何提交
+!/docs/
+
+# ── 客户端→运行平台映射唯一源（Map 67 P1，2026-12-18）：纯数据配置目录
+!/config/
 
 # ── 三共享仓库（tool 工作流 / agent 专家 / software 软件配方）
 !/tool/

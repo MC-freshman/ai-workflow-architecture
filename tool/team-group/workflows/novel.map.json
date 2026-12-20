@@ -1,0 +1,62 @@
+{
+ "schema": "wfat-stage-map/v1",
+ "team": "novel",
+ "teamVersion": "1.0.0",
+ "workflowId": "team-novel",
+ "workflowVersion": "1.0.0",
+ "order": [
+  "INTAKE",
+  "FANOUT_1",
+  "SYNTHESIS",
+  "DRAFT",
+  "REVIEW",
+  "CLOSURE"
+ ],
+ "fanout": {
+  "FANOUT_1": [
+   {
+    "stage": "WORLD",
+    "worker": "worldbuilder",
+    "outputs": "schemas/peer-result.schema.json"
+   },
+   {
+    "stage": "PLOT",
+    "worker": "plotter",
+    "outputs": "schemas/peer-result.schema.json"
+   }
+  ]
+ },
+ "teamBudget": {
+  "perStage": 8000,
+  "total": 80000,
+  "maxRepair": 10,
+  "warnAtPercent": 80
+ },
+ "synthesis": {
+  "enabled": true,
+  "mustReport": [
+   "conflicts",
+   "gaps"
+  ]
+ },
+ "critique": {
+  "dimensions": [
+   "completeness",
+   "fact"
+  ],
+  "maxRounds": 10,
+  "repeatLimit": 3
+ },
+ "canWrite": {
+  "worldbuilder": false,
+  "plotter": false,
+  "writer": true,
+  "critic": false
+ },
+ "agents": {
+  "worldbuilder": "story-architect",
+  "plotter": "story-architect",
+  "writer": "novel-writer",
+  "critic": "qa-engineer"
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    },
+    "ref": {
+      "type": "string",
+      "description": "主题引用"
+    },
+    "patch": {
+      "type": "object",
+      "description": "要修改的字段"
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "autoSave": {
+      "type": "boolean",
+      "description": "立即写回"
+    }
+  },
+  "required": [
+    "docId",
+    "ref",
+    "patch"
+  ],
+  "additionalProperties": true
+}

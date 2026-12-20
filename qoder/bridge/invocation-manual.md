@@ -15,10 +15,10 @@
 
 ## 1. A4 直读（现已可用）
 
-1. 读注册表：`E:\ai\tool\registry.json` / `E:\ai\agent\registry.json` → 目标目录 `current.json` → `versions\<v>\manifest.json`。
+1. 读注册表：`<仓根>/tool\registry.json` / `<仓根>/agent\registry.json` → 目标目录 `current.json` → `versions\<v>\manifest.json`。
 2. 校验完整性：`SHA256SUMS` 覆盖度与逐文件哈希是两项独立检查。
 3. 按 `versions\<v>\workflow.yaml` 的阶段顺序在当前会话执行；prompt 阶段由本会话完成，script 阶段核验实际退出码与产物。
-4. 留痕写 `E:\ai\qoder\runtime\runs\<run-id>\run-lock.json`，字段对齐 `ai-run-lock/v1.1`。`qoder` 是现行契约（`repo-lint 0.2.1`）的合法 platform 取值；但 A4 手工运行不经 runner 事务，锁内须注明「手工留痕，未经 runner 提交与门禁校验」，不得冒充 prepared/terminal 语义。
+4. 留痕写 `<仓根>/qoder\runtime\runs\<run-id>\run-lock.json`，字段对齐 `ai-run-lock/v1.1`。`qoder` 是现行契约（`repo-lint 0.2.1`）的合法 platform 取值；但 A4 手工运行不经 runner 事务，锁内须注明「手工留痕，未经 runner 提交与门禁校验」，不得冒充 prepared/terminal 语义。
 
 共享仓库根级 `run.py`、`scripts/mcp_server.py` 不是入口，不得调用；执行入口只在 `versions\<v>\` 内。
 
@@ -27,11 +27,11 @@
 语义：`prepare → next → (会话完成 prompt | --execute 脚本) → submit → status → stop`。脚本**执行面**已具备（本平台密封 venv + 隔离控制器实测，见 §0.5 / §4.5），但协议内 `action: script` 阶段与 `next → --execute <runId>` 分支**仍无一格实测**（唯一带 script 阶段的 `repo-lint` 在 `prepare` 就被其权限策略拒）。
 
 ```powershell
-cd E:\ai\tool\wf-runner\versions\0.6.0        # 当前钉版快照；实际执行请取 qoder-config.json 的 runner 字段
+cd <仓根>/tool\wf-runner\versions\0.6.0        # 当前钉版快照；实际执行请取 qoder-config.json 的 runner 字段
 $env:PYTHONDONTWRITEBYTECODE = "1"     # 必带：否则向只读发布目录写 __pycache__，触发资源完整性拒绝
 $env:PYTHONIOENCODING = "utf-8"        # 必带：否则中文 prompt 按 cp936 落盘，UTF-8 读不回
 $env:PYTHONUTF8 = "1"                  # 跑 ops/invocation_matrix.py 验收时必带
-python -B cli.py --config E:\ai\qoder\bridge\qoder-config.json --request <请求文件>
+python -B cli.py --config <仓根>/qoder\bridge\qoder-config.json --request <请求文件>
 ```
 
 **0.6.0 的声明式前提**（旧引擎没有）：阶段所需权限三元组必须逐条出现在 `bridge/capabilities.json` 的 `permissionAdapters` 中且**精确相等**（不放宽、不做子集），否则 `prepare` 直接 `CAPABILITY_UNAVAILABLE`；`agent` 模式还要求 `capabilities.profiles` 覆盖其 `tool-lock` 的 profile。qoder 只声明业务三元组、不声明 `renderer`，因此数模与可视化渲染链按声明被如实拒。
@@ -63,7 +63,7 @@ python -B cli.py --config E:\ai\qoder\bridge\qoder-config.json --request <请求
 - `runId` 用 `<platform>-<用途>-<日期>-<序号>`，须匹配 `[A-Za-z0-9][A-Za-z0-9._-]{0,100}`。
 - `idempotencyKey` 持久且唯一：同键同请求回放旧响应，同键不同请求拒绝。
 - `payload.platform` 必须等于配置里的 `platform`（qoder），跨平台身份直接拒绝。
-- `inputSources[].sourcePath` 必须落在 `inputRoots`（当前 `E:\ai`）内，快照路径用未保留的 `inputs/` 前缀。
+- `inputSources[].sourcePath` 必须落在 `inputRoots`（当前 `<仓根>`）内，快照路径用未保留的 `inputs/` 前缀。
 - 缺必需 gate = BLOCKED；越权与未锁定 peer 由引擎拒绝（错误信封）。**"未知动作"与"未声明 peerDispatch 的 delegate"两类的实际出口与直觉不同，见下方实测注意 5、6。** prepared 与锁文件存在都不等于成功。
 
 实测注意：
@@ -94,7 +94,7 @@ python -B cli.py --config E:\ai\qoder\bridge\qoder-config.json --request <请求
 
 | 复现什么 | 怎么做 | 预期 |
 |---|---|---|
-| 全量可调用性 | `PYTHONUTF8=1 -X utf8 python -B ops/invocation_matrix.py --config E:/ai/qoder/bridge/qoder-config.json --exceptions E:/ai/qoder/bridge/invocation-exceptions.json --runs-root <本平台留证目录>/runs --out <报告路径>`。**三个 flag 都必须显式给**：该 harness 的 `--config` 默认指向 **zcode** 的配置、`--exceptions` 默认指向 zcode 的例外清单，漏传就变成拿别平台口径判 qoder；`--emit-exceptions` 会**写**那份文件，本平台一律不带 | `PASS 38 / NEEDS-INPUT 0 / EXPECTED 2 / FAIL 0`、退出码 0；当前留证 `../runtime/matrix-smoke/qoder-matrix-20260915-r5.json`（r4 同数；r1–r3 是脚本环境与 `profiles.renderer` 补齐前的历史，r3 为共享默认换代后的复跑） |
+| 全量可调用性 | `PYTHONUTF8=1 -X utf8 python -B ops/invocation_matrix.py --config <仓根>/qoder/bridge/qoder-config.json --exceptions <仓根>/qoder/bridge/invocation-exceptions.json --runs-root <本平台留证目录>/runs --out <报告路径>`。**三个 flag 都必须显式给**：该 harness 的 `--config` 默认指向 **zcode** 的配置、`--exceptions` 默认指向 zcode 的例外清单，漏传就变成拿别平台口径判 qoder；`--emit-exceptions` 会**写**那份文件，本平台一律不带 | `PASS 38 / NEEDS-INPUT 0 / EXPECTED 2 / FAIL 0`、退出码 0；当前留证 `../runtime/matrix-smoke/qoder-matrix-20260915-r5.json`（r4 同数；r1–r3 是脚本环境与 `profiles.renderer` 补齐前的历史，r3 为共享默认换代后的复跑） |
 | submit 全链 | 照 `../runtime/probes/qoder-engine060-smoke-20260915/` 下 `*-request.json` 的**形状**重放（intake→capacity→plan 逐段 submit，末段 stop）。注意：留证 run 已是终态，原样重放会撞 `Run directory already exists` / 幂等回放——重放必须换 `runId` 与每个操作的 `idempotencyKey` | 三阶段进 `completed`；错误产物在 review 段得 `GATE_FAILED`；终态 `stopped` / rev 13 |
 | 幂等与修订守卫 | `../runtime/reports/protocol-guards-20260915/GUARDS-NOTE.md` 所列用例 | 同键同请求只回放；过期 `expectedStateRevision` → `REVISION_CONFLICT` 且事件链与 state 逐字节不变 |
 | 并发与入口解析 | `../runtime/reports/entry-and-parallel-20260915/ENTRY-PARALLEL-NOTE.md` | 不同 `runId` 并发 `prepare` 各自独立锁；同 run 并发 claim → 一个 `claimed`、一个 `REVISION_CONFLICT` |

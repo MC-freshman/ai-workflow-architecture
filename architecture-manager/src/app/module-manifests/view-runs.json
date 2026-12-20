@@ -31,6 +31,7 @@
     "channels": []
   },
   "dependsOn": [
+    "panel-run-graph",
     "panel-run-timeline",
     "panel-runs"
   ],

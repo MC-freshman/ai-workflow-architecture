@@ -1,0 +1,9 @@
+{
+  "schema": "wf-runner-execution-backend/v1",
+  "kind": "wsl2",
+  "comment": "OPTIONAL reference declaration. Workspace pathMap, sharedReadOnlyBinds and machine-bound wslExecutable are resolved at runtime from the current repository root and machine-local overrides.",
+  "distro": "Ubuntu2204",
+  "interpreter": "/usr/bin/python3",
+  "sharedReadOnlyBinds": [],
+  "verifyTimeoutSeconds": 120
+}

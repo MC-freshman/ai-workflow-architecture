@@ -5,13 +5,13 @@
     "kind": "workspace-mcp",
     "vendor": "Qoder",
     "label": "Qoder 原生工作区 MCP 配置",
-    "bodyPath": "E:\\ai\\qoder\\Qoder.exe",
+    "bodyPath": "qoder/Qoder.exe",
     "bodySha256": "66619dcb4b3bcc06879ecd9996be54a8bb071e1ed3a9fe04a0a970eaa8acc8ba",
-    "archive": "E:\\ai\\qoder\\resources\\app.asar",
+    "archive": "qoder/resources/app.asar",
     "archiveSha256": "a446022131b1c536c8edd65b95db42c285bd27211061b765a9775318db9f5927",
     "version": "0.4.3",
-    "project": "E:\\ai\\qoder\\workspaces\\architecture-native",
-    "configPath": "E:\\ai\\qoder\\workspaces\\architecture-native\\mcp.json",
+    "project": "qoder/workspaces/architecture-native",
+    "configPath": "qoder/workspaces/architecture-native/mcp.json",
     "configKeys": [
       "mcpServers"
     ],
@@ -19,21 +19,12 @@
     "supportsDirectProbe": false,
     "reason": "原生工作区配置可自动登记；客户端须加载该项目，真实工具回执仍须独立验证。"
   },
-  "entry": {
-    "command": "E:\\ai\\qoder\\runtime\\manager-environments\\5966c276-0f80-4d2e-bb19-441e4a5befdd\\host\\Scripts\\python.exe",
-    "args": [
-      "-B",
-      "E:\\ai\\qoder\\bridge\\manager-client\\mcp_service.py",
-      "E:\\ai\\qoder\\bridge\\qoder-config.json"
-    ],
-    "type": "stdio",
-    "disabled": false
-  },
-  "registered": true,
+  "entry": null,
+  "registered": false,
   "nativeConfigSha256": "275ee9952389f9207ce0852a5584a67dcf96fa0843c308c8a2d14aa53cdf7b6d",
   "nativeVendorClientVerified": false,
-  "status": "registered-pending-native-call",
-  "reason": "原生工作区配置可自动登记；客户端须加载该项目，真实工具回执仍须独立验证。",
-  "backupPath": "E:\\ai\\inbox\\backup\\qoder\\manager-native\\native-adfd2fc4-992a-4534-bf88-114f65db93ba\\config.before.dpapi.json",
+  "status": "interface-required",
+  "reason": "仓内已停用旧共享服务登记。厂商客户端配置未修改，原生调用待核验。",
+  "backupPath": "inbox/backup/qoder/manager-native/native-adfd2fc4-992a-4534-bf88-114f65db93ba/config.before.dpapi.json",
   "registeredAt": "2026-10-08T03:25:35.006Z"
 }

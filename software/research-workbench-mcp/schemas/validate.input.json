@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai:research-workbench-mcp:validate.input:v1",
+  "title": "research_validate_result input",
+  "type": "object",
+  "required": [
+    "taskId",
+    "result"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "pattern": "^req-[0-9a-f]{24}$"
+    },
+    "result": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {allPlatformIds} from '../src/core/platforms.mjs';
 
 const argv = process.argv.slice(2);
 const read = (flag, fallback = null) => {
@@ -21,7 +22,6 @@ const runtimeDir = path.join(managerRoot, 'src', 'runtime');
 
 const COMPONENTS = [
   'bridge/manager-client/cli_client.py',
-  'bridge/manager-client/mcp_service.py',
   'bridge/manager-client/platform_defaults.mjs',
   'bridge/manager-providers/platform_provider.py',
   'bridge/manager-providers/peer_dispatcher.py'
@@ -35,13 +35,8 @@ for (const c of COMPONENTS) {
 }
 
 const managerVersion = JSON.parse(fs.readFileSync(path.join(managerRoot, 'package.json'), 'utf8')).version;
-// A managed platform is any root dir that carries a bridge/ folder with one of the
-// known config files (same discovery rule as provider-templates.mjs).
-const configNames = id => ['bridge.json', 'runner-config.json', `${id}-config.json`];
-const platforms = fs.readdirSync(root, {withFileTypes: true})
-  .filter(entry => entry.isDirectory())
-  .map(entry => entry.name)
-  .filter(id => fs.existsSync(path.join(root, id, 'bridge')) && configNames(id).some(name => fs.existsSync(path.join(root, id, 'bridge', name))));
+// A managed platform is any registered platform id from src/core/platforms.mjs.
+const platforms = allPlatformIds(root);
 
 const rows = platforms.map(id => {
   const components = COMPONENTS.map(c => {

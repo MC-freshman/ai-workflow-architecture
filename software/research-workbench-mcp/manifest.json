@@ -1,0 +1,143 @@
+{
+ "schema": "ai-software/v1",
+ "id": "research-workbench-mcp",
+ "version": "1.0.3",
+ "displayName": "Research Workbench MCP Bridge (host-agent executor)",
+ "upstreamVersion": "0.1.0-mvp",
+ "kind": "mcp-stdio",
+ "transport": {
+  "protocol": "mcp-stdio",
+  "command": "python",
+  "args": [
+   "mcp_server.py"
+  ],
+  "cwd": ".",
+  "protocolVersion": "2025-06-18",
+  "capabilityAttestation": "server-tools-list",
+  "runtime": "python>=3.10",
+  "notes": "Host agent executes prompts with its own model quota; this server only issues tasks, accepts results, reports status and performs transport validation. No model credential is read or stored. initialize.instructions states one instance binds one project and one run, results are accepted only through research_submit_result, agents must not supply verified/sourceSha256/entityId/spanIds/claimId, and timeout or maxTasks stops the stage with its checkpoint preserved. 1.0.2 records a live initialize + tools/list probe against the project-hosted body and a full next/validate/submit/replay/status cycle. 1.0.3 adds a recipe verify.versionCall that imports the installed body and prints SERVER_NAME/SERVER_VERSION, so the gateway can probe an installed body instead of reporting a missing versionCall; the shared release still carries no body bytes."
+ },
+ "capabilities": [
+  {
+   "name": "research_next_task",
+   "nativeName": "research.next_task",
+   "inputSchemaRef": "schemas/next.input.json",
+   "outputSchemaRef": "schemas/result.output.json",
+   "sideEffects": "local-write",
+   "permissionRequests": {
+    "filesystem": "workspace",
+    "network": "none",
+    "process": "none",
+    "credentials": "none"
+   },
+   "consent": "auto",
+   "idempotent": false,
+   "safeForSelftest": false,
+   "invocation": {
+    "transport": "mcp-stdio",
+    "endpoint": "mcp_server.py",
+    "mcpMethod": "tools/call",
+    "toolNameParam": "params.name",
+    "argumentsParam": "params.arguments",
+    "frozenToolName": "research_next_task",
+    "timeout": 30,
+    "notes": "Leases one queued task under projects/<pid>/runs/mcp/<runId>/; empty queue returns null."
+   }
+  },
+  {
+   "name": "research_submit_result",
+   "nativeName": "research.submit_result",
+   "inputSchemaRef": "schemas/submit.input.json",
+   "outputSchemaRef": "schemas/result.output.json",
+   "sideEffects": "local-write",
+   "permissionRequests": {
+    "filesystem": "workspace",
+    "network": "none",
+    "process": "none",
+    "credentials": "none"
+   },
+   "consent": "auto",
+   "idempotent": true,
+   "safeForSelftest": false,
+   "invocation": {
+    "transport": "mcp-stdio",
+    "endpoint": "mcp_server.py",
+    "mcpMethod": "tools/call",
+    "toolNameParam": "params.name",
+    "argumentsParam": "params.arguments",
+    "frozenToolName": "research_submit_result",
+    "timeout": 30,
+    "notes": "Transport validation only; evidence back-check and contract validation stay in the stage code."
+   }
+  },
+  {
+   "name": "research_task_status",
+   "nativeName": "research.task_status",
+   "inputSchemaRef": "schemas/status.input.json",
+   "outputSchemaRef": "schemas/result.output.json",
+   "sideEffects": "none",
+   "permissionRequests": {
+    "filesystem": "read",
+    "network": "none",
+    "process": "none",
+    "credentials": "none"
+   },
+   "consent": "auto",
+   "idempotent": true,
+   "safeForSelftest": true,
+   "invocation": {
+    "transport": "mcp-stdio",
+    "endpoint": "mcp_server.py",
+    "mcpMethod": "tools/call",
+    "toolNameParam": "params.name",
+    "argumentsParam": "params.arguments",
+    "frozenToolName": "research_task_status",
+    "timeout": 30,
+    "notes": "Read-only status including lease, attempts, deadline and result digest."
+   }
+  },
+  {
+   "name": "research_validate_result",
+   "nativeName": "research.validate_result",
+   "inputSchemaRef": "schemas/validate.input.json",
+   "outputSchemaRef": "schemas/result.output.json",
+   "sideEffects": "none",
+   "permissionRequests": {
+    "filesystem": "read",
+    "network": "none",
+    "process": "none",
+    "credentials": "none"
+   },
+   "consent": "auto",
+   "idempotent": true,
+   "safeForSelftest": true,
+   "invocation": {
+    "transport": "mcp-stdio",
+    "endpoint": "mcp_server.py",
+    "mcpMethod": "tools/call",
+    "toolNameParam": "params.name",
+    "argumentsParam": "params.arguments",
+    "frozenToolName": "research_validate_result",
+    "timeout": 30,
+    "notes": "Dry-run shape/size/forbidden-field check; never writes a result."
+   }
+  }
+ ],
+ "concurrency": {
+  "instanceMode": "per-run",
+  "poolSize": null,
+  "exclusiveResources": [],
+  "whenBusy": "reject-retryable"
+ },
+ "platformSupport": {
+  "windows": "supported",
+  "linux": "untested",
+  "macos": "untested"
+ },
+ "requiredProfiles": [],
+ "snapshot": "capabilities.snapshot.json",
+ "integrity": {
+  "sha256Manifest": "SHA256SUMS"
+ },
+ "docs": "README.md"
+}

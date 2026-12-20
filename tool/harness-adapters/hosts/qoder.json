@@ -1,0 +1,86 @@
+{
+  "shellId": "qoder",
+  "client": "qoder",
+  "platform": "qoder",
+  "dispatch": "runnable",
+  "targets": [
+    {
+      "root": "user-home",
+      "path": ".qoder/plugins/cache/local/ai-workflow-hub",
+      "role": "primary"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder/plugins/installed_plugins_v2.json",
+      "role": "registry",
+      "pluginKey": "ai-workflow-hub@local"
+    }
+  ],
+  "projection": {
+    "forms": [
+      "plugin-bundle",
+      "skill"
+    ],
+    "artifacts": [
+      ".qoder-plugin/plugin.json",
+      "skills/wf/SKILL.md",
+      "skills/wfa/SKILL.md",
+      "skills/wfat/SKILL.md"
+    ]
+  },
+  "writeSet": [
+    {
+      "root": "user-home",
+      "path": ".qoder/plugins/cache/local/ai-workflow-hub/.qoder-plugin/plugin.json"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder/plugins/cache/local/ai-workflow-hub/skills/wf/SKILL.md"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder/plugins/cache/local/ai-workflow-hub/skills/wfa/SKILL.md"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder/plugins/cache/local/ai-workflow-hub/skills/wfat/SKILL.md"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder/plugins/installed_plugins_v2.json"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "frontmatter",
+      "rule": "统一补齐 YAML frontmatter",
+      "blocking": false
+    }
+  ],
+  "shadowPaths": [
+    {
+      "root": "user-home",
+      "path": ".qoder/skills/wf"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder/skills/wfa"
+    },
+    {
+      "root": "user-home",
+      "path": ".qoder/skills/wfat"
+    }
+  ],
+  "rollbackSlot": {
+    "root": "repo",
+    "path": "inbox/backup/harness-shell-vault/qoder"
+  },
+  "reload": {
+    "kind": "new-session",
+    "hint": "新会话核对插件注册面缓存加载，不以用户级 skills 冒充"
+  },
+  "activation": {
+    "signal": "新会话由 /wf、/wfa 或 /wfat 产生 qoder/runtime/runs 证据",
+    "status": "verified"
+  }
+}

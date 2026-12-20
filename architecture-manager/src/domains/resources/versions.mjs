@@ -20,7 +20,10 @@ export function validateFrozenResource(workspaceRoot,repository,resourceId,versi
   if(context.visiting.has(key)) throw Error('RESOURCE_DEPENDENCY_CYCLE');
   if(context.seen.has(key)) return context.resources.get(key);
   context.visiting.add(key);
-  const canonical=targetPath(workspaceRoot,`${repository}/${subdirectory}${resourceId}/versions/${version}`);
+  const flat=targetPath(workspaceRoot,`${repository}/${subdirectory}${resourceId}`);
+  const canonical=existsSync(targetPath(workspaceRoot,`${repository}/${subdirectory}${resourceId}/manifest.json`))
+    ? flat
+    : targetPath(workspaceRoot,`${repository}/${subdirectory}${resourceId}/versions/${version}`);
   const directory=context.directoryForResource?.(key,canonical) || canonical;
   const integrity=(context.verifyDirectory || verifyFrozenDirectory)(directory);
   const get=name=>readFileSync(targetPath(directory,safeRelative(name)),'utf8');

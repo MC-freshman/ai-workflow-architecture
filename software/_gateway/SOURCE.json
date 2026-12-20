@@ -1,0 +1,8 @@
+{
+ "schema": "ai-release-source/v1",
+ "softwareId": "_gateway",
+ "version": "1.1.0",
+ "derivedFrom": "1.0.4",
+ "reason": "Map #54 P1-P2：仓根相对配置装载边界与机绑定目标三源覆盖；1.0.5 字节不改。",
+ "date": "2026-12-16"
+}

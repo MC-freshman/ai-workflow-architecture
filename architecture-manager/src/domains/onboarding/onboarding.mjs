@@ -21,7 +21,7 @@ function bridgeJsonFor(root, platformId, displayName) {
     shared: {
       agentRegistry: `${root.replaceAll('\\', '/')}/agent/registry.json`,
       toolRegistry: `${root.replaceAll('\\', '/')}/tool/registry.json`,
-      architecturePrompt: `${root.replaceAll('\\', '/')}/AI_ARCHITECTURE_SYSTEM_PROMPT.md`,
+      architecturePrompt: `${root.replaceAll('\\', '/')}/AGENTS.md`,
       readOnly: true
     },
     runtimeRoot: join(root, platformId, 'runtime'),
@@ -167,10 +167,13 @@ export function verifyPlatformScaffold(plan) {
 
 export function governanceOnboardingDraft(workspaceRoot, platformId) {
   if (!PLATFORM_ID.test(String(platformId || ''))) throw new Error('INVALID_PLATFORM_ID');
+  // Map 3 P2.5: the system prompt / HANDOFF roots are archived (README §14 + doc-registry).
+  // Governance additions now land on the launch pack template path, the human README, the
+  // machine registry and the two versions ledgers — never on archived bytes.
   const drafts = [
-    { path: 'AGENTS.md', section: '一级目录清单', draft: `在正式一级目录清单中加入 \`${platformId}\`（用户已确认授权；登记见更新日志）。` },
-    { path: 'AI_ARCHITECTURE_SYSTEM_PROMPT.md', section: '运行平台列表', draft: `运行平台目录新增 \`${platformId}\`（目录与 bridge 脚手架已生成，接入判据未达成前不得写成已接入）。` },
-    { path: 'HANDOFF.md', section: '平台章表', draft: `| ${platformId} | ${platformId}/bridge/platform.md |（接入判据达成后补充读数）` },
+    { path: 'AGENTS.md', section: '启动包第 1 块', draft: `启动包第 1 块由 \`architecture-manager/src/runtime/launch-pack/AGENTS.md.tmpl\` + 导出器（\`node scripts/generate-launch-pack.mjs\`）重生成：只列六个运行平台；22 目录清单在 README + docs/doc-registry.json——不手改 AGENTS.md 正文，\`${platformId}\` 也不加进第 1 块。` },
+    { path: 'README.md', section: '§14 一级目录清单', draft: `在 §14「根级一级目录」清单中加入 \`${platformId}/\`（用户已确认授权；只登记目录，不向客户端目录写文件）。` },
+    { path: 'docs/doc-registry.json', section: 'directory 条目', draft: `新增 \`kind:directory\` 条目（参照 \`dir-trae\` / \`dir-codebuddy\`）：id \`dir-${platformId}\`，path \`${platformId}/\`（尾斜杠），sha256 与 bytes 均为 null。` },
     { path: 'versions/平台接入清单.md', section: '新 §', draft: `### §8.x 〔${new Date().toISOString().slice(0, 10)} ${platformId} 接入轮〕\n- 脚手架来源：architecture-manager 接入向导；矩阵/conform 证据待本平台自证。` },
     { path: 'versions/更新日志.md', section: '新条目', draft: `- ${new Date().toISOString().slice(0, 10)}：\`${platformId}\` 平台目录脚手架生成（architecture-manager），接入判据未达成。` }
   ];

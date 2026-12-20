@@ -1,0 +1,33 @@
+{
+ "schema": "ai-software-source/v1",
+ "authorSession": "trae session",
+ "derivedFrom": "research-workbench-mcp 1.0.2",
+ "supersedes": null,
+ "releaseScope": "Declaration-only MCP recipe; 1.0.3 adds a recipe verify.versionCall so the gateway can probe an installed body. The body remains outside the shared repository.",
+ "changes": [
+  "recipe verify.versionCall: import mcp_server and print SERVER_NAME/SERVER_VERSION (expected research-workbench-bridge/1.0.1)",
+  "install note: body installed at ${platformRuntime}/software/research-workbench-mcp (doubao runtime, 2026-12-05)",
+  "manifest/snapshot version bumped to 1.0.3; tool names and schema semantics unchanged"
+ ],
+ "unchanged": [
+  "no body bytes, credentials or runtime artifacts in the shared repository",
+  "no absolute path in the shared recipe",
+  "no contracts or pre-registration schema is touched",
+  "1.0.0, 1.0.1 and 1.0.2 bytes are untouched"
+ ],
+ "openDeferred": [
+  "Gateway mcp-stdio dispatch shape versus the long-running JSON-lines server (platform capability gap observed 2026-12-05)",
+  "Platform adoption is a per-platform decision (BP-2)"
+ ],
+ "releaseStatus": "published",
+ "publishedAt": "2026-12-05",
+ "publishedBy": null,
+ "pointerPolicy": "current.json points to 1.0.3; versionCall is present and the body install is verified on doubao runtime. The gateway call path remains limited by the mcp-stdio dispatch shape.",
+ "version": "1.0.3",
+ "releaseEvidence": {
+  "sealRecheck": "SHA256SUMS regenerated from release files and recomputed",
+  "snapshotFrozen": true,
+  "versionCall": "python -c \"import mcp_server; print(mcp_server.SERVER_NAME + '/' + mcp_server.SERVER_VERSION)\" -> research-workbench-bridge/1.0.1 (exit 0)",
+  "gatewayProbe": "doubao gateway request research_task_status -> TRANSPORT_UNREACHABLE at dispatch: platform mcp-stdio passes {capability,arguments} as one positional arg; server requires --project/--run-id. live_capabilities/versionCall passed."
+ }
+}

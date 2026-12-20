@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "docId": {
+      "type": "string",
+      "description": "docId"
+    },
+    "operations": {
+      "type": "array",
+      "description": "操作数组，每项含 op 字段",
+      "items": {
+        "type": "object",
+        "description": "单条操作"
+      }
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Sheet index (0-based), id or title. Defaults to the first sheet."
+    },
+    "autoSave": {
+      "type": "boolean",
+      "description": "全部成功后写回"
+    },
+    "stopOnError": {
+      "type": "boolean",
+      "description": "遇错即停",
+      "default": true
+    }
+  },
+  "required": [
+    "docId",
+    "operations"
+  ],
+  "additionalProperties": true
+}
