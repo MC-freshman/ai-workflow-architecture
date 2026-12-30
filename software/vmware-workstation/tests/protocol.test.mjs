@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { McpClient } from './mcp-client.mjs';
 
-const KALI = 'D:\\VMwareVMware\\kali\\kali.vmx';
+const KALI = '<local-tool-body-path>';
 
 test('MCP protocol: initialize, tools/list, tools/call and error shapes', async (t) => {
   const client = new McpClient();

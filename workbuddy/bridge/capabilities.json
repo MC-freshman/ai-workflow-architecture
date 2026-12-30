@@ -13,7 +13,6 @@
     "prompt-stage-submit": true,
     "terminal-stop-with-evidence": true,
     "script-environment-isolation-jail": true,
-    "peerDispatch": true,
     "software-call": true
   },
   "permissionAdapters": [
@@ -21,19 +20,19 @@
       "filesystem": "project-scoped",
       "network": "deny",
       "process": "allowlisted-only",
-      "evidence": "Target-platform jail probe E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json sha256=a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
+      "evidence": "Target-platform jail probe <workspace-root>\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json sha256=a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
     },
     {
       "filesystem": "platform-runtime-write-shared-read-only",
       "network": "deny",
       "process": "isolated-python",
-      "evidence": "Target-platform jail probe E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json sha256=a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
+      "evidence": "Target-platform jail probe <workspace-root>\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json sha256=a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
     },
     {
       "filesystem": "shared-read-only-platform-report-write",
       "network": "deny",
       "process": "none",
-      "evidence": "Target-platform jail probe E:\\ai\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json sha256=a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
+      "evidence": "Target-platform jail probe <workspace-root>\\workbuddy\\runtime\\maintenance\\manager-onboarding\\capabilities\\a3d0f76c-4a17-415c-91b7-fed3d8d90ff4\\probe.json sha256=a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
     }
   ],
   "profiles": {
@@ -57,10 +56,10 @@
     }
   },
   "attested": {
-    "contracts": "E:\\ai\\tool\\runtime-contracts\\versions\\1.4.1（本平台显式钉版，3.2.0 成套代；1.4.1 把 run-lock 的 `scenario`/`expandedGraphSha256` 门到 v1.3 同时保持 v1.1/v1.2 兼容——本平台 3.1 的场景电池在 1.4.1 上逐字复现通过，即该兼容点的实测）。配对要求：wf-runner 会把任何显式 repo-lint 选择与 config.scannerRelease 比对（resolution.py:171-180），故本平台 scannerRelease 显式声明 repo-lint/0.5.2，且平台作用域默认 defaults.workflowVersions[\"repo-lint\"] 已由 `architecture-ops 1.4.0 switch_defaults` 同步抬到 0.5.2（plan→apply→verify，readback 0.5.2）",
-    "runner": "E:\\ai\\tool\\wf-runner\\versions\\0.10.1（本平台显式钉版；3.2.0 成套代，修复 process gate 的 at-most-once。manifest+SHA256SUMS 逐文件实测相符：本轮七件发布物 122 个文件全绿，见 runtime/maintenance/3.2-adopt/baseline/p1-inventory-recheck.json）",
-    "environment": "E:\\ai\\workbuddy\\runtime\\py-env（Windows venv，python 3.9.13；runner requirements.lock 8 库逐一匹配 + matplotlib 3.9.4 / numpy 1.26.4 供 renderer profile；逐包版本见 bridge/environment.json，20/20 导入自测通过）",
-    "renderer-selftest": "venv 内 matplotlib Agg 真实出图成功（E:\\ai\\workbuddy\\runtime\\renderer-selftest\\render.png，35938 字节）——renderer 适配器可兑现（未做隔离沙箱渲染验证，见 declaredAbsent.scriptEnvironment）",
+    "contracts": "<workspace-root>\\tool\\runtime-contracts\\versions\\1.4.1（本平台显式钉版，3.2.0 成套代；1.4.1 把 run-lock 的 `scenario`/`expandedGraphSha256` 门到 v1.3 同时保持 v1.1/v1.2 兼容——本平台 3.1 的场景电池在 1.4.1 上逐字复现通过，即该兼容点的实测）。配对要求：wf-runner 会把任何显式 repo-lint 选择与 config.scannerRelease 比对（resolution.py:171-180），故本平台 scannerRelease 显式声明 repo-lint/0.5.2，且平台作用域默认 defaults.workflowVersions[\"repo-lint\"] 已由 `architecture-ops 1.4.0 switch_defaults` 同步抬到 0.5.2（plan→apply→verify，readback 0.5.2）",
+    "runner": "<workspace-root>\\tool\\wf-runner\\versions\\0.10.1（本平台显式钉版；3.2.0 成套代，修复 process gate 的 at-most-once。manifest+SHA256SUMS 逐文件实测相符：本轮七件发布物 122 个文件全绿，见 runtime/maintenance/3.2-adopt/baseline/p1-inventory-recheck.json）",
+    "environment": "<workspace-root>\\workbuddy\\runtime\\py-env（Windows venv，python 3.9.13；runner requirements.lock 8 库逐一匹配 + matplotlib 3.9.4 / numpy 1.26.4 供 renderer profile；逐包版本见 bridge/environment.json，20/20 导入自测通过）",
+    "renderer-selftest": "venv 内 matplotlib Agg 真实出图成功（<workspace-root>\\workbuddy\\runtime\\renderer-selftest\\render.png，35938 字节）——renderer 适配器可兑现（未做隔离沙箱渲染验证，见 declaredAbsent.scriptEnvironment）",
     "loop": "prepare → next(claim prompt) → submit → stop 实测两闭环：① workflow=game-sprint-plan@2.1.1 intake/capacity/plan 三阶段连续 completed → stopped（runtime\\runs\\workbuddy-submit-smoke-20260916，stateRevision 11 终态）；② agent=novel-writer@1.4.0 经 tool-lock 解析 expert-task，INTAKE prompt 含专家上下文 → stopped（runtime\\runs\\workbuddy-agent-smoke-20260916-r2）。驱动报告 runtime\\logs\\s4-driver-report.json / s4-agent-driver-report.json",
     "matrix": "现行全矩阵基线 = 3.1.0 采纳轮（2026-09-23）的 **48 格 `PASS 43 / NEEDS-INPUT 1 / EXPECTED 3 / FAIL 1`**（runtime/maintenance/3.1-adopt/baseline/p3-matrix.json，harness digest `de1a7b62…`；那 1 格 FAIL 已定位到共享侧 `agent:mastermind-bug-bounty@4.0.0` 的 tool-lock 钉了定义与 manifest 不符的 workflow@3.0.0，处置路径在该条与本文件 3.1 notes）。**3.2.0 轮不重跑全矩阵**（BP-3：全矩阵只在首次接入与引擎/契约大版本升级两个时刻跑；0.10.0→0.10.1 / 1.4.0→1.4.1 / 0.5.1→0.5.2 均为补丁代），改跑受影响面：软件 6 格单格矩阵 + 连接器电池 + 提示词面冒烟（见 attested.matrix-3.2 与 attested.3.2-fields）。",
     "matrix-3.2": "3.2.0 受影响面读数（2026-09-25）：`invocation_matrix --only software`（architecture-ops 1.4.0）= **PASS 3 / EXPECTED 3 / FAIL 0，6 格**（runtime/maintenance/3.2-adopt/baseline/p4-matrix-software.json）——`dirsearch@1.0.1` / `mysql-cli@1.0.2` / `wireshark-cli@1.0.1` PASS，`burp-suite`/`nmap`/`veracrypt` @1.0.0 EXPECTED（`SNAPSHOT_NOT_FROZEN`，原因逐条见 software 段）。**D-94 口径**：1.4.0 矩阵会把未归类的网关错误落成 PASS，故本格读数不单独作证，与连接器电池（attested.3.2-fields，引擎原样消息直驱）互为对照，两者一致（3 可派发 / 3 不可派发）。",
@@ -153,10 +152,9 @@
         "evidenceSha256": "a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
       },
       "peer": {
-        "supported": true,
-        "enforcement": "mediated",
-        "evidencePath": "workbuddy/runtime/maintenance/manager-onboarding/capabilities/a3d0f76c-4a17-415c-91b7-fed3d8d90ff4/probe.json",
-        "evidenceSha256": "a7595b3daa4bc1695be83225d62d97f4752fbdea663ae8ce31721c6c7b18e7db"
+        "supported": false,
+        "enforcement": "none",
+        "reason": "retired per #143 Q5 (2026-12-29)"
       },
       "software-call": {
         "supported": true,

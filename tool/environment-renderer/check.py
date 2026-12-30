@@ -28,7 +28,7 @@ sys.dont_write_bytecode = True  # 不在版本目录里留 __pycache__
 
 import render as renderer  # noqa: E402
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 REQUIRED_TERMS = [
     "run-lock", "stateRev", "briefRev", "tool-lock", "快照", "current",
     "declaredAbsent", "乐观并发", "profileRef", "domainProfile", "binding", "错误码",

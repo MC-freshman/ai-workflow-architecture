@@ -2,7 +2,7 @@
   "schema": "ai-software-recipe/v1",
   "platform": "windows",
   "softwareId": "architecture-manager-mcp",
-  "softwareVersion": "3.1.0",
+  "softwareVersion": "3.2.0",
   "acquire": {
     "kind": "local-install",
     "source": "Shared recipe; no external body is redistributed.",
@@ -37,7 +37,7 @@
       {
         "path": "src/server.mjs",
         "role": "MCP 服务端本体（本版本发布内字节）",
-        "sha256": "bfb1370b262b47a9ac44e64f2a813835ad76fe893c0ed3dcec2befb8d48cc340"
+        "sha256": "5402da1b65905d926e7ae09fbc1661cb8c4c5d0a47985d97b472b585d42b1a37"
       }
     ]
   }

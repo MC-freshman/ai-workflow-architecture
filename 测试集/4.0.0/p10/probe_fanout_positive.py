@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 
 spec2 = importlib.util.spec_from_file_location(
-    "drv111", r"E:\ai\tool\team-group\versions\1.1.1\wfat_driver.py")
+    "drv111", r"<workspace-root>\tool\team-group\versions\1.1.1\wfat_driver.py")
 mod = importlib.util.module_from_spec(spec2)
 spec2.loader.exec_module(mod)
 root = Path(tempfile.mkdtemp(prefix="d2-positive-"))

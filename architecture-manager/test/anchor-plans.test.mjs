@@ -41,7 +41,7 @@ function seedEngine(root,version,{declares}={}) {
   const manifestPath=join(to,'manifest.json');
   const manifest=JSON.parse(readFileSync(manifestPath,'utf8'));
   manifest.version=version;
-  if(declares!==undefined) manifest.dependencies={workflows:{'repo-lint':declares},skills:{},packs:{}};
+  manifest.dependencies={workflows:{'repo-lint':declares!==undefined?declares:'0.11.0'},skills:{},packs:{}};
   writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+'\n');
   const workflowPath=join(to,'workflow.yaml');
   if(existsSync(workflowPath)) { const wf=JSON.parse(readFileSync(workflowPath,'utf8')); wf.version=version; writeFileSync(workflowPath,JSON.stringify(wf,null,2)+'\n'); }

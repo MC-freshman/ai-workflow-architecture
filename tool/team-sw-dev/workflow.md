@@ -3,17 +3,18 @@
 本图只编排「谁做、按什么顺序、交什么证据」，不复制专家正文。专家的角色与边界来自其自身 `prompt.md` 与 tool-lock。
 
 约定：
-- `INTAKE` 与 `CLOSURE` 由编排角色执行，是每个场景都存在的公共阶段。
-- 其余阶段均为 **peer 阶段**：适配器必须在创建子 run 前校验 peer-lock 的精确版本，子 run 以自己的 tool/skills 执行，成功后由适配器写出 `ai-team-handoff/v1` 信封提交本阶段。
-- 任何 peer 阶段不得由编排角色代跑，也不得用预写内容充当专家产出。
+- 编译后父图包含 7 个执行阶段：5 个业务 schema 阶段（`INTAKE` / `SYNTHESIS` / `ARCHITECT` / `REVIEW` / `CLOSURE`，对应 `intake`/`synthesis`/`arch`/`critique`/`closure` 业务对象，非 `ai-team-handoff/v1` 信封）与 2 个宿主编排阶段（`FANOUT_1` / `FANOUT_2`，父图提交 schema 为 `schemas/fanout.schema.json`）。
+- `team.yaml` 与 `stage-map.json` 中组内逻辑分支（`RESEARCH`/`SPEC`/`IMPLEMENT`/`TEST_DESIGN`）标注的 `outputs: schemas/peer-result.schema.json` 仅为逻辑分支结果约定，不是父图 `FANOUT_*` 提交 schema；**严禁**将 `peer-result.schema.json` 放入本团队 `schemas/` 目录（recompile 的 stale 清理会无条件 `sf.unlink()` 删除未受管 schema）。
+- 任何逻辑分支子 run 不得由编排角色代跑，也不得用预写内容伪造专家产出；`childRunLockSha256` 必须取子 run `run-lock.json` 原始字节 sha256。
 
 <!-- stage:INTAKE -->
-确认任务边界并固定本次展开图。产出：
-- `objective`：一句话目标，必须与用户输入一致；
+确认任务边界、执行 G1 人类价值分叉访谈并固定展开图。宿主会话在 G1 节点按已知路径直读 `tool/team-sw-dev/agents/software-architect/skills/matt-wayfinder/SKILL-ROUTER.md` 与 `.../matt-grilling/SKILL-ROUTER.md`（不自动注入子 run），由人类完成最终拍板；未拍板时遵循 HITL 停等纪律（既不 `submit` 也不 `stop`）。产出：
+- `objective`：一句话目标（≥8 字符），与用户输入一致；
 - `scenario`：本次场景键；
-- `plannedStages`：展开图全部阶段 id（含 INTAKE 与 CLOSURE）；
-- `constraints`：禁止项与边界（离线、不改共享仓、不部署等）；
-- `status`：`ok` 或 `blocked`（输入不足时 blocked 并写明缺什么）。
+- `plannedStages`：展开图全部 7 个父阶段 id；
+- `constraints`：禁止项与边界；
+- `status`：仅允许 `ok` 或 `blocked`（严禁写 `escalated`）；
+- `gate1`（开放附加对象）：含 `state`（`confirmed` / `no-value-fork-confirmed` / `escalated`）、`decisions[]`、`noValueForkNote`（无分叉时必填非空）、`decider`（人类标识）、`decidedAt`（带时区 ISO 8601）、`pending[]`。
 <!-- /stage:INTAKE -->
 
 <!-- stage:CLOSURE -->
@@ -80,11 +81,17 @@
 <!-- /stage:SYNTHESIS -->
 
 <!-- stage:FANOUT_1 -->
-本阶段由适配器并发执行多个专家子 run（调研、需求细化），各自独立上下文、互不可见。编排角色只做三件事：确认分支数与版本、等待全部完成、把各自产物交给下一阶段的 SYNTHESIS。不得代写任一分支的内容，不得因单分支失败而取消其它分支。
+本阶段为父图编排阶段（父图提交 schema 为 `schemas/fanout.schema.json`，`payload.gates` 传 `[]`）。引擎不自动起子 run；由宿主按 `stage-map.json` 串行（并发取 1）直调 `tool/wf-runner/cli.py` 协议口拉起并跑完 2 个内嵌专家子 run，各自 `prepare` 必传 `target.x-embeddedParent: {"kind": "workflow", "id": "team-sw-dev"}` 与 `parentRunId`：
+- `branch: 1`：逻辑 `stage: RESEARCH`（`worker: research` → `target.id = "research-analyst"`）；
+- `branch: 2`：逻辑 `stage: SPEC`（`worker: product` → `target.id = "product-manager"`）。
+宿主须在子 run `brief` 文本中附带仓根绝对路径、`<teamRoot>` 绝对路径与逻辑 stage 名（不往 `parameters` 塞额外键）；技能目录拼法 `<teamRoot>/agents/<agentId>/skills/<skillId>/`。子 run `WORK` 阶段须产出 `evidence/WORK/<attempt>/skill-receipt.json`（`receipt.stage` 填逻辑 stage 名 `RESEARCH`/`SPEC`，不填 `WORK`）并列入 `outputs`；逻辑结果约定参照 `schemas/peer-result.schema.json`（非父图提交 schema）。两子 run 均 `succeeded` 后宿主实测各子 `run-lock.json` 原始字节 sha256，按 `fanout.schema.json` 汇总提交（`branch` 为整数 1/2，分支 `status` 用 `completed`，顶层 `status` 用 `ok`）。
 <!-- /stage:FANOUT_1 -->
 
 <!-- stage:FANOUT_2 -->
-本阶段由适配器并发执行实现与测试设计两个分支：实现者只写 workspace 并自跑测试，审计者只写用例不得改实现。两个分支互不可见。全部完成后交由 REVIEW 统一验收。任一分支失败都要如实上报，不得用另一分支的成功掩盖。
+本阶段为父图编排阶段（父图提交 schema 为 `schemas/fanout.schema.json`，`payload.gates` 传 `[]`）。由宿主串行直调 `tool/wf-runner/cli.py` 协议口拉起并跑完 2 个内嵌专家子 run，均必传 `target.x-embeddedParent: {"kind": "workflow", "id": "team-sw-dev"}` 与 `parentRunId`：
+- `branch: 1`：逻辑 `stage: IMPLEMENT`（`worker: implement` → `target.id = "software-engineer"`；代码只写该子 run 隔离 `work/` 不回写共享仓；`standard` 投递 3 个技能含 `software-engineer-task-01`，回执须全部表态）；
+- `branch: 2`：逻辑 `stage: TEST_DESIGN`（`worker: audit` → `target.id = "qa-engineer"`）。
+宿主在 `brief` 中附带仓根绝对路径、`<teamRoot>` 绝对路径与逻辑 stage 名；子 run `WORK` 阶段产出 `skill-receipt.json`（`receipt.stage` 填 `IMPLEMENT`/`TEST_DESIGN`）并列入 `outputs`；逻辑结果约定参照 `schemas/peer-result.schema.json`。两子 run 均 `succeeded` 后实测 `childRunLockSha256` 并按 `fanout.schema.json` 汇总提交（`branch` 为整数 1/2，分支 `status` 用 `completed`，顶层 `status` 用 `ok`）。
 <!-- /stage:FANOUT_2 -->
 
 <!-- stage:TEST_DESIGN -->
@@ -96,5 +103,8 @@
 <!-- /stage:REPAIR_HINT -->
 
 <!-- stage:REVIEW -->
-独立验收，不得由实现者兼任。输入必须包含实现阶段的证据文件清单；缺任何一项即判 `blocked`。逐条跑用例、核对 `interfaces[]` 与实现是否一致。产出结构化缺陷：每条含 `defectId`、`dimension`、`stage`（定位到哪个上游阶段）、`severity`、`evidence`、`fixHint`；全部通过时 `defects` 为空数组且 `status=pass`。
+独立盲审与外层 G10 循环验收阶段（不得由实现者兼任；保留 `gate-review` `output-schema` 门）。宿主须先组装实体白名单盲审包（`blind-manifest.json`，禁放作者 `WORK`/`REPORT` `output.json`），派生上下文隔离的 `audit` 独立复跑用例并核对 `interfaces[]` 与 `mustVerify[]`；不可变轮次文件 `round-<n>-critique.json` 与升级卡草稿统一落盘隔离目录 `B/g10-rounds/`（显式覆盖原建议 `reports/g10/`）。
+- `defects[]` 每项含 `defectId`、`dimension`（以 `critique.schema.json` 7 枚举为准）、`stage`（大写逻辑阶段 id）、`severity`、`evidence`、`fixHint`、`target`（非空）与必填布尔 `blocking`；
+- 仅 `blocking: true` 缺陷计入同错重复指纹；实际生效熔断阈值读 `team.yaml` 的 `critique.maxRounds=3` 与 `critique.repeatLimit=2`（`budget.maxRepair=3` 仅预算展示）；第 `maxRounds` 轮若 `status=pass` 不触发轮次熔断；
+- 中间轮与熔断停等均不 `submit` `REVIEW`（熔断时不 `stop`，按 HITL 停等纪律升级人类拍板）；仅最终 `pass` 且外部 `gate_audit.py g10` 通过后提交一次定稿（`status` 仅允许 `pass`/`blocked`）。
 <!-- /stage:REVIEW -->

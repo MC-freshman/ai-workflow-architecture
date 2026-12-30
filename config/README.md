@@ -31,5 +31,6 @@
 | 薄桥 | `tool/environment-bridge/bridge.py` | 受管动词的平台与 `--client` 校验与透传 |
 | 运行器 | `tool/wf-runner/sandbox.py` | 由 `platforms` 派生 `PLATFORM_DIRS`（6 个） |
 | 管理台 | `architecture-manager/src/domains/platforms/harness-sync.mjs` | 派生平台组、可操作同步行与只读 `clientMap` 快照 |
+| 管理台（核心） | `architecture-manager/src/core/platforms.mjs`（经 `client-map.mjs`） | 唯一注册平台集合 SSOT（`allPlatformIds`/`isRegisteredPlatform`/`resolveClientPlatform`） |
 
 禁止在代码中散落第二份平台/client 合法值表；新增或删除客户端/平台必须同时改 `config/client-map.json` 与相关治理校验。

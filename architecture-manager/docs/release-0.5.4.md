@@ -64,7 +64,7 @@ errorMsg  : Selected workflow:repo-lint@0.6.3 conflicts with this platform's
    - `summary` → `FAIL: 0`；
    - `conform.json` 维持 `pass 33 / declaredAbsent 0 / unverified 0`（能力地板本来就达标）；
    - 记录状态转为 `verified-awaiting-governance-git`，第 6 步提交后显示"接入完成"。
-5. 复算：`node scripts/verify-onboarding.mjs E:\ai dsh`（八项 + digest）。
+5. 复算：`node scripts/verify-onboarding.mjs <workspace-root> dsh`（八项 + digest）。
 
 ## 六、本版不含 / 边界
 

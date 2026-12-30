@@ -2,7 +2,7 @@
   "schema": "ai-governance-tool/v1",
   "id": "environment-renderer",
   "displayName": "Environment Renderer (four-section human summary + one-line notice)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "kind": "governance-tool",
   "invocable": false,
   "runtime": {
@@ -18,11 +18,12 @@
     "ai-run-error/v2.1",
     "ai-run-event/v1.1",
     "ai-run-event/v1.2",
+    "ai-run-event/v1.3",
     "ai-summary-event/v1 (upgrade-available / status-query / agent-question / environment-notice)"
   ],
   "depends": {
     "contracts": {
-      "runtime-contracts": "1.8.0"
+      "runtime-contracts": "1.9.0"
     }
   },
   "integrity": {

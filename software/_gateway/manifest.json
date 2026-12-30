@@ -1,7 +1,7 @@
 {
  "schema": "ai-software-gateway/v1",
  "id": "_gateway",
- "version": "1.1.0",
+ "version": "1.1.2",
  "displayName": "Reference software gateway",
  "kind": "local-process",
  "invocable": false,

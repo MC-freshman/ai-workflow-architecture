@@ -4,7 +4,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
-import {seedRelease,seedPointer,seedRuntimeReleases} from './support/resources.mjs';
+import {seedRelease,seedRuntimeReleases} from './support/resources.mjs';
 import {buildGlobalUpdatePlan,applyGlobalUpdate,cancelGlobalUpdate,buildGlobalUpdateRestorePlan,applyGlobalUpdateRestore,readGlobalUpdateHistory,sharedUpdateTarget} from '../src/domains/platforms/global-update.mjs';
 import {collectResourceRequirements} from '../src/domains/platforms/resource-environment.mjs';
 import {sha256} from '../src/core/hash.mjs';
@@ -16,21 +16,23 @@ function fixture(t) {
   t.after(()=>rmSync(base,{recursive:true,force:true}));
   const put=(path,value)=>{const file=join(root,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,typeof value==='string'?value:encode(value));return file;};
   const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',windowsHide:true}).trim();
-  seedRuntimeReleases(root);
-  seedRelease(root,'tool','repo-lint','0.7.0');seedPointer(root,'tool','repo-lint','0.7.0');
-  const original=JSON.parse(readFileSync(join(root,'tool/wf-runner/versions/0.12.0/manifest.json')));
-  seedRelease(root,'tool','wf-runner','0.13.0',{'manifest.json':{...original,version:'0.13.0',dependencies:{workflows:{'repo-lint':'0.7.0'}}},'cli.py':'# fixture entry\n'});seedPointer(root,'tool','wf-runner','0.13.0');
-  for(const id of ['architecture-ops','platform-conformance']){seedRelease(root,'tool',id,'1.0.0');seedPointer(root,'tool',id,'1.0.0');}
-  seedRelease(root,'software','_gateway','1.0.0',{'manifest.json':{schema:'ai-software-gateway/v1',id:'_gateway',version:'1.0.0',displayName:'Test gateway',invocable:false,kind:'local-process',runtime:{type:'python-cli',entry:'gateway.py',python:'>=3.9'},contract:{},integrity:{sha256Manifest:'SHA256SUMS'}},'gateway.py':'# fixture gateway\n'});seedPointer(root,'software','_gateway','1.0.0');
-  for(const version of ['1.0.0','1.1.0','9.0.0'])seedRelease(root,'agent','writer',version);seedPointer(root,'agent','writer','1.1.0');
+  seedRuntimeReleases(root,{flat:true});
+  rmSync(join(root,'tool/repo-lint'),{recursive:true,force:true});
+  seedRelease(root,'tool','repo-lint','0.7.0',{},true);
+  const original=JSON.parse(readFileSync(join(root,'tool/wf-runner/manifest.json')));
+  rmSync(join(root,'tool/wf-runner'),{recursive:true,force:true});
+  seedRelease(root,'tool','wf-runner','0.13.0',{'manifest.json':{...original,version:'0.13.0',dependencies:{workflows:{'repo-lint':'0.7.0'}}},'cli.py':'# fixture entry\n'},true);
+  for(const id of ['architecture-ops','platform-conformance']){rmSync(join(root,'tool',id),{recursive:true,force:true});seedRelease(root,'tool',id,'1.0.0',{},true);}
+  seedRelease(root,'software','_gateway','1.0.0',{'manifest.json':{schema:'ai-software-gateway/v1',id:'_gateway',version:'1.0.0',displayName:'Test gateway',invocable:false,kind:'local-process',runtime:{type:'python-cli',entry:'gateway.py',python:'>=3.9'},contract:{},integrity:{sha256Manifest:'SHA256SUMS'}},'gateway.py':'# fixture gateway\n'},true);
+  seedRelease(root,'agent','writer','1.1.0',{},true);
   put('tool/registry.json',{workflows:[{id:'wf-runner',enabled:true},{id:'repo-lint',enabled:true}]});put('agent/registry.json',{agents:[{id:'writer',enabled:true}]});put('software/registry.json',{software:[]});
-  const python=process.env.MANAGER_TEST_PYTHON || execFileSync('python',['-B','-c','import sys;print(sys.executable)'],{encoding:'utf8',windowsHide:true}).trim();
   for(const id of ['alpha','beta']) {
-    put(id+'/bridge.json',{platform:id,shared:{readOnly:true},runner:{enabled:true,version:'0.12.0',python},defaults:{agentVersions:{writer:'1.0.0'},workflowVersions:{'repo-lint':'0.6.3'}}});
-    put(id+'/bridge/runner-config.json',{platform:id,runner:join(root,'tool/wf-runner/versions/0.12.0'),contracts:join(root,'tool/runtime-contracts/versions/1.5.0'),scannerRelease:join(root,'tool/repo-lint/versions/0.6.3'),capabilities:join(root,id,'bridge/capabilities.json'),contextWindowTokens:128000,interpreters:{'.py':python},custom:'keep'});
+    const python=join(root,id,'runtime/tools/python.exe');put(id+'/runtime/tools/python.exe','# fixture python\n');
+    put(id+'/bridge.json',{platform:id,shared:{readOnly:true},runner:{enabled:true,python},defaults:{}});
+    put(id+'/bridge/runner-config.json',{platform:id,runner:'tool/wf-runner',contracts:'tool/runtime-contracts',scannerRelease:'tool/repo-lint',capabilities:`${id}/bridge/capabilities.json`,contextWindowTokens:128000,interpreters:{'.py':python},custom:'keep'});
     put(id+'/bridge/capabilities.json',{schema:'ai-platform-capabilities/v1',platform:id});put(id+'/runtime/runs/in-flight/run-lock.json',{version:'0.12.0'});
   }
-  put('.gitignore','/alpha/runtime/\n/beta/runtime/\n');for(const path of ['AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md'])put(path,'# Fixture governance\n');
+  put('.gitignore','/alpha/runtime/\n/beta/runtime/\n');for(const path of ['README.md','AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md'])put(path,'# Fixture governance\n');
   git('init');git('config','user.name','Update Fixture');git('config','user.email','fixture@example.invalid');git('config','core.autocrlf','false');git('add','--','.');git('commit','-m','baseline');
   const remote=join(base,'remote.git');execFileSync('git',['init','--bare',remote],{windowsHide:true,stdio:'ignore'});git('remote','add','origin',remote);git('push','-u','origin',git('branch','--show-current'));
   const auditRoot=join(base,'audit'),counts={prepare:0,check:0};
@@ -94,12 +96,13 @@ test('a check that edits configuration externally cannot have that edit committe
   f.services.check=async input=>{if(input.platformId==='alpha'){f.put('alpha/bridge.json',{platform:'alpha',external:true});throw Error('CHECK_THROW_AFTER_EXTERNAL_EDIT');}return original(input);};
   const result=await applyGlobalUpdate(plan,{auditRoot:f.auditRoot,services:f.services}),alpha=result.results[0];assert.equal(alpha.status,'external-change');assert.equal(alpha.configurationSettlement,'owned-restored-external-preserved');assert.deepEqual(JSON.parse(readFileSync(join(f.root,'alpha/bridge.json'))),{platform:'alpha',external:true});
 });
-test('global update fixes current once, updates two isolated platforms, keeps current and in-flight locks, and reuses unchanged evidence',async t=>{
-  const f=fixture(t),before=sha256(readFileSync(join(f.root,'agent/writer/current.json'))),lock=readFileSync(join(f.root,'alpha/runtime/runs/in-flight/run-lock.json'));
+test('global update fixes flat root snapshot once, updates two isolated platforms, keeps shared seals and in-flight locks, and reuses unchanged evidence',async t=>{
+  const f=fixture(t),before=sha256(readFileSync(join(f.root,'agent/writer/SHA256SUMS'))),lock=readFileSync(join(f.root,'alpha/runtime/runs/in-flight/run-lock.json'));
   const plan=buildGlobalUpdatePlan({workspaceRoot:f.root,push:true});assert.deepEqual(plan.target.platformIds,['alpha','beta']);assert.equal(plan.payload.shared.resources.find(row=>row.id==='writer').version,'1.1.0');
+  assert.ok(plan.payload.platforms.every(row=>Array.isArray(row.overrides) && row.overrides.length===0));
   const result=await applyGlobalUpdate(plan,{auditRoot:f.auditRoot,services:f.services});assert.equal(result.status,'complete',JSON.stringify(result.results.map(row=>({id:row.platformId,error:row.error,status:row.status}))));assert.equal(f.counts.check,2);
-  for(const id of ['alpha','beta']){const config=JSON.parse(readFileSync(join(f.root,id,'bridge/runner-config.json')));assert.equal(config.runner,join(f.root,'tool/wf-runner/versions/0.13.0'));assert.equal(config.custom,'keep');assert.equal(JSON.parse(readFileSync(join(f.root,id,'bridge.json'))).defaults.agentVersions.writer,undefined);}
-  assert.equal(sha256(readFileSync(join(f.root,'agent/writer/current.json'))),before);assert.deepEqual(readFileSync(join(f.root,'alpha/runtime/runs/in-flight/run-lock.json')),lock);
+  for(const id of ['alpha','beta']){const config=JSON.parse(readFileSync(join(f.root,id,'bridge/runner-config.json')));assert.equal(config.runner,'tool/wf-runner');assert.equal(config.custom,'keep');assert.equal(JSON.parse(readFileSync(join(f.root,id,'bridge.json'))).defaults.workflowVersions,undefined);}
+  assert.equal(sha256(readFileSync(join(f.root,'agent/writer/SHA256SUMS'))),before);assert.deepEqual(readFileSync(join(f.root,'alpha/runtime/runs/in-flight/run-lock.json')),lock);
   const again=buildGlobalUpdatePlan({workspaceRoot:f.root,push:true});const second=await applyGlobalUpdate(again,{auditRoot:f.auditRoot,services:f.services});assert.ok(second.results.every(row=>row.status==='no-change'));assert.equal(f.counts.check,2);
 });
 test('one platform pending does not block the other, and continuing a stopped plan does not repeat completed preparation',async t=>{
@@ -112,7 +115,7 @@ test('one platform pending does not block the other, and continuing a stopped pl
 test('external changes are preserved and stale shared targets are refused',async t=>{
   const f=fixture(t),plan=buildGlobalUpdatePlan({workspaceRoot:f.root});f.put('alpha/bridge/runner-config.json',{external:'keep'});
   const result=await applyGlobalUpdate(plan,{auditRoot:f.auditRoot,services:f.services});assert.equal(result.results[0].status,'external-change');assert.deepEqual(JSON.parse(readFileSync(join(f.root,'alpha/bridge/runner-config.json'))),{external:'keep'});
-  seedPointer(f.root,'agent','writer','9.0.0');await assert.rejects(applyGlobalUpdate(plan,{auditRoot:f.auditRoot,services:f.services}),/GLOBAL_UPDATE_SHARED_CHANGED/);
+  seedRelease(f.root,'agent','writer','9.0.0',{},true);await assert.rejects(applyGlobalUpdate(plan,{auditRoot:f.auditRoot,services:f.services}),/GLOBAL_UPDATE_SHARED_CHANGED/);
 });
 test('restoration refuses to overwrite an external edit and restores only owned configuration',async t=>{
   const f=fixture(t),plan=buildGlobalUpdatePlan({workspaceRoot:f.root});const before=readFileSync(join(f.root,'alpha/bridge.json'));
@@ -123,12 +126,12 @@ test('restoration refuses to overwrite an external edit and restores only owned 
   await assert.rejects(applyGlobalUpdate(plan,{auditRoot:f.auditRoot,services:f.services}),/GLOBAL_UPDATE_ALREADY_RESTORED/);
 });
 test('dependency closure reads x-runtimeRequirements and rejects actual version conflicts and bad seals',t=>{
-  const f=fixture(t),manifest=JSON.parse(readFileSync(join(f.root,'agent/writer/versions/1.1.0/manifest.json')));
-  seedRelease(f.root,'agent','writer','1.1.0',{'manifest.json':{...manifest,'x-runtimeRequirements':{ownership:'platform/runtime',profile:'portable-resource-python',packages:{numpy:'1.26.4'}}}});
+  const f=fixture(t),manifest=JSON.parse(readFileSync(join(f.root,'agent/writer/manifest.json')));
+  seedRelease(f.root,'agent','writer','1.1.0',{'manifest.json':{...manifest,'x-runtimeRequirements':{ownership:'platform/runtime',profile:'portable-resource-python',packages:{numpy:'1.26.4'}}}},true);
   const requirements=collectResourceRequirements(f.root,[{repository:'agent',id:'writer',version:'1.1.0'}]);assert.equal(requirements.packages.numpy,'1.26.4');
-  seedRelease(f.root,'agent','other','1.0.0',{'manifest.json':{...manifest,id:'other',version:'1.0.0','x-runtimeRequirements':{ownership:'platform/runtime',packages:{numpy:'2.0.0'}}}});
+  seedRelease(f.root,'agent','other','1.0.0',{'manifest.json':{...manifest,id:'other',version:'1.0.0','x-runtimeRequirements':{ownership:'platform/runtime',packages:{numpy:'2.0.0'}}}},true);
   assert.throws(()=>collectResourceRequirements(f.root,[{repository:'agent',id:'writer',version:'1.1.0'},{repository:'agent',id:'other',version:'1.0.0'}]),/RUNTIME_DEPENDENCY_CONFLICT/);
-  f.put('agent/writer/versions/1.1.0/prompt.md','tamper');assert.throws(()=>collectResourceRequirements(f.root,sharedUpdateTarget(f.root).resources),/RELEASE_HASH_MISMATCH/);
+  f.put('agent/writer/prompt.md','tamper');assert.throws(()=>collectResourceRequirements(f.root,sharedUpdateTarget(f.root).resources),/RELEASE_HASH_MISMATCH/);
 });
 
 test('global update includes and restores an existing legacy bridge without breaking the paired configuration',async t=>{

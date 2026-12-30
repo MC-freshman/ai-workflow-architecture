@@ -8,8 +8,8 @@ import sys
 import uuid
 from pathlib import Path
 
-RUNNER_ROOT = Path(r"E:\ai\tool\wf-runner\versions")
-ROOT = Path(r"E:\ai")
+RUNNER_ROOT = Path(r"<workspace-root>\tool\wf-runner\versions")
+ROOT = Path(r"<workspace-root>")
 ENDS = {
     "codex": ("0.13.1", "runner-config.json"),
     "dsh": ("0.13.1", "runner-config.json"),
@@ -18,7 +18,7 @@ ENDS = {
     "qoder": ("0.13.1", "qoder-config.json"),
     "doubao": ("0.13.1", "doubao-config.json"),
 }
-TMP = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s4")
+TMP = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s4")
 OUT = TMP / "six-end-smoke.json"
 
 

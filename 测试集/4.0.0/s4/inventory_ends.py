@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(r"E:\ai")
+ROOT = Path(r"<workspace-root>")
 ENDS = ["codex", "dsh", "workbuddy", "zcode", "qoder", "doubao"]
 CONFIG_CANDIDATES = {
     "codex": ["bridge/runner-config.json", "bridge/bridge.json"],

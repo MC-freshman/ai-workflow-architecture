@@ -4,9 +4,9 @@ import shutil as _shutil
 from pathlib import Path
 
 enc = "utf-8-sig"
-TG = Path(r"E:\ai\tool\team-group\versions\1.0.4\workflows")
-HARVEST = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\team-harvest")
-OUT = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\e2e-teams")
+TG = Path(r"<workspace-root>\tool\team-group\versions\1.0.4\workflows")
+HARVEST = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\team-harvest")
+OUT = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\e2e-teams")
 OLD_RUN = "SENTINEL-OLD-RUN-0000000000000000000000"
 OLD_GRAPH = "0" * 64
 
@@ -65,8 +65,8 @@ def gen(schema, depth=0, key=None):
 
 def build(team):
     slug = team[5:] if team.startswith("team-") else team
-    vdir = Path(r"E:\ai\tool") / team / "versions" / \
-        json.loads((Path(r"E:\ai\tool") / team / "current.json").read_text(encoding=enc))["version"]
+    vdir = Path(r"<workspace-root>\tool") / team / "versions" / \
+        json.loads((Path(r"<workspace-root>\tool") / team / "current.json").read_text(encoding=enc))["version"]
     wf = json.loads((vdir / "workflow.json").read_text(encoding=enc))
     parent = OUT / team / "parent"
     child = OUT / team / "child"
@@ -106,9 +106,9 @@ def build(team):
             json.dumps(body, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         built.append(sid)
     # 子阶段：与既往子 run 相同的三件套（INTAKE/WORK/REPORT）
-    ch = json.loads(Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s4\team-templates\child\INTAKE.json").read_text(encoding=enc))
+    ch = json.loads(Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s4\team-templates\child\INTAKE.json").read_text(encoding=enc))
     for name in ("INTAKE", "WORK", "REPORT"):
-        _shutil.copy(Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s4\team-templates\child") / (name + ".json"),
+        _shutil.copy(Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s4\team-templates\child") / (name + ".json"),
                      child / (name + ".json"))
     return {"team": team, "mode": "synthesized", "parentStages": built}
 

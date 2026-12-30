@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/wf-runner/1.0/ai-run-trace-view.schema.json",
+  "title": "Read-only derived run trace view (ai-run-trace-view/v1, #152)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "ok"],
+  "properties": {
+    "schemaVersion": {"const": "ai-run-trace-view/v1"},
+    "ok": {"type": "boolean"},
+    "ownerEnd": {"type": "string", "minLength": 1},
+    "projection": {"enum": ["full", "narrow"]},
+    "storeStatus": {"enum": ["ready", "empty", "absent"]},
+    "platformDbSchemaVersion": {"type": ["string", "null"]},
+    "runId": {"type": "string", "minLength": 1},
+    "traceId": {"type": ["string", "null"]},
+    "traceComplete": {"type": "boolean"},
+    "lineageConflict": {"type": "boolean"},
+    "eventChainLinkageOk": {"type": "boolean"},
+    "truncated": {"type": "boolean"},
+    "totalSpanCount": {"type": "integer", "minimum": 0},
+    "omittedSpanCount": {"type": "integer", "minimum": 0},
+    "clockAnomalyCount": {"type": "integer", "minimum": 0},
+    "unverifiableCount": {"type": "integer", "minimum": 0},
+    "spans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["spanId", "parentSpanId", "parentLink", "parentExternal", "kind", "name", "spanStatus", "commonStatus", "startTimeUnixMs", "endTimeUnixMs", "durationMs"],
+        "properties": {
+          "spanId": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "parentSpanId": {"type": ["string", "null"]},
+          "parentLink": {"type": ["string", "null"]},
+          "parentExternal": {"type": "boolean"},
+          "kind": {"enum": ["root", "node", "attempt", "node-attempt", "control"]},
+          "name": {"type": "string", "minLength": 1},
+          "spanStatus": {"enum": ["running", "ok", "error"]},
+          "commonStatus": {
+            "enum": [
+              null, "prepared", "running", "waiting-for-input", "blocked",
+              "failed", "succeeded", "stopped", "interrupted", "waiting-children"
+            ]
+          },
+          "startTimeUnixMs": {"type": ["integer", "null"]},
+          "endTimeUnixMs": {"type": ["integer", "null"]},
+          "durationMs": {"type": ["integer", "null"], "minimum": 0}
+        }
+      }
+    },
+    "externalChildren": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["childRunId", "externalEnd", "runtimeReadable"],
+        "properties": {
+          "childRunId": {"type": "string", "minLength": 1},
+          "externalEnd": {"type": "string", "minLength": 1},
+          "runtimeReadable": {"const": false},
+          "receiptPath": {"type": "string"}
+        }
+      }
+    },
+    "usageSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["usageAvailability", "reportedAttemptCount", "totalAttemptCount", "integrityMismatchCount"],
+      "properties": {
+        "usageAvailability": {"enum": ["reported", "partial", "unavailable"]},
+        "reportedAttemptCount": {"type": "integer", "minimum": 0},
+        "totalAttemptCount": {"type": "integer", "minimum": 0},
+        "integrityMismatchCount": {"type": "integer", "minimum": 0},
+        "receiptRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256", "size"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "size": {"type": "integer", "minimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_REQUEST", "UNSUPPORTED_SCHEMA", "REVISION_CONFLICT", "IDEMPOTENCY_CONFLICT",
+            "STALE_ATTEMPT", "INPUT_MISMATCH", "HASH_MISMATCH", "INTEGRITY_MISMATCH",
+            "CONTEXT_UNRESOLVED", "HANDOFF_VERSION_MISMATCH", "REQUIRED_GATE_MISSING",
+            "CAPABILITY_UNAVAILABLE", "UNAUTHORIZED", "TERMINAL_RUN", "STOP_REQUESTED",
+            "UNKNOWN_OUTCOME", "PERSISTENCE_ERROR", "EXECUTION_FAILED", "GATE_FAILED",
+            "TIMEOUT", "VERSION_CONFLICT", "CONTEXT_BUDGET_EXCEEDED"
+          ]
+        },
+        "message": {"type": "string", "minLength": 1},
+        "retryable": {"type": "boolean"}
+      }
+    }
+  }
+}

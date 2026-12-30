@@ -1,4 +1,18 @@
+> [!NOTE] **2026-12-22 现行口径（Map 78 自包含与四表模型）**
+> 本仓与 `tool/team-group/registry.json` 共同构成工具侧治理面：资源直接位于 `tool/<id>/`、`tool/team-<id>/`、`tool/skills/<id>/`、`tool/packs/<id>/`，`versions/<v>/` 与 `current.json` 存量均为 0；**成员身份 = `id`（名字）**，内容指纹 `sha256(SHA256SUMS)` 仅作运行锁与完整性校验，`manifest.version` 仅作可选展示标签。当前 `tool/registry.json` 登记 **383** 技能（377 `active` + 6 `declared`；盘上另 1,646 个未登记市场目录原地不动、不扫描）、**22** 工作流（20 个独立 `game-*` + 2 个引擎 `wf-runner`/`repo-lint`；原 30 个非团队 `runnerWorkflow` 已内嵌迁入专家根并退役）、**8** 能力包（仅留 `skillIds`）、**7** 工具（`wf-kernel`、`harness-adapters`、`environment-bridge`、`team-group`、`agent-group`、`skill-group`、`item-update-common`）、**1** 契约（`runtime-contracts`）、**4** 治理工具；第四张管理表 `tool/team-group/registry.json`（`ai-team-registry/v1`，排除于 `tool/team-group/SHA256SUMS` 之外并获 repo-lint R3 唯一精确豁免）登记 **9** 个自包含团队（42 份去重内嵌 `agents/<id>/`）。接入物品原地更新规则见 [`../docs/接入工具更新规范.md`](../docs/接入工具更新规范.md)。六个运行平台为 `codex`/`dsh`/`workbuddy`/`zcode`/`doubao`/`qoder`（委托客户端：`codebuddy→workbuddy`、`trae→doubao`、`qoder-cn→qoder`）。下文 2026-09～2026-10 章节均保留作历史台账，不再代表现行结构；`versions/架构基本原则.md` 已退役，现行规则见根 `AGENTS.md`。
+
 # Shared Tool Registry
+
+<!-- derive:registry-summary:start -->
+| 管理表 | 机器派生读数（单源：`registry.json` / `client-map.json` / `package.json`） |
+| --- | --- |
+| `tool/registry.json` | 工作流 22（可调用 21） · 技能 383（active 377 + declared 6；`tool/skills/` 未登记一级目录 1646） · 能力包 8 · 契约 1 · 治理工具 4 · 工具 8 |
+| `agent/registry.json` | 独立专家 35 |
+| `software/registry.json` | 软件配方 11 |
+| `tool/team-group/registry.json` | 团队 9（内嵌专家引用 51，按 id 去重 24） |
+| `config/client-map.json` | 运行平台 6 · 客户端 9 |
+| `architecture-manager/package.json` | 现行管理台为 0.9.2 |
+<!-- derive:registry-summary:end -->
 
 Canonical shared registry for reusable Skills, capability packs, and Workflows
 used by every integrated runtime platform (codex, dsh, workbuddy, zcode, doubao,

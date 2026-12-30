@@ -1,12 +1,12 @@
 {
   "schema": "ai-manager-module-contracts/v1",
-  "generatedAt": "2026-12-17T11:40:53.891Z",
+  "generatedAt": "2026-12-24T11:36:22.286Z",
   "summary": {
-    "moduleCount": 85,
-    "replaceableCount": 81,
+    "moduleCount": 86,
+    "replaceableCount": 82,
     "protectedCount": 4,
     "composeModes": {
-      "startup": 41,
+      "startup": 42,
       "ui-lazy": 41,
       "external-adapter": 3
     },
@@ -1232,7 +1232,9 @@
         "softwareIntegration": "同左"
       },
       "healthCheck": "test/module-registry.test.mjs",
-      "dependsOn": [],
+      "dependsOn": [
+        "gate-derive-docs"
+      ],
       "runtimeCoupling": [],
       "closure": [
         "gate-check-governance-drift"
@@ -1456,6 +1458,37 @@
         "write": []
       },
       "entry": "scripts/conform-proof.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-derive-docs",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-check-governance-drift",
+        "gate-derive-docs"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/derive-docs.mjs",
       "remoteLoad": false,
       "enabled": true,
       "replacement": null

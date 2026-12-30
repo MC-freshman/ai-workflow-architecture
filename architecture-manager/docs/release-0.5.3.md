@@ -9,7 +9,7 @@
 - 位置：`<工作区>/versions/anchor.json`（点"生成锚定件"才写；与当前工作区逐字一致时**不写**）。
 - 内容：engine / contracts / checker / judge / conformance 五轴 + software 的连接器、网关与六件配方指针，外加**落选账本**（每个候选版本自己的落选原因）。
 - 生成规则（不盲拼"最新"）：引擎取"最新且带一次性调用接口、其声明的检查器存在且已冻结"的 `wf-runner`；**检查器就取该引擎声明的版本**（所以配对是构造出来的，不靠人工对齐）；判据取最新且带矩阵接口的 `architecture-ops`；契约 / 能力判据 / 软件取共享指针；**已发布但未采纳的候选不会被自动提升**。
-- 在真实工作区（`E:\ai`）实跑得到的锚定代：`wf-runner 0.12.2 / runtime-contracts 1.5.2 / repo-lint 0.6.5 / architecture-ops 1.5.2 / platform-conformance 1.5.1 / _connector 1.0.7`，digest `1598a1834597…`。
+- 在真实工作区（`<workspace-root>`）实跑得到的锚定代：`wf-runner 0.12.2 / runtime-contracts 1.5.2 / repo-lint 0.6.5 / architecture-ops 1.5.2 / platform-conformance 1.5.1 / _connector 1.0.7`，digest `1598a1834597…`。
 
 ### 2. 面板「锚定代与平台对齐」
 

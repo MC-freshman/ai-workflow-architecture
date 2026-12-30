@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-BASE = Path(r"E:\ai")
+BASE = Path(r"<workspace-root>")
 TOOL = BASE / "tool"
 AGENT = BASE / "agent"
 SOFTWARE = BASE / "software"

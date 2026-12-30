@@ -1,6 +1,6 @@
 # 当前架构概览
 
-一页看清 `E:\ai` 这套东西的形状：三仓骨架、六个运行平台与qoder-cn客户端目录、五类读者各自该从哪儿进。**版本号一律去自动生成的目录页看**，本页不抄数字——抄一次就会有一天对不上。
+一页看清 `<workspace-root>` 这套东西的形状：三仓骨架、六个运行平台与qoder-cn客户端目录、五类读者各自该从哪儿进。**版本号一律去自动生成的目录页看**，本页不抄数字——抄一次就会有一天对不上。
 
 ## 一、骨架：三共享仓 + 若干运行平台
 
@@ -61,7 +61,7 @@ flowchart TB
 
 ## 四、按角色读
 
-**第一次接触这套体系**：本页 → [文档站说明](/docs/quick-start/site-intro) → [E:\ai 总框架](/docs/quick-start/handoff) → [基本原则](/docs/architecture/basic-principles)。
+**第一次接触这套体系**：本页 → [文档站说明](/docs/quick-start/site-intro) → [<workspace-root> 总框架](/docs/quick-start/handoff) → [基本原则](/docs/architecture/basic-principles)。
 
 **要跑一个 workflow / 专家**：[运行契约速览](/docs/runtime/orientation) → [调用适配规范](/docs/runtime/invocation-adapters) → 对应资源的[版本卡片](/reference/workflows)。数模相关先确认档位，未写档位＝草稿。
 
@@ -71,4 +71,4 @@ flowchart TB
 
 ## 五、这段描述的可信度边界
 
-本页与所有导览页由 `docs-site/content/` 撰写，属于**二手描述**；条文与读数的第一手来源始终是 `E:\ai` 原文与三仓注册表。二者冲突时以原文为准——每页顶部横幅给出源文件路径与 SHA-256，`node scripts/docs-conform.mjs` 一条命令复算。
+本页与所有导览页由 `docs-site/content/` 撰写，属于**二手描述**；条文与读数的第一手来源始终是 `<workspace-root>` 原文与三仓注册表。二者冲突时以原文为准——每页顶部横幅给出源文件路径与 SHA-256，`node scripts/docs-conform.mjs` 一条命令复算。

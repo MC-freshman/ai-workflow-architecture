@@ -1,0 +1,96 @@
+{
+  "schema": "wfat-stage-map/v1",
+  "teamId": "wfat-security-audit",
+  "workflowId": "team-wfat-security-audit",
+  "order": [
+    "INTAKE",
+    "FANOUT_1",
+    "SYNTHESIS",
+    "FIX",
+    "REVIEW",
+    "CLOSURE"
+  ],
+  "fanout": {
+    "FANOUT_1": [
+      {
+        "stage": "SECURITY",
+        "worker": "security",
+        "outputs": "schemas/peer-result.schema.json"
+      },
+      {
+        "stage": "ARCHITECT",
+        "worker": "architect",
+        "outputs": "schemas/peer-result.schema.json"
+      }
+    ]
+  },
+  "agents": {
+    "product": "product-manager",
+    "security": "mastermind-bug-bounty",
+    "architect": "software-architect",
+    "fix": "software-engineer",
+    "audit": "qa-engineer"
+  },
+  "canWrite": {
+    "product": false,
+    "security": false,
+    "architect": false,
+    "fix": true,
+    "audit": false
+  },
+  "roleDetails": {
+    "product": {
+      "agent": "product-manager",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "定义授权范围、风险门槛与发布边界。",
+      "displayName": "产品经理"
+    },
+    "security": {
+      "agent": "mastermind-bug-bounty",
+      "tools": [
+        "repo-read",
+        "dep-query"
+      ],
+      "description": "只读审计并给出可复现证据。",
+      "displayName": "安全研究员"
+    },
+    "architect": {
+      "agent": "software-architect",
+      "tools": [
+        "repo-read",
+        "draw"
+      ],
+      "description": "审安全边界、信任面与契约。",
+      "displayName": "架构师"
+    },
+    "fix": {
+      "agent": "software-engineer",
+      "tools": [
+        "repo-read",
+        "fs-write",
+        "test-run"
+      ],
+      "description": "只修点名缺陷并自跑回归。",
+      "displayName": "修复工程师"
+    },
+    "audit": {
+      "agent": "qa-engineer",
+      "tools": [
+        "repo-read",
+        "test-run"
+      ],
+      "description": "独立复验修复与残留风险。",
+      "displayName": "复验员"
+    }
+  },
+  "budget": {
+    "perStage": 8000,
+    "total": 140000,
+    "maxRepair": 10,
+    "warnAtPercent": 80
+  },
+  "teamDisplayName": "wfat 安全审计专家团",
+  "teamVersion": "1.0.0"
+}

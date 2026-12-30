@@ -133,7 +133,12 @@ if (!gen) {
     const recorded = gen.repos[key] || [];
     for (const it of items) {
       const rel = it.current || it.path || '';
-      const cur = rel ? readJsonSafe(path.join(AI_ROOT, REPO_OF[key], rel)) : null;
+      const targetAbs = rel ? path.join(AI_ROOT, REPO_OF[key], rel) : null;
+      const cur = targetAbs
+        ? (exists(targetAbs) && fs.statSync(targetAbs).isDirectory()
+          ? readJsonSafe(path.join(targetAbs, 'manifest.json'))
+          : readJsonSafe(targetAbs))
+        : null;
       const v = cur?.version ?? it.version ?? cur?.snapshot ?? null;
       const rec = recorded.find((r) => r.id === it.id);
       if (!rec) { mism.push(`${key}/${it.id}：生成报告里没有`); continue; }
@@ -141,7 +146,31 @@ if (!gen) {
     }
     for (const r of recorded) if (!items.find((i) => i.id === r.id)) mism.push(`${key}/${r.id}：生成报告多出一项`);
   }
-  add('C6', '参考页与注册表一致', mism.length === 0, mism.length ? mism.slice(0, 8).join(' | ') : '逐资源 current.json 复算一致（workflows/packs/governance/software/agents/contracts）');
+  const liveTeams = readJson(path.join(AI_ROOT, 'tool/team-group/registry.json')).teams || [];
+  const recTeams = gen.repos.teams || [];
+  const liveTeamIds = liveTeams.map((t) => t.id).sort().join(',');
+  const recTeamIds = recTeams.map((t) => t.id).sort().join(',');
+  if (liveTeamIds !== recTeamIds) mism.push(`teams：报告 ${recTeamIds} ≠ 注册表 ${liveTeamIds}`);
+  const liveCmap = readJson(path.join(AI_ROOT, 'config/client-map.json'));
+  const recCmap = gen.clientMap || null;
+  if (!recCmap || JSON.stringify(recCmap.platforms) !== JSON.stringify(liveCmap.platforms) || JSON.stringify(recCmap.clients) !== JSON.stringify(liveCmap.clients)) {
+    mism.push('clientMap：生成报告与 config/client-map.json 不一致');
+  }
+  const livePkg = readJson(path.join(AI_ROOT, 'architecture-manager/package.json'));
+  const homePath = path.join(SITE_DIR, 'data', 'home-summary.json');
+  if (!exists(homePath)) {
+    mism.push('home-summary.json 缺失');
+  } else {
+    const hs = readJson(homePath);
+    if (hs.workflows !== live.workflows.length) mism.push(`home-summary.workflows=${hs.workflows} ≠ ${live.workflows.length}`);
+    if (hs.agents !== live.agents.length) mism.push(`home-summary.agents=${hs.agents} ≠ ${live.agents.length}`);
+    if (hs.software !== live.software.length) mism.push(`home-summary.software=${hs.software} ≠ ${live.software.length}`);
+    if (hs.teams !== liveTeams.length) mism.push(`home-summary.teams=${hs.teams} ≠ ${liveTeams.length}`);
+    if (hs.platforms !== liveCmap.platforms.length) mism.push(`home-summary.platforms=${hs.platforms} ≠ ${liveCmap.platforms.length}`);
+    if (hs.clients !== liveCmap.clients.length) mism.push(`home-summary.clients=${hs.clients} ≠ ${liveCmap.clients.length}`);
+    if (hs.managerVersion !== String(livePkg.version)) mism.push(`home-summary.managerVersion=${hs.managerVersion} ≠ ${livePkg.version}`);
+  }
+  add('C6', '参考页与注册表一致', mism.length === 0, mism.length ? mism.slice(0, 8).join(' | ') : '逐资源 manifest/指针 + teams + client-map + home-summary 复算一致');
 }
 
 // —— C7 站内链接可解析 ——————————————————————————————————————
@@ -171,7 +200,8 @@ for (const f of allMd) {
   for (const m of text.matchAll(LINK)) {
     const target = m[1];
     if (target.startsWith('/img/')) {
-      if (!exists(path.join(SITE_DIR, 'static', target))) broken.push(`${f.rel} → ${target}（静态资源缺失）`);
+      const direct = path.join(SITE_DIR, 'static', target);
+      if (!exists(direct)) broken.push(`${f.rel} → ${target}（静态资源缺失）`);
       continue;
     }
     const base = target.replace(/\/+$/, '') || '/';

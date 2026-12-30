@@ -6,14 +6,14 @@ import subprocess
 from pathlib import Path
 
 enc = "utf-8"
-ROOT = Path(r"E:\ai\tool\wf-kernel")
+ROOT = Path(r"<workspace-root>\tool\wf-kernel")
 V0 = ROOT / "versions" / "1.0.0"
 V1 = ROOT / "versions" / "1.0.1"
 FILES = ("kernel.py", "project_state.py")
 
 # 1. 还原 1.0.0 到已提交字节
 for name in FILES:
-    blob = subprocess.run(["git", "-C", "E:\\ai", "show", "57c640d2:tool/wf-kernel/versions/1.0.0/" + name],
+    blob = subprocess.run(["git", "-C", "<workspace-root>", "show", "57c640d2:tool/wf-kernel/versions/1.0.0/" + name],
                           capture_output=True).stdout
     if not blob:
         raise SystemExit("git show failed for " + name)

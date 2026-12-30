@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).parent
-BASE = Path(r"E:\ai")
+BASE = Path(r"<workspace-root>")
 CASES = [
     ("D-187", "repro_D187.py"),
     ("D-188", "repro_D188.py"),

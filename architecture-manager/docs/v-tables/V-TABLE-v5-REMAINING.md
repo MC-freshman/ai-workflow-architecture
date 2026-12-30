@@ -49,13 +49,13 @@
 
 这是共享发布动作，需另立 P 表与授权。七平台必须成对改两处：`<platform>/bridge.json` 的 `defaults.workflowVersions["repo-lint"]` 和 `<platform>/bridge/<config>.json` 的 `scannerRelease`；只改一处会触发 `VERSION_CONFLICT`。七组路径：
 
-- `E:\ai\codex\bridge.json` + `E:\ai\codex\bridge\runner-config.json`
-- `E:\ai\dsh\bridge.json` + `E:\ai\dsh\bridge\runner-config.json`
-- `E:\ai\workbuddy\bridge.json` + `E:\ai\workbuddy\bridge\workbuddy-config.json`
-- `E:\ai\zcode\bridge.json` + `E:\ai\zcode\bridge\zcode-config.json`
-- `E:\ai\qoder\bridge.json` + `E:\ai\qoder\bridge\qoder-config.json`
-- `E:\ai\doubao\bridge.json` + `E:\ai\doubao\bridge\doubao-config.json`
-- `E:\ai\qoder-cn\bridge.json` + `E:\ai\qoder-cn\bridge\qoder-cn-config.json`
+- `<workspace-root>\codex\bridge.json` + `<workspace-root>\codex\bridge\runner-config.json`
+- `<workspace-root>\dsh\bridge.json` + `<workspace-root>\dsh\bridge\runner-config.json`
+- `<workspace-root>\workbuddy\bridge.json` + `<workspace-root>\workbuddy\bridge\workbuddy-config.json`
+- `<workspace-root>\zcode\bridge.json` + `<workspace-root>\zcode\bridge\zcode-config.json`
+- `<workspace-root>\qoder\bridge.json` + `<workspace-root>\qoder\bridge\qoder-config.json`
+- `<workspace-root>\doubao\bridge.json` + `<workspace-root>\doubao\bridge\doubao-config.json`
+- `<workspace-root>\qoder-cn\bridge.json` + `<workspace-root>\qoder-cn\bridge\qoder-cn-config.json`
 
 执行顺序：先改共享 `tool/repo-lint/current.json` 到 `0.8.0`，再同批改七平台两处，逐平台 `conform --only ...` 复验；任一处 `VERSION_CONFLICT` 即回滚该平台。此路径未获授权、未执行，不得写成已完成。
 
@@ -67,10 +67,10 @@
 
 ### 3.2 第一步：单模块 pilot（可逆、先拿证据）
 
-在 `E:\ai\architecture-manager` 执行：
+在 `<workspace-root>\architecture-manager` 执行：
 
 ```powershell
-cd 'E:\ai\architecture-manager'
+cd '<workspace-root>\architecture-manager'
 # 1) 编辑 src/app/module-overrides.json，临时写：
 # {"overrides":{"panel-runs":{"replacement":"panel-runs-alt"}}}
 node scripts/generate-module-registry.mjs
@@ -85,8 +85,8 @@ pilot 验收：`panel-runs` 的替代实现不 import `domains/runs`；`test/mod
 
 ### 3.3 全量 74 个：生产 adapter 注入
 
-1. 新建 `E:\ai\architecture-manager\src\app\production-adapters.mjs`，导出 `productionAdapters`，按模块 id 提供真实 `activate/deactivate/health/dispose`；每个 adapter 必须调用真实实现，不能用 test double。
-2. 修改 `E:\ai\architecture-manager\src\electron\application.mjs` 第 35 行：
+1. 新建 `<workspace-root>\architecture-manager\src\app\production-adapters.mjs`，导出 `productionAdapters`，按模块 id 提供真实 `activate/deactivate/health/dispose`；每个 adapter 必须调用真实实现，不能用 test double。
+2. 修改 `<workspace-root>\architecture-manager\src\electron\application.mjs` 第 35 行：
 
 ```js
 composition = loadRuntimeComposition({ sourceRoot, adapters: productionAdapters });
@@ -99,9 +99,9 @@ composition = loadRuntimeComposition({ sourceRoot, adapters: productionAdapters 
 
 ### 3.4 P5.2/P5.3：写域事务、权限、审计、故障注入、回滚
 
-- 写域事务：`E:\ai\architecture-manager\src\transactions\` + `src\domains\*\` 的写入口；每个写操作必须有 prepare/apply/verify/rollback 四段。
+- 写域事务：`<workspace-root>\architecture-manager\src\transactions\` + `src\domains\*\` 的写入口；每个写操作必须有 prepare/apply/verify/rollback 四段。
 - 权限：在 `src\app\module-contracts.json` 的 `permissions.read/write` 与 `src\electron\register-operations.mjs` 的通道绑定上逐条断言；未声明写权限的模块不得获得写通道。
-- 审计：`E:\ai\architecture-manager\src\domains\audit\` 的 `events.jsonl` 封条、`seq/prev/hash` 链；新增 `test/audit-regression.test.mjs` 的断链/缺审计/回滚失败负例。
+- 审计：`<workspace-root>\architecture-manager\src\domains\audit\` 的 `events.jsonl` 封条、`seq/prev/hash` 链；新增 `test/audit-regression.test.mjs` 的断链/缺审计/回滚失败负例。
 - 故障注入：在 `test\` 下新增 `module-replacement-fault.test.mjs`，对每个 adapter 注入 `activate` 抛错、`health` false、`dispose` 抛错，断言状态机进入 failed 且可回退。
 - 回退执行器：`composition-root.mjs` 的 `deactivate`/`dispose` 已有骨架；补“替换实现失败→原实现恢复”的编排，并在 `production-adapters.mjs` 里逐模块登记 fallback。
 
@@ -113,7 +113,7 @@ composition = loadRuntimeComposition({ sourceRoot, adapters: productionAdapters 
 
 ### 4.1 现状
 
-`E:\ai\architecture-manager\src\electron\register-operations.mjs` 第 210-211 行只有：
+`<workspace-root>\architecture-manager\src\electron\register-operations.mjs` 第 210-211 行只有：
 
 ```js
 handleOperation('runs:ledger', (_event, root) => listRunLedger(root));
@@ -124,8 +124,8 @@ handleOperation('runs:detail', (_event, input) => inspectRunTimeline(input));
 
 ### 4.2 新增真实执行面（历史指引，已在 2026-11-16 执行）
 
-1. 新建 `E:\ai\architecture-manager\src\domains\runs\execute.mjs`：用 `E:\ai\tool\wf-runner\versions\0.13.1\cli.py` 或该版本的 `engine.py` 真实 prepare/next/stop；输入必须来自管理台选择的 workspace、platform、workflow，不得用 fixture 冒充。
-2. `E:\ai\architecture-manager\src\app\operations.json` 增加：
+1. 新建 `<workspace-root>\architecture-manager\src\domains\runs\execute.mjs`：用 `<workspace-root>\tool\wf-runner\versions\0.13.1\cli.py` 或该版本的 `engine.py` 真实 prepare/next/stop；输入必须来自管理台选择的 workspace、platform、workflow，不得用 fixture 冒充。
+2. `<workspace-root>\architecture-manager\src\app\operations.json` 增加：
 
 ```json
 "startRun": {
@@ -145,15 +145,15 @@ handleOperation('runs:start', (event, input) =>
     onProgress: (progress) => event.sender.send('transaction:progress', progress) })));
 ```
 
-4. `E:\ai\architecture-manager\src\renderer\panels\runs.jsx` 增加“启动运行”按钮，调用生成的 preload 方法；然后：
+4. `<workspace-root>\architecture-manager\src\renderer\panels\runs.jsx` 增加“启动运行”按钮，调用生成的 preload 方法；然后：
 
 ```powershell
-cd 'E:\ai\architecture-manager'
+cd '<workspace-root>\architecture-manager'
 npm run generate:preload
 npm run build:ui
 ```
 
-5. 扩展 `E:\ai\architecture-manager\scripts\electron-operation-trace-check.mjs`：启动真实 Electron，调用 `runs:start`，等待至少一个 stage 完成；断言 trace 里有 `run` span 且带真实 `runId`、`stageId`、`status`，不是 `runs:ledger` 的读取 span。
+5. 扩展 `<workspace-root>\architecture-manager\scripts\electron-operation-trace-check.mjs`：启动真实 Electron，调用 `runs:start`，等待至少一个 stage 完成；断言 trace 里有 `run` span 且带真实 `runId`、`stageId`、`status`，不是 `runs:ledger` 的读取 span。
 6. 新增 `test/run-execute.test.mjs`：真实 `wf-runner` 在临时 workspace 建 `run-lock.json`，至少一个 stage 执行成功；失败路径断言不写半截 run。
 
 ### 4.3 V7 完成判据
@@ -164,10 +164,10 @@ npm run build:ui
 
 ### 5.1 管理台 11 步（每平台一遍）
 
-在 `E:\ai\architecture-manager` 执行：
+在 `<workspace-root>\architecture-manager` 执行：
 
 ```powershell
-cd 'E:\ai\architecture-manager'
+cd '<workspace-root>\architecture-manager'
 npm start
 ```
 
@@ -175,18 +175,18 @@ npm start
 
 | 平台 | 配置 | 接入日志 |
 |---|---|---|
-| codex | `E:\ai\codex\bridge.json` | `E:\ai\codex\runtime\maintenance\manager-onboarding\automatic.json` |
-| dsh | `E:\ai\dsh\bridge.json` | `E:\ai\dsh\runtime\maintenance\manager-onboarding\automatic.json` |
-| workbuddy | `E:\ai\workbuddy\bridge.json` | `E:\ai\workbuddy\runtime\maintenance\manager-onboarding\automatic.json` |
-| zcode | `E:\ai\zcode\bridge.json` | `E:\ai\zcode\runtime\maintenance\manager-onboarding\automatic.json` |
-| qoder | `E:\ai\qoder\bridge.json` | `E:\ai\qoder\runtime\maintenance\manager-onboarding\automatic.json` |
-| doubao | `E:\ai\doubao\bridge.json` | `E:\ai\doubao\runtime\maintenance\manager-onboarding\automatic.json` |
-| qoder-cn | `E:\ai\qoder-cn\bridge.json` | `E:\ai\qoder-cn\runtime\maintenance\manager-onboarding\automatic.json` |
+| codex | `<workspace-root>\codex\bridge.json` | `<workspace-root>\codex\runtime\maintenance\manager-onboarding\automatic.json` |
+| dsh | `<workspace-root>\dsh\bridge.json` | `<workspace-root>\dsh\runtime\maintenance\manager-onboarding\automatic.json` |
+| workbuddy | `<workspace-root>\workbuddy\bridge.json` | `<workspace-root>\workbuddy\runtime\maintenance\manager-onboarding\automatic.json` |
+| zcode | `<workspace-root>\zcode\bridge.json` | `<workspace-root>\zcode\runtime\maintenance\manager-onboarding\automatic.json` |
+| qoder | `<workspace-root>\qoder\bridge.json` | `<workspace-root>\qoder\runtime\maintenance\manager-onboarding\automatic.json` |
+| doubao | `<workspace-root>\doubao\bridge.json` | `<workspace-root>\doubao\runtime\maintenance\manager-onboarding\automatic.json` |
+| qoder-cn | `<workspace-root>\qoder-cn\bridge.json` | `<workspace-root>\qoder-cn\runtime\maintenance\manager-onboarding\automatic.json` |
 
 每平台完成后重跑只读回读：
 
 ```powershell
-node 'E:\ai\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\V10-P1\collect-readbacks.mjs'
+node '<workspace-root>\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\V10-P1\collect-readbacks.mjs'
 ```
 
 它只读，不写平台状态；输出 `V10-P1\<platform>.json` 与 `summary.json`。
@@ -205,7 +205,7 @@ node 'E:\ai\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\V10-P1\co
 - 模型名/平台名
 - 非空业务输出
 - `sha256`
-- 到 `E:\ai\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\V10-P4\<platform>-business.json`
+- 到 `<workspace-root>\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\V10-P4\<platform>-business.json`
 
 然后把 `V10-P1\collect-readbacks.mjs` 的 `cliBusinessVerified:false` 改为读取该回执并置 true，再重跑。最终 `summary.json` 必须满足：`nativeVerifiedCount=7`（或每平台 `declaredAbsent` 有明确批准）且 `cliBusinessVerifiedCount=7`；否则 V10 仍 `BLOCKED-AUTH`。
 
@@ -215,8 +215,8 @@ node 'E:\ai\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\V10-P1\co
 
 ```powershell
 @'
-import { inspectFileGovernance, buildRetentionDryRun } from 'file:///E:/ai/architecture-manager/src/domains/certification/file-governance.mjs';
-const inventory = inspectFileGovernance({ workspaceRoot: 'E:/ai', scanRoots: ['inbox/backup'] });
+import { inspectFileGovernance, buildRetentionDryRun } from 'file:///<workspace-root>/architecture-manager/src/domains/certification/file-governance.mjs';
+const inventory = inspectFileGovernance({ workspaceRoot: '<workspace-root>', scanRoots: ['inbox/backup'] });
 const dry = buildRetentionDryRun(inventory, { keepDuplicateCopies: 1 });
 console.log(JSON.stringify({ summary: inventory.summary, dry }, null, 2));
 '@ | node --input-type=module -
@@ -226,9 +226,9 @@ console.log(JSON.stringify({ summary: inventory.summary, dry }, null, 2));
 
 ### 6.2 其他平台备份
 
-对 `E:\ai\inbox\backup\<platform>` 逐平台执行同一盘点，只有同时满足以下条件才可删：
+对 `<workspace-root>\inbox\backup\<platform>` 逐平台执行同一盘点，只有同时满足以下条件才可删：
 
-1. 目标路径已 `Resolve-Path` 绑定为绝对路径，且仍在 `E:\ai\inbox\backup\` 内；
+1. 目标路径已 `Resolve-Path` 绑定为绝对路径，且仍在 `<workspace-root>\inbox\backup\` 内；
 2. 每个删除候选有 `sha256` 与保留副本；
 3. `git status` 不含该目标（备份本不入 git）；
 4. 用户逐目录授权。
@@ -239,7 +239,7 @@ console.log(JSON.stringify({ summary: inventory.summary, dry }, null, 2));
 
 当前保留对象：
 
-`E:\ai\inbox\backup\qoder\runtime\manager-resources\6b088d89-39c0-482e-9faa-261403425166\restore-drill`
+`<workspace-root>\inbox\backup\qoder\runtime\manager-resources\6b088d89-39c0-482e-9faa-261403425166\restore-drill`
 
 - 9,131 文件 / 364,301,949 字节；`RESTORE-VERIFIED.json` 存在；`REBUILD.json` 与 `wheels` 缺失；`uniqueRightBytes=1,736,648`。
 - 按 BP-7，缺重建配方/轮子时它是**不可重建件**，不能当重复项删除；所以这一项在现行规则下应保持 **RETAIN-BY-POLICY**，V9 只能是 `DONE-LIMIT`。

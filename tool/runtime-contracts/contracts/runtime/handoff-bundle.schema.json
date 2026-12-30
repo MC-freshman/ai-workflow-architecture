@@ -112,15 +112,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-       "key",
        "kind",
        "id",
-       "version"
+       "sha256"
       ],
       "properties": {
-       "key": {
-        "$ref": "common.schema.json#/$defs/id"
-       },
        "kind": {
         "enum": [
          "agent",
@@ -130,14 +126,15 @@
          "pack",
          "interpreter",
          "library",
-         "renderer"
+         "renderer",
+         "contracts"
         ]
        },
        "id": {
         "$ref": "common.schema.json#/$defs/id"
        },
-       "version": {
-        "$ref": "common.schema.json#/$defs/version"
+       "sha256": {
+        "$ref": "common.schema.json#/$defs/hash"
        }
       },
       "patternProperties": {

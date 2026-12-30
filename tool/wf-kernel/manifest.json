@@ -1,8 +1,8 @@
 {
   "schema": "ai-tool/v1",
   "id": "wf-kernel",
-  "displayName": "4.0 unified kernel (selection/state/handoff/dispatch/claim/submit/gates/fanout/peer/status)",
-  "version": "1.3.0",
+  "displayName": "4.0 unified kernel (selection/state/handoff/dispatch/claim/submit/gates/status)",
+  "version": "1.3.14",
   "entry": "kernel.py",
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
@@ -12,7 +12,7 @@
   ],
   "dependencies": {
     "runner": "tool/wf-runner (per-end config)",
-    "contracts": "tool/runtime-contracts 1.8.0",
+    "contracts": "tool/runtime-contracts 1.10.0",
     "teamGroup": "tool/team-group >=1.1.0",
     "agentTeam": "agent/agent-team 1.0.4 peer-lock"
   },

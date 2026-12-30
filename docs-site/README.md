@@ -1,12 +1,12 @@
-# docs-site —— E:\ai 架构与治理文档站
+# docs-site —— <workspace-root> 架构与治理文档站
 
-把 `E:\ai` 的治理文本与三仓注册表读数构建为静态文档站（Docusaurus 3.10）。
+把 `<workspace-root>` 的治理文本与三仓注册表读数构建为静态文档站（Docusaurus 3.10）。
 **原文与注册表永远是事实来源；本目录里的 `docs/`、`generated/`、`build/` 都是生成物。**
 
 ## 快速开始
 
 ```bash
-cd E:\ai\docs-site
+cd <workspace-root>\docs-site
 npm install            # 一次性，约 1,409 个包
 npm run build          # internal 全量档 → build/internal/
 npm run serve          # 本地起服务（搜索需要它），http://localhost:3000
@@ -19,7 +19,7 @@ npm run probe:tilde    # 文件形式复核单波浪号转义与作者删除线�
 
 | 命令 | 做什么 |
 |---|---|
-| `npm run inventory` | 只读扫描 `E:\ai` 的 Markdown 面 → `data/inventory.json` |
+| `npm run inventory` | 只读扫描 `<workspace-root>` 的 Markdown 面 → `data/inventory.json` |
 | `npm run sync` | 按白名单把原文复制成 `docs/` 构建输入 + 来源锁 |
 | `npm run generate` | 从三仓 registry 与各平台 `capabilities.json` 生成 `generated/` 参考页 |
 | `npm run redact` | 凭据 / 危险路径 / 禁发布文件树扫描 |
@@ -46,9 +46,9 @@ build/<profile>/ ← 产物
 data/{source-lock.<profile>,generated-report.<profile>,conform-report.<profile>,inventory,redact-report,build-*}.json ← 生成物
 ```
 
-当前白名单共 54 篇。新增现行管理台 0.7.0 操作手册、报错排查手册（187 个界面错误码索引），两页为 public；0.7.0 阶段进度只进 internal。0.5.0 手册原文与旧路由仍保留，状态改为历史。操作手册来源固定在 versions，不依赖 release 目录中的旧包。首页、导航和“快速开始”均有新入口。dsh 仍按既有白名单/排除规则处理，不在本轮改变平台收录边界。
+当前活跃白名单条目以 `data/docs-manifest.json` 实时复算为准（`npm run conform` 的 C2 项打印活跃/退役数量）。0.5.0 手册原文与旧路由仍保留，状态改为历史。dsh 仍按既有白名单/排除规则处理，不在本轮改变平台收录边界。
 
-要改正文：改 `E:\ai` 原文，然后重跑 `npm run build`。**不要**改 `docs/` 或 `generated/`，会在下次生成时被覆盖。
+要改正文：改 `<workspace-root>` 原文，然后重跑 `npm run build`。**不要**改 `docs/` 或 `generated/`，会在下次生成时被覆盖。
 要加一页：在 `data/docs-manifest.json` 加条目（`status` / `visibility` / `section` / `order` / `slug` 必填）。
 
 ## docs-conform 的十一条判据

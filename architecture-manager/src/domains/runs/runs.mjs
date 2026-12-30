@@ -6,7 +6,7 @@ import {parseJson as parseJsonText} from '../../core/json.mjs';
 // unknown-schema and are never guessed into a shape.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { allPlatformIds, PLATFORM_IDS } from '../../core/platforms.mjs';
+import { allPlatformIds } from '../../core/platforms.mjs';
 import { readAuditEvents } from '../audit/audit.mjs';
 
 const LOCK_SCHEMA_PATTERN = /^ai-run-lock\/v(\d+)\.\d+$/;
@@ -100,7 +100,7 @@ export function listPlatformRuns(workspaceRoot, platformId) {
 }
 
 export function listRunLedger(workspaceRoot) {
-  const platformIds = workspaceRoot ? allPlatformIds(workspaceRoot) : [...PLATFORM_IDS];
+  const platformIds = workspaceRoot ? allPlatformIds(workspaceRoot) : [];
   const platforms = platformIds.map((id) => listPlatformRuns(workspaceRoot, id));
   const totals = Object.fromEntries(platforms.map((platform) => [platform.platform, platform.total]));
   return {

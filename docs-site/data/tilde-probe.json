@@ -143,7 +143,7 @@
       "column": 3,
       "kind": "strike",
       "value": "~~**跨平台仲裁落点（P8b）**~~",
-      "context": "- ~~**跨平台仲裁落点（P8b）**~~ —— **2026-09-22 由用户裁决关闭（不是修好，是撤销该要求）**：BP-4 的必需机制裁减为两项（续跑版本一致性校验 + 带 sha256 的可回读交接载体），原 §4.3③\"互斥键在所有平台之间有效\"、原 §4.4\"并行是一等能力\"、原 §4.5\"中立层目录须单独授权\"三项**撤销**。关闭依据是实测前提而非便利：六个\"平台\"是同一台机器、同一 `E:\\ai` 文件系统下的不同客户端，续跑由人工错开即可（用户 09-"
+      "context": "- ~~**跨平台仲裁落点（P8b）**~~ —— **2026-09-22 由用户裁决关闭（不是修好，是撤销该要求）**：BP-4 的必需机制裁减为两项（续跑版本一致性校验 + 带 sha256 的可回读交接载体），原 §4.3③\"互斥键在所有平台之间有效\"、原 §4.4\"并行是一等能力\"、原 §4.5\"中立层目录须单独授权\"三项**撤销**。关闭依据是实测前提而非便利：六个\"平台\"是同一台机器、同一 `<workspace-root>` 文件系统下的不同客户端，续跑由人工错开即可（用户 09-"
     },
     {
       "id": "platform-checklist",
@@ -176,7 +176,7 @@
       "column": 667,
       "kind": "strike",
       "value": "~~peer 委派不可用（见 2.4 上报 ③）~~",
-      "context": "| Qoder（**第 5 运行平台；2026-09-15 升格**） | `E:\\ai\\qoder\\bridge.json` + `bridge\\qoder-config.json`（runner **0.6.0**、contracts **repo-lint 0.2.1** 显式选版，另加 `scriptEnvironment` = 本平台 WSL2 钉版 venv 与逐文件 `environmentManifest`）+ `capabilities.json`（`per"
+      "context": "| Qoder（**第 5 运行平台；2026-09-15 升格**） | `<workspace-root>\\qoder\\bridge.json` + `bridge\\qoder-config.json`（runner **0.6.0**、contracts **repo-lint 0.2.1** 显式选版，另加 `scriptEnvironment` = 本平台 WSL2 钉版 venv 与逐文件 `environmentManifest`）+ `capabilities.json`（`per"
     },
     {
       "id": "invocation-spec",
@@ -463,7 +463,7 @@
     },
     {
       "id": "how-to-read",
-      "title": "E:\\ai 总框架（如何阅读本项目）",
+      "title": "<workspace-root> 总框架（如何阅读本项目）",
       "source": "HANDOFF.md",
       "slug": "/docs/quick-start/handoff",
       "status": "current",
@@ -528,7 +528,7 @@
     },
     {
       "id": "workspace-rules",
-      "title": "E:\\ai 工作区规则",
+      "title": "<workspace-root> 工作区规则",
       "source": "AGENTS.md",
       "slug": "/docs/quick-start/workspace-rules",
       "status": "current",
@@ -579,7 +579,7 @@
     },
     {
       "id": "system-prompt",
-      "title": "E:\\ai 架构系统提示词",
+      "title": "<workspace-root> 架构系统提示词",
       "source": "AI_ARCHITECTURE_SYSTEM_PROMPT.md",
       "slug": "/docs/quick-start/system-prompt",
       "status": "current",
@@ -616,7 +616,7 @@
             "column": 49,
             "kind": "single",
             "value": "~",
-            "context": "- E:\\ai\\versions（架构版本文档区，**上位原则 `架构基本原则.md`（BP-1~BP-7，BP-5 于 2026-09-19、BP-6 与 BP-7 由用户 2026-09-20 深夜授权、2026-09-21 落笔新增）**；当前基线 `架构3.0.0.md`（2026-09-21 定稿，判据载体 `架构3.0.0-定稿实施表-20260920.md`，账在 `平台接入清单.md` §8.17），其下 `架构2.0.0.md`（2026-09-18 定稿，"
+            "context": "- <workspace-root>\\versions（架构版本文档区，**上位原则 `架构基本原则.md`（BP-1~BP-7，BP-5 于 2026-09-19、BP-6 与 BP-7 由用户 2026-09-20 深夜授权、2026-09-21 落笔新增）**；当前基线 `架构3.0.0.md`（2026-09-21 定稿，判据载体 `架构3.0.0-定稿实施表-20260920.md`，账在 `平台接入清单.md` §8.17），其下 `架构2.0.0.md`（2026-09-18 定稿，"
           }
         ]
       },
@@ -785,7 +785,7 @@
             "column": 3,
             "kind": "strike",
             "value": "~~**跨平台仲裁落点（P8b）**~~",
-            "context": "- ~~**跨平台仲裁落点（P8b）**~~ —— **2026-09-22 由用户裁决关闭（不是修好，是撤销该要求）**：BP-4 的必需机制裁减为两项（续跑版本一致性校验 + 带 sha256 的可回读交接载体），原 §4.3③\"互斥键在所有平台之间有效\"、原 §4.4\"并行是一等能力\"、原 §4.5\"中立层目录须单独授权\"三项**撤销**。关闭依据是实测前提而非便利：六个\"平台\"是同一台机器、同一 `E:\\ai` 文件系统下的不同客户端，续跑由人工错开即可（用户 09-"
+            "context": "- ~~**跨平台仲裁落点（P8b）**~~ —— **2026-09-22 由用户裁决关闭（不是修好，是撤销该要求）**：BP-4 的必需机制裁减为两项（续跑版本一致性校验 + 带 sha256 的可回读交接载体），原 §4.3③\"互斥键在所有平台之间有效\"、原 §4.4\"并行是一等能力\"、原 §4.5\"中立层目录须单独授权\"三项**撤销**。关闭依据是实测前提而非便利：六个\"平台\"是同一台机器、同一 `<workspace-root>` 文件系统下的不同客户端，续跑由人工错开即可（用户 09-"
           }
         ],
         "singles": []
@@ -1153,7 +1153,7 @@
             "column": 667,
             "kind": "strike",
             "value": "~~peer 委派不可用（见 2.4 上报 ③）~~",
-            "context": "| Qoder（**第 5 运行平台；2026-09-15 升格**） | `E:\\ai\\qoder\\bridge.json` + `bridge\\qoder-config.json`（runner **0.6.0**、contracts **repo-lint 0.2.1** 显式选版，另加 `scriptEnvironment` = 本平台 WSL2 钉版 venv 与逐文件 `environmentManifest`）+ `capabilities.json`（`per"
+            "context": "| Qoder（**第 5 运行平台；2026-09-15 升格**） | `<workspace-root>\\qoder\\bridge.json` + `bridge\\qoder-config.json`（runner **0.6.0**、contracts **repo-lint 0.2.1** 显式选版，另加 `scriptEnvironment` = 本平台 WSL2 钉版 venv 与逐文件 `environmentManifest`）+ `capabilities.json`（`per"
           },
           {
             "line": 85,

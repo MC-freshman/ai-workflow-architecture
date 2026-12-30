@@ -1,0 +1,8 @@
+{
+  "schema": "ai-release-source/v1",
+  "softwareId": "environment-bridge",
+  "version": "0.1.3",
+  "derivedFrom": "0.1.2",
+  "reason": "#152/#154/#155 S-07 add read-only run-trace/run-metrics verbs with required --end/--client, --projection, 30s timeout tree-kill, summary parser unchanged",
+  "date": "2026-12-28"
+}

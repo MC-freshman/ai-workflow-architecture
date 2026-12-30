@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-P = Path(r"E:\ai\workbuddy\runtime\tmp\github-public")
+P = Path(r"<workspace-root>\workbuddy\runtime\tmp\github-public")
 enc = "utf-8-sig"
 
 # 1 EXPORT-MANIFEST 结构

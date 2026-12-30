@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-novel/2.0/story-bible-ledgers-v2.schema.json",
+  "title": "Story bible and three ledgers (ai-story-bible-ledgers/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "worldBible",
+    "characterStates",
+    "timelineLedger",
+    "foreshadowRegistry"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-story-bible-ledgers/v2"
+    },
+    "worldBible": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rules"],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "statement"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$"
+              },
+              "statement": {
+                "type": "string",
+                "minLength": 4
+              },
+              "constraints": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 2 }
+              }
+            }
+          }
+        },
+        "factions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "description": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "characterStates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["characterId", "name", "currentState", "alive"],
+        "properties": {
+          "characterId": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "currentState": {
+            "type": "string",
+            "minLength": 4
+          },
+          "alive": {
+            "type": "boolean"
+          },
+          "location": {
+            "type": "string"
+          },
+          "knows": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 2 }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["targetId", "relation"],
+              "properties": {
+                "targetId": { "type": "string", "minLength": 1 },
+                "relation": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "lastSeenChapter": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "timelineLedger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["eventId", "chapter", "summary"],
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$"
+          },
+          "chapter": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 4
+          },
+          "participants": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "foreshadowRegistry": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "foreshadowId",
+          "description",
+          "introducedChapter",
+          "lifecycle",
+          "targetChapter",
+          "status"
+        ],
+        "properties": {
+          "foreshadowId": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 4
+          },
+          "introducedChapter": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lifecycle": {
+            "enum": ["short", "medium", "long"]
+          },
+          "targetChapter": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "enum": ["open", "closed", "dropped"]
+          },
+          "closedChapter": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "status": { "const": "closed" } },
+              "required": ["status"]
+            },
+            "then": {
+              "required": ["closedChapter"]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

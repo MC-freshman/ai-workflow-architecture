@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-BASE = Path(r"E:\ai")
+BASE = Path(r"<workspace-root>")
 TOOL = BASE / "tool"
 AGENT = BASE / "agent"
 

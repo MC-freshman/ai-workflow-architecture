@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/runtime/1.1/peer-lock.schema.json",
+  "title": "Embedded team member authorization list (ai-peer-lock/v2)",
+  "description": "Map 78 #81/#84/#92/#94: sorted unique array of embedded member expert ids derived deterministically from roles[].agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "peers"],
+  "properties": {
+    "schema": {
+      "const": "ai-peer-lock/v2"
+    },
+    "peers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,40}$"
+      }
+    }
+  }
+}

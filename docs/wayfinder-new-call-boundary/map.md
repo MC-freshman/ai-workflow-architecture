@@ -1,4 +1,4 @@
-# E:\ai 新调用边界 — Wayfinder 地图
+# <workspace-root> 新调用边界 — Wayfinder 地图
 
 GitHub tracker: https://github.com/MC-freshman/ai-call-boundary-map/issues/1
 
@@ -21,11 +21,11 @@ Tracker: local-markdown（本图落在 `docs/wayfinder-new-call-boundary/`；`do
 
 **开图读数（2026-12-10）**：
 - `wf-kernel 1.0.5`、`wf-runner 0.13.4`、`runtime-contracts 1.6.0`、`repo-lint 0.8.1`；六端 `bridge`/config 已对齐这一代。
-- 项目状态单一副本在 `E:\ai\share\projects`；共享记忆在 `E:\ai\share\memory`。
+- 项目状态单一副本在 `<workspace-root>\share\projects`；共享记忆在 `<workspace-root>\share\memory`。
 - 入口壳盘上实测 **28 份**（架构速览记 15 份；研究票逐文件核对后为 28），存在三代协议：G1 直调 `wf-runner`（管理台模板、workbuddy / `.workbuddy` 副本），G2 走 `wf-kernel`（codex / dsh / `.zcode` / doubao / qoder / qoder-cn 副本），G3 是 `.zcode/skills/workflow-hub`（仍钉 runner 0.6.0）。
 
 **已观察到的边界事实（研究票负责逐条取证，不在本段下结论）**：
-1. G2 入口壳把内核解释器硬编码为 `E:\ai\workbuddy\runtime\manager-environments\4c30aa9c-…\host\Scripts\python.exe`，而六端 config 各自声明了 `interpreters['.py']`（codex `bridge.json` 的 `runner.python`、qoder `qoder-config.json` 的 `interpreters` 等）。实测只有 workbuddy 自己与这个硬编码一致，另五端不一致；同一调用面存在两个宿主来源。
+1. G2 入口壳把内核解释器硬编码为 `<workspace-root>\workbuddy\runtime\manager-environments\4c30aa9c-…\host\Scripts\python.exe`，而六端 config 各自声明了 `interpreters['.py']`（codex `bridge.json` 的 `runner.python`、qoder `qoder-config.json` 的 `interpreters` 等）。实测只有 workbuddy 自己与这个硬编码一致，另五端不一致；同一调用面存在两个宿主来源。
 2. `kernel.py 1.0.5` 顶部硬编码 `RUNNER = …\wf-runner\versions\0.13.4` 与 `WORK = …\workbuddy\runtime\tmp\4.0.0-kernel`；CLI 的 `--end`、`--runs-root`、`--target-version` 缺省值均指向 workbuddy（`--target-version` 仍为 `1.0.4`）。`ENDS` 表在导入期读取六端 config：任一 config 缺失或损坏会拖垮所有子命令，包括 `guard` 与 `memory-check`。
 3. 软件仓 registry 全部 `invocable:false`；软件调用面经 `_connector` / `_gateway` 与 MCP 配方，不是统一调用信封的一员。3.0-R2 已登记方向是连接器/MCP，而非平台起真 CLI 子进程。盘上 `_connector current 1.0.8`，六端 `softwareGateway` 仍钉 `1.0.7`。
 4. `tool-lock` 为专家内部精确依赖（v2：skills/workflows/packs/profiles）；`run-lock` 把资源版本、`tool-lock` 源哈希、`contentManifestSha256`、执行环境与展开图哈希钉进 run。续跑版本一致性校验是 BP-4 的必需项；但真正的资源级校验在 runner 的 `verify/plan`，`wf-kernel verify` 只比项目状态里的选择摘要与交接包，不读 `run-lock.resources`。`dependencies[].source.sha256` 记录但不复检，平台 config 文件本身不入锁。

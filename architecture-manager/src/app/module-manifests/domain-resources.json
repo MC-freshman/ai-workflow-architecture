@@ -15,7 +15,6 @@
   ],
   "exports": [
     "FORMAL_TOP_LEVEL_DIRECTORIES",
-    "PLATFORM_IDS",
     "SHARED_REPOSITORIES",
     "assertWithinRoot",
     "buildRegistryPlan",

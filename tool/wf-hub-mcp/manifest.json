@@ -1,0 +1,20 @@
+{
+  "schema": "ai-tool/v1",
+  "id": "wf-hub-mcp",
+  "displayName": "wf-hub minimal stdio MCP server (read-only wf_summary/wf_run_trace/wf_run_metrics)",
+  "version": "0.2.0",
+  "entry": "server.py",
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "requires": [],
+  "dependencies": {
+    "bridge": "tool/environment-bridge"
+  },
+  "permissions": {
+    "network": "deny",
+    "process": "allowlisted-only",
+    "filesystem": "project-scoped read"
+  },
+  "note": "Map 103 PC.1 + #154/#155 S-09: pure Python 3.9+ stdlib MCP stdio facade exposing strictly wf_summary, wf_run_trace, wf_run_metrics (narrow projection + ownerEnd check; no interrupt/write tools)."
+}

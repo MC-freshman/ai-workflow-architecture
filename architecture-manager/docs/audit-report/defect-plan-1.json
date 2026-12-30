@@ -4,7 +4,7 @@
     "schema": "architecture-manager-plan/v1",
     "planId": "defect-book-append-20261010023838472",
     "kind": "defect-book-edit",
-    "workspaceRoot": "E:\\ai",
+    "workspaceRoot": "<workspace-root>",
     "generatedAt": "2026-10-10T02:38:38.472Z",
     "applyMode": "confirmation-required",
     "writePerformed": false,

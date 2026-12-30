@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-K = r"E:\ai\tool\wf-kernel\versions\1.0.2\kernel.py"
+K = r"<workspace-root>\tool\wf-kernel\versions\1.0.2\kernel.py"
 PY = sys.executable
 ok_all = True
 for end in ("codex", "dsh", "workbuddy", "zcode", "qoder", "doubao"):
@@ -21,7 +21,7 @@ r = subprocess.run([PY, "-B", K, "pipeline", "--project", "p-adopt-e2e2", "--ide
 print("E2E:", (r.stdout or "")[:260].strip())
 
 # P20 静态同源核查：管理台是否读同一配置/桥/契约事实
-admin = Path(r"E:\ai\architecture-manager\src")
+admin = Path(r"<workspace-root>\architecture-manager\src")
 hits = {"workbuddy-config": 0, "bridge.json": 0, "conformDigest": 0, "scannerRelease": 0}
 for p in admin.rglob("*.mjs"):
     try:

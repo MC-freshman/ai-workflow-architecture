@@ -1,0 +1,87 @@
+{
+  "schema": "wfat-stage-map/v1",
+  "teamId": "novel",
+  "workflowId": "team-novel",
+  "order": [
+    "INTAKE",
+    "FANOUT_1",
+    "SYNTHESIS",
+    "DRAFT",
+    "REVIEW",
+    "CLOSURE"
+  ],
+  "fanout": {
+    "FANOUT_1": [
+      {
+        "stage": "WORLD",
+        "worker": "worldbuilder",
+        "outputs": "schemas/peer-result.schema.json"
+      },
+      {
+        "stage": "PLOT",
+        "worker": "plotter",
+        "outputs": "schemas/peer-result.schema.json"
+      }
+    ]
+  },
+  "agents": {
+    "worldbuilder": "story-architect",
+    "plotter": "story-architect",
+    "writer": "novel-writer",
+    "critic": "qa-engineer",
+    "strategist": "content-strategist"
+  },
+  "canWrite": {
+    "worldbuilder": false,
+    "plotter": false,
+    "writer": true,
+    "critic": false,
+    "strategist": false
+  },
+  "roleDetails": {
+    "worldbuilder": {
+      "agent": "story-architect",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "只负责世界观、规则与人物设定；不写正文。"
+    },
+    "plotter": {
+      "agent": "story-architect",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "只负责结构、冲突与节奏；与世界观并行，互不可见。"
+    },
+    "writer": {
+      "agent": "novel-writer",
+      "tools": [
+        "repo-read",
+        "fs-write"
+      ],
+      "description": "按合成后的大纲写正文；不得引入大纲外的设定。"
+    },
+    "critic": {
+      "agent": "qa-engineer",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "独立核查设定一致性与是否越出大纲；不改正文，只出缺陷。"
+    },
+    "strategist": {
+      "agent": "content-strategist",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "负责读者钩子定位、受众阅读情境与发展编辑视角；不写正文。"
+    }
+  },
+  "budget": {
+    "perStage": 8000,
+    "total": 80000,
+    "maxRepair": 10,
+    "warnAtPercent": 80
+  },
+  "teamDisplayName": "小说创作专家团（以人为主 · 双模自适应）",
+  "teamVersion": "2.0.0"
+}

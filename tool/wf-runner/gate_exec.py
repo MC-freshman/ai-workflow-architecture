@@ -178,7 +178,12 @@ def evaluate(contracts, store_root, workflow_root, declaration, attempt_prefix, 
         return finish()
 
     if gate_type == "hash":
-        for entry in declaration["entries"]:
+        entries = declaration.get("entries")
+        if not isinstance(entries, list) or not entries:
+            raise Rejected("GATE_FAILED", "hash gate requires non-empty entries")
+        for entry in entries:
+            if not isinstance(entry, dict) or not entry.get("target") or not entry.get("sha256"):
+                raise Rejected("GATE_FAILED", "hash gate entry requires target and 64-hex sha256")
             path = collector.add(entry["target"])
             if path is None:
                 result["_failed"] = True
@@ -272,6 +277,8 @@ def evaluate(contracts, store_root, workflow_root, declaration, attempt_prefix, 
         except subprocess.TimeoutExpired:
             result["_failed"] = True
             return process_finish("fail", "TIMEOUT: process gate exceeded " + str(timeout) + "s")
+        except OSError as exc:
+            raise Rejected("GATE_FAILED", "Process gate failed to spawn: " + str(exc)) from exc
         duration_ms = int((time.monotonic() - started) * 1000)
         log_dir = relative_path(store_root, attempt_prefix + "_gateexec/" + gate_id)
         write_bytes(log_dir / "stdout.log", completed.stdout)

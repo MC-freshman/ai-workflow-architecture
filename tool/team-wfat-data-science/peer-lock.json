@@ -1,0 +1,11 @@
+{
+  "schema": "ai-peer-lock/v2",
+  "peers": [
+    "data-analyst",
+    "data-engineer",
+    "ml-engineer",
+    "product-manager",
+    "qa-engineer",
+    "visualization-engineer"
+  ]
+}

@@ -1,7 +1,7 @@
 # P-project-state — 共享项目状态方案（2026-12-02）
 
 > 状态：**已实施（P1–P4，2026-12-02；执行记录见 §8）**。本文保留设计与 P 表原文，不再作为待批提案。
-> 上位：`versions/架构基本原则.md`（BP-1~BP-7）。BP-4"用户指定共享路径"与 BP-1"新增一级目录须授权+审计"是本方案的两条依据；`E:\ai\share` 已由用户 2026-12-02 指令授权并预建。
+> 上位：`versions/架构基本原则.md`（BP-1~BP-7）。BP-4"用户指定共享路径"与 BP-1"新增一级目录须授权+审计"是本方案的两条依据；`<workspace-root>\share` 已由用户 2026-12-02 指令授权并预建。
 > 判据来源：sw-dev 团队 run `wfat-20261202-165742-d336e0`（INTAKE/FANOUT_1/SYNTHESIS/ARCHITECT 四阶段完成，方案口径后 stopped）；架构契约见 [ARCHITECT output](../workbuddy/runtime/runs/wfat-20261202-165742-d336e0/evidence/ARCHITECT/1/output.json)。
 
 ## 0. 解决什么
@@ -18,7 +18,7 @@
 | F4 | `handoff()` 血缘交接已实现（lockSha256/done/remaining） | project_state.py:195-220 |
 | F5 | `kernel.POLICY_PATH` 硬编码 workbuddy p12 policy.json；guard 白名单语义（只读拒→写区放→其余拒） | kernel.py:593, 611-620 |
 | F6 | 统一委托：八端 skills 全指 workbuddy 宿主，runs 全落 workbuddy/runtime/runs | 各端 SKILL.md |
-| F7 | `E:\ai\share` 已建（`memory/`、`projects/` 空目录），**未登记**进 AGENTS.md/系统提示词/HANDOFF 三处一级目录清单 | 2026-12-02 实测 |
+| F7 | `<workspace-root>\share` 已建（`memory/`、`projects/` 空目录），**未登记**进 AGENTS.md/系统提示词/HANDOFF 三处一级目录清单 | 2026-12-02 实测 |
 | F8 | `collect_artifacts` 已把 evidence 产物摘要（path+sha256+size）收进检查点——跨端可读载体现成 | project_state.py:62-73 |
 | F9 | 缺陷账 open=2：D-185（peer 角色映射）、D-186（complete-peer 信封 schema）——影响团队驱动，不影响本方案内核改动 | versions/缺陷状态簿.json |
 
@@ -27,7 +27,7 @@
 ### 2.1 落点与布局
 
 ```text
-E:\ai\share\
+<workspace-root>\share\
 ├─ projects\          ← 项目状态单一权威副本（本方案）
 │   └─ <pid>\
 │       ├─ state.json  （schema project-state/v0.1：新增 owners 名册）
@@ -48,7 +48,7 @@ E:\ai\share\
 
 | 改动 | 语义 |
 | --- | --- |
-| `--state-root` | 全命令参数化，默认 `E:\ai\share\projects`；省略用默认，不回退旧路径 |
+| `--state-root` | 全命令参数化，默认 `<workspace-root>\share\projects`；省略用默认，不回退旧路径 |
 | owner → 名册 | 见 2.2 |
 | `--policy` | 参数化 `POLICY_PATH`，默认仍 workbuddy policy.json，为按端策略留位 |
 | 记忆命令面留位 | 本版只加只读 `memory-check` 形态位，写路径不实现（记忆库另轮） |

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { writeClientMap } from './support/client-map-fixture.mjs';
 
 const managerRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const script = path.join(managerRoot, 'scripts', 'check-runtime-drift.mjs');
@@ -13,8 +14,7 @@ const managerVersion = JSON.parse(fs.readFileSync(path.join(managerRoot, 'packag
 const COMPONENTS = [
   'bridge/manager-client/cli_client.py',
   'bridge/manager-client/platform_defaults.mjs',
-  'bridge/manager-providers/platform_provider.py',
-  'bridge/manager-providers/peer_dispatcher.py'
+  'bridge/manager-providers/platform_provider.py'
 ];
 
 const run = (root, extra = []) => new Promise((resolve, reject) => {
@@ -30,6 +30,7 @@ const run = (root, extra = []) => new Promise((resolve, reject) => {
 function makeWorkspace(t, { pinned = managerVersion } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'runtime-drift-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  writeClientMap(root, ['probe']);
   const platformRoot = path.join(root, 'probe');
   const bridge = path.join(platformRoot, 'bridge');
   fs.mkdirSync(path.join(bridge, 'manager-client'), { recursive: true });
@@ -58,7 +59,7 @@ test('clean laid-out components with current pin pass in fail mode', async t => 
 
 test('an injected bad hash is caught as FAIL', async t => {
   const { root, platformRoot } = makeWorkspace(t);
-  fs.writeFileSync(path.join(platformRoot, 'bridge/manager-providers/peer_dispatcher.py'), 'tampered\n');
+  fs.writeFileSync(path.join(platformRoot, 'bridge/manager-providers/platform_provider.py'), 'tampered\n');
   const result = await run(root);
   assert.equal(result.code, 1);
   const data = report(result);

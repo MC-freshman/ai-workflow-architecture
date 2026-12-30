@@ -17,7 +17,7 @@ const PLATFORM = 'ruling-client';
 function fixture(t, label) {
   const root = mkdtempSync(join(tmpdir(), `adoption-completion-${label}-`));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  seedRuntimeReleases(root);
+  seedRuntimeReleases(root, { flat: true });
   const put = (file, value) => {
     const path = join(root, file);
     mkdirSync(dirname(path), { recursive: true });

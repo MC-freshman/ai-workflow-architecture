@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/repo-lint/1.0/ai-blind-manifest-v2.schema.json",
+  "title": "G2 blind-review input manifest (v2, #147)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "runId",
+    "nodeId",
+    "attempt",
+    "promptSha256",
+    "channels",
+    "memoryRecall"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-blind-manifest/v2"
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "promptSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "channels": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channel",
+          "valueSha256",
+          "size"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "const": "memoryRecall"
+            }
+          },
+          "valueSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "memoryRecall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declared"
+      ],
+      "properties": {
+        "declared": {
+          "type": "boolean"
+        },
+        "blockSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "blockSize": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "dependentRequired": {
+        "blockSha256": [
+          "blockSize"
+        ],
+        "blockSize": [
+          "blockSha256"
+        ]
+      }
+    }
+  }
+}

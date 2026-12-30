@@ -23,7 +23,7 @@ const PLATFORM = 'local-client';
 function fixture(t, label) {
   const root = mkdtempSync(join(tmpdir(), `full-adoption-${label}-`));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  seedRuntimeReleases(root);
+  seedRuntimeReleases(root, { flat: true });
   const put = (file, value) => {
     const path = join(root, file);
     fs.mkdirSync(dirname(path), { recursive: true });
@@ -109,7 +109,7 @@ test('runtime discovery finds both a compatible host python and a usable WSL gue
     }
   );
   assert.equal(result.pythonExecutable, interpreter);
-  assert.deepEqual(result.backendFields, { wslExecutable: 'C:/Windows/System32/wsl.exe', distro: 'Ubuntu', guestInterpreter: '/usr/bin/python3' });
+  assert.deepEqual(result.backendFields, { wslExecutable: 'C:/Windows/System32/wsl.exe', distro: 'Ubuntu', guestInterpreter: '/usr/bin/python3', sharedReadOnlyBinds: [], pathMap: [] });
   assert.deepEqual(result.issues, [], 'a resolvable python and guest must not carry gaps');
 });
 

@@ -4,10 +4,13 @@ import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspectRunDirectory, listPlatformRuns, listRunLedger } from '../src/domains/runs/runs.mjs';
-import { PLATFORM_IDS } from '../src/core/platforms.mjs';
+import { writeClientMap } from './support/client-map-fixture.mjs';
+
+const BASE_PLATFORMS = ['codex', 'dsh', 'workbuddy', 'zcode', 'doubao', 'qoder'];
 
 function makeWorkspace() {
   const root = mkdtempSync(join(tmpdir(), 'am-runs-'));
+  writeClientMap(root, BASE_PLATFORMS);
   const runsRoot = join(root, 'zcode', 'runtime', 'runs');
   mkdirSync(runsRoot, { recursive: true });
   return { root, runsRoot };
@@ -124,7 +127,7 @@ test('lists the ledger across every base platform with totals', () => {
   mkdirSync(qoderRuns, { recursive: true });
   writeRun(qoderRuns, 'q-run', V13_LOCK);
   const ledger = listRunLedger(root);
-  assert.equal(ledger.platforms.length, PLATFORM_IDS.length);
+  assert.deepEqual(ledger.platforms.map((p) => p.platform).sort(), [...BASE_PLATFORMS].sort());
   assert.equal(ledger.totals.zcode, 3);
   assert.equal(ledger.totals.qoder, 1);
   assert.equal(ledger.totals.codex, 0);
@@ -132,7 +135,7 @@ test('lists the ledger across every base platform with totals', () => {
   rmSync(root, { recursive: true, force: true });
 });
 
-test('the ledger also covers a registered extra found through its own bridge', () => {
+test('an undeclared extra with bridge.json is excluded from the client-map ledger', () => {
   const { root, runsRoot } = makeWorkspace();
   writeRun(runsRoot, 'run-a', V13_LOCK);
   mkdirSync(join(root, 'extra-client', 'bridge'), { recursive: true });
@@ -146,10 +149,10 @@ test('the ledger also covers a registered extra found through its own bridge', (
   mkdirSync(extraRuns, { recursive: true });
   writeRun(extraRuns, 'extra-run', V13_LOCK);
   const ledger = listRunLedger(root);
-  assert.ok(ledger.platforms.some((entry) => entry.platform === 'extra-client'));
-  assert.equal(ledger.totals['extra-client'], 1);
-  assert.equal(ledger.platforms.length, PLATFORM_IDS.length + 1);
-  assert.equal(ledger.totalRuns, 2);
+  assert.ok(!ledger.platforms.some((entry) => entry.platform === 'extra-client'));
+  assert.equal(ledger.totals['extra-client'], undefined);
+  assert.equal(ledger.platforms.length, BASE_PLATFORMS.length);
+  assert.equal(ledger.totalRuns, 1);
   rmSync(root, { recursive: true, force: true });
 });
 

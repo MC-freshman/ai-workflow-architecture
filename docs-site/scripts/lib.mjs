@@ -36,17 +36,18 @@ export const GENERATED_SECTIONS = {
   packs: { label: '能力包目录', position: 2 },
   governance: { label: '治理工具目录', position: 3 },
   agents: { label: '专家目录', position: 4 },
-  software: { label: '软件配方目录', position: 5 },
-  contracts: { label: '运行时契约', position: 6 },
-  skills: { label: '技能目录快照', position: 7 },
-  platforms: { label: '平台状态', position: 8 },
-  meta: { label: '关于本目录', position: 9 },
+  teams: { label: '团队目录', position: 5 },
+  software: { label: '软件配方目录', position: 6 },
+  contracts: { label: '运行时契约', position: 7 },
+  skills: { label: '技能目录快照', position: 8 },
+  platforms: { label: '平台状态', position: 9 },
+  meta: { label: '关于本目录', position: 10 },
 };
 
-/** 运行平台清单（顺序固定，供目录页与平台页复用） */
-// 方案Q（2026-11-27）：qoder-cn已客户端化，不再占运行平台分母；仅保留客户端目录登记。
-export const PLATFORMS = ['codex', 'qoder', 'zcode', 'workbuddy', 'doubao', 'dsh'];
-export const CLIENT_DIRECTORIES = ['qoder-cn'];
+/** 运行平台与委托客户端清单（单源：config/client-map.json） */
+export const CLIENT_MAP = JSON.parse(fs.readFileSync(path.join(AI_ROOT, 'config', 'client-map.json'), 'utf8'));
+export const PLATFORMS = [...CLIENT_MAP.platforms];
+export const CLIENT_DIRECTORIES = CLIENT_MAP.clients.filter((c) => c.dispatch === 'delegated').map((c) => c.client);
 
 export const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
@@ -175,21 +176,22 @@ export function rewriteLinks(md, fromRel, resolver) {
       return whole;
     }
     if (filePart.startsWith('/')) {
-      // 旧地址先按 data/redirects.json 的 from→to 改写（退役页面的链接在同步层就地改道）
+      // 旧地址先按 data/redirects.json 的 from→to 改写（退役页面的链接在同步层就地改道），再走档位收录校验
+      let resolvedPath = filePart;
       if (typeof resolver.redirect === 'function') {
         const mapped = resolver.redirect(filePart);
-        if (mapped && mapped !== filePart) return whole.replace(filePart, mapped);
+        if (mapped && mapped !== filePart) resolvedPath = mapped;
       }
       // 站内绝对地址：默认原样交给 Docusaurus 与 docs-conform 校验
       if (typeof resolver.siteAbs === 'function') {
-        const dropTo = resolver.siteAbs(filePart);
+        const dropTo = resolver.siteAbs(resolvedPath);
         if (dropTo) {
           stats.uncited += 1;
           return `${label || filePart}*（当前构建档位未收录）*`;
         }
       }
       stats.siteAbs += 1;
-      return whole;
+      return resolvedPath === filePart ? whole : whole.replace(filePart, resolvedPath);
     }
     if (bang) {
       // 图片：能定位到本地文件就复制进 static，否则降级成文字

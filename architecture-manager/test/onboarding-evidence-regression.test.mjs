@@ -21,6 +21,7 @@ test('attestation clears only proven legacy names and a current real client rece
   const root=fs.mkdtempSync(join(tmpdir(),'onboarding-evidence-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const put=(path,value)=>{fs.mkdirSync(dirname(join(root,path)),{recursive:true});fs.writeFileSync(join(root,path),JSON.stringify(value,null,2)+'\n');};
   seedRuntimeReleases(root,{flat:true});for(const [repo,key] of [['tool','workflows'],['agent','agents'],['software','software']])put(repo+'/registry.json',{[key]:[]});
+  put('config/client-map.json',{schema:'ai-client-map/v1',platforms:['evidence-client'],clients:[{client:'evidence-client',platform:'evidence-client',dispatch:'cli',status:'active',displayName:'Evidence Client'}]});
   const platformId='evidence-client',input={workspaceRoot:root,platformId},auditRoot=join(root,'audit');
   const executable=execFileSync(python,['-B','-c','import sys;print(sys.executable)'],{encoding:'utf8',windowsHide:true}).trim();
   applyOnboardingConfig(buildOnboardingConfigPlan({...input,confirmed:true,fields:{pythonExecutable:executable}}),{auditRoot});

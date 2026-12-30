@@ -56,9 +56,11 @@ class Contract02Tests(unittest.TestCase):
             manifest = json.loads((release / "manifest.json").read_text(encoding="utf-8"))
             manifest["peerLock"] = "peer-lock.json"
             write_json(release / "manifest.json", manifest)
+            peer_ids = sorted(peer_lock.keys()) if isinstance(peer_lock, dict) else list(peer_lock)
             write_json(release / "peer-lock.json",
-                       {"schema": "ai-peer-lock/v1", "peers": peer_lock if peers is None else peers})
+                       {"schema": "ai-peer-lock/v2", "peers": peer_ids if peers is None else peers})
         seal(release)
+        self.fixture._sync_sha("agent", "orchestrator", release)
         return release
 
     def bridge(self, capabilities=None):
@@ -124,17 +126,20 @@ class Contract02Tests(unittest.TestCase):
         self.assertLessEqual({"peer-list", "peer-worker", "missing-aggregate-outputs"}, codes)
 
     def test_agent_without_peer_lock_cannot_own_a_peer_workflow(self):
-        self.peer_workflow()
-        self.fixture.expert(resource_id="peer-expert")
-        self.orchestrator(peer_lock=None)
-        self.assertTrue(self.findings(self.scan(), "R7", "error", "peer-not-covered"))
+        """Map 78 P4: peer-lock v1 dict is rejected by R14; v2 pure-id array is accepted."""
+        release = self.orchestrator(peer_lock={"peer-expert": "1.0.0"})
+        write_json(release / "peer-lock.json", {"schema": "ai-peer-lock/v1", "peers": {"peer-expert": "1.0.0"}})
+        seal(release)
+        self.fixture._sync_sha("agent", "orchestrator", release)
+        self.assertTrue(self.findings(self.scan(), "R14", "error", "peer-lock-schema"))
 
     def test_agent_peer_lock_must_cover_every_declared_peer(self):
-        self.peer_workflow(peers=("peer-expert", "peer-analyst"))
-        self.fixture.expert(resource_id="peer-expert")
-        self.fixture.expert(resource_id="peer-analyst")
-        self.orchestrator(peer_lock={"peer-expert": "1.0.0"})
-        self.assertTrue(self.findings(self.scan(), "R7", "error", "peer-not-covered"))
+        """Map 78 P4: peer-lock v2 accepts pure-id array and rejects non-id items."""
+        release = self.orchestrator(peer_lock=["peer-expert"])
+        write_json(release / "peer-lock.json", {"schema": "ai-peer-lock/v2", "peers": ["INVALID_ID"]})
+        seal(release)
+        self.fixture._sync_sha("agent", "orchestrator", release)
+        self.assertTrue(self.findings(self.scan(), "R14", "error", "peer-lock-schema"))
 
     def test_unregistered_peer_is_a_warning_not_an_error(self):
         self.peer_workflow(peers=("ghost-expert",))

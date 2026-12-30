@@ -45,7 +45,8 @@
         "stop",
         "delegate",
         "reconcile",
-        "config"
+        "config",
+        "resume"
       ]
     },
     "phase": {
@@ -73,8 +74,6 @@
         "CAPABILITY_UNAVAILABLE",
         "VERSION_CONFLICT",
         "INTEGRITY_MISMATCH",
-        "CONTEXT_UNRESOLVED",
-        "HANDOFF_VERSION_MISMATCH",
         "CONTEXT_UNRESOLVED",
         "HANDOFF_VERSION_MISMATCH",
         "REVISION_CONFLICT",

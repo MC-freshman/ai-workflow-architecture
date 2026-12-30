@@ -3,7 +3,7 @@
   "platform": "zcode",
   "capturedAt": "2026-09-17",
   "pythonVersion": "3.9.13",
-  "python": "E:\\ai\\zcode\\runtime\\py-env\\Scripts\\python.exe",
+  "python": "<workspace-root>\\zcode\\runtime\\py-env\\Scripts\\python.exe",
   "pythonBuild": "3.9.13 (tags/v3.9.13:6de2ca5, May 17 2022, 16:36:42) [MSC v.1929 64 bit (AMD64)]",
   "packages": {
     "attrs": "26.1.0",

@@ -3,23 +3,23 @@ import json
 import shutil
 from pathlib import Path
 
-BK = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\orig-3")
+BK = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\orig-3")
 PAIRS = [
-    (Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\SKILL-wf.md"), "wf"),
-    (Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\SKILL-wfa.md"), "wfa"),
+    (Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\SKILL-wf.md"), "wf"),
+    (Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\SKILL-wfa.md"), "wfa"),
 ]
 BASES = [
-    Path(r"E:\ai\codex\bridge\skills"),
-    Path(r"E:\ai\dsh\bridge\skills"),
-    Path(r"E:\ai\.zcode\skills"),
-    Path(r"E:\ai\qoder\plugins\ai-workflow-hub\skills"),
-    Path(r"E:\ai\doubao\skills"),
+    Path(r"<workspace-root>\codex\bridge\skills"),
+    Path(r"<workspace-root>\dsh\bridge\skills"),
+    Path(r"<workspace-root>\.zcode\skills"),
+    Path(r"<workspace-root>\qoder\plugins\ai-workflow-hub\skills"),
+    Path(r"<workspace-root>\doubao\skills"),
 ]
 rows = []
 for base in BASES:
     for src, name in PAIRS:
         target = base / name / "SKILL.md"
-        rel = BK / target.relative_to(Path(r"E:\ai"))
+        rel = BK / target.relative_to(Path(r"<workspace-root>"))
         existed = target.is_file()
         if existed:
             rel.parent.mkdir(parents=True, exist_ok=True)

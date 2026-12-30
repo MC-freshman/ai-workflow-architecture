@@ -1,5 +1,5 @@
 {
-  "schema": "ai-agent/v1",
+  "schema": "ai-agent/v2",
   "id": "mastermind-reporting",
   "displayName": "Mastermind Reporting Expert",
   "version": "1.1.0",
@@ -12,17 +12,6 @@
   "workflows": [
     "mastermind-peer-task"
   ],
-  "modelPolicy": {
-    "mode": "inherit",
-    "allowOverride": true
-  },
-  "input": {
-    "type": "text"
-  },
-  "output": {
-    "type": "text",
-    "language": "zh-CN"
-  },
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
   },
@@ -31,5 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only",
     "filesystem": "project-scoped"
-  }
+  },
+  "skills": []
 }

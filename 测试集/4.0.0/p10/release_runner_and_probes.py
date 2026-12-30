@@ -11,8 +11,8 @@ from pathlib import Path
 enc = "utf-8"
 
 # ---------- 1: 发布 0.13.4 ----------
-src = Path(r"E:\ai\tool\wf-runner\versions\0.13.3")
-dst = Path(r"E:\ai\tool\wf-runner\versions\0.13.4")
+src = Path(r"<workspace-root>\tool\wf-runner\versions\0.13.3")
+dst = Path(r"<workspace-root>\tool\wf-runner\versions\0.13.4")
 if dst.exists():
     raise SystemExit("0.13.4 exists")
 shutil.copytree(src, dst)
@@ -38,7 +38,7 @@ for p in sorted(dst.rglob("*")):
     if p.is_file() and p.name != "SHA256SUMS":
         lines.append(hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.relative_to(dst).as_posix())
 (dst / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding=enc, newline="\n")
-cur = Path(r"E:\ai\tool\wf-runner\current.json")
+cur = Path(r"<workspace-root>\tool\wf-runner\current.json")
 old = json.loads(cur.read_text(encoding="utf-8-sig"))["version"]
 cur.write_text(json.dumps({"version": "0.13.4"}, ensure_ascii=False, indent=1) + "\n",
                encoding=enc, newline="\n")
@@ -57,7 +57,7 @@ bad = {"schemaVersion": "ai-run-protocol/v1.2", "kind": "request", "operation": 
 rp = work / "req.json"
 rp.write_text(json.dumps(bad), encoding="utf-8")
 r = subprocess.run([sys.executable, "-B", str(dst / "cli.py"), "--config",
-                    r"E:\ai\workbuddy\bridge\workbuddy-config.json", "--request", str(rp)],
+                    r"<workspace-root>\workbuddy\bridge\workbuddy-config.json", "--request", str(rp)],
                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
 print("== D-1 演示（0.13.4）==")
 print((r.stdout or "")[:420])
@@ -66,7 +66,7 @@ print((r.stdout or "")[:420])
 spec = __import__("importlib.util", fromlist=["util"]).util
 import importlib.util  # noqa: E402
 spec2 = importlib.util.spec_from_file_location(
-    "drv111", r"E:\ai\tool\team-group\versions\1.1.1\wfat_driver.py")
+    "drv111", r"<workspace-root>\tool\team-group\versions\1.1.1\wfat_driver.py")
 mod = importlib.util.module_from_spec(spec2)
 spec2.loader.exec_module(mod)
 root = Path(tempfile.mkdtemp(prefix="d2-positive-"))

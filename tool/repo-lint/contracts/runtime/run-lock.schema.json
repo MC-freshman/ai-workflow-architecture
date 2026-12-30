@@ -23,7 +23,8 @@
         "ai-run-lock/v1.1",
         "ai-run-lock/v1.2",
         "ai-run-lock/v1.3",
-        "ai-run-lock/v1.4"
+        "ai-run-lock/v1.4",
+        "ai-run-lock/v1.5"
       ]
     },
     "recordType": {
@@ -86,6 +87,26 @@
           "uniqueItems": true,
           "items": {
             "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "embeddedParent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id",
+            "sha256"
+          ],
+          "properties": {
+            "kind": {
+              "const": "workflow"
+            },
+            "id": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/hash"
+            }
           }
         }
       },
@@ -219,6 +240,64 @@
                     }
                   }
                 }
+              },
+              "acl": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "roleTools",
+                  "canWrite",
+                  "effectiveWrite",
+                  "writeRoots",
+                  "allowedCapabilities"
+                ],
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "roleTools": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "canWrite": {
+                    "type": "boolean"
+                  },
+                  "effectiveWrite": {
+                    "type": "boolean"
+                  },
+                  "writeRoots": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "allowedCapabilities": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "boundary": {
+                    "type": "object"
+                  }
+                }
+              },
+              "skippableFastGates": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "common.schema.json#/$defs/id"
+                }
               }
             },
             "patternProperties": {
@@ -351,6 +430,10 @@
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
         },
+        "catalogSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
         "contextSkills": {
           "type": "array",
           "uniqueItems": true,
@@ -401,6 +484,63 @@
             }
           },
           "additionalProperties": true
+        },
+        "resourceIsolation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "mode",
+            "hashAlgo",
+            "rootResources"
+          ],
+          "properties": {
+            "schema": {
+              "const": "ai-resource-isolation/v1"
+            },
+            "mode": {
+              "const": "platform-store-tree"
+            },
+            "hashAlgo": {
+              "const": "sha256"
+            },
+            "rootResources": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "id",
+                  "sha256"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "workflow",
+                      "agent",
+                      "skill",
+                      "pack"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "$ref": "common.schema.json#/$defs/hash"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "graphHashKind": {
+          "enum": [
+            "ai-expanded-graph/v1",
+            "ai-expanded-graph/v2"
+          ]
         }
       },
       "patternProperties": {
@@ -620,6 +760,86 @@
         "required": [
           "environmentSnapshot"
         ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "schemaVersion"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "enum": [
+              "ai-run-lock/v1.1",
+              "ai-run-lock/v1.2",
+              "ai-run-lock/v1.3",
+              "ai-run-lock/v1.4"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selection": {
+            "properties": {
+              "embeddedParent": false
+            }
+          },
+          "execution": {
+            "properties": {
+              "resourceIsolation": false,
+              "graphHashKind": false,
+              "stages": {
+                "items": {
+                  "properties": {
+                    "acl": false,
+                    "skippableFastGates": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "schemaVersion"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "const": "ai-run-lock/v1.5"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selection": {
+            "properties": {
+              "x-embeddedParent": false
+            }
+          },
+          "execution": {
+            "required": [
+              "graphHashKind",
+              "expandedGraphSha256"
+            ],
+            "properties": {
+              "expandedGraphSha256": {
+                "$ref": "common.schema.json#/$defs/hash"
+              },
+              "x-resourceIsolation": false,
+              "stages": {
+                "items": {
+                  "properties": {
+                    "x-acl": false
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   ]

@@ -145,6 +145,8 @@ progress::-webkit-progress-value { border-radius: var(--r-full); background: lin
 .plan-buttons { display: flex; gap: var(--sp-2); }
 .primary-small { color: var(--ink-on-accent); border-color: var(--accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); transition: filter var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease); }
 .primary-small:hover { filter: brightness(1.08); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent); }
+.small-button.primary-small:hover:not(:disabled) { color: var(--ink-on-accent); background: var(--accent); border-color: var(--accent); }
+.pill.bad { color: var(--bad); background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
 .plan-explain { margin: 10px 0; padding: 10px 12px; border-radius: var(--r-sm); color: var(--text); background: var(--accent-soft); font-size: var(--fs-13); }
 .plan-preview pre { max-height: 330px; overflow: auto; padding: var(--sp-4); border-radius: var(--r-sm); color: var(--pre-ink); background: var(--pre-bg); font: var(--fs-12)/1.55 var(--font-mono); }
 
@@ -963,6 +965,8 @@ body.dark .progress-card { border-left-color: var(--border-strong); background: 
    第 3 处的点本身也是 accent 填充，深色下一并中性化（激活态靠 --border-strong 描边区分）。 */
 body.dark .primary-button:hover:not(:disabled) { box-shadow: none; }
 body.dark .primary-small:hover { box-shadow: none; }
+body.dark .small-button.primary-small:hover:not(:disabled) { color: var(--ink-on-accent); background: var(--accent); border-color: var(--accent); box-shadow: none; }
+body.dark .pill.bad { color: var(--bad); background: var(--bg); border-color: var(--border-strong); }
 body.dark .progress-step.active .progress-step-dot {
   border-color: var(--border-strong);
   background: var(--surface-input);

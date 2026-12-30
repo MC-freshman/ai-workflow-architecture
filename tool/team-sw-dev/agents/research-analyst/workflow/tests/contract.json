@@ -1,0 +1,30 @@
+{
+  "schema": "ai-workflow-contract-test/v1",
+  "id": "research-analyst-pipeline",
+  "version": "1.1.0",
+  "expect": {
+    "manifestMode": "pipeline",
+    "definitionSchema": "ai-workflow-definition/v3",
+    "stages": [
+      "INTAKE",
+      "WORK",
+      "AUDIT",
+      "REPORT"
+    ],
+    "defaultScenario": "standard",
+    "scenarios": [
+      "paper-analysis",
+      "paper-reader",
+      "standard",
+      "task-01",
+      "task-02",
+      "task-03",
+      "task-04",
+      "task-05",
+      "task-06"
+    ],
+    "gate": "report-complete (output-schema)",
+    "repair": "none on WORK (engine work-integrity gate and onFail repair removed under Route A; work integrity is audited externally in report mode)",
+    "gateScript": "scripts/validate_expert_work.py"
+  }
+}

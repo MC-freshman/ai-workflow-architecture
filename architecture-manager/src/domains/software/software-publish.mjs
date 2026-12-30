@@ -6,7 +6,7 @@ import { compareStableVersions } from '../../core/versions.mjs';
 import { verifyFrozenDirectory } from '../resources/integrity.mjs';
 import { validateFrozenResource } from '../resources/versions.mjs';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { defaultAuditRoot } from '../../core/paths.mjs';
 import { sha256 } from '../../core/hash.mjs';
 import { inside, readJson } from '../../core/json.mjs';
@@ -37,14 +37,14 @@ export function runnerConfig(root, platformId) {
   if (!path) throw new Error('SOFTWARE_CONNECTOR_NOT_CONFIGURED');
   const value = readJson(path);
   const gateway = String(value.softwareGateway || '').replaceAll('\\', '/');
-  if (!gateway.includes('/software/_connector/versions/')) throw new Error('SOFTWARE_CONNECTOR_NOT_CONFIGURED');
+  if (gateway !== 'software/_connector/connector.py' && !gateway.endsWith('/software/_connector/connector.py')) throw new Error('SOFTWARE_CONNECTOR_NOT_CONFIGURED');
   if(!value.softwareGatewayConfig)throw Error('SOFTWARE_CONNECTOR_CONFIG_MISSING');
   const gatewayConfigPath = platformPath(root,platformId,value.softwareGatewayConfig);
   if (!inside(join(root, platformId, 'bridge'), gatewayConfigPath) || !existsSync(gatewayConfigPath)) throw new Error('SOFTWARE_CONNECTOR_CONFIG_MISSING');
   const gatewayConfig = readJson(gatewayConfigPath);
   if (!gatewayConfig.bodies || typeof gatewayConfig.bodies !== 'object') throw new Error('SOFTWARE_CONNECTOR_CONFIG_INVALID');
-  const gatewayPath = resolve(gateway);
-  if (!inside(join(root, 'software', '_connector', 'versions'), gatewayPath)) throw new Error('SOFTWARE_CONNECTOR_NOT_CONFIGURED');
+  const gatewayPath = isAbsolute(gateway) ? resolve(gateway) : resolve(root, gateway);
+  if (!inside(join(root, 'software', '_connector'), gatewayPath)) throw new Error('SOFTWARE_CONNECTOR_NOT_CONFIGURED');
   return { path: gatewayConfigPath, gatewayPath, runnerPath: path, text: readFileSync(gatewayConfigPath, 'utf8'), value: gatewayConfig };
 }
 export function softwareConnectorStatus(root, platformId) {

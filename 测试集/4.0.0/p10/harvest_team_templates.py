@@ -4,10 +4,10 @@ from pathlib import Path
 
 enc = "utf-8-sig"
 ARCHIVES = [
-    Path(r"E:\ai\inbox\archive\workbuddy-runs-20261130"),
-    Path(r"E:\ai\inbox\archive\workbuddy-runs-20261129"),
+    Path(r"<workspace-root>\inbox\archive\workbuddy-runs-20261130"),
+    Path(r"<workspace-root>\inbox\archive\workbuddy-runs-20261129"),
 ]
-OUT = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\team-harvest")
+OUT = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\team-harvest")
 
 def run_team(run_dir):
     lock_p = run_dir / "run-lock.json"

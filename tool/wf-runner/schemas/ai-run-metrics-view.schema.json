@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/wf-runner/1.0/ai-run-metrics-view.schema.json",
+  "title": "Read-only derived run metrics view (ai-run-metrics-view/v1, #152)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "ok"],
+  "properties": {
+    "schemaVersion": {"const": "ai-run-metrics-view/v1"},
+    "ok": {"type": "boolean"},
+    "ownerEnd": {"type": "string", "minLength": 1},
+    "projection": {"enum": ["full", "narrow"]},
+    "storeStatus": {"enum": ["ready", "empty", "absent"]},
+    "platformDbSchemaVersion": {"type": ["string", "null"]},
+    "metrics": {"type": "object"},
+    "usageSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["usageAvailability", "reportedAttemptCount", "totalAttemptCount", "integrityMismatchCount"],
+      "properties": {
+        "usageAvailability": {"enum": ["reported", "partial", "unavailable"]},
+        "reportedAttemptCount": {"type": "integer", "minimum": 0},
+        "totalAttemptCount": {"type": "integer", "minimum": 0},
+        "integrityMismatchCount": {"type": "integer", "minimum": 0}
+      }
+    },
+    "unresolvedTransactionCount": {"type": "integer", "minimum": 0},
+    "clockAnomalyCount": {"type": "integer", "minimum": 0},
+    "unverifiableCount": {"type": "integer", "minimum": 0},
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_REQUEST", "UNSUPPORTED_SCHEMA", "REVISION_CONFLICT", "IDEMPOTENCY_CONFLICT",
+            "STALE_ATTEMPT", "INPUT_MISMATCH", "HASH_MISMATCH", "INTEGRITY_MISMATCH",
+            "CONTEXT_UNRESOLVED", "HANDOFF_VERSION_MISMATCH", "REQUIRED_GATE_MISSING",
+            "CAPABILITY_UNAVAILABLE", "UNAUTHORIZED", "TERMINAL_RUN", "STOP_REQUESTED",
+            "UNKNOWN_OUTCOME", "PERSISTENCE_ERROR", "EXECUTION_FAILED", "GATE_FAILED",
+            "TIMEOUT", "VERSION_CONFLICT", "CONTEXT_BUDGET_EXCEEDED"
+          ]
+        },
+        "message": {"type": "string", "minLength": 1},
+        "retryable": {"type": "boolean"}
+      }
+    }
+  }
+}

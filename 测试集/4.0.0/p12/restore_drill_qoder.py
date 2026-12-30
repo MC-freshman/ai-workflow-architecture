@@ -18,8 +18,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-SRC = Path(r"E:\ai\inbox\backup\qoder")
-DEST_ROOT = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p12")
+SRC = Path(r"<workspace-root>\inbox\backup\qoder")
+DEST_ROOT = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p12")
 SUBSET = ["bridge", "runtime-components"]
 
 

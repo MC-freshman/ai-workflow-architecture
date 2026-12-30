@@ -4,13 +4,13 @@
 // version switch).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { applyOnboardingConfig, buildOnboardingConfigPlan } from '../src/domains/onboarding/onboarding-config.mjs';
 import { buildMatrixArgs } from '../src/domains/platforms/platform-check.mjs';
 import { parseVersionTargets, previewVersionCombo, runVersionComboProbe, verifyResumeVersionConsistency } from '../src/domains/platforms/version-combo.mjs';
-import { seedRuntimeReleases, seedPointer, seedRelease } from './support/resources.mjs';
+import { seedRuntimeReleases, seedRelease } from './support/resources.mjs';
 
 const PYTHON = '<local-user-path>';
 
@@ -77,7 +77,7 @@ test('runVersionComboProbe reports a failing combination as data, never throws',
 
 test('verifyResumeVersionConsistency matches identical pins and names divergences', (t) => {
   const root = scratch(t, 'resume');
-  seedRuntimeReleases(root);
+  seedRuntimeReleases(root, { flat: true });
   for (const platformId of ['alpha', 'beta']) {
     applyOnboardingConfig(buildOnboardingConfigPlan({ workspaceRoot: root, platformId, confirmed: true, fields: { pythonExecutable: PYTHON } }), { auditRoot: join(root, 'audit') });
   }
@@ -85,11 +85,16 @@ test('verifyResumeVersionConsistency matches identical pins and names divergence
   assert.equal(same.consistent, true);
   assert.equal(same.warning, null);
   assert.deepEqual(same.differences, []);
-  // Move beta onto a different runtime-contracts release: the fingerprint must
+  // Move beta onto a different runtime-contracts directory: the fingerprint must
   // diverge and the difference must name the key instead of a bare boolean.
-  seedRelease(root, 'tool', 'runtime-contracts', '9.9.9', { 'contracts/runtime/validate_contracts.py': '# divergent pin\n' });
-  seedPointer(root, 'tool', 'runtime-contracts', '9.9.9');
-  applyOnboardingConfig(buildOnboardingConfigPlan({ workspaceRoot: root, platformId: 'beta', confirmed: true, fields: { pythonExecutable: PYTHON } }), { auditRoot: join(root, 'audit') });
+  seedRelease(root, 'tool', 'runtime-contracts-alt', '9.9.9', {
+    'manifest.json': { schema: 'ai-contract-package/v1', id: 'runtime-contracts', version: '9.9.9', entry: 'contracts/runtime/validate_contracts.py' },
+    'contracts/runtime/validate_contracts.py': '# divergent pin\n'
+  }, true);
+  const betaConfigPath = join(root, 'beta/bridge/beta-config.json');
+  const betaConfig = JSON.parse(readFileSync(betaConfigPath, 'utf8'));
+  betaConfig.contracts = 'tool/runtime-contracts-alt';
+  writeFileSync(betaConfigPath, JSON.stringify(betaConfig, null, 2) + '\n');
   const diverged = verifyResumeVersionConsistency({ workspaceRoot: root, sourcePlatformId: 'alpha', targetPlatformId: 'beta' });
   assert.equal(diverged.consistent, false);
   assert.ok(diverged.differences.some((row) => row.key === 'contracts'));

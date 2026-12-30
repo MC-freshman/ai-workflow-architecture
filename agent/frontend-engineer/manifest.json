@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -49,5 +48,20 @@
   "x-runtimeRequirements": {},
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "domain-core-frontend-engineer",
+    "domain-source-catalog",
+    "frontend-engineer-task-01",
+    "frontend-engineer-task-02",
+    "frontend-engineer-task-03",
+    "frontend-engineer-task-04",
+    "frontend-engineer-task-05",
+    "frontend-engineer-task-06",
+    "interface-copy",
+    "interface-visual-design",
+    "interface-visual-review",
+    "product-onboarding",
+    "ui-design-reference-library"
+  ]
 }

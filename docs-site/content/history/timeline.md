@@ -65,7 +65,7 @@
 ## 2026-09-22 ｜ 读盘件
 
 - [架构 3.0.0 文件地图](/docs/architecture/3.0.0-file-map) 按当日读盘写成：五处共享 `current.json`、六份配方 `current.json`、六平台 config 与 `capabilities.json` 逐项实读。它不新增能力申报、不改判据。
-- 同日本站上线：`E:\ai\docs-site`，白名单 30 条，一条 `docs-conform` 复算。
+- 同日本站上线：`<workspace-root>\docs-site`，白名单 30 条，一条 `docs-conform` 复算。
 
 ## 2026-09-23 ～ 3.1.0 定稿与采纳收口
 

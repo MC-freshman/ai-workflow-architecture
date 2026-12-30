@@ -5,7 +5,7 @@ import {OnboardingDraft} from '../shared/onboarding-draft.mjs';
 
 const STEPS = ['选择平台', '完整配置', '准备环境', '客户端入口', '检查与接入', '登记与恢复'];
 const MODULES={configuration:'配置',backend:'隔离后端',environment:'运行环境',providers:'平台 provider',capabilities:'能力实测',client:'服务通道验证',native:'厂商原生三仓验证',software:'软件绑定',certification:'完整认证',governance:'治理登记',git:'Git 提交'};
-const EMPTY = { displayName: '', pythonExecutable: '', environmentManifest: '', scriptEnvironment: '', executionBackend: '', peerDispatcherModule: '', peerContentRoot: '', softwareGateway: '', softwareEnvironment: '', clientKind: 'cli', clientExecutable: '', clientArgs: [], probeTool: '', probeArguments: {} };
+const EMPTY = { displayName: '', pythonExecutable: '', environmentManifest: '', scriptEnvironment: '', executionBackend: '', softwareGateway: '', softwareEnvironment: '', clientKind: 'cli', clientExecutable: '', clientArgs: [], probeTool: '', probeArguments: {} };
 
 export function OnboardPanel({ api, workspace, inventory, busy = false, setPlanPreview, setPlanPayload, setMessage, friendlyError }) {
   const [selection, setSelection] = useState('__new__');
@@ -119,7 +119,7 @@ export function OnboardPanel({ api, workspace, inventory, busy = false, setPlanP
         {[['runnerVersion','wf-runner','运行引擎'],['contractsVersion','runtime-contracts','运行契约'],['scannerVersion','repo-lint','资源检查器']].map(([key,id,label]) => <label className="onboarding-field" key={key}><span>{label} · 当前使用 {snapshot?.config?.[key==='runnerVersion' ? 'runner':key==='contractsVersion' ? 'contracts':'scannerRelease']?.split(/[\\/]/).at(-1) || '未配置'}</span><select disabled={working} value={fields[key] || ''} onChange={(event)=>field(key,event.target.value || null)}><option value="">使用共享默认 {snapshot?.versions[id]?.version || ''}</option>{(inventory?.sharedRepositories?.find(repo=>repo.repository==='tool')?.pointers?.find(item=>item.resourceId===id)?.availableVersions || []).map(version=><option key={version} value={version}>{version}</option>)}</select></label>)}
         {fileField('pythonExecutable', 'Python 解释器')}
         {localButton('interpreters',fields.pythonExecutable,'.py')}
-        <details><summary>高级配置：环境、委派与软件位置</summary>{[['environmentManifest', '环境清单'], ['executionBackend', '隔离后端配置'], ['peerDispatcherModule', '委派 provider'], ['softwareGateway', '软件连接器'], ['softwareEnvironment', '软件本体登记']].map(([key, label]) => fileField(key, label))}
+        <details><summary>高级配置：环境与软件位置</summary>{[['environmentManifest', '环境清单'], ['executionBackend', '隔离后端配置'], ['softwareGateway', '软件连接器'], ['softwareEnvironment', '软件本体登记']].map(([key, label]) => fileField(key, label))}
         <label className="onboarding-field"><span>脚本环境目录</span><input value={fields.scriptEnvironment || ''} onChange={(event) => field('scriptEnvironment', event.target.value)} /></label>
         <label className="onboarding-field"><span>委派内容目录</span><input value={fields.peerContentRoot || ''} onChange={(event) => field('peerContentRoot', event.target.value)} /></label></details>
         <button className="small-button primary-small" disabled={working || !snapshot || (selection === '__new__' && !confirmed)} onClick={() => act(() => api.previewOnboardingConfigPlan(input()), '完整配置计划已生成，请核对后确认执行。')}>预览并保存完整配置</button>

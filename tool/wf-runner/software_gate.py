@@ -9,6 +9,8 @@ finally-block, so a refusal leaves the same auditable shape as a pass. Nothing i
 a platform's name, a path layout or an interpreter: facts are handed in by the engine, and the
 first dispatching action is the only thing allowed to touch the gateway.
 """
+import json
+import re
 from runtime_core import Rejected
 
 CHAIN = ('declared', 'snapshot', 'profile', 'boundary', 'consent', 'arguments', 'idempotency')
@@ -19,6 +21,20 @@ UNBOUNDED = ('*', 'any', 'all', '0.0.0.0/0', '::/0', '')
 
 CONSENT_STRENGTH = {'auto': 0, 'confirm-stage': 1, 'confirm-call': 2}
 
+PERMISSION_AXES = ('filesystem', 'network', 'credentials', 'process', 'sideEffects')
+PROFILE_REQUIRED_AXES = PERMISSION_AXES
+PROFILE_OPTIONAL_KEYS = ('hosts', 'pathRoots', 'ports')
+PROFILE_ALLOWED_KEYS = frozenset(PROFILE_REQUIRED_AXES + ('consent',) + PROFILE_OPTIONAL_KEYS)
+
+PROFILE_NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z')
+AXIS_PATTERNS = {
+    'filesystem': re.compile(r'^(none|read|workspace|system|paths:.+)\Z'),
+    'network': re.compile(r'^(none|loopback|scoped|public|scoped:.+)\Z'),
+    'credentials': re.compile(r'^(none|reference:[A-Za-z0-9._-]+)\Z'),
+    'process': re.compile(r'^(none|self|children)\Z'),
+    'sideEffects': re.compile(r'^(none|local-write|external)\Z'),
+}
+
 
 class Trail(list):
     """The ordered record of what the chain actually asked, in the order it asked."""
@@ -28,19 +44,160 @@ class Trail(list):
 
 
 def _brief(named):
-    import json
     return '; '.join(k + '=' + json.dumps(v, sort_keys=True, ensure_ascii=False)
                      for k, v in sorted(named.items()))
 
 
 def _refuse(trail, gate, code, message, named):
-    trail.step(gate, 'refused', code, named)
+    if trail is not None:
+        trail.step(gate, 'refused', code, named)
     # The envelope carries code + message only, so what the gate looked at goes into the text.
     raise Rejected(code, 'software gate ' + gate + ': ' + message + ' [' + _brief(named) + ']')
 
 
 def _pass(trail, gate, named=None):
     trail.step(gate, 'passed', None, named)
+
+
+def _canonical_value(value):
+    """Canonical form ignoring dict key order and scalar list element order."""
+    if isinstance(value, dict):
+        return {k: _canonical_value(value[k]) for k in sorted(value)}
+    if isinstance(value, list):
+        items = [_canonical_value(v) for v in value]
+        if all(not isinstance(v, (dict, list)) for v in items):
+            return sorted(items, key=lambda x: (type(x).__name__, json.dumps(x, sort_keys=True, ensure_ascii=False)))
+        return items
+    return value
+
+
+def _validate_bounded_str_list(trail, profile_name, key, values):
+    if not isinstance(values, list) or not values:
+        _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                key + ' must be a non-empty array of bounded strings',
+                {'configKey': 'softwareProfiles', 'profile': profile_name, 'invalidKeys': [key]})
+    seen = set()
+    for item in values:
+        if not isinstance(item, str) or item in UNBOUNDED or item in seen:
+            _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                    key + ' contains an invalid, unbounded, or duplicate value',
+                    {'configKey': 'softwareProfiles', 'profile': profile_name, 'invalidKeys': [key]})
+        seen.add(item)
+
+
+def validate_profiles(profiles, trail=None):
+    """Validate ALL declared softwareProfiles entries; return {name: effectiveConsent}.
+
+    Enforces #140 Q1/Q4/Q6:
+    - Top-level must be a dict; every entry must be a dict with only known keys.
+    - Required axes must be non-empty unique string lists matching anchored patterns.
+    - Legacy exemption ONLY when 'consent' is absent AND filesystem lacks 'system' AND
+      sideEffects lacks 'local-write'/'external' (effective consent = 'auto').
+    - consent: null / "" / unknown string always rejected.
+    - Floors: system or external -> confirm-call; local-write -> >= confirm-stage.
+    """
+    if not isinstance(profiles, dict):
+        _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                'softwareProfiles must be a mapping object',
+                {'configKey': 'softwareProfiles'})
+    effective = {}
+    for name, entry in sorted(profiles.items()):
+        if not isinstance(name, str) or not PROFILE_NAME_RE.fullmatch(name):
+            _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                    'software profile name is invalid',
+                    {'configKey': 'softwareProfiles', 'profile': name})
+        if not isinstance(entry, dict):
+            _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                    'software profile entry must be an object',
+                    {'configKey': 'softwareProfiles', 'profile': name})
+        unknown = sorted(set(entry.keys()) - PROFILE_ALLOWED_KEYS)
+        if unknown:
+            _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                    'software profile contains disallowed keys',
+                    {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': unknown})
+        for axis in PROFILE_REQUIRED_AXES:
+            vals = entry.get(axis)
+            if not isinstance(vals, list) or not vals:
+                _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                        'software profile axis ' + axis + ' must be a non-empty array',
+                        {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': [axis]})
+            seen = set()
+            pat = AXIS_PATTERNS[axis]
+            for item in vals:
+                if not isinstance(item, str) or not pat.fullmatch(item) or '\n' in item or '\r' in item or item in seen:
+                    _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                            'software profile axis ' + axis + ' contains an invalid or duplicate value',
+                            {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': [axis]})
+                seen.add(item)
+        for key in ('hosts', 'pathRoots'):
+            if key in entry:
+                _validate_bounded_str_list(trail, name, key, entry[key])
+        if 'ports' in entry:
+            ports = entry['ports']
+            if not isinstance(ports, list) or not ports:
+                _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                        'ports must be a non-empty array of integers 1..65535',
+                        {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['ports']})
+            seen_ports = set()
+            for port in ports:
+                if isinstance(port, bool) or not isinstance(port, int) or port < 1 or port > 65535 or port in seen_ports:
+                    _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                            'ports contains an invalid or duplicate port',
+                            {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['ports']})
+                seen_ports.add(port)
+        fs_set = set(entry['filesystem'])
+        se_set = set(entry['sideEffects'])
+        requires_call = ('system' in fs_set) or ('external' in se_set)
+        requires_stage = ('local-write' in se_set) and ('external' not in se_set)
+        if 'consent' not in entry:
+            if requires_call or requires_stage:
+                _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                        'consent is required for profiles granting system, local-write, or external',
+                        {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['consent']})
+            effective[name] = 'auto'
+        else:
+            cval = entry['consent']
+            if not isinstance(cval, str) or cval not in CONSENT_STRENGTH:
+                _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                        'consent must be one of auto, confirm-stage, confirm-call',
+                        {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['consent']})
+            if requires_call and cval != 'confirm-call':
+                _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                        'profiles granting system filesystem or external sideEffects require consent=confirm-call',
+                        {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['consent']})
+            if requires_stage and CONSENT_STRENGTH[cval] < CONSENT_STRENGTH['confirm-stage']:
+                _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                        'profiles granting local-write sideEffects require consent>=confirm-stage',
+                        {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['consent']})
+            effective[name] = cval
+    return effective
+
+
+def _strictly_narrower(left_entry, right_entry):
+    """Partial order P < Q across the 5 permission axes by set inclusion."""
+    strict = False
+    for axis in PERMISSION_AXES:
+        ls = set(left_entry[axis])
+        rs = set(right_entry[axis])
+        if not (ls <= rs):
+            return False
+        if ls < rs:
+            strict = True
+    return strict
+
+
+def _is_valid_boundary(boundary):
+    if not isinstance(boundary, dict) or not boundary:
+        return False
+    for key, values in boundary.items():
+        if not isinstance(values, list) or not values:
+            return False
+        if key == 'ports':
+            if any(not isinstance(v, int) or isinstance(v, bool) or not (1 <= v <= 65535) for v in values):
+                return False
+        elif any(not isinstance(v, str) or not v or v in UNBOUNDED for v in values):
+            return False
+    return True
 
 
 def request_digest(hasher, call):
@@ -116,28 +273,65 @@ def evaluate(facts, hasher, trail):
                  'field': 'manifest.json#capabilities'})
     _pass(trail, 'snapshot', {'capability': capability_name, 'snapshotSha256': facts['snapshotSha256']})
 
-    # 3. the platform profile must be able to honour what the capability asks for.
+    # 3. Validate all declared profiles, check dual-source residue, then pick partial-order minimal.
+    allowed = platform.get('softwareProfiles')
+    if platform.get('legacySoftwareProfilesPresent'):
+        legacy = platform.get('legacySoftwareProfiles')
+        if not isinstance(legacy, dict) or not isinstance(allowed, dict) or _canonical_value(legacy) != _canonical_value(allowed):
+            _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
+                    'main config carries a residual softwareProfiles key that differs from softwareGatewayConfig.softwareProfiles',
+                    {'configKey': 'softwareProfiles', 'softwareId': software_id})
+    effective_consents = validate_profiles(allowed, trail=trail)
     requests = dict(capability.get('permissionRequests') or {})
     requests['sideEffects'] = capability.get('sideEffects')
-    allowed = platform.get('softwareProfiles') or {}
-    profile_name = None
-    for name in sorted(allowed):
-        grants = allowed[name] or {}
-        if all(_honours(grants.get(dimension), value) for dimension, value in requests.items()):
-            profile_name = name
-            break
-    if profile_name is None:
+    perm_candidates = [
+        name for name in sorted(allowed)
+        if all(_honours(allowed[name].get(dimension), value) for dimension, value in requests.items())
+    ]
+    if not perm_candidates:
         _refuse(trail, 'profile', 'PROFILE_NOT_DECLARED',
                 'no declared software profile covers this capability request',
                 {'softwareId': software_id, 'capability': capability_name,
                  'requested': requests, 'declaredProfiles': sorted(allowed)})
-    _pass(trail, 'profile', {'profile': profile_name, 'requested': requests})
 
-    # 4. external interaction boundary (section 7.3): needed whenever the capability leaves
-    #    the machine or writes, unbounded values never count as a boundary.
     needs_boundary = requests.get('network') not in (None, 'none') or \
         requests.get('filesystem') not in (None, 'none') or requests['sideEffects'] == 'external'
     boundary = facts.get('boundary')
+    candidates = perm_candidates
+    if needs_boundary and _is_valid_boundary(boundary):
+        boundary_candidates = []
+        missing_keys = set()
+        for name in perm_candidates:
+            grants = allowed[name]
+            covered = True
+            for dimension, values in sorted(boundary.items()):
+                if dimension not in grants or not (set(values) <= set(grants[dimension])):
+                    covered = False
+                    missing_keys.add(dimension)
+            if covered:
+                boundary_candidates.append(name)
+        if not boundary_candidates:
+            _refuse(trail, 'boundary', 'EGRESS_DENIED',
+                    'no covering software profile satisfies the declared externalBoundary',
+                    {'missingBoundaryKeys': sorted(missing_keys), 'candidates': sorted(perm_candidates),
+                     'declared': boundary})
+        candidates = boundary_candidates
+
+    minimals = [
+        name for name in candidates
+        if not any(_strictly_narrower(allowed[other], allowed[name]) for other in candidates if other != name)
+    ]
+    minimals.sort(key=lambda n: (-CONSENT_STRENGTH[effective_consents[n]], n))
+    profile_name = minimals[0]
+    _pass(trail, 'profile', {
+        'profile': profile_name,
+        'requested': requests,
+        'candidates': sorted(candidates),
+        'tiedProfiles': sorted(minimals),
+    })
+
+    # 4. external interaction boundary (section 7.3): needed whenever the capability leaves
+    #    the machine or writes, unbounded values never count as a boundary.
     if needs_boundary:
         if not boundary:
             _refuse(trail, 'boundary', 'EGRESS_DENIED',
@@ -162,8 +356,9 @@ def evaluate(facts, hasher, trail):
     _pass(trail, 'boundary', {'declared': boundary or 'not-required'})
 
     # 5. consent gate: the stricter of what the recipe suggests and what the profile insists on.
-    suggested = CONSENT_STRENGTH.get(capability.get('consent', 'auto'), 2)
-    insisted = CONSENT_STRENGTH.get((allowed[profile_name] or {}).get('consent', 'auto'), 2)
+    raw_suggested = capability.get('consent', 'auto')
+    suggested = CONSENT_STRENGTH.get(raw_suggested, 2) if isinstance(raw_suggested, str) else 2
+    insisted = CONSENT_STRENGTH[effective_consents[profile_name]]
     required_consent = 'auto' if suggested == 0 and insisted == 0 else \
         ('confirm-call' if max(suggested, insisted) == 2 else 'confirm-stage')
     request_sha = request_digest(hasher, call)
@@ -204,15 +399,29 @@ def evaluate(facts, hasher, trail):
                          'priorRequestSha256': prior.get('requestSha256'),
                          'requestSha256': request_sha})
             _pass(trail, 'idempotency', {'replay': prior.get('sequence')})
-            return {'idempotencyKey': key, 'requestSha256': request_sha, 'replay': prior}
+            return {
+                'idempotencyKey': key,
+                'requestSha256': request_sha,
+                'replay': prior,
+                'profile': profile_name,
+                'requiredConsent': required_consent,
+            }
     _pass(trail, 'idempotency', {'replay': None})
-    return {'idempotencyKey': key, 'requestSha256': request_sha, 'replay': None}
+    return {
+        'idempotencyKey': key,
+        'requestSha256': request_sha,
+        'replay': None,
+        'profile': profile_name,
+        'requiredConsent': required_consent,
+    }
 
 
 def _honours(granted, value):
     """A profile grants a dimension by listing the values it can honour; '*' is never a grant."""
     if value in (None, 'none'):
         return True
+    if isinstance(value, list):
+        return all(_honours(granted, item) for item in value)
     if granted is None:
         return False
     return value in (granted if isinstance(granted, list) else [granted])

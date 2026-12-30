@@ -12,10 +12,10 @@ import {onboardingResumePreview,assertResumePreview,archiveAutomaticJournal,reco
 import {sha256} from '../src/core/hash.mjs';
 
 function fixture(t){
-  const root=fs.mkdtempSync(join(tmpdir(),'onboarding-resume-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));seedRuntimeReleases(root);
+  const root=fs.mkdtempSync(join(tmpdir(),'onboarding-resume-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));seedRuntimeReleases(root,{flat:true});
   const put=(file,value)=>{fs.mkdirSync(dirname(join(root,file)),{recursive:true});fs.writeFileSync(join(root,file),typeof value==='string'?value:JSON.stringify(value,null,2)+'\n');};
   for(const [repo,key] of [['tool','workflows'],['agent','agents'],['software','software']])put(repo+'/registry.json',{[key]:[]});
-  for(const name of ['AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md'])put(name,'# Fixture governance\n');
+  for(const name of ['README.md','AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md'])put(name,'# Fixture governance\n');
   put('.gitignore','*/runtime/\ninbox/\naudit/\n');const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','pipe']});git('init');git('config','core.autocrlf','false');git('config','user.name','Fixture');git('config','user.email','fixture@example.invalid');git('add','.');git('commit','-m','rollback anchor');return {root,put,git,id:'local-client',auditRoot:join(root,'audit')};
 }
 test('real automatic partial setup saves configuration/Git without installing or certifying deferred modules',async t=>{

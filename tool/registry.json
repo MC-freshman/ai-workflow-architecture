@@ -1146,7 +1146,7 @@
     {
       "id": "matt-domain-modeling",
       "path": "skills/matt-domain-modeling",
-      "sha256": "89ed4a3f4d53",
+      "sha256": "55085ee8110d",
       "state": "active",
       "sourceId": "mattpocock"
     },
@@ -1195,7 +1195,7 @@
     {
       "id": "matt-prototype",
       "path": "skills/matt-prototype",
-      "sha256": "bc38e6dffd54",
+      "sha256": "741628285bc4",
       "state": "active",
       "sourceId": "mattpocock"
     },
@@ -1209,7 +1209,7 @@
     {
       "id": "matt-setup-matt-pocock-skills",
       "path": "skills/matt-setup-matt-pocock-skills",
-      "sha256": "c999fd5456d1",
+      "sha256": "da7924901ff9",
       "state": "active",
       "sourceId": "mattpocock"
     },
@@ -2688,7 +2688,7 @@
     {
       "id": "game-core",
       "path": "packs/game-core",
-      "sha256": "c0d64f51ee95",
+      "sha256": "d9664594cfce",
       "state": "active",
       "invocable": false,
       "enabled": true
@@ -2696,7 +2696,7 @@
     {
       "id": "game-engine-godot",
       "path": "packs/game-engine-godot",
-      "sha256": "91c8c5d76828",
+      "sha256": "6918c0ad89f6",
       "state": "active",
       "invocable": false,
       "enabled": true
@@ -2704,7 +2704,7 @@
     {
       "id": "game-engine-unity",
       "path": "packs/game-engine-unity",
-      "sha256": "98d471e59002",
+      "sha256": "978e90ee535b",
       "state": "active",
       "invocable": false,
       "enabled": true
@@ -2712,7 +2712,7 @@
     {
       "id": "game-engine-unreal",
       "path": "packs/game-engine-unreal",
-      "sha256": "62ea307419d0",
+      "sha256": "2ddf49f37b4b",
       "state": "active",
       "invocable": false,
       "enabled": true
@@ -2720,7 +2720,7 @@
     {
       "id": "novel-writing",
       "path": "packs/novel-writing",
-      "sha256": "b7222142de8f",
+      "sha256": "38d1ebdaca19",
       "state": "active",
       "invocable": false,
       "enabled": true
@@ -2728,7 +2728,7 @@
     {
       "id": "security-audit",
       "path": "packs/security-audit",
-      "sha256": "71489ff1d7ba",
+      "sha256": "d72d37de3ab2",
       "state": "active",
       "invocable": false,
       "enabled": true
@@ -2736,7 +2736,7 @@
     {
       "id": "software-engineering",
       "path": "packs/software-engineering",
-      "sha256": "62cf305f6aeb",
+      "sha256": "23e9b07ca695",
       "state": "active",
       "invocable": false,
       "enabled": true
@@ -2744,103 +2744,13 @@
     {
       "id": "visualization-quality",
       "path": "packs/visualization-quality",
-      "sha256": "08b0e1ce4493",
+      "sha256": "176bd5d87df6",
       "state": "active",
       "invocable": false,
       "enabled": true
     }
   ],
   "workflows": [
-    {
-      "id": "team-group",
-      "path": "team-group",
-      "sha256": "47554130c3fa",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
-    {
-      "id": "team-sw-dev",
-      "path": "team-sw-dev",
-      "sha256": "20b1627d1c9b",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
-    {
-      "id": "team-research",
-      "path": "team-research",
-      "sha256": "b8e3487ed63e",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
-    {
-      "id": "team-novel",
-      "path": "team-novel",
-      "sha256": "040bd2cb31f1",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-architecture-review",
-      "path": "team-wfat-architecture-review",
-      "sha256": "0c86210e11d9",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-llm-app",
-      "path": "team-wfat-llm-app",
-      "sha256": "b4d7a23c8e23",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-tech-research",
-      "path": "team-wfat-tech-research",
-      "sha256": "522549f7e8cf",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-data-science",
-      "path": "team-wfat-data-science",
-      "sha256": "0827edfcadf6",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-security-audit",
-      "path": "team-wfat-security-audit",
-      "sha256": "62b98361743d",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-game-production",
-      "path": "team-wfat-game-production",
-      "sha256": "d49d2a7b71f1",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "enabled": true
-    },
     {
       "id": "game-analytics-setup",
       "path": "game-analytics-setup",
@@ -3122,79 +3032,9 @@
       "enabled": true
     },
     {
-      "id": "mastermind-bug-bounty",
-      "path": "mastermind-bug-bounty",
-      "sha256": "7f983994c10e",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "mastermind-peer-task",
-      "path": "mastermind-peer-task",
-      "sha256": "489f3bda95c4",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "expert-task",
-      "path": "expert-task",
-      "sha256": "2b8846fa64dc",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "math-modeling-programmer",
-      "path": "math-modeling-programmer",
-      "sha256": "ad009abb6495",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "visualization-qa",
-      "path": "visualization-qa",
-      "sha256": "1fdfe403aaae",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
       "id": "repo-lint",
       "path": "repo-lint",
-      "sha256": "04e18809d117",
+      "sha256": "579409816518",
       "state": "active",
       "kind": "governance-workflow",
       "invocable": true,
@@ -3206,357 +3046,11 @@
     {
       "id": "wf-runner",
       "path": "wf-runner",
-      "sha256": "ba1549fa7646",
+      "sha256": "f68ec539664c",
       "state": "active",
       "kind": "engine",
       "invocable": false,
       "transports": [],
-      "enabled": true
-    },
-    {
-      "id": "game-pipeline",
-      "path": "game-pipeline",
-      "sha256": "27bf24ae4158",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "novel-pipeline",
-      "path": "novel-pipeline",
-      "sha256": "5737a9424671",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "se-pipeline",
-      "path": "se-pipeline",
-      "sha256": "a9c6587e3241",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "framework-pipeline",
-      "path": "framework-pipeline",
-      "sha256": "ef7f9c30991f",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "paper-pipeline",
-      "path": "paper-pipeline",
-      "sha256": "712558838426",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "software-architect-pipeline",
-      "path": "software-architect-pipeline",
-      "sha256": "a90e37e9c5d3",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "frontend-engineer-pipeline",
-      "path": "frontend-engineer-pipeline",
-      "sha256": "4d9f5da68662",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "qa-engineer-pipeline",
-      "path": "qa-engineer-pipeline",
-      "sha256": "9f7977b9cd94",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "database-engineer-pipeline",
-      "path": "database-engineer-pipeline",
-      "sha256": "ff49c0faab24",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "devops-engineer-pipeline",
-      "path": "devops-engineer-pipeline",
-      "sha256": "bfe87edf8c96",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "automation-engineer-pipeline",
-      "path": "automation-engineer-pipeline",
-      "sha256": "e0e023cb985c",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "data-engineer-pipeline",
-      "path": "data-engineer-pipeline",
-      "sha256": "31e8afff5095",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "data-analyst-pipeline",
-      "path": "data-analyst-pipeline",
-      "sha256": "32d5031f24d9",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "ml-engineer-pipeline",
-      "path": "ml-engineer-pipeline",
-      "sha256": "7646dfbf8e02",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "llm-engineer-pipeline",
-      "path": "llm-engineer-pipeline",
-      "sha256": "453559827260",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "modeling-analyst-pipeline",
-      "path": "modeling-analyst-pipeline",
-      "sha256": "e87c2542473d",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "ui-ux-designer-pipeline",
-      "path": "ui-ux-designer-pipeline",
-      "sha256": "e65b83b7e480",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "product-manager-pipeline",
-      "path": "product-manager-pipeline",
-      "sha256": "3e098f515d87",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "game-designer-pipeline",
-      "path": "game-designer-pipeline",
-      "sha256": "6be79c0bac02",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "story-architect-pipeline",
-      "path": "story-architect-pipeline",
-      "sha256": "4e692e442ab2",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "research-analyst-pipeline",
-      "path": "research-analyst-pipeline",
-      "sha256": "dca5dd31ba46",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "content-strategist-pipeline",
-      "path": "content-strategist-pipeline",
-      "sha256": "462594bfe48e",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "document-engineer-pipeline",
-      "path": "document-engineer-pipeline",
-      "sha256": "5f3eb125f9b2",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "spreadsheet-engineer-pipeline",
-      "path": "spreadsheet-engineer-pipeline",
-      "sha256": "7b2c63634bba",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
-      "enabled": true
-    },
-    {
-      "id": "presentation-designer-pipeline",
-      "path": "presentation-designer-pipeline",
-      "sha256": "bd7b437678c9",
-      "state": "active",
-      "kind": "workflow",
-      "invocable": true,
-      "transports": [
-        "cli-json",
-        "mcp",
-        "skill"
-      ],
       "enabled": true
     }
   ],
@@ -3564,7 +3058,7 @@
     {
       "id": "runtime-contracts",
       "path": "runtime-contracts",
-      "sha256": "5091e8308a85",
+      "sha256": "561a93180da3",
       "state": "active",
       "kind": "contracts",
       "invocable": false,
@@ -3595,7 +3089,7 @@
     {
       "id": "environment-renderer",
       "path": "environment-renderer",
-      "sha256": "66f17704630d",
+      "sha256": "e97f3e48f75a",
       "state": "active",
       "kind": "governance-tool",
       "invocable": false,
@@ -3615,7 +3109,7 @@
     {
       "id": "wf-kernel",
       "path": "wf-kernel",
-      "sha256": "10bb783a6578",
+      "sha256": "da00f258a840",
       "state": "active",
       "kind": "tool",
       "enabled": true
@@ -3631,7 +3125,47 @@
     {
       "id": "environment-bridge",
       "path": "environment-bridge",
-      "sha256": "cf4961153843",
+      "sha256": "79ec4743750e",
+      "state": "active",
+      "kind": "tool",
+      "enabled": true
+    },
+    {
+      "id": "item-update-common",
+      "path": "item-update-common",
+      "sha256": "d68ad698c99c",
+      "state": "active",
+      "kind": "tool",
+      "enabled": true
+    },
+    {
+      "id": "agent-group",
+      "path": "agent-group",
+      "sha256": "977124ebe26d",
+      "state": "active",
+      "kind": "tool",
+      "enabled": true
+    },
+    {
+      "id": "skill-group",
+      "path": "skill-group",
+      "sha256": "b770234eeffb",
+      "state": "active",
+      "kind": "tool",
+      "enabled": true
+    },
+    {
+      "id": "team-group",
+      "path": "team-group",
+      "sha256": "379acd379d49",
+      "state": "active",
+      "kind": "tool",
+      "enabled": true
+    },
+    {
+      "id": "wf-hub-mcp",
+      "path": "wf-hub-mcp",
+      "sha256": "4b2256cd8bf7",
       "state": "active",
       "kind": "tool",
       "enabled": true

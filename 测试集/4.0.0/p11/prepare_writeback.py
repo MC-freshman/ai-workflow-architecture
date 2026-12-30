@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(r"E:\ai")
+ROOT = Path(r"<workspace-root>")
 WHITELIST = {
     "codex": "runner-config.json",
     "dsh": "runner-config.json",

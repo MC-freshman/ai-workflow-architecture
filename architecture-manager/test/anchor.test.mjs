@@ -47,6 +47,8 @@ function seedEngine(root,version,{declares,withInterface=false,noInterface=false
     // integrity.sha256Manifest stays: the dependency walk uses the declaring manifest to seal the
     // checker it pulls in, so dropping it makes the fixture fail for a reason unrelated to the rule.
     manifest.dependencies={workflows:{'repo-lint':declares},skills:{},packs:{}};
+  } else {
+    manifest.dependencies={workflows:{'repo-lint':'0.11.0'},skills:{},packs:{}};
   }
   if(noInterface && manifest.interface) delete manifest.interface['x-invocationSmoke'];
   if(withInterface) manifest.interface={...(manifest.interface || {}),transport:'cli-json',execution:'prepare-next-stop-only','x-invocationSmoke':'ai-invocation-smoke/v1'};

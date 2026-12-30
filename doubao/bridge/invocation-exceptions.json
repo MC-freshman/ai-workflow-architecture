@@ -41,5 +41,6 @@
       "doNotFixHere": "已发布 3.0.0 字节只读不可改；正确修法是另立 P 表发布 mastermind-bug-bounty 专家 4.0.1（toolLock 改钉 workflow 3.0.1）。属共享 agent 仓发布，超出本轮 doubao 平台接入授权，不擅自改共享仓。",
       "review": "2026-09-23"
     }
-  ]
+  ],
+  "note_s14": "2026-12-28 S-14: doubao-config.json now declares scriptEnvironmentRungs (kernel-sandbox) and capabilities.json records script-environment-isolation-jail=true; historical pendingGaps below are retained verbatim until math-modeling-programmer is re-verified live on doubao."
 }

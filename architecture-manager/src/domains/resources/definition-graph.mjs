@@ -26,7 +26,14 @@ function readPointer(workspaceRoot, repo, id) {
 
 function agentVersion(workspaceRoot, agentId) {
   if (typeof agentId !== 'string' || !SAFE_ID.test(agentId)) return null;
-  return readPointer(workspaceRoot, 'agent', agentId);
+  const manifestPath = join(workspaceRoot, 'agent', agentId, 'manifest.json');
+  if (!existsSync(manifestPath)) return null;
+  try {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    return typeof manifest.version === 'string' ? manifest.version : null;
+  } catch {
+    return null;
+  }
 }
 
 function toolDirectories(workspaceRoot) {
@@ -38,17 +45,20 @@ function toolDirectories(workspaceRoot) {
 export function listDefinitions({ workspaceRoot } = {}) {
   if (!workspaceRoot) fail('DEFINITION_INPUT_REQUIRED');
   const teams = [];
-  const teamGroupVersion = readPointer(workspaceRoot, 'tool', 'team-group');
-  if (teamGroupVersion) {
-    const teamsDir = join(workspaceRoot, 'tool', 'team-group', 'versions', teamGroupVersion, 'teams');
-    if (existsSync(teamsDir)) {
-      for (const name of readdirSync(teamsDir).filter((file) => file.endsWith('.yaml')).sort()) {
-        const id = name.slice(0, -5);
-        if (!SAFE_ID.test(id)) continue;
+  const teamRegPath = join(workspaceRoot, 'tool', 'team-group', 'registry.json');
+  if (existsSync(teamRegPath)) {
+    try {
+      const treg = JSON.parse(readFileSync(teamRegPath, 'utf8'));
+      for (const row of (treg.teams || [])) {
+        if (!row || !row.id || !row.path) continue;
+        const shortId = row.id.startsWith('team-') ? row.id.slice(5) : row.id;
+        if (!SAFE_ID.test(shortId)) continue;
+        const yamlPath = join(workspaceRoot, 'tool', row.path, 'team.yaml');
+        if (!existsSync(yamlPath)) continue;
         let displayName = null;
         let version = null;
         try {
-          const doc = parseYaml(readFileSync(join(teamsDir, name), 'utf8'));
+          const doc = parseYaml(readFileSync(yamlPath, 'utf8'));
           if (doc && typeof doc === 'object') {
             displayName = typeof doc.displayName === 'string' ? doc.displayName : null;
             version = typeof doc.version === 'string' ? doc.version : null;
@@ -56,17 +66,38 @@ export function listDefinitions({ workspaceRoot } = {}) {
         } catch {
           displayName = null;
         }
-        teams.push({ id, version: version || teamGroupVersion, displayName, source: `tool/team-group/versions/${teamGroupVersion}/teams/${name}` });
+        teams.push({ id: shortId, version, displayName, source: `tool/${row.path}/team.yaml` });
       }
+    } catch {
+      // leave teams empty on unreadable registry
     }
   }
+  const teamGroupVersion = null;
   const workflows = [];
-  for (const name of toolDirectories(workspaceRoot)) {
-    const version = readPointer(workspaceRoot, 'tool', name);
-    if (!version) continue;
-    const relative = `tool/${name}/versions/${version}/workflow.yaml`;
-    if (!existsSync(join(workspaceRoot, relative))) continue;
-    workflows.push({ id: name, version, source: relative });
+  const toolRegPath = join(workspaceRoot, 'tool', 'registry.json');
+  if (existsSync(toolRegPath)) {
+    try {
+      const reg = JSON.parse(readFileSync(toolRegPath, 'utf8'));
+      for (const row of (reg.workflows || [])) {
+        if (!row || !row.id || !row.path) continue;
+        const relYaml = `tool/${row.path}/workflow.yaml`;
+        const relJson = `tool/${row.path}/workflow.json`;
+        const rel = existsSync(join(workspaceRoot, relYaml)) ? relYaml : (existsSync(join(workspaceRoot, relJson)) ? relJson : null);
+        if (!rel) continue;
+        let wfVersion = null;
+        try {
+          const doc = parseYaml(readFileSync(join(workspaceRoot, rel), 'utf8'));
+          if (doc && typeof doc === 'object' && typeof doc.version === 'string') {
+            wfVersion = doc.version;
+          }
+        } catch {
+          wfVersion = null;
+        }
+        workflows.push({ id: row.id, version: wfVersion, source: rel });
+      }
+    } catch {
+      // leave workflows empty on unreadable registry
+    }
   }
   return {
     schema: 'ai-definition-list/v1',
@@ -84,13 +115,27 @@ function resolveSource(workspaceRoot, kind, id, version) {
   const toolRoot = realpathSync(join(workspaceRoot, 'tool'));
   let relative;
   if (kind === 'team') {
-    const resolved = version || readPointer(workspaceRoot, 'tool', 'team-group');
-    if (!resolved) fail('DEFINITION_NOT_FOUND');
-    relative = `tool/team-group/versions/${resolved}/teams/${id}.yaml`;
+    const teamRegPath = join(workspaceRoot, 'tool', 'team-group', 'registry.json');
+    if (!existsSync(teamRegPath)) fail('DEFINITION_NOT_FOUND');
+    const treg = JSON.parse(readFileSync(teamRegPath, 'utf8'));
+    const row = (treg.teams || []).find((r) => r.id === id || r.id === `team-${id}`);
+    if (!row || !row.path) fail('DEFINITION_NOT_FOUND');
+    relative = `tool/${row.path}/team.yaml`;
   } else {
-    const resolved = version || readPointer(workspaceRoot, 'tool', id);
-    if (!resolved) fail('DEFINITION_NOT_FOUND');
-    relative = `tool/${id}/versions/${resolved}/workflow.yaml`;
+    let wfPath = id;
+    const toolRegPath = join(workspaceRoot, 'tool', 'registry.json');
+    if (existsSync(toolRegPath)) {
+      try {
+        const reg = JSON.parse(readFileSync(toolRegPath, 'utf8'));
+        const row = (reg.workflows || []).find((r) => r && r.id === id && r.path);
+        if (row) wfPath = row.path;
+      } catch {
+        // fallback to id
+      }
+    }
+    const relYaml = `tool/${wfPath}/workflow.yaml`;
+    const relJson = `tool/${wfPath}/workflow.json`;
+    relative = existsSync(join(workspaceRoot, relYaml)) ? relYaml : relJson;
   }
   const target = join(workspaceRoot, relative);
   if (!existsSync(target)) fail('DEFINITION_NOT_FOUND');
@@ -253,7 +298,7 @@ export function inspectDefinition({ workspaceRoot, kind, id, version } = {}) {
     displayName: typeof doc.displayName === 'string' ? doc.displayName : null,
     version: typeof doc.version === 'string' ? doc.version : null,
     description: typeof doc.description === 'string' ? doc.description : null,
-    agentVersionScope: 'current-pointer',
+    agentVersionScope: 'manifest-label',
     source: source.relative,
     ...body,
     diagnostics

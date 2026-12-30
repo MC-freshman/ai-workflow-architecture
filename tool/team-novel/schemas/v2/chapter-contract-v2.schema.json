@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-novel/2.0/chapter-contract-v2.schema.json",
+  "title": "FreeHand-aligned thin chapter outcome contract (ai-chapter-contract/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "chapterGoal",
+    "povVoiceBar",
+    "hardFloorRefs",
+    "mustHitBeats",
+    "forbiddenCanonViolations",
+    "foreshadowObligations",
+    "optedOutSkills",
+    "skippedOptionalRoles"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-chapter-contract/v2"
+    },
+    "chapterGoal": {
+      "type": "string",
+      "minLength": 8
+    },
+    "povVoiceBar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pov", "voice", "forbiddenTics"],
+      "properties": {
+        "pov": {
+          "type": "string",
+          "minLength": 2
+        },
+        "voice": {
+          "type": "string",
+          "minLength": 4
+        },
+        "forbiddenTics": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 2 }
+        }
+      }
+    },
+    "hardFloorRefs": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "minimal-context-slice",
+          "canon-ledger-continuity",
+          "anti-ai-slop",
+          "human-outline-approval",
+          "human-chapter-signoff",
+          "safety-stop"
+        ]
+      }
+    },
+    "mustHitBeats": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 4 }
+    },
+    "forbiddenCanonViolations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 4 }
+    },
+    "foreshadowObligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["foreshadowId", "obligation", "lifecycle", "targetChapter"],
+        "properties": {
+          "foreshadowId": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$"
+          },
+          "obligation": {
+            "type": "string",
+            "minLength": 4
+          },
+          "lifecycle": {
+            "enum": ["short", "medium", "long"]
+          },
+          "targetChapter": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "optedOutSkills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skillId", "reason"],
+        "properties": {
+          "skillId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 4
+          }
+        }
+      }
+    },
+    "skippedOptionalRoles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "reason"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 4
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-p = Path(r"E:\ai\architecture-manager\scripts\export-governance-public.mjs")
+p = Path(r"<workspace-root>\architecture-manager\scripts\export-governance-public.mjs")
 t = p.read_text(encoding="utf-8")
 OLD = """    if(redactions.slice(1).some(([pattern])=>{pattern.lastIndex=0;return pattern.test(original);})) throw new Error('A frozen release contains a personal home path: '+rel);
     // Historical software installation references are provenance text, not live bindings.

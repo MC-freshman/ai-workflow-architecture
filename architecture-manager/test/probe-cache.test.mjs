@@ -82,8 +82,8 @@ test('the real onboarding probe entry reuses the cache without a second probe ru
   const python=execFileSync('python',['-B','-c','import sys;print(sys.executable)'],{encoding:'utf8',windowsHide:true}).trim();
   const input={workspaceRoot:root,platformId:liveId};
   applyOnboardingConfig(buildOnboardingConfigPlan({...input,confirmed:true,fields:{pythonExecutable:python}}),{auditRoot:join(root,'audit')});
-  for(const name of ['platform_provider.py','peer_dispatcher.py']){const dst=join(root,liveId,'bridge','manager-providers',name);fs.mkdirSync(dirname(dst),{recursive:true});fs.copyFileSync(runtimeFile(name),dst);}
-  const configPath=join(root,`${liveId}/bridge/${liveId}-config.json`);const config=JSON.parse(fs.readFileSync(configPath,'utf8'));config.peerDispatcherModule=`${liveId}/bridge/manager-providers/peer_dispatcher.py`;fs.writeFileSync(configPath,JSON.stringify(config,null,2)+'\n');
+  for(const name of ['platform_provider.py']){const dst=join(root,liveId,'bridge','manager-providers',name);fs.mkdirSync(dirname(dst),{recursive:true});fs.copyFileSync(runtimeFile(name),dst);}
+  const configPath=join(root,`${liveId}/bridge/${liveId}-config.json`);
   let runs=0;
   const fakeRunner=async ({args})=>{runs++;fs.writeFileSync(args[3],JSON.stringify({platformId:liveId,configSha256:sha256(fs.readFileSync(configPath)),checks:{'prompt-stage-claim':true},software:[]},null,2)+'\n');return {exitCode:0,cancelled:false};};
   const first=await probeOnboardingCapabilities(input,{probeRunner:fakeRunner});

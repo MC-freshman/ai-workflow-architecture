@@ -2,7 +2,7 @@
   "schema": "architecture-manager-client/v1",
   "platformId": "workbuddy",
   "kind": "cli",
-  "executable": "workbuddy/runtime/manager-environments/4c30aa9c-387b-4cb2-bf2d-edd1de6c3293/host/Scripts/python.exe",
+  "executable": "workbuddy/runtime/manager-environments/afa9721d-6ec4-4ee4-bbb2-2b2d0d1d191f/host/Scripts/python.exe",
   "args": [
     "-B",
     "workbuddy/bridge/manager-client/cli_client.py",

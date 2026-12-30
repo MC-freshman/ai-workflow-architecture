@@ -36,8 +36,7 @@ export const FORMAL_TOP_LEVEL_DIRECTORIES = [
   'zcode'
 ];
 
-export { PLATFORM_IDS } from '../../core/platforms.mjs';
-import { PLATFORM_IDS, allPlatformIds, isRegisteredPlatform } from '../../core/platforms.mjs';
+import { allPlatformIds, isRegisteredPlatform } from '../../core/platforms.mjs';
 export const SHARED_REPOSITORIES = ['tool', 'agent', 'software'];
 
 function asPosixPath(value) {

@@ -1,6 +1,6 @@
 # 0.5.7 软件配置与接入操作说明
 
-双击 `Architecture-Manager-0.5.7-portable-x64.exe`，选择自己的架构工作区；本机是 `E:\ai`。打开“平台与接入”，向导第 1 步选择要操作的平台。
+双击 `Architecture-Manager-0.5.7-portable-x64.exe`，选择自己的架构工作区；本机是 `<workspace-root>`。打开“平台与接入”，向导第 1 步选择要操作的平台。
 
 ## 遇到两份软件配置
 

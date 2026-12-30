@@ -18,7 +18,7 @@ function fixture(t,shared){const root=fs.mkdtempSync(join(tmpdir(),'manager-chai
  put(relative,'fixture');
  put('software/registry.json',{software:[{id:'existing-app'}]});
  if (shared) {
-  for (const part of ['tool/registry.json','agent/registry.json','tool/wf-runner','tool/repo-lint','tool/runtime-contracts','tool/architecture-ops','software/_connector','tool/mastermind-peer-task','agent/mastermind-triage']) {
+  for (const part of ['tool/registry.json','agent/registry.json','tool/wf-runner','tool/repo-lint','tool/runtime-contracts','tool/architecture-ops','software/_connector','agent/mastermind-triage']) {
    fs.cpSync(join(shared,part),join(root,part),{recursive:true,filter:source=>!source.endsWith('__pycache__')});
   }
  } else {
@@ -40,7 +40,7 @@ test('gateway resolution retains active name, migrates legacy bodies/MCP/aliases
  const f=fixture(t),legacy=f.id+'/bridge/software-gateway.json',current=f.id+'/bridge/software-gateway-config.json';f.put(legacy,{bodies:{'existing-app':f.bundled},interpreterAliases:{PPython:f.bundled},nativeMcpServers:{native:{url:'http://127.0.0.1:9876',credentialReferences:['reference:local']}},allowedEndpoints:['http://127.0.0.1:9876']});
  const input={workspaceRoot:f.root,platformId:f.id};const snap=readOnboardingConfig(input);assert.equal(snap.registeredBodies['existing-app'],undefined);assert(snap.gatewayBinding.alternatives.length);applyGatewayMigration(buildGatewayMigrationPlan({...input,sourcePath:legacy,conflictChoice:'active'}),{auditRoot:f.auditRoot});
  const plan=buildOnboardingProvidersPlan(input);applyOnboardingProviders(plan,{auditRoot:f.auditRoot});const binding=gatewayBinding(f.root,f.id,readOnboardingConfig(input).config);assert.equal(binding.value.nativeMcpServers.native.url,'http://127.0.0.1:9876');assert.equal(binding.value.interpreterAliases.PPython,f.relative);assert.deepEqual(binding.value.allowedEndpoints,['http://127.0.0.1:9876']);assert(providerTemplateStatus(f.root,f.id).current);
- fs.writeFileSync(join(f.root,f.id,'bridge/manager-providers/peer_dispatcher.py'),'old installed template');assert(!providerTemplateStatus(f.root,f.id).current);applyOnboardingProviders(buildOnboardingProvidersPlan(input),{auditRoot:f.auditRoot});assert(providerTemplateStatus(f.root,f.id).current);
+ fs.writeFileSync(join(f.root,f.id,'bridge/manager-providers/platform_provider.py'),'old installed template');assert(!providerTemplateStatus(f.root,f.id).current);applyOnboardingProviders(buildOnboardingProvidersPlan(input),{auditRoot:f.auditRoot});assert(providerTemplateStatus(f.root,f.id).current);
  f.put(current,{bodies:{'existing-app':'other.exe'}});const chosen=gatewayBinding(f.root,f.id,{softwareGatewayConfig:join(f.root,legacy)});assert.equal(chosen.value.bodies['existing-app'],f.bundled);assert(chosen.alternatives[0].conflicts.includes('bodies:existing-app'));
 });
 test('stale host manifest is replaced by selected real interpreter snapshot, rollback is atomic and original remains',t=>{
@@ -51,16 +51,8 @@ test('stale host manifest is replaced by selected real interpreter snapshot, rol
 test('readback separates current commit privacy from legacy runtime drift and never claims business execution',t=>{
  const f=fixture(t),git=(...args)=>execFileSync('git',['-C',f.root,...args],{encoding:'utf8',windowsHide:true});git('init');git('config','user.name','Fixture');git('config','user.email','fixture@example.invalid');f.put(f.id+'/runtime/legacy.txt','old output');git('add','--',f.id+'/runtime/legacy.txt');git('commit','-m','legacy baseline');f.put(f.id+'/bridge/note.md','configuration');git('add',f.id+'/bridge/note.md');git('commit','-m','configuration only');const report=onboardingReadback(f.root,f.id,{status:'complete',git:{head:git('rev-parse','HEAD').trim()}});assert.equal(report.privacy.currentCommitPrivateBytesExcluded,true);assert.equal(report.privacy.legacyTrackedCount,1);assert.deepEqual(report.privacy.legacyTrackedPaths,[f.id+'/runtime/legacy.txt']);assert.equal(report.privacy.repositoryPrivacyCompliant,false);assert.equal(report.businessStagesExecuted,false);assert.equal(report.onboardingVerified,false);
 });
-test('peer callable probe uses real runner prepare/claim/stop; missing business content remains pending',t=>{
- const shared=process.env.ARCHITECTURE_MANAGER_TEST_SHARED_ROOT || resolve(dirname(fileURLToPath(import.meta.url)),'../..');
- const f=fixture(t,shared);
- const peer=JSON.parse(fs.readFileSync(join(f.root,'agent/mastermind-triage/manifest.json')));
- const {config,configPath}=readOnboardingConfig({workspaceRoot:f.root,platformId:f.id});
- f.put(configPath,{...config,peerContentRoot:f.id+'/runtime/empty-peer'});
- f.put(f.id+'/bridge/capabilities.json',{schema:'ai-platform-capabilities/v1',platform:f.id,checks:{'fixture-protocol':true},permissionAdapters:[{filesystem:'project-scoped',network:'deny',process:'allowlisted-only'}],descriptor:{schema:'ai-platform-descriptor/v2',platformId:f.id,actions:{prompt:{supported:true,enforcement:'mediated'}},profiles:{},operations:['prepare','next','submit','stop','status'],protocols:['ai-run-protocol/v1.1','ai-run-protocol/v1.2','ai-run-protocol/v1.3']}});
- const provider=join(f.root,f.id,'bridge/manager-providers/peer_dispatcher.py');fs.mkdirSync(dirname(provider),{recursive:true});fs.copyFileSync(fileURLToPath(new URL('../src/runtime/peer_dispatcher.py',import.meta.url)),provider);f.put(f.id+'/bridge/manager-providers/dispatcher-config.json',{runnerConfig:configPath});
- const script=join(f.root,'probe.py');fs.writeFileSync(script,`import importlib.util,json\ns=importlib.util.spec_from_file_location('peer',${JSON.stringify(provider)});m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\np=m.create({'callsLog':${JSON.stringify(join(f.root,f.id,'runtime/peer.log'))}})\nr={'sequence':'probe','parentRunId':'parent','peers':[{'id':'mastermind-triage','version':${JSON.stringify(peer.version)}}],'brief':'protocol maintenance','requestSha256':'0'*64,'mode':'callable-probe'}\na=p.dispatch(r)\nr['sequence']='business';r.pop('mode');b=p.dispatch(r)\nprint(json.dumps({'probe':a,'business':b}))\n`);
- const result=JSON.parse(execFileSync(f.executable,['-B',script],{encoding:'utf8',windowsHide:true,timeout:120000,cwd:f.root,env:{...process.env,AI_ROOT:f.root}}));const logs=join(f.root,f.id,'runtime/logs/wf-runner');const diagnostics=fs.existsSync(logs)?fs.readdirSync(logs).filter(name=>fs.statSync(join(logs,name)).isFile()).map(name=>fs.readFileSync(join(logs,name),'utf8')).join('\n'):'';assert.equal(result.probe.status,'callable',JSON.stringify(result)+diagnostics);assert.equal(result.probe.children[0].stopOk,true);assert.equal(result.probe.businessExecuted,false);assert.equal(result.business.children[0].status,'awaiting-input');assert.equal(result.business.businessExecuted,false);
+test('peer_dispatcher retired per #143 Q5; legacy peerDispatcherModule absent from generated provider plan',t=>{
+ const f=fixture(t);const plan=buildOnboardingProvidersPlan({workspaceRoot:f.root,platformId:f.id});assert(!plan.payload.files.some(row=>row.path.includes('peer_dispatcher.py')));const cfgRow=plan.payload.files.find(row=>row.path.endsWith('-config.json'));assert.equal(JSON.parse(cfgRow.content).peerDispatcherModule,undefined);
 });
 
 test('D-169 (fixed): the readback and the onboarding verifier give one answer for an auxiliary-native journal',t=>{

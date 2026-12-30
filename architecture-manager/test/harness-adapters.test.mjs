@@ -44,12 +44,16 @@ test('legacy unified call cannot route a request or create a run', () => {
     const result = JSON.parse(response.stdout);
     assert.equal(result.ok, false);
     assert.equal(result.machine.error.code, 'VERSION_CONFLICT');
-    for (const name of ['dispatch', 'pipeline', 'team']) {
+    for (const name of ['dispatch', 'pipeline']) {
       const help = invoke('wf-kernel/kernel.py', name, '--help');
       assert.ifError(help.error);
       assert.equal(help.status, 0, help.stderr);
       assert.ok(help.stdout.includes('kernel.py ' + name));
     }
+    const retiredTeam = invoke('wf-kernel/kernel.py', 'team', '--help');
+    assert.ifError(retiredTeam.error);
+    assert.equal(retiredTeam.status, 2, retiredTeam.stderr);
+    assert.match(retiredTeam.stderr, /invalid choice: 'team'/);
     assert.deepEqual(readdirSync(root), ['request.json']);
   } finally {
     rmSync(root, { recursive: true, force: true });

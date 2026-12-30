@@ -17,7 +17,7 @@ export function privateBindingHashes(root,id,config=platformConfig(root,id)) {
   const hashes={};
   for(const [name,path] of Object.entries({capabilities:config.capabilities,gateway:config.softwareGatewayConfig,backend:config.executionBackend,manifest:config.environmentManifest}))hashes[name]=path && existsSync(platformPath(root,id,path))?sha256(readFileSync(platformPath(root,id,path))):null;
   if(config.resourceEnvironmentManifest){const path=platformPath(root,id,config.resourceEnvironmentManifest);hashes.resourceManifest=existsSync(path)?sha256(readFileSync(path)):null;if(existsSync(path)){const binding=resourceProofBinding(root,id,readJson(path));hashes.resourceRestore={valid:binding.valid,sha256:binding.sha256 || null};}}
-  for(const [name,path] of Object.entries({hostManifest:config.hostEnvironmentManifest,peerProvider:config.peerDispatcherModule,platformProvider:targetPath(root,`${id}/bridge/manager-providers/platform_provider.py`)}))if(path && existsSync(platformPath(root,id,path)))hashes[name]=sha256(readFileSync(platformPath(root,id,path)));
+  for(const [name,path] of Object.entries({hostManifest:config.hostEnvironmentManifest,platformProvider:targetPath(root,`${id}/bridge/manager-providers/platform_provider.py`)}))if(path && existsSync(platformPath(root,id,path)))hashes[name]=sha256(readFileSync(platformPath(root,id,path)));
   return hashes;
 }
 export function environmentBinding(root,id) {

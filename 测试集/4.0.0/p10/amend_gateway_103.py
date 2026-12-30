@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 enc = "utf-8"
-gw = Path(r"E:\ai\software\_gateway\versions\1.0.3\gateway.py")
+gw = Path(r"<workspace-root>\software\_gateway\versions\1.0.3\gateway.py")
 text = gw.read_text(encoding=enc)
 
 if "import os\n" not in text.split("def ")[0]:

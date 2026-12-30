@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p6\projects")
+ROOT = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p6\projects")
 
 
 class Reject(Exception):

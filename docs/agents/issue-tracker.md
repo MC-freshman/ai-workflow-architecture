@@ -29,11 +29,13 @@
 - **Blocking**: 见 Conventions 的 native dependencies 回退。一票 unblocked ⇔ 所有阻塞它的票都 closed。
 - **Frontier query**: `gh api --paginate repos/MC-freshman/ai-architecture-usability-map/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`——open、未认领、无未清阻塞，按序第一张。
 - **Resolve**: `gh issue comment <n> --body "<答案>"` → `gh issue close <n>` → 把一行 gist + 链接追加进地图正文的 Decisions so far。
-- **标签已建好（2026-12-11 实测在仓）**：`wayfinder:map` / `wayfinder:grilling` / `wayfinder:research` / `wayfinder:task` / `wayfinder:prototype`，无需重复创建。
+- **标签已建好（2026-12-14 实测在仓）**：
+  - Wayfinder：`wayfinder:map` / `wayfinder:grilling` / `wayfinder:research` / `wayfinder:task` / `wayfinder:prototype`；
+  - Triage：`needs-triage` / `needs-info` / `ready-for-agent` / `ready-for-human` / `wontfix`（类别用 `bug` / `enhancement`；角色映射见 `docs/agents/triage-labels.md`）。
 
 ## 本仓特有约束
 
 1. **不提交、不推送**：任何 git commit / push 需用户明示授权（BP-6）。wayfinder 票据在 GitHub，会话一般无需动本地 git；确需在本地留档时只写文件不提交。
-2. **历史本地地图只读**：`docs/wayfinder-architecture-usability/` 与 `docs/wayfinder-new-call-boundary/` 是早期本地 markdown tracker 的遗留，保留原址作证据，**不再续票、不再写入**；现行唯一 tracker 是 GitHub 票仓。
-3. **现状（2026-12-11）**：地图 #1「<仓根> 架构环境环 — Wayfinder 地图」open，子票 #2–#12 已全部关闭（对应 `docs/wayfinder-architecture-usability/P表-环境环实施-20261211.md` 的实施线）。
+2. **历史本地地图只读**：`docs/wayfinder-architecture-usability/` 与 `docs/wayfinder-new-call-boundary/` 是早期本地 markdown tracker 的遗留，保留原址作证据，**不再续票、不再写入**；`docs/wayfinder-harness-adapter/map.md` 为 2026-12-14 本地草案（尚未建 GitHub 票）；现行唯一 tracker 是 GitHub 票仓。
+3. **现状（2026-12-14）**：共 44 条 issue；地图 `#1`「<仓根> 架构环境环 — Wayfinder 地图」OPEN、`#13`「Map 2：验证与变更成本」OPEN、`#27`「质量与评测（Map 3）」CLOSED（对应 `docs/map3-实施-批2-5-20261214.md`）。
 4. 本文件随根 .gitignore 白名单 `!/docs/` 入库；`docs/` 只放方案/报告 Markdown，不放运行产物、凭据与项目正文。

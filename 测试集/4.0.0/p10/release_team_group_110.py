@@ -5,9 +5,9 @@ import shutil
 from pathlib import Path
 
 enc = "utf-8"
-SRC = Path(r"E:\ai\tool\team-group\versions\1.0.4")
-DST = Path(r"E:\ai\tool\team-group\versions\1.1.0")
-CAND = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p2\candidate\wfat_driver.py")
+SRC = Path(r"<workspace-root>\tool\team-group\versions\1.0.4")
+DST = Path(r"<workspace-root>\tool\team-group\versions\1.1.0")
+CAND = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p2\candidate\wfat_driver.py")
 
 if DST.exists():
     raise SystemExit("1.1.0 already exists")
@@ -31,7 +31,7 @@ for p in sorted(DST.rglob("*")):
         lines.append(hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.relative_to(DST).as_posix())
 (DST / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding=enc, newline="\n")
 
-cur = Path(r"E:\ai\tool\team-group\current.json")
+cur = Path(r"<workspace-root>\tool\team-group\current.json")
 old = json.loads(cur.read_text(encoding="utf-8-sig"))["version"]
 cur.write_text(json.dumps({"version": "1.1.0"}, ensure_ascii=False, indent=1) + "\n",
                encoding=enc, newline="\n")

@@ -1,0 +1,385 @@
+{
+  "schema": "ai-team-stage-skills/v2",
+  "team": "sw-dev",
+  "stages": {
+    "RESEARCH": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-research-analyst",
+            "research-analyst-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "task-01": {
+          "expectedRequired": [
+            "domain-core-research-analyst",
+            "research-analyst-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "task-02": {
+          "expectedRequired": [
+            "domain-core-research-analyst",
+            "research-analyst-task-02"
+          ],
+          "expectedAllowed": []
+        },
+        "task-03": {
+          "expectedRequired": [
+            "domain-core-research-analyst",
+            "research-analyst-task-03"
+          ],
+          "expectedAllowed": []
+        },
+        "task-04": {
+          "expectedRequired": [
+            "domain-core-research-analyst",
+            "research-analyst-task-04"
+          ],
+          "expectedAllowed": []
+        },
+        "task-05": {
+          "expectedRequired": [
+            "domain-core-research-analyst",
+            "research-analyst-task-05"
+          ],
+          "expectedAllowed": []
+        },
+        "task-06": {
+          "expectedRequired": [
+            "domain-core-research-analyst",
+            "research-analyst-task-06"
+          ],
+          "expectedAllowed": []
+        },
+        "paper-reader": {
+          "expectedRequired": [
+            "domain-core-research-analyst",
+            "research-paper-reader"
+          ],
+          "expectedAllowed": []
+        },
+        "paper-analysis": {
+          "expectedRequired": [
+            "domain-core-research-analyst",
+            "research-paper-card"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "SPEC": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-product-manager",
+            "product-manager-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "task-01": {
+          "expectedRequired": [
+            "domain-core-product-manager",
+            "product-manager-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "task-02": {
+          "expectedRequired": [
+            "domain-core-product-manager",
+            "product-manager-task-02"
+          ],
+          "expectedAllowed": []
+        },
+        "task-03": {
+          "expectedRequired": [
+            "domain-core-product-manager",
+            "product-manager-task-03"
+          ],
+          "expectedAllowed": []
+        },
+        "task-04": {
+          "expectedRequired": [
+            "domain-core-product-manager",
+            "product-manager-task-04"
+          ],
+          "expectedAllowed": []
+        },
+        "task-05": {
+          "expectedRequired": [
+            "domain-core-product-manager",
+            "product-manager-task-05"
+          ],
+          "expectedAllowed": []
+        },
+        "task-06": {
+          "expectedRequired": [
+            "domain-core-product-manager",
+            "product-manager-task-06"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "PLAN_ART": {
+      "defaultScenario": "product-ui",
+      "scenarios": {
+        "product-ui": {
+          "expectedRequired": [
+            "domain-core-ui-ux-designer",
+            "ui-ux-designer-task-03",
+            "product-onboarding",
+            "interface-copy",
+            "interface-visual-design"
+          ],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-ui-ux-designer",
+            "ui-ux-designer-task-01",
+            "product-onboarding",
+            "interface-copy",
+            "interface-visual-design"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "IMPLEMENT": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-01"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "task-01": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-01"
+          ]
+        },
+        "task-02": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-02"
+          ]
+        },
+        "task-03": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-03"
+          ]
+        },
+        "task-04": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-04"
+          ]
+        },
+        "task-05": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-05"
+          ]
+        },
+        "task-06": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-06"
+          ]
+        },
+        "refactor": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-05"
+          ]
+        },
+        "release": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-06"
+          ]
+        },
+        "review": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-05"
+          ]
+        },
+        "test": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-05"
+          ]
+        },
+        "product": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-02",
+            "product-onboarding",
+            "interface-copy"
+          ]
+        },
+        "delivery": {
+          "expectedRequired": [
+            "domain-core-software-engineer",
+            "software-product-experience"
+          ],
+          "expectedAllowed": [
+            "software-engineer-task-06"
+          ]
+        }
+      }
+    },
+    "FRONTEND_UI": {
+      "defaultScenario": "product-ui",
+      "scenarios": {
+        "product-ui": {
+          "expectedRequired": [
+            "domain-core-frontend-engineer",
+            "frontend-engineer-task-01",
+            "product-onboarding",
+            "interface-copy",
+            "interface-visual-design",
+            "interface-visual-review"
+          ],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-frontend-engineer",
+            "frontend-engineer-task-01",
+            "product-onboarding",
+            "interface-copy",
+            "interface-visual-design",
+            "interface-visual-review"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "TEST_DESIGN": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "task-01": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "task-02": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-02"
+          ],
+          "expectedAllowed": []
+        },
+        "task-03": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-03"
+          ],
+          "expectedAllowed": []
+        },
+        "task-04": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-04"
+          ],
+          "expectedAllowed": []
+        },
+        "task-05": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-05"
+          ],
+          "expectedAllowed": []
+        },
+        "task-06": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-06"
+          ],
+          "expectedAllowed": []
+        },
+        "task-07": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-07"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    }
+  }
+}

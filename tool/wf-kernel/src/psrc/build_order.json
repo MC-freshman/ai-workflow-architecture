@@ -1,0 +1,37 @@
+{
+  "modules": [
+    "core.py",
+    "io_lock.py",
+    "sqlite_store.py",
+    "records.py",
+    "environment.py",
+    "cli.py"
+  ],
+  "dependencies": {
+    "core.py": [],
+    "io_lock.py": [
+      "core.py"
+    ],
+    "sqlite_store.py": [
+      "core.py",
+      "io_lock.py"
+    ],
+    "records.py": [
+      "core.py",
+      "io_lock.py",
+      "sqlite_store.py"
+    ],
+    "environment.py": [
+      "core.py",
+      "sqlite_store.py"
+    ],
+    "cli.py": [
+      "core.py",
+      "records.py",
+      "sqlite_store.py"
+    ]
+  },
+  "docstringModule": "core.py",
+  "headerModule": "core.py",
+  "mainModule": "cli.py"
+}

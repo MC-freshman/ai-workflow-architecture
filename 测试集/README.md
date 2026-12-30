@@ -1,4 +1,4 @@
-# E:\ai\测试集
+# <workspace-root>\测试集
 
 架构相关测试的集中存放处。**2026-11-30 经用户授权设立**，用于把散在 `<platform>/runtime/tmp/4.0.0-*` 的验证脚本收拢成一处可查目录。
 
@@ -7,7 +7,7 @@
 解释器统一用本平台环境：
 
 ```bash
-E:\ai\workbuddy\runtime\manager-environments\4c30aa9c-387b-4cb2-bf2d-edd1de6c3293\host\Scripts\python.exe -B <脚本>
+<workspace-root>\workbuddy\runtime\manager-environments\4c30aa9c-387b-4cb2-bf2d-edd1de6c3293\host\Scripts\python.exe -B <脚本>
 ```
 
 跑之前先设 `PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`、`PYTHONDONTWRITEBYTECODE=1`。全部脚本**只读或只写本机临时区**，不写共享仓、不改平台配置。
@@ -58,11 +58,11 @@ python 4.0.0/gap_check.py --all --dry-run   # 本脚本始终只读，dry-run �
 
 ```bash
 python 4.0.0/run_all.py --layer L0 --dry-run
-python 4.0.0/run_all.py --layer L0 --apply --out E:\ai\workbuddy\runtime\tmp\4.0.0-tests-<UTC>
+python 4.0.0/run_all.py --layer L0 --apply --out <workspace-root>\workbuddy\runtime\tmp\4.0.0-tests-<UTC>
 ```
 
 - 默认 dry-run：只打印用例计划，不建目录、不写盘。
-- `--apply`：写 `<out>/<layer>/<caseId>.json` 与 `<out>/summary-<layer>.json`；缺省 `<out> = E:\ai\workbuddy\runtime\tmp\4.0.0-tests-<UTC时间戳>`。
+- `--apply`：写 `<out>/<layer>/<caseId>.json` 与 `<out>/summary-<layer>.json`；缺省 `<out> = <workspace-root>\workbuddy\runtime\tmp\4.0.0-tests-<UTC时间戳>`。
 - 用例状态：`pass|fail|blocked|not-run`；有 `fail` 退出码 1。
 - 每条证据含脚本与输入文件的 sha256。
 
@@ -88,15 +88,15 @@ L2 的状态根固定落在 `<out>/L2/_state/`，不写 `share/projects`。脚�
 | P0-7 未登记根目录 | pass | 三处治理文本均含 `share` 与 `测试集` |
 
 复判命令与逐项证据：`python 4.0.0/gap_check.py --all`；终次证据见
-`E:\ai\workbuddy\runtime\tmp\4.0.0-final-tests\`（`gap-check-all.json` + `L0/`…`L3/` 与 `summary-L*.json`），
-首次运行快照保留在 `E:\ai\workbuddy\runtime\tmp\4.0.0-tests-20261202T220500Z\`，不删不改。
+`<workspace-root>\workbuddy\runtime\tmp\4.0.0-final-tests\`（`gap-check-all.json` + `L0/`…`L3/` 与 `summary-L*.json`），
+首次运行快照保留在 `<workspace-root>\workbuddy\runtime\tmp\4.0.0-tests-20261202T220500Z\`，不删不改。
 
 ## 七、ADV 对抗层（2026-12-02 新增，bug hunting）
 
 目标是用负例、越界与损坏输入找真实缺陷，不追求全绿。**ADV 的 fail 表示发现缺陷，不是测试脚本自身错误**；缺陷逐条登记在 `versions/缺陷状态簿.json`。所有探针只在临时根内构造并清理，不碰 `share` 与平台真实状态。
 
 ```bash
-python 4.0.0/run_all.py --layer ADV --apply --out E:\ai\workbuddy\runtime\tmp\4.0.0-adv-<日期>
+python 4.0.0/run_all.py --layer ADV --apply --out <workspace-root>\workbuddy\runtime\tmp\4.0.0-adv-<日期>
 ```
 
 | 用例 | 目的 | 修复前结果 |
@@ -111,14 +111,14 @@ python 4.0.0/run_all.py --layer ADV --apply --out E:\ai\workbuddy\runtime\tmp\4.
 | ADV-08 | `team-group 1.2.0` 的 peer 映射与 `parentOutput` 提取 | pass |
 
 修复前读数：**2 pass / 6 fail**；6 条已登记缺陷簿 D-187–D-192。修复后（`wf-kernel 1.0.5`）：**8/8 pass**，证据
-`E:\ai\workbuddy\runtime\tmp\4.0.0-adv-after-fix\summary-ADV.json`；修复前证据保留在
-`E:\ai\workbuddy\runtime\tmp\4.0.0-adv-20261202\ADV\` 与同目录 `summary-ADV.json`。
+`<workspace-root>\workbuddy\runtime\tmp\4.0.0-adv-after-fix\summary-ADV.json`；修复前证据保留在
+`<workspace-root>\workbuddy\runtime\tmp\4.0.0-adv-20261202\ADV\` 与同目录 `summary-ADV.json`。
 
 ## 八、最小复现（D-187–D-192）
 
 ```bash
-python 4.0.0/repro/repro_all.py --out E:\ai\workbuddy\runtime\tmp\4.0.0-repro-<日期>
-python 4.0.0/repro/repro_D189.py --out E:\ai\workbuddy\runtime\tmp\4.0.0-repro-<日期>
+python 4.0.0/repro/repro_all.py --out <workspace-root>\workbuddy\runtime\tmp\4.0.0-repro-<日期>
+python 4.0.0/repro/repro_D189.py --out <workspace-root>\workbuddy\runtime\tmp\4.0.0-repro-<日期>
 ```
 
 退出码口径：**0 = 复现成功（缺陷仍在）**，1 = 未复现（可能已修或环境不符）。脚本只写 `runtime/tmp`，每个探针在独立临时根内构造并保留证据。
@@ -133,7 +133,7 @@ python 4.0.0/repro/repro_D189.py --out E:\ai\workbuddy\runtime\tmp\4.0.0-repro-<
 | D-192 | `repro_D192.py` | `{not-json` 与 `[]` 两种 state | JSONDecodeError / `'list' object has no attribute 'get'` 栈 |
 
 连续两轮实测：**run1 6/6、run2 6/6**，缺陷顺序与复现状态一致；证据：
-`E:\ai\workbuddy\runtime\tmp\4.0.0-repro-run1\summary.json` 与 `...\4.0.0-repro-run2\summary.json`。
+`<workspace-root>\workbuddy\runtime\tmp\4.0.0-repro-run1\summary.json` 与 `...\4.0.0-repro-run2\summary.json`。
 
 修复后（`wf-kernel 1.0.5`）复跑：**0/6**（六个脚本均退出 1，表示未复现）；证据：
-`E:\ai\workbuddy\runtime\tmp\4.0.0-repro-after-fix\summary.json`。同一脚本可用作修复回归判据。
+`<workspace-root>\workbuddy\runtime\tmp\4.0.0-repro-after-fix\summary.json`。同一脚本可用作修复回归判据。

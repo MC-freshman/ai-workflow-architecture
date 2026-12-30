@@ -1,12 +1,12 @@
 {
   "schema": "qoder-cn-clientization-q3-summary/v1",
   "date": "2026-11-27",
-  "template": "E:\\ai\\qoder\\plugins\\ai-workflow-hub",
-  "delegatedPlugin": "E:\\ai\\qoder-cn\\plugins\\ai-workflow-hub",
+  "template": "<workspace-root>\\qoder\\plugins\\ai-workflow-hub",
+  "delegatedPlugin": "<workspace-root>\\qoder-cn\\plugins\\ai-workflow-hub",
   "generator": {
-    "path": "E:\\ai\\qoder-cn\\runtime\\maintenance\\agent-import-20261118\\build-import.mjs",
+    "path": "<workspace-root>\\qoder-cn\\runtime\\maintenance\\agent-import-20261118\\build-import.mjs",
     "sha256": "bfaceb0be3ff3914589c549ae80e0b1b74734718c6335b5306ea882e50649410",
-    "backup": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\q3\\pre\\generator\\build-import.mjs",
+    "backup": "<workspace-root>\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\q3\\pre\\generator\\build-import.mjs",
     "storage": "平台私有runtime，按P8不入Git；改前副本与哈希留在qoder维护目录"
   },
   "userSkills": {
@@ -21,7 +21,7 @@
       "wfa": "bc16ac3a48530be5bbf2c1a9d0b155e3740f7f60ca2eb0e7ca7dfc4ab45acb70",
       "wfat": "f832d9ab6af0bd368b5f05e492cf7eaaa6266008ba77fbae4410538e0fa11071"
     },
-    "backup": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\q3\\pre\\user-skills"
+    "backup": "<workspace-root>\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\q3\\pre\\user-skills"
   },
   "pluginSha256": {
     "plugin.json": "a01329566cf7ecf95e94a7677e150c409ded93a524630594b7c87eb132299c8a",

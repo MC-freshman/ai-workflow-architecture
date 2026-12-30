@@ -1,0 +1,52 @@
+{
+  "modules": [
+    "helpers_plan.py",
+    "helpers_context.py",
+    "platform_db.py",
+    "engine_software.py",
+    "engine_views.py",
+    "engine_prepare_verify.py",
+    "engine_dispatch.py",
+    "engine_execution.py",
+    "engine_class.py"
+  ],
+  "dependencies": {
+    "helpers_plan.py": [],
+    "helpers_context.py": [
+      "helpers_plan.py"
+    ],
+    "platform_db.py": [],
+    "engine_software.py": [
+      "helpers_plan.py",
+      "helpers_context.py"
+    ],
+    "engine_views.py": [
+      "helpers_plan.py",
+      "helpers_context.py"
+    ],
+    "engine_prepare_verify.py": [
+      "helpers_plan.py",
+      "helpers_context.py"
+    ],
+    "engine_dispatch.py": [
+      "helpers_plan.py",
+      "helpers_context.py"
+    ],
+    "engine_execution.py": [
+      "helpers_plan.py",
+      "helpers_context.py"
+    ],
+    "engine_class.py": [
+      "helpers_plan.py",
+      "helpers_context.py",
+      "engine_software.py",
+      "engine_views.py",
+      "engine_prepare_verify.py",
+      "engine_dispatch.py",
+      "engine_execution.py",
+      "platform_db.py"
+    ]
+  },
+  "docstringModule": "helpers_plan.py",
+  "headerModule": "helpers_plan.py"
+}

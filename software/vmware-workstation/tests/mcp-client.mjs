@@ -11,8 +11,8 @@ export class McpClient {
       cwd: ROOT,
       env: {
         ...process.env,
-        VMWARE_VMX_ROOTS: 'D:\\VMwareVMware',
-        VMWARE_VMRUN: 'D:\\VMwareVMware\\vmrun.exe',
+        VMWARE_VMX_ROOTS: '<local-tool-body-path>',
+        VMWARE_VMRUN: '<local-tool-body-path>',
         VMWARE_WORKSPACE_ROOT: ROOT,
         ...env
       },

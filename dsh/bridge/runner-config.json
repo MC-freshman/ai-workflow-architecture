@@ -38,7 +38,6 @@
   "environmentManifest": "dsh/runtime/manager-environments/b6b90a56-2e47-42fc-84eb-a9f52e9be577/script-environment.json",
   "scriptEnvironment": "dsh/runtime/manager-environments/b6b90a56-2e47-42fc-84eb-a9f52e9be577/sealed",
   "softwareEnvironment": "dsh/runtime/software/software-environment.json",
-  "peerDispatcherModule": "dsh/bridge/manager-providers/peer_dispatcher.py",
   "peerContentRoot": "dsh/runtime/peer-content",
   "invocationMatrixRelease": "tool/architecture-ops",
   "contextWindowTokens": 256000,

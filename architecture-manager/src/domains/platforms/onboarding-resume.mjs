@@ -14,7 +14,7 @@ export function inputInvalidations(journal,inputs,versions) {
     if(['gitAuthorName','gitAuthorEmail'].includes(key))continue;
     if(stableJson(normalize(oldFields,key,journal.versions))!==stableJson(normalize(newFields,key,versions)))changed.push(key);
   }
-  const clientFields=['clientKind','clientExecutable','clientArgs','probeTool','probeArguments'],providerFields=['peerDispatcherModule','peerContentRoot','softwareGateway','softwareEnvironment'];
+  const clientFields=['clientKind','clientExecutable','clientArgs','probeTool','probeArguments'],providerFields=['softwareGateway','softwareEnvironment'];
   const result=new Set(['certification','governance','git']);
   if(changed.some(key=>![...clientFields,...providerFields,'displayName','matrixVersion'].includes(key)) || stableJson(previous.backendFields || {})!==stableJson(inputs.backendFields || {}))return [...ONBOARDING_STEPS];
   if(changed.length)for(const step of ['configuration','client'])result.add(step);
@@ -37,7 +37,7 @@ export function automaticJournalPath(root,id){return targetPath(root,`${id}/runt
 const relPath=path=>normalize(path).split(sep).join('/');
 function affected(path,id) {
   const rel=relPath(path);
-  if(['AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md','.gitignore'].includes(rel))return ['governance','git'];
+  if(['README.md','AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md','.gitignore'].includes(rel))return ['governance','git'];
   if(rel===`${id}/bridge/client-adapter.json` || rel.startsWith(`${id}/bridge/manager-client/`))return ['client','certification','governance','git'];
   // D-170: slot-less platforms get their rendered entry skills staged under
   // <id>/runtime/entry-skills-export/ during the client step. The staging copy
@@ -53,7 +53,7 @@ function affected(path,id) {
 // entry skills under <id>/runtime/entry-skills-export/; before this entry the
 // resume preview threw ONBOARDING_JOURNAL_INVALID the moment the client step
 // passed, so every platform without a local command slot could not resume.
-function validTarget(path,id) {const rel=relPath(path);return rel.startsWith(`${id}/bridge/`) || rel===`${id}/bridge.json` || rel===`${id}/runtime/software/software-environment.json` || rel.startsWith(`${id}/runtime/entry-skills-export/`) || (rel.startsWith(id+'/runtime/manager-host/') && /^[a-f0-9]{64}$/.test(rel.split('/').at(-2)) && rel.endsWith('/manifest.json')) || ['AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md','.gitignore'].includes(rel);}
+function validTarget(path,id) {const rel=relPath(path);return rel.startsWith(`${id}/bridge/`) || rel===`${id}/bridge.json` || rel===`${id}/runtime/software/software-environment.json` || rel.startsWith(`${id}/runtime/entry-skills-export/`) || (rel.startsWith(id+'/runtime/manager-host/') && /^[a-f0-9]{64}$/.test(rel.split('/').at(-2)) && rel.endsWith('/manifest.json')) || ['README.md','AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md','.gitignore'].includes(rel);}
 export function onboardingResumePreview(root,id,mode='strict',versions=null) {
   if(!['strict','reconcile','restart'].includes(mode))throw Error('ONBOARDING_RESUME_MODE_INVALID');
   const file=automaticJournalPath(root,id);if(!fs.existsSync(file))return {mode,journalSha256:null,sourcePlanId:null,changes:[],invalidatedSteps:[],versionsChanged:false};

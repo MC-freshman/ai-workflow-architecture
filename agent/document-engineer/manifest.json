@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -57,5 +56,15 @@
   },
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "document-engineer-task-01",
+    "document-engineer-task-02",
+    "document-engineer-task-03",
+    "document-engineer-task-04",
+    "document-engineer-task-05",
+    "document-engineer-task-06",
+    "domain-core-document-engineer",
+    "domain-source-catalog"
+  ]
 }

@@ -66,7 +66,7 @@ VeraCrypt.exe /q /d [driveLetter] [/f]
 | VeraCrypt Format.exe | 建卷 | 7e48cebbfa68a0ed |
 | veracrypt.sys | 内核驱动（完整性检查） | 见安装目录 |
 
-本体检测路径：`<local-tool-body-path>
+本体检测路径：`<local-tool-body-path>`（便携版；同级含安装包与源码存档，源码不参与运行）。
 
 ## 合规与安全
 - mount/dismount/createVolume 全部 confirm-call，逐次确认

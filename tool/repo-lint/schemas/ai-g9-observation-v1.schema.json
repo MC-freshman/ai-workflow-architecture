@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/repo-lint/1.0/ai-g9-observation-v1.schema.json",
+  "title": "v2 engine G9 observation hook envelope (S0 non-blocking, #147/#155)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "gateId",
+    "nodeId",
+    "inputSha256",
+    "runStatus",
+    "sourceStatus",
+    "failures",
+    "errorCodes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-g9-observation/v1"
+    },
+    "gateId": {
+      "const": "G9"
+    },
+    "nodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "runStatus": {
+      "enum": [
+        "ok",
+        "error"
+      ]
+    },
+    "sourceStatus": {
+      "enum": [
+        "stage-report",
+        "closure-report",
+        "missing-child-run",
+        "exec-error"
+      ]
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "errorCodes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "report": {
+      "type": "object"
+    }
+  }
+}

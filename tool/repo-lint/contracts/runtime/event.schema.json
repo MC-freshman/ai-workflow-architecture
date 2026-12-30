@@ -22,7 +22,8 @@
     "schemaVersion": {
       "enum": [
         "ai-run-event/v1.1",
-        "ai-run-event/v1.2"
+        "ai-run-event/v1.2",
+        "ai-run-event/v1.3"
       ]
     },
     "runId": {
@@ -66,7 +67,11 @@
       "enum": [
         "attempt-failed",
         "blocked",
+        "children-scheduled",
+        "children-settled",
         "failed",
+        "interrupt-raised",
+        "interrupt-resumed",
         "prepared",
         "process-exited",
         "prompt-delivered",
@@ -77,6 +82,8 @@
         "stop-requested",
         "stopped",
         "succeeded",
+        "superstep-completed",
+        "superstep-started",
         "unknown-outcome"
       ]
     },
@@ -157,6 +164,177 @@
                 "software-called"
               ]
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "schemaVersion"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "enum": [
+              "ai-run-event/v1.1",
+              "ai-run-event/v1.2"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "not": {
+              "enum": [
+                "interrupted",
+                "waiting-children"
+              ]
+            }
+          },
+          "type": {
+            "not": {
+              "enum": [
+                "children-scheduled",
+                "children-settled",
+                "interrupt-raised",
+                "interrupt-resumed",
+                "superstep-completed",
+                "superstep-started"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "children-scheduled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "const": "ai-run-event/v1.3"
+          },
+          "status": {
+            "const": "waiting-children"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "children-settled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "const": "ai-run-event/v1.3"
+          },
+          "status": {
+            "const": "running"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "interrupt-raised"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "const": "ai-run-event/v1.3"
+          },
+          "status": {
+            "const": "interrupted"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "interrupt-resumed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "const": "ai-run-event/v1.3"
+          },
+          "status": {
+            "const": "running"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "superstep-completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "const": "ai-run-event/v1.3"
+          },
+          "status": {
+            "const": "running"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "superstep-started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "schemaVersion": {
+            "const": "ai-run-event/v1.3"
+          },
+          "status": {
+            "const": "running"
           }
         }
       }

@@ -1,0 +1,10 @@
+{
+  "schema": "ai-peer-lock/v2",
+  "peers": [
+    "devops-engineer",
+    "framework-author",
+    "product-manager",
+    "qa-engineer",
+    "software-architect"
+  ]
+}

@@ -16,8 +16,8 @@ def sums(d):
 
 
 # ---------- _gateway 1.0.4 ----------
-gsrc = Path(r"E:\ai\software\_gateway\versions\1.0.3")
-gdst = Path(r"E:\ai\software\_gateway\versions\1.0.4")
+gsrc = Path(r"<workspace-root>\software\_gateway\versions\1.0.3")
+gdst = Path(r"<workspace-root>\software\_gateway\versions\1.0.4")
 if gdst.exists():
     raise SystemExit("gateway 1.0.4 exists")
 shutil.copytree(gsrc, gdst)
@@ -72,14 +72,14 @@ manifest["version"] = "1.0.4"
               "TRANSPORT_UNREACHABLE 并记 dispatched-uncertain。1.0.3 字节零改动。",
     "date": "2026-11-30"}, ensure_ascii=False, indent=1) + "\n", encoding=enc, newline="\n")
 sums(gdst)
-gcur = Path(r"E:\ai\software\_gateway\current.json")
+gcur = Path(r"<workspace-root>\software\_gateway\current.json")
 gold = json.loads(gcur.read_text(encoding="utf-8-sig"))["version"]
 gcur.write_text(json.dumps({"version": "1.0.4"}, ensure_ascii=False, indent=1) + "\n",
                 encoding=enc, newline="\n")
 
 # ---------- team-group 1.1.1 ----------
-tsrc = Path(r"E:\ai\tool\team-group\versions\1.1.0")
-tdst = Path(r"E:\ai\tool\team-group\versions\1.1.1")
+tsrc = Path(r"<workspace-root>\tool\team-group\versions\1.1.0")
+tdst = Path(r"<workspace-root>\tool\team-group\versions\1.1.1")
 if tdst.exists():
     raise SystemExit("team-group 1.1.1 exists")
 shutil.copytree(tsrc, tdst)
@@ -109,7 +109,7 @@ tmanifest["version"] = "1.1.1"
               "并点名子 run；不再把未完成分支封存进父证据。1.1.0 字节零改动。",
     "date": "2026-11-30"}, ensure_ascii=False, indent=1) + "\n", encoding=enc, newline="\n")
 sums(tdst)
-tcur = Path(r"E:\ai\tool\team-group\current.json")
+tcur = Path(r"<workspace-root>\tool\team-group\current.json")
 told = json.loads(tcur.read_text(encoding="utf-8-sig"))["version"]
 tcur.write_text(json.dumps({"version": "1.1.1"}, ensure_ascii=False, indent=1) + "\n",
                 encoding=enc, newline="\n")

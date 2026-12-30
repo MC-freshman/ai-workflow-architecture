@@ -27,8 +27,13 @@ class Workspace(unittest.TestCase):
         temp = TemporaryDirectory(prefix="move fixture ")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve() / "workspace"
-        for name in ["tool", "agent", "software", "codex/runtime", "codex/bridge"]:
+        for name in ["tool", "agent", "software", "config", "codex/runtime", "codex/bridge"]:
             (self.root / name).mkdir(parents=True)
+        (self.root / "config/client-map.json").write_text(json.dumps({
+            "schema": "ai-client-map/v1",
+            "platforms": ["codex", "dsh", "workbuddy", "zcode", "qoder", "doubao"],
+            "clients": [{"client": p, "platform": p, "dispatch": "cli" if p == "doubao" else "runnable", "status": "unverified" if p == "dsh" else "active", "displayName": p} for p in ["codex", "dsh", "workbuddy", "zcode", "qoder", "doubao"]]
+        }), encoding="utf-8")
         env = patch.dict(os.environ, AI_ROOT=str(self.root))
         env.start()
         self.addCleanup(env.stop)

@@ -64,7 +64,7 @@ commandErrors = 检查范围或来源回读不一致：CERTIFICATION_SELECTION_M
    - 同目录 `matrix.coverage.json` **出现**（合并成功的标志；0.5.4 那次没有这个文件）；
    - `check.json` → `stage` 不再是 `check-failed`，`issues` 为空；
    - 记录转 `verified-awaiting-governance-git`，第 6 步提交后显示"接入完成"。
-4. 复算：`node scripts/verify-onboarding.mjs E:\ai dsh`。
+4. 复算：`node scripts/verify-onboarding.mjs <workspace-root> dsh`。
 
 ## 六、这轮的教训（写下来免得再犯）
 

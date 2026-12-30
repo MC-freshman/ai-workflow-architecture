@@ -14,11 +14,13 @@ import {discoverOnboardingRuntime} from '../src/domains/platforms/runtime-discov
 import {availableWorkspace,workspacePreferences} from '../src/electron/workspace-preferences.mjs';
 import {localViewPath} from '../src/core/paths.mjs';
 import {createCommands} from '../src/renderer/features/plans/commands.mjs';
+import {writeClientMap} from './support/client-map-fixture.mjs';
 
 function fixture(t) {
   const base=mkdtempSync(join(tmpdir(),'AM move '));
   t.after(()=>rmSync(base,{recursive:true,force:true}));
   const root=join(base,'new workspace'),auditRoot=join(base,'audit');
+  writeClientMap(root,['codex']);
   const info={workspaceRoot:root,platformId:'codex'};
   const put=(name,value)=>{
     const file=join(root,name); mkdirSync(dirname(file),{recursive:true});

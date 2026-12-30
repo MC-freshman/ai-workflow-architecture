@@ -1,0 +1,9 @@
+{
+  "schema": "ai-peer-lock/v2",
+  "peers": [
+    "content-strategist",
+    "novel-writer",
+    "qa-engineer",
+    "story-architect"
+  ]
+}

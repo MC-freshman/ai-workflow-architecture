@@ -68,9 +68,9 @@ class Handoff:
                   'lockSha256': state['lockSha256'], 'rigor': lock['execution'].get('rigor'),
                   'arbitrationKey': (state.get('x-arbitration') or {}).get('key'),
                   'versions': {'selection': {k: lock['selection'].get(k) for k in ('agent', 'workflow', 'runner')},
-                               'pinned': sorted([{'key': r['key'], 'kind': r['kind'], 'id': r['id'],
-                                                  'version': r['version']} for r in lock['resources']],
-                                                key=lambda r: r['key'])},
+                               'pinned': sorted([{'kind': r['kind'], 'id': r['id'],
+                                                  'sha256': r['sha256']} for r in lock['resources']],
+                                                key=lambda r: (r['kind'], r['id']))},
                   'stages': stages, 'artifacts': rows,
                   'integrity': {'manifestSha256': self.manifest_sha(rows),
                                 'canonicalization': 'sha256-cjson-safe-v1'}}
@@ -115,8 +115,9 @@ class Handoff:
     @staticmethod
     def version_view(selection, resources):
         return {'selection': {k: selection.get(k) for k in ('agent', 'workflow', 'runner')},
-                'pinned': sorted([{'key': r['key'], 'kind': r['kind'], 'id': r['id'], 'version': r['version']}
-                                  for r in resources], key=lambda r: r['key'])}
+                'pinned': sorted([{'kind': r['kind'], 'id': r['id'],
+                                   'sha256': r.get('sha256') or r.get('contentManifestSha256') or ''}
+                                  for r in resources], key=lambda r: (r['kind'], r['id']))}
 
     def check_versions(self, bundle, view):
         """(differences, environment_delta) -- versions must match exactly; the sealed-environment
@@ -127,8 +128,8 @@ class Handoff:
             if want['selection'].get(key) != got['selection'].get(key):
                 problems.append('selection.%s: bundle=%s this run=%s'
                                 % (key, want['selection'].get(key), got['selection'].get(key)))
-        wanted = {r['key']: r['version'] for r in want['pinned']}
-        have = {r['key']: r['version'] for r in got['pinned']}
+        wanted = {r['kind'] + ':' + r['id']: r['sha256'] for r in want['pinned']}
+        have = {r['kind'] + ':' + r['id']: r['sha256'] for r in got['pinned']}
         for key in sorted(set(wanted) | set(have)):
             if wanted.get(key) != have.get(key):
                 problems.append('resource.%s: bundle=%s this run=%s' % (key, wanted.get(key), have.get(key)))

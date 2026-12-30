@@ -24,4 +24,4 @@ plugins:
 新界面/交付任务按当前选中体验卡给真实操作入口与可核验说明；仍按本专家领域分界工作，不宣称自动调用相邻专家。
 
 
-<!-- 来源：E:\ai\agent\ui-ux-designer\versions\1.1.0\（共享字节只读） · prompt sha256:0bcb57a961a4f4039cac8ed70a8e353807985f23c879e434f127c99a803f2a45 · 由 qoder-cn 导入器生成；升级专家后重跑 qoder-cn/runtime/maintenance/agent-import-20261118/build-import.mjs -->
+<!-- 来源：<workspace-root>\agent\ui-ux-designer\versions\1.1.0\（共享字节只读） · prompt sha256:0bcb57a961a4f4039cac8ed70a8e353807985f23c879e434f127c99a803f2a45 · 由 qoder-cn 导入器生成；升级专家后重跑 qoder-cn/runtime/maintenance/agent-import-20261118/build-import.mjs -->

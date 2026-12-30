@@ -6,7 +6,6 @@
   "bridge": "zcode/bridge.json",
   "runner": "tool/wf-runner",
   "scannerRelease": "tool/repo-lint",
-  "peerDispatcherModule": "zcode/bridge/manager-providers/peer_dispatcher.py",
   "peerContentRoot": "zcode/runtime/maintenance/2.0-unlock/v6/content",
   "environmentManifest": "zcode/runtime/manager-environments/4eeb0cd4-7eec-4a68-809f-32eee1be5f01/script-environment.json",
   "scriptEnvironment": "zcode/runtime/manager-environments/4eeb0cd4-7eec-4a68-809f-32eee1be5f01/sealed",
@@ -30,41 +29,6 @@
   "softwareGateway": "software/_connector/connector.py",
   "softwareGatewayConfig": "zcode/bridge/software-gateway-config.json",
   "softwareEnvironment": "zcode/runtime/software/software-environment.json",
-  "softwareProfiles": {
-    "local-only": {
-      "sideEffects": [
-        "none",
-        "local-write",
-        "external"
-      ],
-      "filesystem": [
-        "none",
-        "workspace"
-      ],
-      "network": [
-        "none",
-        "loopback"
-      ],
-      "process": [
-        "none",
-        "self"
-      ],
-      "credentials": [
-        "none"
-      ],
-      "consent": "auto",
-      "hosts": [
-        "127.0.0.1",
-        "localhost"
-      ],
-      "pathRoots": [
-        "/work"
-      ],
-      "ports": [
-        8080
-      ]
-    }
-  },
   "softwareConsentGrants": [],
   "interpreters": {
     ".py": "zcode/runtime/manager-environments/4eeb0cd4-7eec-4a68-809f-32eee1be5f01/host/Scripts/python.exe"

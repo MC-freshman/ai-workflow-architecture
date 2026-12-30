@@ -13,7 +13,7 @@
 
 - 只读范围：`inbox/backup`。
 - 备份总量：64,112 文件 / 3,167,402,044 字节。
-- 唯一恢复副本：`E:\ai\inbox\backup\qoder\runtime\manager-resources\6b088d89-39c0-482e-9faa-261403425166\restore-drill`，9,131 文件 / 364,301,949 字节。
+- 唯一恢复副本：`<workspace-root>\inbox\backup\qoder\runtime\manager-resources\6b088d89-39c0-482e-9faa-261403425166\restore-drill`，9,131 文件 / 364,301,949 字节。
 - 证据文件：`RESTORE-VERIFIED.json` 存在；`REBUILD.json`、`wheels` 缺失。
 - 决策：`RETAIN-BY-POLICY`（BP-7 不可重建件；删除需要用户明确政策例外）。
 - 读取：`deletePerformed=false`、`prunePerformed=false`。

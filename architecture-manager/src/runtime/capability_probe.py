@@ -124,15 +124,58 @@ sys.exit(0 if all(value for key,value in checks.items() if key!="renderer") else
     except Exception as error:
         result['issues'].append({'id': 'action:script', 'reason': str(error)[:600]})
     # Prompt claim/stop is the real callable protocol. No submit or model response is forged.
+    request = None
+    ops = None
     try:
         ops_root = Path(config['toolRoot']) / 'architecture-ops'
         ops = module('manager_matrix_probe', ops_root / 'architecture_ops/invocation_matrix.py')
-        workflow = Path(config['toolRoot']) / 'expert-task'
-        release = workflow
-        version = load(release / 'manifest.json')['version']
-        parameters = ops.parameters_for(Path(config['toolRoot']), release, load(release / 'manifest.json'))
+        tool_root = Path(config['toolRoot'])
+        reg_path = tool_root / 'registry.json'
+        wf_rows = (load(reg_path).get('workflows') or []) if reg_path.is_file() else []
+        def _is_prompt_wf(row):
+            if not isinstance(row, dict) or not row.get('id') or not row.get('path'):
+                return False
+            if row.get('state') not in ('active', 'temporary', 'declared') or row.get('enabled') is False:
+                return False
+            rel = tool_root / row['path']
+            mf_p = rel / 'manifest.json'
+            if not mf_p.is_file():
+                return False
+            mf = load(mf_p)
+            def_name = mf.get('entry') or 'workflow.yaml'
+            def_p = rel / def_name
+            if not def_p.is_file():
+                return False
+            raw_txt = def_p.read_text(encoding='utf-8-sig')
+            try:
+                wf_doc = json.loads(raw_txt)
+            except ValueError:
+                import yaml
+                wf_doc = yaml.safe_load(raw_txt) or {}
+            stages = wf_doc.get('stages') if isinstance(wf_doc, dict) else None
+            return isinstance(stages, list) and any(isinstance(s, dict) and s.get('action') == 'prompt' for s in stages)
+        explicit_wf = config.get('probeWorkflow')
+        picked = None
+        if explicit_wf:
+            for r in wf_rows:
+                if r.get('id') == explicit_wf and _is_prompt_wf(r):
+                    picked = r
+                    break
+            if picked is None:
+                raise ValueError('PROBE_WORKFLOW_INVALID: ' + str(explicit_wf))
+        else:
+            candidates = sorted((r for r in wf_rows if _is_prompt_wf(r)), key=lambda r: r['id'])
+            if not candidates:
+                raise ValueError('PROBE_WORKFLOW_REQUIRED: no active prompt workflow in tool/registry.json')
+            picked = candidates[0]
+        release = tool_root / picked['path']
+        wf_manifest = load(release / 'manifest.json')
+        target = {'mode': 'workflow', 'id': picked['id']}
+        if isinstance(wf_manifest.get('version'), str) and wf_manifest['version'].strip():
+            target['version'] = wf_manifest['version']
+        parameters = ops.parameters_for(tool_root, release, wf_manifest)
         run_id = 'manager-claim-' + str(time.time_ns())
-        request = {'operation': 'prepare', 'runId': run_id, 'platform': config['platform'], 'parentRunId': None, 'target': {'mode': 'workflow', 'id': 'expert-task', 'version': version}, 'parameters': parameters, 'inputSources': []}
+        request = {'operation': 'prepare', 'runId': run_id, 'platform': config['platform'], 'parentRunId': None, 'target': target, 'parameters': parameters, 'inputSources': []}
         prepared, _ = ops.exchange(runner / 'cli.py', probe_config_path, dict(request), root, 1)
         if not prepared.get('ok'): raise ValueError(str(prepared.get('error')))
         state_path = (workspace / probe_config['runsRoot']) / run_id / 'state.json'
@@ -140,22 +183,49 @@ sys.exit(0 if all(value for key,value in checks.items() if key!="renderer") else
         claimed, _ = ops.exchange(runner / 'cli.py', probe_config_path, {'operation': 'next', 'runId': run_id, 'expectedStateRevision': state['stateRevision']}, root, 2)
         state = load(state_path)
         stopped, _ = ops.exchange(runner / 'cli.py', probe_config_path, {'operation': 'stop', 'runId': run_id, 'expectedStateRevision': state['stateRevision'], 'reason': 'Maintenance claim probe; no business submit'}, root, 3)
-        result['prompt'] = {'runId': run_id, 'prepareOk': prepared.get('ok'), 'claimOk': claimed.get('ok'), 'stopOk': stopped.get('ok'), 'stageId': claimed.get('result', {}).get('task', {}).get('stageId')}
+        result['prompt'] = {'runId': run_id, 'prepareOk': prepared.get('ok'), 'claimOk': claimed.get('ok'), 'stopOk': stopped.get('ok'), 'stageId': claimed.get('result', {}).get('task', {}).get('stageId'), 'workflowId': picked['id']}
         result['checks']['prompt-stage-claim'] = bool(claimed.get('ok') and result['prompt']['stageId'] and stopped.get('ok'))
+    except Exception as error:
+        result['checks']['prompt-stage-claim'] = False
+        result['prompt'] = {'prepareOk': False, 'claimOk': False, 'stopOk': False, 'error': str(error)[:300]}
+        result['issues'].append({'id': 'action:prompt', 'reason': str(error)[:600]})
+    try:
+        if ops is None:
+            ops_root = Path(config['toolRoot']) / 'architecture-ops'
+            ops = module('manager_matrix_probe', ops_root / 'architecture_ops/invocation_matrix.py')
         foreign_id = 'manager-foreign-' + str(time.time_ns())
-        refused, _ = ops.exchange(runner / 'cli.py', probe_config_path, {**request, 'platform': 'manager-foreign', 'runId': foreign_id}, root, 4)
+        base_req = request if request is not None else {'operation': 'prepare', 'runId': foreign_id, 'platform': config['platform'], 'parentRunId': None, 'target': {'mode': 'workflow', 'id': 'probe-placeholder'}, 'parameters': {}, 'inputSources': []}
+        refused, _ = ops.exchange(runner / 'cli.py', probe_config_path, {**base_req, 'platform': 'manager-foreign', 'runId': foreign_id}, root, 4)
         result['platformIdentityRefusal'] = refused.get('error')
         result['checks']['platform-identity-denied'] = refused.get('ok') is False and (refused.get('error') or {}).get('code') in ('UNAUTHORIZED','INVALID_REQUEST') and not ((workspace / probe_config['runsRoot']) / foreign_id).exists()
     except Exception as error:
-        result['issues'].append({'id': 'action:prompt', 'reason': str(error)[:600]})
+        result['checks']['platform-identity-denied'] = False
+        result['issues'].append({'id': 'action:platform-identity', 'reason': str(error)[:600]})
     # Provider actually starts a locked child and stops it awaiting authored business content.
     if config.get('peerDispatcherModule'):
         try:
             if result.get('prompt', {}).get('prepareOk') is not True:
                 raise ValueError('DEPENDENCY_FAILED: prompt prepare did not pass; peer probe not started')
             peer = module('manager_peer_probe', config['peerDispatcherModule']).create({'callsLog': str(root / 'peer/calls.log'), 'configPath': str(probe_config_path)})
-            ident = 'mastermind-triage'; peer_root = Path(config['agentRoot']) / ident; version = load(peer_root / 'manifest.json')['version']
-            record = {'mode': 'callable-probe', 'sequence': 'probe-' + str(time.time_ns()), 'parentRunId': result['prompt']['runId'], 'peers': [{'id': ident, 'version': version}], 'brief': 'Maintenance callable probe only; no business output', 'requestSha256': hashlib.sha256(b'manager-peer-readonly').hexdigest()}
+            ident = None
+            reg_path = Path(config['agentRoot']) / 'registry.json'
+            if reg_path.is_file():
+                reg_agents = load(reg_path).get('agents') or []
+                candidates = sorted(
+                    (a for a in reg_agents if a.get('state') == 'active' and a.get('enabled', True) is not False and a.get('id')),
+                    key=lambda a: a['id'],
+                )
+                if candidates:
+                    ident = candidates[0]['id']
+                    peer_root = Path(config['agentRoot']) / candidates[0]['path']
+            if not ident:
+                raise ValueError('NO_ENABLED_AGENT: agent/registry.json has no active enabled agent for peer probe')
+            peer_manifest = load(peer_root / 'manifest.json')
+            version = peer_manifest.get('version')
+            peer_entry = {'id': ident}
+            if version:
+                peer_entry['version'] = version
+            record = {'mode': 'callable-probe', 'sequence': 'probe-' + str(time.time_ns()), 'parentRunId': result['prompt']['runId'], 'peers': [peer_entry], 'brief': 'Maintenance callable probe only; no business output', 'requestSha256': hashlib.sha256(b'manager-peer-readonly').hexdigest()}
             answer = peer.dispatch(record); result['peer'] = answer
             result['checks']['peerDispatch'] = peer_callable(answer)
         except Exception as error:

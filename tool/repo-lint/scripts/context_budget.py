@@ -67,29 +67,56 @@ def release_hash(root):
     listed={}
     for line in text(root/'SHA256SUMS').splitlines():
         digest,name=line.split('  ',1);listed[name]=digest
-    actual={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.name!='SHA256SUMS'}
+    actual={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p!=root/'SHA256SUMS' and '__pycache__' not in p.parts and p.suffix!='.pyc'}
     if set(listed)!=actual:raise ValueError('release manifest is not bidirectional')
     for name,digest in listed.items():
         if hashlib.sha256(safe(root,name).read_bytes()).hexdigest()!=digest:raise ValueError('release integrity mismatch: '+name)
     return hashlib.sha256((root/'SHA256SUMS').read_bytes()).hexdigest()
 def audit_agent(agent_root,tool_root,ident,version=None,window_tokens=None):
-    """One agent closure only, with pinned references and all declared scenario budgets.
-
-    Map 3 / 1A (flat model): every resource is a root (agent/<id>, tool/<workflow>,
-    tool/skills/<id>, tool/packs/<id>) carrying manifest.json + SHA256SUMS; no current.json is
-    read and no versions/<semver> directory is required. The manifest version is a label and is
-    only reported, never used as a path.
-    """
+    """One agent closure only, with self-contained bundled workflow/ & skills/ (Map 78)."""
     agent_root=pathlib.Path(agent_root);tool_root=pathlib.Path(tool_root)
-    root=agent_root/ident;m=load(root/'manifest.json');lock=load(safe(root,m['toolLock']))
+    root=agent_root/ident;m=load(root/'manifest.json')
+    tl_rel=m.get('toolLock')
+    lock=load(safe(root,tl_rel)) if tl_rel and (root/tl_rel).is_file() else {'schema':'ai-tool-lock/v3','workflows':[],'skills':[],'packs':[],'agents':[]}
     if not version:version=m.get('version')
     digests={};errors=[];reports=[];coverage=[]
     def verify(key,p):
         if key not in digests:digests[key]=release_hash(p)
-    verify('agent:'+ident+'@'+str(version),root)
+    verify('agent:'+ident+'@'+str(version or ''),root)
     head=[text(safe(root,m['prompt']))]
-    for p in m.get('policies',[]):
-        if '/' in p.replace('\\','/') or (root/p).is_file():head.append(text(safe(root,p)))
+    for p in (m.get('policies') if isinstance(m.get('policies'), list) else []):
+        if isinstance(p, str) and p and ('/' in p.replace('\\','/') or (root/p).is_file()):head.append(text(safe(root,p)))
+    # Self-contained Map 78 path: bundled workflow/ and skills/ inside agent/<id>/
+    if isinstance(lock,dict) and lock.get('schema')=='ai-tool-lock/v3' and (root/'workflow'/'manifest.json').is_file():
+        wr=root/'workflow';wm=load(wr/'manifest.json');wid=wm.get('id',ident);wver=wm.get('version')
+        verify('workflow:'+str(wid)+'@'+str(wver or ''),wr)
+        d=yaml.safe_load(text(safe(wr,wm['entry'])))
+        bundled_skills={p.name:p for p in sorted((root/'skills').iterdir()) if p.is_dir() and (p/'manifest.json').is_file()} if (root/'skills').is_dir() else {}
+        cases=d.get('scenarios') or {None:{}}
+        for case,decl in cases.items():
+            selected=[s.split('@')[0] for s in decl.get('skills',[])] or sorted(bundled_skills)
+            bodies={}
+            for sid in selected:
+                if sid in bundled_skills:
+                    sr=bundled_skills[sid];sm=load(sr/'manifest.json')
+                    bodies[sid]=skill_body(sr,sid,sm.get('version') or '')
+            stage_ids=decl.get('stages');stages=[]
+            for s in d['stages']:
+                if stage_ids and s['id'] not in set(stage_ids)|set(d.get('requiredStages',[])):continue
+                row=dict(s)
+                if s.get('action')=='prompt':
+                    row['prompt']=anchor(wr,s['promptRef'])
+                    if s.get('repairPromptRef'):row['repairPrompt']=anchor(wr,s['repairPromptRef'])
+                stages.append(row)
+            r=evaluate('\n\n'.join(head),bodies,stages,m.get('x-contextBudget'),window_tokens or m.get('windowProfile','256k'))
+            r.update(workflow=wid,workflowVersion=wver,scenario=case);reports.append(r)
+            errors.extend(str(wid)+':'+str(case)+':'+e for e in r['failures'])
+        coverage.extend(wm.get('x-taskRoutes',[]))
+        if m.get('x-contextBudget'):
+            tasks=m.get('x-taskCategories',[])
+            if len(tasks)<6:errors.append('fewer-than-six-task-categories')
+            if sum(bool(r.get('skills') and r.get('deliverables') and r.get('scenario') in (cases or {})) for r in coverage)<5:errors.append('fewer-than-five-complete-routes')
+        return {'schema':'ai-agent-content-conformance/v1','id':ident,'version':version,'budget':reports,'coverage':coverage,'runtimeRequirements':m.get('x-runtimeRequirements',{}),'releaseDigests':digests,'failures':errors,'pass':not errors}
     for wid,wver in lock.get('workflows',{}).items():
         wr=tool_root/wid;wm=load(wr/'manifest.json');verify('workflow:'+wid+'@'+wver,wr)
         d=yaml.safe_load(text(safe(wr,wm['entry'])));declared=(wm.get('dependencies') or {}).get('skills',{})

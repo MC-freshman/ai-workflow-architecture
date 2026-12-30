@@ -1,5 +1,5 @@
 import {existsSync,readFileSync,statSync} from 'node:fs';
-import {join,relative} from 'node:path';
+import {join,relative,resolve} from 'node:path';
 import {sha256} from '../../core/hash.mjs';
 import {readJson,inside,stableJson} from '../../core/json.mjs';
 import {targetPath} from '../../core/paths.mjs';

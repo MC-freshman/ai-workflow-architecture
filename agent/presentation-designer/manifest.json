@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -55,5 +54,15 @@
   },
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "domain-core-presentation-designer",
+    "domain-source-catalog",
+    "presentation-designer-task-01",
+    "presentation-designer-task-02",
+    "presentation-designer-task-03",
+    "presentation-designer-task-04",
+    "presentation-designer-task-05",
+    "presentation-designer-task-06"
+  ]
 }

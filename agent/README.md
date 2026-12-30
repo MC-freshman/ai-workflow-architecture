@@ -1,4 +1,18 @@
+> [!NOTE] **2026-12-22 现行口径（Map 78 自包含模型）**
+> 本仓仅登记独立自包含专家（团队内嵌 `agents/<id>/` 封存在对应 `tool/team-<id>/` 内，不进此表）。资源直接位于 `agent/<id>/`，自带主 `workflow/` 与 `skills/`，不再默认跨仓引用共享 `tool/`；`versions/<v>/` 与 `current.json` 存量均为 0；**成员身份 = `id`（名字）**，内容指纹 `sha256(SHA256SUMS)` 仅作运行锁与完整性校验，`manifest.version` 仅作可选展示标签。当前 `agent/registry.json` 登记 **35** 个独立专家（原 `agent-team` 已随团队自包含化退役），全部为 `ai-agent/v2`；可选旁路 `tool-lock.json`（`ai-tool-lock/v3`）仅用于跨仓临时引用。更新入口为 `tool/agent-group/update_agent.py`（原地更新生效，详见 [`../docs/接入工具更新规范.md`](../docs/接入工具更新规范.md)）。六个运行平台为 `codex`/`dsh`/`workbuddy`/`zcode`/`doubao`/`qoder`（委托客户端：`codebuddy→workbuddy`、`trae→doubao`、`qoder-cn→qoder`）。下文 2026-09～2026-10 章节均保留作历史台账，不再代表现行结构；`versions/架构基本原则.md` 已退役，现行规则见根 `AGENTS.md`。
+
 # Shared Agent Registry
+
+<!-- derive:registry-summary:start -->
+| 管理表 | 机器派生读数（单源：`registry.json` / `client-map.json` / `package.json`） |
+| --- | --- |
+| `tool/registry.json` | 工作流 22（可调用 21） · 技能 383（active 377 + declared 6；`tool/skills/` 未登记一级目录 1646） · 能力包 8 · 契约 1 · 治理工具 4 · 工具 8 |
+| `agent/registry.json` | 独立专家 35 |
+| `software/registry.json` | 软件配方 11 |
+| `tool/team-group/registry.json` | 团队 9（内嵌专家引用 51，按 id 去重 24） |
+| `config/client-map.json` | 运行平台 6 · 客户端 9 |
+| `architecture-manager/package.json` | 现行管理台为 0.9.2 |
+<!-- derive:registry-summary:end -->
 
 Canonical shared Agent registry for every integrated runtime platform
 (codex, dsh, workbuddy, zcode, doubao, and qoder). The qoder-cn client install

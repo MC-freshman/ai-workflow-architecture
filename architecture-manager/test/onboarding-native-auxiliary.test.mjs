@@ -9,7 +9,7 @@ import {buildAutomaticOnboardingPlan,verifyAutomaticOnboarding} from '../src/dom
 import {ONBOARDING_STEP_SEQUENCE} from '../src/domains/platforms/adoption-completion.mjs';
 
 function fixture(t){
-  const root=fs.mkdtempSync(join(tmpdir(),'onboarding-aux-native-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));seedRuntimeReleases(root);
+  const root=fs.mkdtempSync(join(tmpdir(),'onboarding-aux-native-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));seedRuntimeReleases(root,{flat:true});
   const put=(file,value)=>{fs.mkdirSync(dirname(join(root,file)),{recursive:true});fs.writeFileSync(join(root,file),typeof value==='string'?value:JSON.stringify(value,null,2)+'\n');};
   for(const [repo,key] of [['tool','workflows'],['agent','agents'],['software','software']])put(repo+'/registry.json',{[key]:[]});
   for(const name of ['AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md'])put(name,'# Fixture governance\n');

@@ -5,17 +5,20 @@ import {join,dirname,relative} from 'node:path';
 import {tmpdir} from 'node:os';
 import {seedRelease,seedPointer} from './support/resources.mjs';
 import {healthSoftware} from '../src/domains/software/software.mjs';
+import {writeClientMap} from './support/client-map-fixture.mjs';
 
 function fixture(t) {
   const root=mkdtempSync(join(tmpdir(),'manager-health-'));
+  writeClientMap(root,['review-client']);
   t.after(()=>{assert.ok(relative(tmpdir(),root).startsWith('manager-health-'));rmSync(root,{recursive:true,force:true});});
   const put=(name,data)=>{mkdirSync(dirname(join(root,name)),{recursive:true});writeFileSync(join(root,name),typeof data==='string'?data:JSON.stringify(data));};
   seedRelease(root,'software','demo','1.0.0',{'recipes/windows.json':{install:{detectedPath:null},verify:{versionCall:['${softwareRoot}/fixture.exe','--version']}}});seedPointer(root,'software','demo','1.0.0');
   put('tool/registry.json',{workflows:[]});
   const body=join(root,'review-client/runtime/software/demo/fixture.exe');put('review-client/runtime/software/demo/fixture.exe','fake executable bytes; never executed');
-  const gateway=join(root,'software/_connector/versions/1.0.7/connector.py');put('software/_connector/versions/1.0.7/connector.py','# never executed');
+  const gateway=join(root,'software/_connector/connector.py');put('software/_connector/connector.py','# never executed');
   const config=join(root,'review-client/bridge/software.json');put('review-client/bridge/software.json',{bodies:{demo:body}});
-  put('review-client/bridge/runner-config.json',{platform:'review-client',interpreters:{'.py':process.execPath},softwareGateway:gateway,softwareGatewayConfig:config});
+  put('review-client/runtime/machine-local.json',{schema:'ai-machine-local/v1',platform:'review-client',interpreters:{'.py':process.execPath}});
+  put('review-client/bridge/runner-config.json',{platform:'review-client',softwareGateway:gateway,softwareGatewayConfig:config});
   put('review-client/bridge.json',{platform:'review-client',shared:{readOnly:true},modes:['workflow']});
   return {root,body,config};
 }

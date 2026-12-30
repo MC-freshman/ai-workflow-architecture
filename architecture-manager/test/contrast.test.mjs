@@ -117,3 +117,33 @@ test('graph status badges meet WCAG AA normal-text contrast in both themes',()=>
     }
   }
 });
+
+// D-202 ② (D202-02 / D202-03 / D202-04 / D202-05 / D202-12):
+// body.dark 结构规则与组件级对比度自动守卫（禁裸 hex、校验 hover/pill.bad/danger/status-dot）。
+test('body.dark rules and key component states keep structural hygiene and WCAG AA contrast (D-202)',()=>{
+  const componentsCss=readFileSync(join(process.cwd(),'src/renderer/styles/components.css'),'utf8');
+  const effectsCss=readFileSync(join(process.cwd(),'src/renderer/styles/effects.css'),'utf8');
+  const darkRules=[...componentsCss.matchAll(/^(body\.dark[^{]+)\{([^}]+)\}/gm)];
+  assert.ok(darkRules.length>=15,`expected body.dark override rules, got ${darkRules.length}`);
+  for(const [,sel,body] of darkRules){
+    const cleaned=body.replace(/\/\*[\s\S]*?\*\//g,'');
+    assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(cleaned),`bare hex color inside dark rule ${sel.trim()}: ${cleaned}`);
+  }
+  // D202-03: .small-button.primary-small:hover must keep --ink-on-accent on --accent in both themes
+  assert.match(componentsCss,/\.small-button\.primary-small:hover:not\(:disabled\)\s*\{[^}]*color:\s*var\(--ink-on-accent\)[^}]*background:\s*var\(--accent\)/);
+  assert.match(componentsCss,/body\.dark\s+\.small-button\.primary-small:hover:not\(:disabled\)\s*\{[^}]*color:\s*var\(--ink-on-accent\)[^}]*background:\s*var\(--accent\)[^}]*box-shadow:\s*none/);
+  for(const theme of ['light','dark']){
+    const ratio=contrastRgb(resolvePainted(theme,'ink-on-accent'),resolvePainted(theme,'accent'));
+    assert.ok(ratio>=4.5,`${theme} .small-button.primary-small:hover: ${ratio.toFixed(3)}`);
+  }
+  // D202-04: global .pill.bad rules exist and meet WCAG AA in both themes
+  assert.match(componentsCss,/^\.pill\.bad\s*\{[^}]*color:\s*var\(--bad\)[^}]*background:\s*var\(--bad-bg\)/m);
+  assert.match(componentsCss,/^body\.dark\s+\.pill\.bad\s*\{[^}]*color:\s*var\(--bad\)[^}]*background:\s*var\(--bg\)/m);
+  assert.ok(contrastRgb(resolvePainted('light','bad'),resolvePainted('light','bad-bg'))>=4.5);
+  assert.ok(contrastRgb(resolvePainted('dark','bad'),resolvePainted('dark','bg'))>=4.5);
+  // D202-05: dark .status-dot disables am-breathe green glow
+  assert.match(effectsCss,/body\.dark\s+\.status-dot\s*\{[^}]*animation:\s*none[^}]*box-shadow:\s*none/);
+  // D202-12: dark danger-button & scan-result.warning keep --bad on --bg >= 4.5:1
+  assert.match(componentsCss,/body\.dark\s+\.danger-button:not\(:disabled\)\s*\{[^}]*color:\s*var\(--bad\)[^}]*background:\s*var\(--bg\)/);
+  assert.match(componentsCss,/body\.dark\s+\.scan-result\.warning\s*\{[^}]*background:\s*var\(--bg\)/);
+});

@@ -109,7 +109,7 @@
 
 **入口落点（薄副本）**：
 - 平台源件：`doubao/skills/{wf,wfa,wfat}/SKILL.md`（本轮新建；config 指向 `bridge/doubao-config.json`，解释器从 `interpreters['.py']` 读，不钉死 venv）。
-- Trae 全局技能副本：`<local-user-path> 官方全局技能目录；用户级客户端状态，不入仓）。
+- Trae 全局技能副本：`<local-user-path>`（Trae 官方全局技能目录；用户级客户端状态，不入仓）。
 - 三对文件的 sha256 逐项相等：wf `fd94f6da…`、wfa `84938ecd…`、wfat `72d7d544…`；证据 `runtime/maintenance/trae-client-adoption-20261117/P1-SKILL-HASHES.json`。
 - 按根 `.gitignore` 白名单，`doubao/skills/` 与 Trae 用户目录不入 git；本文件是唯一入库件。
 
@@ -135,3 +135,9 @@
 - **原生自建 MCP**：本平台不提供、不再追（D-124 已标 ot-planned\）。
 - **能力面**：仅 CLI 与 Trae CN 入口可用；\state.json\ 缺失属本平台自身状态，**不再以 native 作阻塞理由**。
 - **native**：一律记 \uxiliary\ 并注明「厂商侧不做」。
+
+## 2026-12-28 S-14 配置与文档对齐注记（不改写上方历史读数）
+
+- 上文 2026-09-23「脚本面 / 软件面」段所称「不声明 `scriptEnvironmentRungs`」与「不声明 `softwareRoot/gateway/interpreters`」已过时。
+- 当前 `doubao/bridge/doubao-config.json` 已声明：`scriptEnvironmentRungs`（`kernel-sandbox`）、`executionBackend`、`scriptEnvironment`、`environmentManifest`、`peerDispatcherModule`、`peerContentRoot`、`softwareRoot`、`softwareRuntimeRoot`、`softwareGateway`、`softwareGatewayConfig`、`softwareEnvironment`、`interpreters`。
+- `doubao/bridge/capabilities.json` 已登记 `script-environment-isolation-jail: true`、`peerDispatch: true`、`software-call: true`（均为 2026-11-14 历史自证，本轮未复跑 WSL2 真脚本或客户端新会话）。

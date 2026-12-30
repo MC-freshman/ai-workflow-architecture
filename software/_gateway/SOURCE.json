@@ -1,8 +1,8 @@
 {
  "schema": "ai-release-source/v1",
  "softwareId": "_gateway",
- "version": "1.1.0",
- "derivedFrom": "1.0.4",
- "reason": "Map #54 P1-P2：仓根相对配置装载边界与机绑定目标三源覆盖；1.0.5 字节不改。",
- "date": "2026-12-16"
+ "version": "1.1.2",
+ "derivedFrom": "1.1.1",
+ "reason": "Support consentAssertionKeysEnv ({keyId: envVarName}) lookup in gateway.py so secrets stay out of tracked software-gateway-config.json (fail-closed when env var missing/empty; backward-compatible with consentAssertionKeys).",
+ "date": "2026-12-29"
 }

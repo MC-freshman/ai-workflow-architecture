@@ -17,7 +17,9 @@ and the release declares `native-tools-list`.
 
 Every refusal happens before a body is started, and names the key that caused it.
 """
+import datetime
 import hashlib
+import hmac
 import json
 import os
 import pathlib
@@ -41,7 +43,10 @@ SESSION_ROOT_NAME = 'software-sessions'
 ARTIFACT_CAP = 200
 STALE_AFTER_SECONDS = 3600
 FORBIDDEN_ARGV_FLAGS = ('--tools',)
-ENGINE_ADDED_CALL_KEYS = ('consented', 'holder')
+ENGINE_ADDED_CALL_KEYS = ('consented', 'holder', 'consentAssertion')
+CONSENT_ASSERTION_SCHEME = 'hmac-sha256/v1'
+EXPIRES_AT_RE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
+HEX64_RE = re.compile(r'^[0-9a-f]{64}$')
 URL_LIKE = re.compile(r'^[A-Za-z][A-Za-z0-9+.-]*://')
 CREDENTIAL_REF = re.compile(r'^reference:([A-Za-z0-9._-]+)$')
 PLACEHOLDER = re.compile(r'\$\{([A-Za-z0-9._-]+)\}')
@@ -50,12 +55,69 @@ KIND_ADAPTER = {'cli-wrapper': 'generic-cli', 'mcp-stdio': 'mcp-proxy', 'mcp-htt
                 'local-process': 'generic-cli'}
 
 
+_PILOT_ALLOWLIST_PATH = pathlib.Path(__file__).resolve().with_name('pilot-allowlist.json')
+_PILOT_ALLOWLIST_CACHE = None
+
+
+def _load_pilot_allowlist():
+    """Lazy-load and strictly validate pilot-allowlist.json inside the guard (never at import)."""
+    global _PILOT_ALLOWLIST_CACHE
+    if _PILOT_ALLOWLIST_CACHE is not None:
+        return _PILOT_ALLOWLIST_CACHE
+    if not _PILOT_ALLOWLIST_PATH.is_file():
+        raise Refuse('CAPABILITY_UNAVAILABLE', 'pilot allowlist file is missing',
+                     {'gate': 'pilot-allowlist', 'reason': 'missing-file'})
+    try:
+        doc = json.loads(_PILOT_ALLOWLIST_PATH.read_bytes().decode('utf-8'))
+    except (OSError, ValueError) as error:
+        raise Refuse('CAPABILITY_UNAVAILABLE', 'pilot allowlist file cannot be parsed: %s' % error,
+                     {'gate': 'pilot-allowlist', 'reason': 'invalid-json'})
+    if not isinstance(doc, dict) or doc.get('schema') != 'ai-software-pilot-allowlist/v1':
+        raise Refuse('CAPABILITY_UNAVAILABLE', 'pilot allowlist schema mismatch',
+                     {'gate': 'pilot-allowlist', 'reason': 'invalid-schema'})
+    raw_calls = doc.get('allowedCalls')
+    raw_software = doc.get('allowedSoftware')
+    if not isinstance(raw_calls, list) or not raw_calls:
+        raise Refuse('CAPABILITY_UNAVAILABLE', 'pilot allowlist allowedCalls must be a non-empty array',
+                     {'gate': 'pilot-allowlist', 'reason': 'invalid-allowed-calls'})
+    if not isinstance(raw_software, list) or not raw_software:
+        raise Refuse('CAPABILITY_UNAVAILABLE', 'pilot allowlist allowedSoftware must be a non-empty array',
+                     {'gate': 'pilot-allowlist', 'reason': 'invalid-allowed-software'})
+    allowed_software = set()
+    for item in raw_software:
+        if not isinstance(item, str) or not item.strip():
+            raise Refuse('CAPABILITY_UNAVAILABLE', 'pilot allowlist allowedSoftware contains invalid entry',
+                         {'gate': 'pilot-allowlist', 'reason': 'invalid-allowed-software'})
+        allowed_software.add(item)
+    allowed_calls = set()
+    for pair in raw_calls:
+        if (not isinstance(pair, list) or len(pair) != 2
+                or not all(isinstance(v, str) and v.strip() for v in pair)):
+            raise Refuse('CAPABILITY_UNAVAILABLE', 'pilot allowlist allowedCalls entries must be [softwareId, capability]',
+                         {'gate': 'pilot-allowlist', 'reason': 'invalid-allowed-calls'})
+        if pair[0] not in allowed_software:
+            raise Refuse('CAPABILITY_UNAVAILABLE', 'pilot allowlist allowedCalls references software absent from allowedSoftware',
+                         {'gate': 'pilot-allowlist', 'reason': 'inconsistent-allowlist', 'softwareId': pair[0]})
+        allowed_calls.add((pair[0], pair[1]))
+    _PILOT_ALLOWLIST_CACHE = (frozenset(allowed_calls), frozenset(allowed_software))
+    return _PILOT_ALLOWLIST_CACHE
+
+
 def now():
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
 
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()
+
+
+def canonical_json_bytes(value):
+    """Compact canonical JSON bytes aligned with runtime-contracts validate_contracts.py."""
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')
+
+
+def canonical_sha256(value):
+    return hashlib.sha256(canonical_json_bytes(value)).hexdigest()
 
 
 def file_sha256(path):
@@ -339,7 +401,9 @@ class Connector(object):
         self.bodies = {k: pathlib.Path(v) for k, v in (self.config.get('bodies') or {}).items()}
         self.suffix_interpreters = self.config.get('interpreters') or {}
         self.alias_interpreters = self.config.get('interpreterAliases') or {}
-        self.profiles = self.config.get('softwareProfiles') or {}
+        self.profiles = self.config.get('softwareProfiles')
+        self.consent_assertion_keys = self.config.get('consentAssertionKeys')
+        self.consent_assertion_keys_env = self.config.get('consentAssertionKeysEnv')
         self.allowed_hosts = self.config.get('allowedHosts')
         self.project_roots = [pathlib.Path(p) for p in (self.config.get('projectWriteRoots') or [])]
         self.artifact_roots = [pathlib.Path(p) for p in (self.config.get('artifactRoots') or [])] or \
@@ -364,28 +428,41 @@ class Connector(object):
                          {'configKey': 'softwareRoot', 'expected': str(path)})
         return read_json(path)
 
-    def pinned_version(self, software_id):
+    def _entry_and_dir(self, software_id):
         entry = next((e for e in self.registry().get('software') or [] if e.get('id') == software_id), None)
         if entry is None:
             raise Refuse('CAPABILITY_UNAVAILABLE', 'no such recipe in the registry',
                          {'registry': 'software/registry.json', 'softwareId': software_id})
-        pointer_path = self.root / entry['current']
-        if not pointer_path.is_file():
-            raise Refuse('CAPABILITY_UNAVAILABLE', 'the registry points at a pointer that does not exist',
-                         {'softwareId': software_id, 'pointer': entry['current']})
-        return read_json(pointer_path).get('version')
+        rel_dir = entry.get('path') or software_id
+        directory = (self.root / rel_dir).resolve()
+        root_resolved = self.root.resolve()
+        if directory != root_resolved and root_resolved not in directory.parents:
+            raise Refuse('CAPABILITY_UNAVAILABLE', 'registry path escapes software root',
+                         {'registry': 'software/registry.json', 'softwareId': software_id})
+        return entry, self.root / rel_dir
+
+    def pinned_version(self, software_id):
+        _, directory = self._entry_and_dir(software_id)
+        manifest_path = directory / 'manifest.json'
+        if not manifest_path.is_file():
+            raise Refuse('CAPABILITY_UNAVAILABLE', 'the flat recipe directory carries no manifest',
+                         {'softwareId': software_id, 'missing': str(manifest_path.relative_to(self.root))})
+        manifest = read_json(manifest_path)
+        if manifest.get('id') != software_id:
+            raise Refuse('CAPABILITY_UNAVAILABLE', 'recipe manifest id does not match registry id',
+                         {'softwareId': software_id, 'manifestId': manifest.get('id')})
+        return manifest.get('version')
 
     def release(self, software_id, version=None):
-        """`version` is resolved, never trusted from the caller: a connector only serves the release the
-        pointer pins, so a stale stage claim cannot reach a body the platform never adopted."""
+        """`version` is resolved from the flat package manifest, never trusted from the caller."""
+        _, directory = self._entry_and_dir(software_id)
         pinned = self.pinned_version(software_id)
         if version not in (None, 'current', '', pinned):
             raise Refuse('SOFTWARE_NOT_INSTALLED', 'the connector only serves the pinned release of a recipe',
                          {'softwareId': software_id, 'asked': version, 'pinned': pinned})
         if not SEMVER.match(str(pinned or '')):
-            raise Refuse('CAPABILITY_UNAVAILABLE', 'the pointer for this recipe names no semantic version',
-                         {'softwareId': software_id, 'pointerVersion': pinned})
-        directory = self.root / software_id / 'versions' / str(pinned)
+            raise Refuse('CAPABILITY_UNAVAILABLE', 'the manifest for this recipe names no semantic version',
+                         {'softwareId': software_id, 'manifestVersion': pinned})
         manifest_path = directory / 'manifest.json'
         if not manifest_path.is_file():
             raise Refuse('CAPABILITY_UNAVAILABLE', 'the pinned release carries no manifest',
@@ -474,6 +551,7 @@ class Connector(object):
         requests['network'] = requests.get('network') or 'none'
         requests['credentials'] = list(operation.get('credentials') or
                                        [requests.get('credentials') or 'none'])
+        requests['sideEffects'] = capability.get('sideEffects')
         return requests
 
     # ------------------------------------------------------------------ bodies, interpreters, digests
@@ -908,13 +986,238 @@ class Connector(object):
 
     # ------------------------------------------------------------------ boundary checks
 
+    UNBOUNDED = ('*', 'any', 'all', '0.0.0.0/0', '::/0', '')
+    CONSENT_STRENGTH = {'auto': 0, 'confirm-stage': 1, 'confirm-call': 2}
+    PROFILE_REQUIRED_AXES = ('filesystem', 'network', 'credentials', 'process', 'sideEffects')
+    PROFILE_ALLOWED_KEYS = frozenset(PROFILE_REQUIRED_AXES + ('consent', 'hosts', 'pathRoots', 'ports'))
+    PROFILE_NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z')
+    AXIS_PATTERNS = {
+        'filesystem': re.compile(r'^(none|read|workspace|system|paths:.+)\Z'),
+        'network': re.compile(r'^(none|loopback|scoped|public|scoped:.+)\Z'),
+        'credentials': re.compile(r'^(none|reference:[A-Za-z0-9._-]+)\Z'),
+        'process': re.compile(r'^(none|self|children)\Z'),
+        'sideEffects': re.compile(r'^(none|local-write|external)\Z'),
+    }
+
+    @classmethod
+    def _honours(cls, granted, value):
+        if value in (None, 'none'):
+            return True
+        if isinstance(value, list):
+            return all(cls._honours(granted, item) for item in value)
+        if granted is None:
+            return False
+        return value in (granted if isinstance(granted, list) else [granted])
+
+    def _validate_profiles_map(self, profiles):
+        """Pure-Python isomorphic validation matching tool/wf-runner/software_gate.py."""
+        if not isinstance(profiles, dict):
+            raise Refuse('PROFILE_NOT_DECLARED', 'softwareProfiles must be a mapping object',
+                         {'configKey': 'softwareProfiles'})
+        effective = {}
+        for name, entry in sorted(profiles.items()):
+            if not isinstance(name, str) or not self.PROFILE_NAME_RE.fullmatch(name):
+                raise Refuse('PROFILE_NOT_DECLARED', 'software profile name is invalid',
+                             {'configKey': 'softwareProfiles', 'profile': name})
+            if not isinstance(entry, dict):
+                raise Refuse('PROFILE_NOT_DECLARED', 'software profile entry must be an object',
+                             {'configKey': 'softwareProfiles', 'profile': name})
+            unknown = sorted(set(entry.keys()) - self.PROFILE_ALLOWED_KEYS)
+            if unknown:
+                raise Refuse('PROFILE_NOT_DECLARED', 'software profile contains disallowed keys',
+                             {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': unknown})
+            for axis in self.PROFILE_REQUIRED_AXES:
+                vals = entry.get(axis)
+                if not isinstance(vals, list) or not vals:
+                    raise Refuse('PROFILE_NOT_DECLARED',
+                                 'software profile axis %s must be a non-empty array' % axis,
+                                 {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': [axis]})
+                seen = set()
+                pat = self.AXIS_PATTERNS[axis]
+                for item in vals:
+                    if not isinstance(item, str) or not pat.fullmatch(item) or '\n' in item or '\r' in item or item in seen:
+                        raise Refuse('PROFILE_NOT_DECLARED',
+                                     'software profile axis %s contains an invalid or duplicate value' % axis,
+                                     {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': [axis]})
+                    seen.add(item)
+            for key in ('hosts', 'pathRoots'):
+                if key in entry:
+                    vals = entry[key]
+                    if not isinstance(vals, list) or not vals:
+                        raise Refuse('PROFILE_NOT_DECLARED',
+                                     '%s must be a non-empty array of bounded strings' % key,
+                                     {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': [key]})
+                    seen = set()
+                    for item in vals:
+                        if not isinstance(item, str) or item in self.UNBOUNDED or item in seen:
+                            raise Refuse('PROFILE_NOT_DECLARED',
+                                         '%s contains an invalid, unbounded, or duplicate value' % key,
+                                         {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': [key]})
+                        seen.add(item)
+            if 'ports' in entry:
+                ports = entry['ports']
+                if not isinstance(ports, list) or not ports:
+                    raise Refuse('PROFILE_NOT_DECLARED',
+                                 'ports must be a non-empty array of integers 1..65535',
+                                 {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['ports']})
+                seen_ports = set()
+                for port in ports:
+                    if isinstance(port, bool) or not isinstance(port, int) or port < 1 or port > 65535 or port in seen_ports:
+                        raise Refuse('PROFILE_NOT_DECLARED',
+                                     'ports contains an invalid or duplicate port',
+                                     {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['ports']})
+                    seen_ports.add(port)
+            fs_set = set(entry['filesystem'])
+            se_set = set(entry['sideEffects'])
+            requires_call = ('system' in fs_set) or ('external' in se_set)
+            requires_stage = ('local-write' in se_set) and ('external' not in se_set)
+            if 'consent' not in entry:
+                if requires_call or requires_stage:
+                    raise Refuse('PROFILE_NOT_DECLARED',
+                                 'consent is required for profiles granting system, local-write, or external',
+                                 {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['consent']})
+                effective[name] = 'auto'
+            else:
+                cval = entry['consent']
+                if not isinstance(cval, str) or cval not in self.CONSENT_STRENGTH:
+                    raise Refuse('PROFILE_NOT_DECLARED',
+                                 'consent must be one of auto, confirm-stage, confirm-call',
+                                 {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['consent']})
+                if requires_call and cval != 'confirm-call':
+                    raise Refuse('PROFILE_NOT_DECLARED',
+                                 'profiles granting system filesystem or external sideEffects require consent=confirm-call',
+                                 {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['consent']})
+                if requires_stage and self.CONSENT_STRENGTH[cval] < self.CONSENT_STRENGTH['confirm-stage']:
+                    raise Refuse('PROFILE_NOT_DECLARED',
+                                 'profiles granting local-write sideEffects require consent>=confirm-stage',
+                                 {'configKey': 'softwareProfiles', 'profile': name, 'invalidKeys': ['consent']})
+                effective[name] = cval
+        return effective
+
+    def validate_profiles(self):
+        return self._validate_profiles_map(self.profiles)
+
+    def _verify_consent_assertion(self, mode, rel, message, profile_name, capability_name=None, operation=None):
+        """Verify HMAC-SHA256 consentAssertion for non-auto calls/session opens (#140/#154/#155 S-15).
+
+        Bare `consented: true` and arbitrary `consentToken` strings are NEVER trusted here.
+        """
+        named_base = {'softwareId': rel.software_id, 'profile': profile_name}
+        if mode == 'call':
+            named_base['capability'] = capability_name
+        else:
+            named_base['operation'] = operation
+        assertion = message.get('consentAssertion')
+        if not isinstance(assertion, dict):
+            raise Refuse('CONSENT_REQUIRED', 'this operation requires a signed consentAssertion',
+                         dict(named_base, reason='missing-assertion'))
+        if assertion.get('scheme') != CONSENT_ASSERTION_SCHEME:
+            raise Refuse('CONSENT_REQUIRED', 'unsupported consentAssertion scheme',
+                         dict(named_base, reason='bad-scheme'))
+        key_id = assertion.get('keyId')
+        if not isinstance(key_id, str) or not key_id:
+            raise Refuse('CONSENT_REQUIRED', 'consentAssertion keyId is missing or invalid',
+                         dict(named_base, reason='missing-key-id'))
+        expires_at = assertion.get('expiresAt')
+        if not isinstance(expires_at, str) or not EXPIRES_AT_RE.match(expires_at):
+            raise Refuse('CONSENT_REQUIRED', 'consentAssertion expiresAt must be YYYY-MM-DDTHH:MM:SSZ',
+                         dict(named_base, reason='bad-expires-at'))
+        try:
+            datetime.datetime.strptime(expires_at, '%Y-%m-%dT%H:%M:%SZ')
+        except ValueError:
+            raise Refuse('CONSENT_REQUIRED', 'consentAssertion expiresAt is not a valid UTC timestamp',
+                         dict(named_base, reason='bad-expires-at'))
+        if expires_at < now():
+            raise Refuse('CONSENT_REQUIRED', 'consentAssertion has expired',
+                         dict(named_base, reason='expired'))
+        got_req_sha = assertion.get('requestSha256')
+        got_mac = assertion.get('mac')
+        if not isinstance(got_req_sha, str) or not HEX64_RE.match(got_req_sha):
+            raise Refuse('CONSENT_REQUIRED', 'consentAssertion requestSha256 must be 64-hex lowercase',
+                         dict(named_base, reason='bad-request-sha256'))
+        if not isinstance(got_mac, str) or not HEX64_RE.match(got_mac):
+            raise Refuse('CONSENT_REQUIRED', 'consentAssertion mac must be 64-hex lowercase',
+                         dict(named_base, reason='bad-mac'))
+        secret = None
+        env_declared = isinstance(self.consent_assertion_keys_env, dict) and key_id in self.consent_assertion_keys_env
+        if env_declared:
+            env_name = self.consent_assertion_keys_env.get(key_id)
+            if isinstance(env_name, str) and env_name:
+                val = os.environ.get(env_name)
+                if isinstance(val, str) and val:
+                    secret = val
+        elif isinstance(self.consent_assertion_keys, dict):
+            val = self.consent_assertion_keys.get(key_id)
+            if isinstance(val, str) and val:
+                secret = val
+        if not secret:
+            raise Refuse('CONSENT_REQUIRED', 'consentAssertion keyId is not configured on this platform',
+                         dict(named_base, reason='unknown-key-id'))
+        try:
+            if mode == 'call':
+                payload = {
+                    'softwareId': message.get('softwareId') or rel.software_id,
+                    'softwareVersion': message.get('softwareVersion'),
+                    'capability': capability_name,
+                    'arguments': message.get('arguments') if message.get('arguments') is not None else {},
+                    'idempotencyKey': message.get('idempotencyKey'),
+                    'profile': profile_name,
+                    'runId': message.get('runId'),
+                    'holder': message.get('holder'),
+                }
+                req_sha = canonical_sha256(payload)
+                signing_input = '\n'.join([
+                    CONSENT_ASSERTION_SCHEME, 'call', key_id,
+                    str(payload['softwareId']), str(capability_name), str(profile_name),
+                    req_sha, expires_at,
+                ]).encode('utf-8')
+            else:
+                payload = {
+                    'operation': operation,
+                    'sessionKey': message.get('sessionKey'),
+                    'softwareId': message.get('softwareId') or rel.software_id,
+                    'softwareVersion': message.get('softwareVersion'),
+                    'profile': profile_name,
+                    'runId': message.get('runId'),
+                    'holder': message.get('holder'),
+                }
+                req_sha = canonical_sha256(payload)
+                signing_input = '\n'.join([
+                    CONSENT_ASSERTION_SCHEME, 'session', key_id,
+                    str(operation), str(payload['sessionKey']), str(payload['softwareId']), str(profile_name),
+                    req_sha, expires_at,
+                ]).encode('utf-8')
+        except (TypeError, ValueError):
+            raise Refuse('CONSENT_REQUIRED', 'request payload cannot be canonicalized for consent verification',
+                         dict(named_base, reason='unserializable-payload'))
+        if not hmac.compare_digest(got_req_sha, req_sha):
+            raise Refuse('CONSENT_REQUIRED', 'consentAssertion requestSha256 does not match this request',
+                         dict(named_base, reason='request-sha256-mismatch'))
+        expected_mac = hmac.new(secret.encode('utf-8'), signing_input, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(got_mac, expected_mac):
+            raise Refuse('CONSENT_REQUIRED', 'consentAssertion mac verification failed',
+                         dict(named_base, reason='mac-mismatch'))
+
     def check_consent(self, rel, operation, message):
+        effective = self.validate_profiles()
+        name = message.get('profile')
+        if not isinstance(name, str) or not name or name not in effective:
+            raise Refuse('PROFILE_NOT_DECLARED', 'this platform declares no such software profile',
+                         {'configKey': 'softwareProfiles', 'profile': name,
+                          'declared': sorted(effective)})
         capability = rel.capability(operation.get('capability')) or {}
-        consent = capability.get('consent') or 'auto'
-        if consent == 'auto' or message.get('consented'):
+        raw_suggested = capability.get('consent', 'auto')
+        suggested = self.CONSENT_STRENGTH.get(raw_suggested, 2) if isinstance(raw_suggested, str) else 2
+        insisted = self.CONSENT_STRENGTH[effective[name]]
+        required = 'auto' if suggested == 0 and insisted == 0 else (
+            'confirm-call' if max(suggested, insisted) == 2 else 'confirm-stage'
+        )
+        if required == 'auto':
             return
-        raise Refuse('CONSENT_REQUIRED', 'this capability needs confirmation for this call',
-                     {'softwareId': rel.software_id, 'capability': capability.get('name'), 'consent': consent})
+        self._verify_consent_assertion(
+            'call', rel, message, name,
+            capability_name=capability.get('name') or operation.get('capability'),
+        )
 
     def check_credentials(self, rel, perms, message):
         given = list(message.get('credentialReferences') or [])
@@ -947,27 +1250,21 @@ class Connector(object):
         return order.index(base) if base in order else len(order)
 
     def check_profile(self, rel, perms, message):
-        """A profile the platform declares is a ceiling, so a capability that reaches further than it
-        is refused before anything starts. A profile that stays silent on an axis polices nothing."""
+        """Fail-closed validation across all declared profiles and all 5 permission axes."""
+        effective = self.validate_profiles()
         name = message.get('profile')
-        if not name:
-            return
-        profile = self.profiles.get(name)
-        if profile is None:
+        if not isinstance(name, str) or not name or name not in effective:
             raise Refuse('PROFILE_NOT_DECLARED', 'this platform declares no such software profile',
                          {'configKey': 'softwareProfiles.%s' % name,
-                          'declared': sorted(self.profiles)})
-        for axis, key in (('filesystem', 'filesystem'), ('network', 'network')):
-            allowed = profile.get(key) or []
-            needed = perms.get(key) or 'none'
-            if not allowed:
-                continue
-            worst = max(self._rank(axis, a) for a in allowed)
-            if self._rank(axis, needed) > worst:
-                raise Refuse('PROFILE_NOT_DECLARED', 'the profile this call names does not declare the '
-                             '%s reach the capability asks for' % axis,
+                          'declared': sorted(effective)})
+        profile = self.profiles[name]
+        for axis in self.PROFILE_REQUIRED_AXES:
+            needed = perms.get(axis)
+            if not self._honours(profile.get(axis), needed):
+                raise Refuse('PROFILE_NOT_DECLARED',
+                             'the profile this call names does not declare the %s reach the capability asks for' % axis,
                              {'softwareId': rel.software_id, 'profile': name, axis: needed,
-                              'declared': allowed})
+                              'declared': profile.get(axis)})
 
     def check_network(self, rel, perms, arguments):
         if perms.get('network') == 'none':
@@ -1545,6 +1842,14 @@ class Connector(object):
         key = '%s/%s' % (rel.software_id, message['sessionKey'])
         holder = message.get('holder') or message.get('runId') or 'adhoc'
         record_path = self.session_dir(key)
+        profile = message.get('profile')
+        effective = None
+        if 'profile' in message and profile is not None:
+            effective = self.validate_profiles()
+            if not isinstance(profile, str) or not profile or profile not in effective:
+                raise Refuse('PROFILE_NOT_DECLARED', 'this platform declares no such software profile',
+                             {'configKey': 'softwareProfiles.%s' % profile,
+                              'declared': sorted(effective)})
         if operation == 'status':
             if not record_path.is_file():
                 return {'schema': SESSION, 'kind': 'response', 'ok': True, 'state': 'SESSION_CLOSED',
@@ -1585,13 +1890,16 @@ class Connector(object):
             return answer
         if operation != 'open':
             raise Refuse('INVALID_REQUEST', 'unknown session operation', {'operation': operation})
-        profile = message.get('profile')
-        if profile and self.profiles.get(profile) is None:
+        if effective is None:
+            effective = self.validate_profiles()
+        if not isinstance(profile, str) or not profile or profile not in effective:
             raise Refuse('PROFILE_NOT_DECLARED', 'this platform declares no such software profile',
-                         {'configKey': 'softwareProfiles.%s' % profile, 'declared': sorted(self.profiles)})
-        if decl.get('requiresConsent') and not message.get('consentToken') and not message.get('consented'):
-            raise Refuse('CONSENT_REQUIRED', 'opening a session against this software needs confirmation',
-                         {'softwareId': rel.software_id, 'adapter': decl.get('adapter')})
+                         {'configKey': 'softwareProfiles.%s' % profile, 'declared': sorted(effective)})
+        if decl.get('requiresConsent') or effective[profile] != 'auto':
+            self._verify_consent_assertion(
+                'session', rel, message, profile,
+                operation=operation,
+            )
         self.check_session_boundary(rel, decl, profile)
         lock_key = 'session:' + key
         if not self.claim(lock_key, holder):
@@ -1865,16 +2173,55 @@ class Connector(object):
             if message['operation'] not in ('open', 'status', 'close'):
                 raise Refuse('INVALID_REQUEST', 'unknown session operation',
                              {'operation': message['operation'], 'offered': ['open', 'status', 'close']})
-            if message['operation'] == 'open' and not message.get('profile'):
-                raise Refuse('INVALID_REQUEST', 'opening a session names the profile it opens under',
-                             {'schema': schema, 'missing': 'profile'})
         return message
+
+    def _check_pilot_allowlist(self, schema, message):
+        software_id = message.get('softwareId')
+        capability = message.get('capability') if schema == CALL else None
+        try:
+            allowed_calls, allowed_software = _load_pilot_allowlist()
+        except Refuse as refusal:
+            named = dict(refusal.named)
+            named['gate'] = 'pilot-allowlist'
+            named['softwareId'] = software_id
+            named['capability'] = capability
+            raise Refuse('CAPABILITY_UNAVAILABLE', refusal.message, named)
+        if schema == CALL:
+            if (software_id, capability) not in allowed_calls:
+                raise Refuse('CAPABILITY_UNAVAILABLE',
+                             'target software/capability is not in the pilot allowlist (remains frozen)',
+                             {'gate': 'pilot-allowlist', 'softwareId': software_id, 'capability': capability})
+            return
+        if schema == INVENTORY or schema == INSTANCE:
+            if software_id not in allowed_software:
+                raise Refuse('CAPABILITY_UNAVAILABLE',
+                             'target software is not in the pilot allowlist (remains frozen)',
+                             {'gate': 'pilot-allowlist', 'softwareId': software_id, 'capability': None})
+            return
+        if schema == SESSION:
+            if message.get('operation') == 'open':
+                raise Refuse('CAPABILITY_UNAVAILABLE',
+                             'SESSION open is disabled by the pilot allowlist',
+                             {'gate': 'pilot-allowlist', 'softwareId': software_id, 'capability': None})
+            if software_id not in allowed_software:
+                raise Refuse('CAPABILITY_UNAVAILABLE',
+                             'target software is not in the pilot allowlist (remains frozen)',
+                             {'gate': 'pilot-allowlist', 'softwareId': software_id, 'capability': None})
+            return
+        if schema == ADMIN and software_id is not None and software_id not in allowed_software:
+            raise Refuse('CAPABILITY_UNAVAILABLE',
+                         'target software is not in the pilot allowlist (remains frozen)',
+                         {'gate': 'pilot-allowlist', 'softwareId': software_id, 'capability': None})
 
     def handle(self, message):
         schema = message.get('schema') if isinstance(message, dict) else None
         try:
             message = self.check_envelope(message)
             schema = message['schema']
+            if schema == CALL or (schema == SESSION and message.get('operation') == 'open'):
+                # S-15 ingress strip: never pass bare consented / consentToken downstream.
+                message = {k: v for k, v in message.items() if k not in ('consented', 'consentToken')}
+            self._check_pilot_allowlist(schema, message)
             if schema == CALL:
                 return {'schema': CALL, 'kind': 'response', 'ok': True, 'result': self.call(message)}
             if schema == INVENTORY:

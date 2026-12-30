@@ -20,9 +20,11 @@ import { latestStableVersion } from '../src/core/versions.mjs';
 import { buildSoftwareImportPlan } from '../src/domains/software/software-intake.mjs';
 import { applySoftwareRecipe, buildSoftwareRecipePlan, listSoftwareIntakes, verifySoftwareRecipe } from '../src/domains/software/software-publish.mjs';
 import { buildSoftwareRevertPlan, listSoftwareRecoveries } from '../src/domains/software/software-recovery.mjs';
+import { writeClientMap } from './support/client-map-fixture.mjs';
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'architecture-manager-'));
+  writeClientMap(root, ['codex', 'dsh']);
   mkdirSync(join(root, 'tool', 'demo'), { recursive: true });
   mkdirSync(join(root, 'agent', 'demo'), { recursive: true });
   mkdirSync(join(root, 'software', 'demo'), { recursive: true });
@@ -311,7 +313,9 @@ test('publishes only a probed CLI version capability and binds its platform conn
   writeFileSync(source, 'test-only-executable-bytes');
   writeFileSync(join(root, 'software', 'registry.json'), JSON.stringify({ schema: 'ai-software-registry/v1', version: 1, software: [] }));
   writeFileSync(join(root, 'codex', 'bridge', 'software-gateway-config.json'), JSON.stringify({ softwareRoot: join(root, 'software'), bodies: {} }));
-  writeFileSync(join(root, 'codex', 'bridge', 'runner-config.json'), JSON.stringify({ platform: 'codex', softwareGateway: join(root, 'software', '_connector', 'versions', '1.0.7', 'connector.py'), softwareGatewayConfig: join(root, 'codex', 'bridge', 'software-gateway-config.json') }));
+  mkdirSync(join(root, 'software', '_connector'), { recursive: true });
+  writeFileSync(join(root, 'software', '_connector', 'connector.py'), '# fixture connector\n');
+  writeFileSync(join(root, 'codex', 'bridge', 'runner-config.json'), JSON.stringify({ platform: 'codex', softwareGateway: join(root, 'software', '_connector', 'connector.py'), softwareGatewayConfig: join(root, 'codex', 'bridge', 'software-gateway-config.json') }));
   const probeVersion = () => 'my-tool 1.2.3';
   try {
     applyPlan({ plan: buildSoftwareImportPlan({ workspaceRoot: root, platformId: 'codex', softwareId: 'my-tool', sourcePath: source, intakeKind: 'portable-file', now: '2026-09-28T12:00:00.000Z' }), auditRoot: join(root, 'audit') });
@@ -352,7 +356,9 @@ test('a published recipe stays pending when connector verification cannot comple
   writeFileSync(source, 'test-only-executable-bytes');
   writeFileSync(join(root, 'software', 'registry.json'), JSON.stringify({ schema: 'ai-software-registry/v1', version: 1, software: [] }));
   writeFileSync(join(root, 'codex', 'bridge', 'software-gateway-config.json'), JSON.stringify({ softwareRoot: join(root, 'software'), bodies: {} }));
-  writeFileSync(join(root, 'codex', 'bridge', 'runner-config.json'), JSON.stringify({ platform: 'codex', softwareGateway: join(root, 'software', '_connector', 'versions', '1.0.7', 'connector.py'), softwareGatewayConfig: join(root, 'codex', 'bridge', 'software-gateway-config.json') }));
+  mkdirSync(join(root, 'software', '_connector'), { recursive: true });
+  writeFileSync(join(root, 'software', '_connector', 'connector.py'), '# fixture connector\n');
+  writeFileSync(join(root, 'codex', 'bridge', 'runner-config.json'), JSON.stringify({ platform: 'codex', softwareGateway: join(root, 'software', '_connector', 'connector.py'), softwareGatewayConfig: join(root, 'codex', 'bridge', 'software-gateway-config.json') }));
   const probeVersion = () => 'my-tool 1.2.3';
   try {
     applyPlan({ plan: buildSoftwareImportPlan({ workspaceRoot: root, platformId: 'codex', softwareId: 'my-tool', sourcePath: source, intakeKind: 'portable-file' }), auditRoot: join(root, 'audit') });

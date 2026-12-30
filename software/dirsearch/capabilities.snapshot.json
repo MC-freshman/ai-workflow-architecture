@@ -79,8 +79,8 @@
     "argvAnswered": [
      {
       "argv": [
-       "D:\\Various_programming_languages\\pycharm\\python3.9\\python.exe",
-       "D:/Various_programming_languages/PPython/dirsearch-master/dirsearch-master/dirsearch.py",
+       "<local-tool-body-path>",
+       "<local-tool-body-path>",
        "--version"
       ],
       "exitCode": 0,
@@ -90,8 +90,8 @@
      },
      {
       "argv": [
-       "D:\\Various_programming_languages\\pycharm\\python3.9\\python.exe",
-       "D:/Various_programming_languages/PPython/dirsearch-master/dirsearch-master/dirsearch.py",
+       "<local-tool-body-path>",
+       "<local-tool-body-path>",
        "--help"
       ],
       "exitCode": 0,

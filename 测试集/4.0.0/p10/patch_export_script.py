@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 enc = "utf-8"
-sp = Path(r"E:\ai\architecture-manager\scripts\export-governance-public.mjs")
+sp = Path(r"<workspace-root>\architecture-manager\scripts\export-governance-public.mjs")
 t = sp.read_text(encoding=enc)
 
 OLD = """    if(redactions.slice(1).some(([pattern])=>{pattern.lastIndex=0;return pattern.test(original);})) throw new Error('A frozen release contains a personal home path: '+rel);

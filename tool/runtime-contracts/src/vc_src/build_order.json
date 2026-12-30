@@ -1,0 +1,26 @@
+{
+  "modules": [
+    "core_io.py",
+    "schema_load.py",
+    "bundle_check.py",
+    "selftest_cli.py"
+  ],
+  "dependencies": {
+    "core_io.py": [],
+    "schema_load.py": [
+      "core_io.py"
+    ],
+    "bundle_check.py": [
+      "core_io.py",
+      "schema_load.py"
+    ],
+    "selftest_cli.py": [
+      "core_io.py",
+      "schema_load.py",
+      "bundle_check.py"
+    ]
+  },
+  "docstringModule": "core_io.py",
+  "headerModule": "core_io.py",
+  "mainModule": "selftest_cli.py"
+}

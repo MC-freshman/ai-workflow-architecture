@@ -1,4 +1,4 @@
-# E:\ai 架构环境环 — Wayfinder 地图
+# <workspace-root> 架构环境环 — Wayfinder 地图
 
 GitHub tracker: https://github.com/MC-freshman/ai-architecture-usability-map
 

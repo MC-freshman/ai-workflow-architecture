@@ -22,4 +22,4 @@ plugins:
 只加载本次场景明确选择的辅助卡；不全池加载，不把所有参考手册拼进提示词。缺省为草稿档，做点名范围。未执行不称PASS，未交稿不称冻结；版本由运行锁给出，本文不手写当前版本。预算为固定载荷估算，外层历史和工具schema另占窗口。
 
 
-<!-- 来源：E:\ai\agent\llm-engineer\versions\1.0.0\（共享字节只读） · prompt sha256:d8f9d0859c314d085c39c71bb2173fe39a945694dfe293917131fa5dc2d9cc00 · 由 qoder-cn 导入器生成；升级专家后重跑 qoder-cn/runtime/maintenance/agent-import-20261118/build-import.mjs -->
+<!-- 来源：<workspace-root>\agent\llm-engineer\versions\1.0.0\（共享字节只读） · prompt sha256:d8f9d0859c314d085c39c71bb2173fe39a945694dfe293917131fa5dc2d9cc00 · 由 qoder-cn 导入器生成；升级专家后重跑 qoder-cn/runtime/maintenance/agent-import-20261118/build-import.mjs -->

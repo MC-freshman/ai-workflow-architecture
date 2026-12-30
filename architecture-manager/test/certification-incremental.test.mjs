@@ -28,11 +28,11 @@ test('pointer/dependency changes and modified frozen bytes cannot hide behind un
 });
 test('damaged sources, cross-platform evidence, empty selections and different returned rows fail closed',t=>{
   const f=certificationFixture(t),baseline=f.baseline();assert.throws(()=>certificationSelection(f.root,f.id,f.snapshot(),{mode:'quick',only:'unknown'}),/EMPTY_SELECTION/);
-  let scope=certificationSelection(f.root,f.id,f.snapshot(),{mode:'quick'});assert.throws(()=>f.publish(scope,f.snapshot(),[f.positive({...f.snapshot().cells['workflow:expert-task'],id:'wrong'})]),/SELECTION_MISMATCH/);
+  let scope=certificationSelection(f.root,f.id,f.snapshot(),{mode:'quick',representative:'workflow:expert-task'});assert.throws(()=>f.publish(scope,f.snapshot(),[f.positive({...f.snapshot().cells['workflow:expert-task'],id:'wrong'})]),/SELECTION_MISMATCH/);
   writeFileSync(baseline.actual,'{}');assert.equal(readCoverage(f.root,f.id).status,'invalid');assert.equal(certificationSelection(f.root,f.id,f.snapshot(),{mode:'full'}).kind,'full');assert.equal(readCoverage(f.root,'other-client').status,'missing');
 });
 test('first/full certification is never manufactured by a zero-row or single-row smoke report',t=>{
-  const f=certificationFixture(t),value=f.snapshot();const scope=selectCertification(value,null,{mode:'quick'});const result=f.publish(scope,value);assert.notEqual(result.coverageComplete,true);assert.equal(existsSync(join(f.root,f.id,'runtime/manager-check/coverage-latest.json')),false);
+  const f=certificationFixture(t),value=f.snapshot();const scope=selectCertification(value,null,{mode:'quick',representative:'workflow:expert-task'});const result=f.publish(scope,value);assert.notEqual(result.coverageComplete,true);assert.equal(existsSync(join(f.root,f.id,'runtime/manager-check/coverage-latest.json')),false);
   assert.notEqual(f.publish({...scope,selected:[]},value).coverageComplete,true);
 });
 test('interrupted first matrix retains only actual unchanged PASS rows and tests unfinished cells',t=>{
@@ -43,7 +43,7 @@ test('interrupted first matrix retains only actual unchanged PASS rows and tests
 });
 test('major generation and changed validation rules cannot reuse incompatible results',t=>{
   const f=certificationFixture(t);f.baseline();const value=f.snapshot(),saved=readCoverage(f.root,f.id).coverage;
-  const next=structuredClone(value);next.pins.runner.version='0.13.0';assert.equal(selectCertification(next,saved,{mode:'quick'}).kind,'full');
+  const next=structuredClone(value);next.pins.runner.version='0.13.0';assert.equal(selectCertification(next,saved,{mode:'quick',representative:'workflow:expert-task'}).kind,'full');
   next.pins.runner.version=value.pins.runner.version;next.rulesSha256='new rules';assert.equal(selectCertification(next,saved,{mode:'full'}).selected.length,3);
 });
 test('legacy complete evidence migrates without another matrix only when its complete binding still matches',t=>{
@@ -75,4 +75,12 @@ test('a partial incremental attempt retains its newly passing cells and retries 
   const attempt=f.publish(scope,snapshot,rows),snapshotPath=f.put(f.id+'/runtime/manager-check/partial/scope.json',{snapshot,baselineRows:scope.baseline.rows,fullAnchor:scope.baseline.fullAnchor,selection:{kind:'incremental'}});
   f.put(f.id+'/runtime/manager-check/pending-latest.json',{stage:'check-failed',matrixActualPath:attempt.actual,matrixActualSha256:f.hash(attempt.actual),scopeSnapshotPath:snapshotPath,scopeSnapshotSha256:f.hash(snapshotPath)});
   const retry=certificationSelection(f.root,f.id,f.snapshot(),{mode:'full'});assert.deepEqual(retry.selected,['agent:profile-task']);const finished=f.publish(retry,snapshot);assert.equal(finished.coverageComplete,true);assert.equal(finished.provenance.actualRows,1);assert.equal(finished.provenance.reusedRows,3);
+});
+test('quick and runner-patch selection fail closed without an explicit valid representative (S-12)',t=>{
+  const f=certificationFixture(t);f.baseline();const value=f.snapshot(),saved=readCoverage(f.root,f.id).coverage;
+  assert.throws(()=>selectCertification(value,saved,{mode:'quick'}),/CERTIFICATION_REPRESENTATIVE_REQUIRED/);
+  assert.throws(()=>selectCertification(value,saved,{mode:'quick',representative:'workflow:missing'}),/CERTIFICATION_EMPTY_SELECTION/);
+  const patched=structuredClone(value);patched.pins.runner.sha256='f'.repeat(64);
+  assert.throws(()=>selectCertification(patched,saved,{mode:'full'}),/CERTIFICATION_REPRESENTATIVE_REQUIRED/);
+  assert.deepEqual(selectCertification(patched,saved,{mode:'full',representative:'agent:profile-task'}).selected,['agent:profile-task']);
 });

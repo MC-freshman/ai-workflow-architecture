@@ -1,4 +1,4 @@
-# Architecture Manager MCP (v3.1 persistent plans)
+# Architecture Manager MCP (v3.2 flat-layout & read-only fixes)
 
 Zero-dependency stdio MCP (Node >= 20), **21 fixed tools**. Read tools are open; injected tools stay behind an explicit runtime preload whitelist; write tools require a persisted plan plus a one-shot confirm token.
 
@@ -29,7 +29,7 @@ The server accepts `2024-11-05`, `2025-03-26`, `2025-06-18`, `2025-11-25`. A pro
 | core read | arch_software_list, arch_software_read, arch_versions_current, arch_defects_list, arch_conform_status, arch_governance_status, arch_platform_pins, arch_baseline_read, arch_updates_read, arch_registry_all, arch_capabilities, arch_call, arch_inventory, arch_adoption_read, arch_three_layer, arch_anchor_state, arch_plan, arch_release_gate_draft, arch_defects_status_plan |
 | write (confirmed) | arch_relayout_apply, arch_apply |
 
-`arch_plan` itself is a local-write tool because it persists plan/audit state; it is not a business write. `arch_release_gate_draft` and `arch_defects_status_plan` remain confirmed reads/drafts.
+`arch_plan` itself is a local-write tool because it persists plan/audit state; it is not a business write. `arch_release_gate_draft` is a read-only `auto` tool (3.2.0 aligned `handlers.mjs` with `manifest.json`). `arch_defects_status_plan` remains confirmed draft.
 
 ## Boundaries
 

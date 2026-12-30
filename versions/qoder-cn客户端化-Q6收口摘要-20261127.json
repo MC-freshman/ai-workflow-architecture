@@ -46,10 +46,10 @@
     "destructiveCommitAt": "2026-11-27T12:23:34+08:00"
   },
   "evidence": {
-    "managerConform": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-manager-conform.log",
-    "qoderConformance": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-qoder-conformance-tests.log",
-    "docsInternal": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-docs-internal.log",
-    "docsShareable": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-docs-shareable.log",
-    "smoke": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-SMOKE.json"
+    "managerConform": "<workspace-root>\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-manager-conform.log",
+    "qoderConformance": "<workspace-root>\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-qoder-conformance-tests.log",
+    "docsInternal": "<workspace-root>\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-docs-internal.log",
+    "docsShareable": "<workspace-root>\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-docs-shareable.log",
+    "smoke": "<workspace-root>\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q6-SMOKE.json"
   }
 }

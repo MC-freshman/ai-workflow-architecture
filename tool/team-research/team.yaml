@@ -1,0 +1,156 @@
+schema: ai-team/v1
+id: research
+version: "2.0.0"
+displayName: 科研研究专家团（8 人 · 空白与目标前置门）
+description: 空白与目标确认前置门的双模科研团：standard 启用完整可选角色与过程技能，frontier 使用薄结果契约；两级引文、预注册锁、负结果记录与 3D 盲审硬底线永不放松。
+
+roles:
+  - name: scout
+    agent: research-analyst
+    tools: [repo-read, pdf-extract, web-search, doc-search]
+    canWrite: false
+    description: 只做检索与摘录，给出候选来源清单；不做结论。
+
+  - name: analyst
+    agent: research-analyst
+    tools: [repo-read, pdf-extract]
+    canWrite: false
+    description: 把材料拆成可证实主张，标出证据强度与矛盾；负责背景梳理与最终分析。
+
+  - name: writer
+    agent: paper-author
+    tools: [repo-read]
+    canWrite: false
+    description: 在分析结论上成稿，不引入新材料；引用必须可回溯到 scout 给的来源。
+
+  - name: audit
+    agent: qa-engineer
+    tools: [repo-read, test-run]
+    canWrite: false
+    description: 独立核查事实与引用是否一致；不改稿，只出结构化缺陷。
+
+  - name: modeler
+    agent: modeling-analyst
+    tools: [repo-read]
+    canWrite: false
+    description: 把研究问题转为可证伪假设与建模规格，并承担双盲审稿人模拟。
+
+  - name: engineer
+    agent: ml-engineer
+    tools: [repo-read, fs-write, test-run]
+    canWrite: true
+    description: 隔离沙盒执行 Baseline 与消融实验，成败全记 negative-log.json。
+
+  - name: solver
+    agent: math-modeling-programmer
+    tools: [repo-read, fs-write, test-run]
+    canWrite: true
+    description: 方案轨最小证伪与数值探测，保留失败条件与数值稳定性。
+
+  - name: stats
+    agent: data-analyst
+    tools: [repo-read, test-run]
+    canWrite: false
+    description: 复核统计检验、效应量与多重比较校正；图表数据必须可从原始输出复算。
+
+  - name: visualizer
+    agent: visualization-engineer
+    tools: [repo-read, draw]
+    canWrite: false
+    description: 生成图表代码与渲染实图，执行 VLM/人工实图对账；不修改数据。
+
+graph:
+  - stage: INTAKE
+  - group: [SEARCH, BACKGROUND]
+  - stage: SYNTHESIS
+  - stage: ANALYZE
+  - stage: DRAFT
+  - stage: REVIEW
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: analyst
+    outputs: schemas/intake.schema.json
+  SEARCH:
+    worker: scout
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  BACKGROUND:
+    worker: analyst
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  SYNTHESIS:
+    worker: analyst
+    dependsOn: [SEARCH, BACKGROUND]
+    outputs: schemas/synthesis.schema.json
+  ANALYZE:
+    worker: analyst
+    dependsOn: [SYNTHESIS]
+    outputs: schemas/peer-result.schema.json
+  DRAFT:
+    worker: writer
+    dependsOn: [ANALYZE]
+    outputs: schemas/peer-result.schema.json
+  REVIEW:
+    worker: audit
+    dependsOn: [DRAFT]
+    onFail: repair
+    maxIterations: 10
+    outputs: schemas/critique.schema.json
+  CLOSURE:
+    worker: analyst
+    dependsOn: [REVIEW]
+    outputs: schemas/closure.schema.json
+  LIT_GROUND:
+    worker: scout
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  HYPOTHESIS_TOURNAMENT:
+    worker: analyst
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  EXPERIMENT_LOOP:
+    worker: engineer
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  STATS_AND_PLOT:
+    worker: stats
+    dependsOn: [EXPERIMENT_LOOP]
+    outputs: schemas/peer-result.schema.json
+  DRAFT_PAPER:
+    worker: writer
+    dependsOn: [STATS_AND_PLOT]
+    outputs: schemas/peer-result.schema.json
+  AUDIT_CITATION:
+    worker: audit
+    dependsOn: [DRAFT_PAPER]
+    outputs: schemas/peer-result.schema.json
+  AUDIT_REPRO:
+    worker: audit
+    dependsOn: [DRAFT_PAPER]
+    outputs: schemas/peer-result.schema.json
+
+# 注：team.yaml 保留兼容 7 阶段线性编排；完整空白与目标前置门双模 v2.0 研究图定义于 team-graph.json（ai-team-graph/v2）。
+gates:
+  - stage: SYNTHESIS
+    type: output-schema
+    schema: schemas/synthesis.schema.json
+  - stage: REVIEW
+    type: output-schema
+    schema: schemas/critique.schema.json
+
+budget:
+  perStage: 8000
+  total: 100000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps, overlaps]
+
+critique:
+  dimensions: [fact, citation, completeness, source-quality]
+  maxRounds: 10
+  repeatLimit: 3

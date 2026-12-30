@@ -8,7 +8,6 @@
     "runner-dependency-resolution": true,
     "prompt-stage-claim": true,
     "script-environment-isolation-jail": true,
-    "peerDispatch": true,
     "software-gateway-smoke": true,
     "software-call": true
   },
@@ -17,19 +16,19 @@
       "filesystem": "project-scoped",
       "network": "deny",
       "process": "allowlisted-only",
-      "evidence": "Target-platform jail probe E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json sha256=f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
+      "evidence": "Target-platform jail probe <workspace-root>\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json sha256=f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
     },
     {
       "filesystem": "platform-runtime-write-shared-read-only",
       "network": "deny",
       "process": "isolated-python",
-      "evidence": "Target-platform jail probe E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json sha256=f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
+      "evidence": "Target-platform jail probe <workspace-root>\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json sha256=f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
     },
     {
       "filesystem": "shared-read-only-platform-report-write",
       "network": "deny",
       "process": "none",
-      "evidence": "Target-platform jail probe E:\\ai\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json sha256=f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
+      "evidence": "Target-platform jail probe <workspace-root>\\zcode\\runtime\\maintenance\\manager-onboarding\\capabilities\\cd9443da-e84c-4e95-ab3e-cb3bcf462cfd\\probe.json sha256=f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
     }
   ],
   "profiles": {
@@ -80,10 +79,9 @@
         "evidenceSha256": "f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
       },
       "peer": {
-        "supported": true,
-        "enforcement": "mediated",
-        "evidencePath": "zcode/runtime/maintenance/manager-onboarding/capabilities/cd9443da-e84c-4e95-ab3e-cb3bcf462cfd/probe.json",
-        "evidenceSha256": "f9ad8b8d571467801030d517d46ac9df1d77dd0df1f21b6dd1d0082fc0a46223"
+        "supported": false,
+        "enforcement": "none",
+        "reason": "retired per #143 Q5 (2026-12-29)"
       },
       "software-call": {
         "supported": true,

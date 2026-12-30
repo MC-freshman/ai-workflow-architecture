@@ -1,7 +1,7 @@
 # P-share-memory — 共享记忆库方案（2026-12-02）
 
 > 状态：**已实施（M1–M4，2026-12-02；执行记录见 §8）**。本文保留设计与接口契约原文，不再作为待批提案。
-> 上位：`versions/架构基本原则.md`（BP-1~BP-7）。落位依据用户 2026-12-02 指令：共享记忆库放 `E:\ai\share\memory`。
+> 上位：`versions/架构基本原则.md`（BP-1~BP-7）。落位依据用户 2026-12-02 指令：共享记忆库放 `<workspace-root>\share\memory`。
 > 架构蓝本：Anthropic《The components of agent memory》（2026-11-06 发布；2026-12-02 实抓全文存档于 workbuddy runtime toolcall 输出 `call_Bi3wq9Orhf4H5KbtRbKOpEvs.txt`）。**诚实声明**：抓取在 Harvey LAB 一节后被截断，其后小节未得，本方案不引用未核实内容。
 > 关联：`versions/P-project-state-共享项目状态方案-20261202.md`（状态共享化是本方案的地基：记忆条目的 evidence_ref 与项目状态共用 share 登记面）。
 
@@ -26,7 +26,7 @@
 ### 2.1 布局（Anthropic 形态，文件优先，零新依赖）
 
 ```text
-E:\ai\share\memory\
+<workspace-root>\share\memory\
 ├─ global.md            ← 仪表盘：当前目标 / 进行中计划 / 记忆使用规则
 ├─ wiki\                ← 按主题的互联页面（记忆地图）
 │   └─ <主题>.md

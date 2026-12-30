@@ -4,13 +4,13 @@
 
 ## 一、它是什么
 
-`E:\ai` 的治理文本、运行契约与三仓注册表读数，装成一个静态文档站：顶部导航、左侧分类、右侧页内目录、全文搜索、深色模式、代码块复制。
+`<workspace-root>` 的治理文本、运行契约与三仓注册表读数，装成一个静态文档站：顶部导航、左侧分类、右侧页内目录、全文搜索、深色模式、代码块复制。
 
 它是一台**生成器**的产物，不是一份可以编辑的文档。
 
 ```mermaid
 flowchart LR
-    A[E:\ai 原文 Markdown] --> B[白名单 docs-manifest.json]
+    A[<workspace-root> 原文 Markdown] --> B[白名单 docs-manifest.json]
     B --> C[sync-docs：只读复制 + 注入来源横幅]
     R[tool / agent / software registry] --> G[generate-reference：复算版本与完整性]
     P[各平台 bridge/capabilities.json] --> G

@@ -5,8 +5,8 @@ import shutil
 from pathlib import Path
 
 enc = "utf-8"
-SRC = Path(r"E:\ai\测试集\4.0.0\kernel")
-DST = Path(r"E:\ai\tool\wf-kernel\versions\1.0.0")
+SRC = Path(r"<workspace-root>\测试集\4.0.0\kernel")
+DST = Path(r"<workspace-root>\tool\wf-kernel\versions\1.0.0")
 if DST.exists():
     raise SystemExit("1.0.0 exists")
 DST.mkdir(parents=True)
@@ -59,7 +59,7 @@ for p in sorted(DST.rglob("*")):
         lines.append(hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.relative_to(DST).as_posix())
 (DST / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding=enc, newline="\n")
 
-cur = Path(r"E:\ai\tool\wf-kernel\current.json")
+cur = Path(r"<workspace-root>\tool\wf-kernel\current.json")
 cur.write_text(json.dumps({"version": "1.0.0"}, ensure_ascii=False, indent=1) + "\n",
                encoding=enc, newline="\n")
 print(json.dumps({"released": "tool/wf-kernel 1.0.0",

@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 enc = "utf-8-sig"
-ROOT = Path(r"E:\ai")
+ROOT = Path(r"<workspace-root>")
 REPOS = ["tool", "agent", "software"]
 pat = re.compile(r"C:[\\/]+Users[\\/]+wk", re.I)
 out = []

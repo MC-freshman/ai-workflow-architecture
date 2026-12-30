@@ -3,254 +3,247 @@
   "version": 14,
   "agents": [
     {
-      "id": "agent-team",
-      "path": "agent-team",
-      "sha256": "b4c3319b3ec8",
-      "state": "active",
-      "enabled": true
-    },
-    {
       "id": "game-builder",
       "path": "game-builder",
-      "sha256": "2c76a8cb9f41",
+      "sha256": "603af78b7a2a",
       "state": "active",
       "enabled": true
     },
     {
       "id": "mastermind-api-validation",
       "path": "mastermind-api-validation",
-      "sha256": "1c1c63b248b1",
+      "sha256": "e66a0dbcb26e",
       "state": "active",
       "enabled": true
     },
     {
       "id": "mastermind-bug-bounty",
       "path": "mastermind-bug-bounty",
-      "sha256": "13b41c68c43d",
+      "sha256": "b1f86579f86d",
       "state": "active",
       "enabled": true
     },
     {
       "id": "mastermind-crypto-analysis",
       "path": "mastermind-crypto-analysis",
-      "sha256": "49c564bb39ab",
+      "sha256": "5537a102c494",
       "state": "active",
       "enabled": true
     },
     {
       "id": "mastermind-js-analysis",
       "path": "mastermind-js-analysis",
-      "sha256": "ee38fb1cd4f0",
+      "sha256": "7f5ab4805f78",
       "state": "active",
       "enabled": true
     },
     {
       "id": "mastermind-recon",
       "path": "mastermind-recon",
-      "sha256": "41a62a6a4496",
+      "sha256": "8ffe96443e76",
       "state": "active",
       "enabled": true
     },
     {
       "id": "mastermind-reporting",
       "path": "mastermind-reporting",
-      "sha256": "ae0953750888",
+      "sha256": "282ad43a290c",
       "state": "active",
       "enabled": true
     },
     {
       "id": "mastermind-triage",
       "path": "mastermind-triage",
-      "sha256": "b068288b1b47",
+      "sha256": "0c15aac568ba",
       "state": "active",
       "enabled": true
     },
     {
       "id": "math-modeling-programmer",
       "path": "math-modeling-programmer",
-      "sha256": "f57ff4c929db",
+      "sha256": "781d0bd9d05e",
       "state": "active",
       "enabled": true
     },
     {
       "id": "novel-writer",
       "path": "novel-writer",
-      "sha256": "c20a54db3d6b",
+      "sha256": "f87c8836bca6",
       "state": "active",
       "enabled": true
     },
     {
       "id": "security-researcher",
       "path": "security-researcher",
-      "sha256": "e06c01f311ea",
+      "sha256": "f284c0def6d9",
       "state": "active",
       "enabled": true
     },
     {
       "id": "software-engineer",
       "path": "software-engineer",
-      "sha256": "155d0ccb5c51",
+      "sha256": "e64b954b9973",
       "state": "active",
       "enabled": true
     },
     {
       "id": "visualization-engineer",
       "path": "visualization-engineer",
-      "sha256": "8c7d51df3e13",
+      "sha256": "bac03e1519df",
       "state": "active",
       "enabled": true
     },
     {
       "id": "framework-author",
       "path": "framework-author",
-      "sha256": "b51ce75af461",
+      "sha256": "ce53642b22aa",
       "state": "active",
       "enabled": true
     },
     {
       "id": "paper-author",
       "path": "paper-author",
-      "sha256": "10e6210251a1",
+      "sha256": "0dccddf2c07f",
       "state": "active",
       "enabled": true
     },
     {
       "id": "software-architect",
       "path": "software-architect",
-      "sha256": "1eb7be81a7df",
+      "sha256": "26f9661d134f",
       "state": "active",
       "enabled": true
     },
     {
       "id": "frontend-engineer",
       "path": "frontend-engineer",
-      "sha256": "b0c4c3d35563",
+      "sha256": "b7f74d85b7b4",
       "state": "active",
       "enabled": true
     },
     {
       "id": "qa-engineer",
       "path": "qa-engineer",
-      "sha256": "94fb87eef2d0",
+      "sha256": "1593dd51dfce",
       "state": "active",
       "enabled": true
     },
     {
       "id": "database-engineer",
       "path": "database-engineer",
-      "sha256": "ec590454979d",
+      "sha256": "15a53bc37ea6",
       "state": "active",
       "enabled": true
     },
     {
       "id": "devops-engineer",
       "path": "devops-engineer",
-      "sha256": "815800bf5741",
+      "sha256": "af32f9a90384",
       "state": "active",
       "enabled": true
     },
     {
       "id": "automation-engineer",
       "path": "automation-engineer",
-      "sha256": "1c0e0f415c21",
+      "sha256": "195dcc83572d",
       "state": "active",
       "enabled": true
     },
     {
       "id": "data-engineer",
       "path": "data-engineer",
-      "sha256": "3c8eb0b18f02",
+      "sha256": "6425ae820ee6",
       "state": "active",
       "enabled": true
     },
     {
       "id": "data-analyst",
       "path": "data-analyst",
-      "sha256": "6b5de35b97fe",
+      "sha256": "cae1735e2782",
       "state": "active",
       "enabled": true
     },
     {
       "id": "ml-engineer",
       "path": "ml-engineer",
-      "sha256": "40cb71b2cfae",
+      "sha256": "f3a3e9f183db",
       "state": "active",
       "enabled": true
     },
     {
       "id": "llm-engineer",
       "path": "llm-engineer",
-      "sha256": "29fcdd8b14bf",
+      "sha256": "85fbdc5ecb7c",
       "state": "active",
       "enabled": true
     },
     {
       "id": "modeling-analyst",
       "path": "modeling-analyst",
-      "sha256": "8f63cc0618d2",
+      "sha256": "231ee1958051",
       "state": "active",
       "enabled": true
     },
     {
       "id": "ui-ux-designer",
       "path": "ui-ux-designer",
-      "sha256": "f025c5318e63",
+      "sha256": "9ac2c904545c",
       "state": "active",
       "enabled": true
     },
     {
       "id": "product-manager",
       "path": "product-manager",
-      "sha256": "8820f0bb9ea8",
+      "sha256": "c18e8a084103",
       "state": "active",
       "enabled": true
     },
     {
       "id": "game-designer",
       "path": "game-designer",
-      "sha256": "1823c270b1ba",
+      "sha256": "848773d67ede",
       "state": "active",
       "enabled": true
     },
     {
       "id": "story-architect",
       "path": "story-architect",
-      "sha256": "d54b03f0190c",
+      "sha256": "d03a1250ec9b",
       "state": "active",
       "enabled": true
     },
     {
       "id": "research-analyst",
       "path": "research-analyst",
-      "sha256": "a831e5f60648",
+      "sha256": "a99ece6fa799",
       "state": "active",
       "enabled": true
     },
     {
       "id": "content-strategist",
       "path": "content-strategist",
-      "sha256": "ed0d96e5980d",
+      "sha256": "1ced1c5dc03d",
       "state": "active",
       "enabled": true
     },
     {
       "id": "document-engineer",
       "path": "document-engineer",
-      "sha256": "5c626a5ca122",
+      "sha256": "6f9b08149a61",
       "state": "active",
       "enabled": true
     },
     {
       "id": "spreadsheet-engineer",
       "path": "spreadsheet-engineer",
-      "sha256": "d923b8e3d095",
+      "sha256": "a19d79803665",
       "state": "active",
       "enabled": true
     },
     {
       "id": "presentation-designer",
       "path": "presentation-designer",
-      "sha256": "98fc6317873e",
+      "sha256": "07fb73e9da24",
       "state": "active",
       "enabled": true
     }

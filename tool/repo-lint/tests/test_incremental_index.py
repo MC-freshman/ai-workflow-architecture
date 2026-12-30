@@ -62,10 +62,12 @@ class IncrementalIndexTests(unittest.TestCase):
         self.assertEqual(report['decision']['status'],'static-pass',report['findings'])
 
     def test_catalog_content_change_updates_enabled_index(self):
+        """Map 78 P4: skills are registered directly in tool/registry.json (state=active/declared/temporary)."""
         self.fixture.skill('delta')
         scanner=self.scanner();scanner.discover(resolve_current=False)
         self.assertIn('delta',scanner.registered['skill'])
-        catalog=self.fixture.tool/'_registry/delta.json';value=json.loads(catalog.read_text());value['skills'][0]['enabled']=False;write_json(catalog,value)
+        self.fixture.tool_registry['skills'] = [r for r in self.fixture.tool_registry['skills'] if r.get('id') != 'delta']
+        self.fixture.save_registries()
         scanner=self.scanner();scanner.discover(resolve_current=False)
         self.assertNotIn('delta',scanner.registered['skill'])
 

@@ -1,23 +1,25 @@
 {
- "schema": "ai-workflow/v2.1",
- "id": "team-research",
- "displayName": "research (compiled team)",
- "version": "1.0.0",
- "mode": "pipeline",
- "entry": "workflow.json",
- "inputSchema": "schemas/input.schema.json",
- "outputSchema": "schemas/closure.schema.json",
- "permissions": {
-  "network": "deny",
-  "process": "allowlisted-only",
-  "filesystem": "project-scoped"
- },
- "dependencies": {
-  "workflows": {},
-  "skills": {},
-  "packs": {}
- },
- "integrity": {
-  "sha256Manifest": "SHA256SUMS"
- }
+  "schema": "ai-workflow/v2.1",
+  "id": "team-research",
+  "displayName": "科研研究专家团（8 人 · 空白与目标前置门）",
+  "mode": "pipeline",
+  "entry": "workflow.json",
+  "stageMap": "stage-map.json",
+  "peerLock": "peer-lock.json",
+  "inputSchema": "schemas/input.schema.json",
+  "outputSchema": "schemas/closure.schema.json",
+  "permissions": {
+    "network": "deny",
+    "process": "allowlisted-only",
+    "filesystem": "project-scoped"
+  },
+  "dependencies": {
+    "workflows": {},
+    "skills": {},
+    "packs": {}
+  },
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "version": "2.0.0"
 }

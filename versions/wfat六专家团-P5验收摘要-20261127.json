@@ -36,9 +36,9 @@
     "运行前发现runtime-contracts 1.6.0、wf-runner 0.13.1、repo-lint 0.7.0存在未跟踪__pycache__，已只清缓存；发布文件字节未改。"
   ],
   "evidence": {
-    "startStop": "E:\\ai\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-START-STOP.json",
-    "architecture": "E:\\ai\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-FULL-team-wfat-architecture-review.json",
-    "llmApp": "E:\\ai\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-FULL-team-wfat-llm-app.json",
-    "techResearch": "E:\\ai\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-FULL-team-wfat-tech-research.json"
+    "startStop": "<workspace-root>\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-START-STOP.json",
+    "architecture": "<workspace-root>\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-FULL-team-wfat-architecture-review.json",
+    "llmApp": "<workspace-root>\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-FULL-team-wfat-llm-app.json",
+    "techResearch": "<workspace-root>\\qoder\\runtime\\maintenance\\wfat-six-teams-20261127\\baseline\\P5-FULL-team-wfat-tech-research.json"
   }
 }

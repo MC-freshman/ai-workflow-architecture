@@ -2,7 +2,7 @@ r"""4.0.0 统一测试入口：L0 只读基线 / L1 内核协议 / L2 项目状�
 
 用法：
   python run_all.py --layer L0 --dry-run
-  python run_all.py --layer L1 --apply --out E:\ai\workbuddy\runtime\tmp\4.0.0-tests-<ts>
+  python run_all.py --layer L1 --apply --out <workspace-root>\workbuddy\runtime\tmp\4.0.0-tests-<ts>
 
 默认 dry-run（只打印，不写盘）；--apply 才写证据。
 证据落点：<out>/<layer>/<caseId>.json 以及 <out>/summary-<layer>.json。
@@ -20,7 +20,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-BASE = Path(r"E:\ai")
+BASE = Path(r"<workspace-root>")
 TOOL = BASE / "tool"
 AGENT = BASE / "agent"
 SOFTWARE = BASE / "software"

@@ -39,7 +39,7 @@ PYTHONDONTWRITEBYTECODE=1
 ```
 
 **入口 A：Skill（A2 原型；待 S5 生效）**
-- 用户级 Skill：`<local-user-path> `<仓根>/workbuddy\skills\`，复制-校验-启用）。
+- 用户级 Skill：`<local-user-path>`、`<local-user-path>`（源文件存档于 `<仓根>/workbuddy\skills\`，复制-校验-启用）。
 - 文本与 zcode `plugins\ai-workflow-hub\commands\{wf,wfa}.md` 逐条语义对齐；差异仅三处：平台路径（`workbuddy`）、解释器（平台 venv）、shell（PowerShell）。
 
 **入口 B：CLI 直调（A4 原型）**

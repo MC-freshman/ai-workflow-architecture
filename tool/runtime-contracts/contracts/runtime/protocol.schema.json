@@ -15,7 +15,9 @@
       "enum": [
         "ai-run-protocol/v1.1",
         "ai-run-protocol/v1.2",
-        "ai-run-protocol/v1.3"
+        "ai-run-protocol/v1.3",
+        "ai-run-protocol/v1.4",
+        "ai-run-protocol/v1.5"
       ]
     },
     "kind": {
@@ -37,7 +39,8 @@
         "submit",
         "status",
         "stop",
-        "delegate"
+        "delegate",
+        "resume"
       ]
     },
     "idempotencyKey": {
@@ -131,7 +134,8 @@
                     "next",
                     "submit",
                     "stop",
-                    "delegate"
+                    "delegate",
+                    "resume"
                   ]
                 }
               }
@@ -241,6 +245,22 @@
               "properties": {
                 "payload": {
                   "$ref": "#/$defs/delegate"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "resume"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "$ref": "#/$defs/resume"
                 }
               }
             }
@@ -459,6 +479,146 @@
                       }
                     ]
                   }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "schemaVersion": {
+                        "const": "ai-run-protocol/v1.5"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "result": {
+                        "oneOf": [
+                          {
+                            "properties": {
+                              "accepted": {
+                                "const": true
+                              },
+                              "state": {
+                                "properties": {
+                                  "status": {
+                                    "enum": [
+                                      "running",
+                                      "succeeded"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "not": {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "reason"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "task"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "delegation"
+                                  ]
+                                }
+                              ]
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "lockSha256",
+                                "state",
+                                "accepted"
+                              ]
+                            }
+                          },
+                          {
+                            "required": [
+                              "reason"
+                            ],
+                            "properties": {
+                              "accepted": {
+                                "const": false
+                              },
+                              "reason": {
+                                "const": "repair"
+                              },
+                              "state": {
+                                "properties": {
+                                  "status": {
+                                    "enum": [
+                                      "running",
+                                      "failed"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "not": {
+                              "required": [
+                                "delegation"
+                              ]
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "lockSha256",
+                                "state",
+                                "accepted",
+                                "reason",
+                                "task"
+                              ]
+                            }
+                          },
+                          {
+                            "properties": {
+                              "accepted": {
+                                "const": false
+                              },
+                              "state": {
+                                "properties": {
+                                  "status": {
+                                    "enum": [
+                                      "interrupted",
+                                      "failed"
+                                    ]
+                                  }
+                                }
+                              }
+                            },
+                            "not": {
+                              "anyOf": [
+                                {
+                                  "required": [
+                                    "reason"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "task"
+                                  ]
+                                },
+                                {
+                                  "required": [
+                                    "delegation"
+                                  ]
+                                }
+                              ]
+                            },
+                            "propertyNames": {
+                              "enum": [
+                                "lockSha256",
+                                "state",
+                                "accepted"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -642,7 +802,11 @@
       "if": {
         "properties": {
           "schemaVersion": {
-            "const": "ai-run-protocol/v1.3"
+            "enum": [
+              "ai-run-protocol/v1.3",
+              "ai-run-protocol/v1.4",
+              "ai-run-protocol/v1.5"
+            ]
           },
           "operation": {
             "not": {
@@ -681,7 +845,11 @@
       "if": {
         "properties": {
           "schemaVersion": {
-            "const": "ai-run-protocol/v1.3"
+            "enum": [
+              "ai-run-protocol/v1.3",
+              "ai-run-protocol/v1.4",
+              "ai-run-protocol/v1.5"
+            ]
           },
           "operation": {
             "const": "prepare"
@@ -708,6 +876,126 @@
               "accepted": {
                 "const": true
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "schemaVersion"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "enum": [
+              "ai-run-protocol/v1.1",
+              "ai-run-protocol/v1.2",
+              "ai-run-protocol/v1.3"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "not": {
+              "const": "resume"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind",
+          "operation",
+          "ok"
+        ],
+        "properties": {
+          "kind": {
+            "const": "response"
+          },
+          "operation": {
+            "const": "resume"
+          },
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "accepted"
+                  ]
+                },
+                {
+                  "required": [
+                    "reason"
+                  ]
+                },
+                {
+                  "required": [
+                    "task"
+                  ]
+                },
+                {
+                  "required": [
+                    "delegation"
+                  ]
+                }
+              ]
+            },
+            "properties": {
+              "state": {
+                "properties": {
+                  "schemaVersion": {
+                    "const": "ai-run-state/v1.3"
+                  },
+                  "status": {
+                    "const": "running"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": {
+            "enum": [
+              "ai-run-protocol/v1.1",
+              "ai-run-protocol/v1.2",
+              "ai-run-protocol/v1.3"
+            ]
+          },
+          "kind": {
+            "const": "request"
+          },
+          "operation": {
+            "const": "prepare"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "kind",
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "properties": {
+              "graphHashKind": false
             }
           }
         }
@@ -830,6 +1118,12 @@
           "type": "string",
           "minLength": 1,
           "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "graphHashKind": {
+          "enum": [
+            "ai-expanded-graph/v1",
+            "ai-expanded-graph/v2"
+          ]
         }
       },
       "patternProperties": {
@@ -1132,6 +1426,14 @@
             }
           },
           "additionalProperties": false
+        },
+        "roleTools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "allOf": [
@@ -1247,6 +1549,20 @@
               }
             ]
           }
+        },
+        {
+          "if": {
+            "required": [
+              "roleTools"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "x-roleTools"
+              ]
+            }
+          }
         }
       ],
       "patternProperties": {
@@ -1270,6 +1586,29 @@
         },
         "request": {
           "type": "object"
+        }
+      },
+      "patternProperties": {
+        "^x-": true
+      }
+    },
+    "resume": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interruptId",
+        "decision",
+        "actor"
+      ],
+      "properties": {
+        "interruptId": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "decision": {
+          "type": "object"
+        },
+        "actor": {
+          "$ref": "common.schema.json#/$defs/id"
         }
       },
       "patternProperties": {

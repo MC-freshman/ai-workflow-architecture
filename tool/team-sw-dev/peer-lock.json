@@ -1,0 +1,13 @@
+{
+  "schema": "ai-peer-lock/v2",
+  "peers": [
+    "frontend-engineer",
+    "product-manager",
+    "qa-engineer",
+    "research-analyst",
+    "security-researcher",
+    "software-architect",
+    "software-engineer",
+    "ui-ux-designer"
+  ]
+}

@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -48,5 +47,15 @@
   "x-runtimeRequirements": {},
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "automation-engineer-task-01",
+    "automation-engineer-task-02",
+    "automation-engineer-task-03",
+    "automation-engineer-task-04",
+    "automation-engineer-task-05",
+    "automation-engineer-task-06",
+    "domain-core-automation-engineer",
+    "domain-source-catalog"
+  ]
 }

@@ -9,10 +9,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listRunLedger, summarizeRunLock, inspectRunDirectory, listPlatformRuns } from '../src/domains/runs/runs.mjs';
 import { listRunLedgerAlt, summarizeRunLockAlt, inspectRunDirectoryAlt, listPlatformRunsAlt } from '../src/renderer/features/workspace/pilot/runs-alt.mjs';
+import { writeClientMap } from './support/client-map-fixture.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'manager-runs-contract-'));
 after(() => { fs.rmSync(fixture, { recursive: true, force: true }); });
+writeClientMap(fixture, ['codex', 'qoder']);
 
 const lockV13 = {
   schemaVersion: 'ai-run-lock/v1.3',

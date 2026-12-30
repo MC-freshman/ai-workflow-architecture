@@ -9,7 +9,7 @@ import {seedRuntimeReleases} from './support/resources.mjs';
 import {buildOnboardingConfigPlan,applyOnboardingConfig} from '../src/domains/onboarding/onboarding-config.mjs';
 import {execFileSync} from 'node:child_process';
 
-function fixture(t){const root=fs.mkdtempSync(join(tmpdir(),'auto-intake-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const put=(path,value)=>{fs.mkdirSync(dirname(join(root,path)),{recursive:true});fs.writeFileSync(join(root,path),typeof value==='string'?value:JSON.stringify(value));};seedRuntimeReleases(root);return {root,put,id:'intake-owner'};}
+function fixture(t){const root=fs.mkdtempSync(join(tmpdir(),'auto-intake-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const put=(path,value)=>{fs.mkdirSync(dirname(join(root,path)),{recursive:true});fs.writeFileSync(join(root,path),typeof value==='string'?value:JSON.stringify(value));};seedRuntimeReleases(root,{flat:true});return {root,put,id:'intake-owner'};}
 test('metadata fills identity and exact next semver; Chinese names get a stable safe identifier',async t=>{
  const f=fixture(t),intake=draftTextSource({workspaceRoot:f.root,platformId:f.id,type:'skill',files:{'SKILL.md':'---\nname: 测试技能\n---\n# 正文\nKeep this exact body.'},entryPath:'SKILL.md'});
  const result=await suggestBodyImport({intake});assert.match(result.fields.resourceId,/^skill-[a-f0-9]{10}$/);assert.equal(result.fields.displayName,'测试技能');assert.equal(result.content,intake.draftFiles['SKILL.md']);assert.equal(result.writePerformed,false);
@@ -24,4 +24,23 @@ test('one automatic prompt workflow plan keeps original body and creates real se
 });
 test('software and unresolved entries do not silently become workflow plans',async t=>{
  const f=fixture(t);await assert.rejects(buildAutomaticTextBodyPlan({intake:{type:'software',workspaceRoot:f.root},platformId:f.id}),/CONFIGURATION_REQUIRED/);
+});
+test('agent main workflow suggestion requires explicit choice when 0 or >=2 workflows exist and pins when exactly 1',async t=>{
+ const f=fixture(t);
+ f.put('agent/registry.json',{schema:'ai-agent-registry/v2',version:1,agents:[]});
+ const makeIntake=()=>draftTextSource({workspaceRoot:f.root,platformId:f.id,type:'agent',files:{'prompt.md':'# 测试专家\n请分析。'},entryPath:'prompt.md'});
+ // 0 workflows -> AGENT_MAIN_WORKFLOW_REQUIRED
+ f.put('tool/registry.json',{schema:'ai-tool-registry/v2',version:1,workflows:[],skills:[],packs:[]});
+ await assert.rejects(suggestBodyImport({intake:makeIntake()}),/AGENT_MAIN_WORKFLOW_REQUIRED/);
+ // >=2 workflows -> AGENT_MAIN_WORKFLOW_REQUIRED
+ f.put('tool/registry.json',{schema:'ai-tool-registry/v2',version:1,workflows:[{id:'wf-a',enabled:true,current:'wf-a/current.json'},{id:'wf-b',enabled:true,current:'wf-b/current.json'}],skills:[],packs:[]});
+ for(const id of ['wf-a','wf-b']){f.put(`tool/${id}/current.json`,{id,version:'1.0.0'});f.put(`tool/${id}/versions/1.0.0/manifest.json`,{schema:'ai-workflow/v2.1',id,version:'1.0.0'});}
+ await assert.rejects(suggestBodyImport({intake:makeIntake()}),/AGENT_MAIN_WORKFLOW_REQUIRED/);
+ // exactly 1 workflow -> selected and version pinned
+ f.put('tool/registry.json',{schema:'ai-tool-registry/v2',version:1,workflows:[{id:'wf-only',enabled:true,current:'wf-only/current.json'}],skills:[],packs:[]});
+ f.put('tool/wf-only/current.json',{id:'wf-only',version:'2.3.4'});
+ f.put('tool/wf-only/versions/2.3.4/manifest.json',{schema:'ai-workflow/v2.1',id:'wf-only',version:'2.3.4'});
+ const one=await suggestBodyImport({intake:makeIntake()});
+ assert.equal(one.fields.runnerWorkflow,'wf-only');
+ assert.equal(one.fields.dependencies.workflows['wf-only'],'2.3.4');
 });

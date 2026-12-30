@@ -1,6 +1,6 @@
 # 0.5.2 接入续接与暂缓操作
 
-打开 `Architecture-Manager-0.5.2-portable-x64.exe`，选择自己的架构根目录（本机是 `E:\ai`），等“扫描完成”，进入“平台与接入”。无需 AI 会话改 JSON，也不需要手改日志里的哈希。
+打开 `Architecture-Manager-0.5.2-portable-x64.exe`，选择自己的架构根目录（本机是 `<workspace-root>`），等“扫描完成”，进入“平台与接入”。无需 AI 会话改 JSON，也不需要手改日志里的哈希。
 
 ## 现有平台继续接入
 

@@ -11,7 +11,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-BASE = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p12")
+BASE = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p12")
 TARGET = BASE / "rebuild-target"
 VENV = TARGET / "venv"
 RECIPE = BASE / "recipe-minimal-venv.json"

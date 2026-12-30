@@ -971,7 +971,7 @@
       "title": "peer_dispatcher requestId 拼路径缺纵深白名单校验",
       "status": "closed",
       "location": "architecture-manager/src/runtime/peer_dispatcher.py:29",
-      "source": "architecture-manager/src/runtime/peer_dispatcher.py"
+      "source": "inbox/archive/retired-source-snapshots/pre-143-retire/architecture-manager/src/runtime/peer_dispatcher.py"
     },
     {
       "id": "AUD-D-010",
@@ -999,7 +999,7 @@
       "title": "多文件事务恢复中途崩溃需人工 checkpoint 恢复（缺继续恢复自动化）",
       "status": "closed",
       "location": "architecture-manager/src/transactions/router.mjs:263-323",
-      "source": "versions/AI可执行补收口与恢复改进-P表-20261011.md"
+      "source": "inbox/archive/versions-cold-20261224/AI可执行补收口与恢复改进-P表-20261011.md"
     },
     {
       "id": "AUD-D-014",
@@ -1034,7 +1034,7 @@
       "title": "onboarding 证据复用双判据不统一（效率/可解释性）",
       "status": "closed",
       "location": "architecture-manager/src/domains/onboarding/onboarding-state.mjs:65",
-      "source": "versions/AI可执行补收口与恢复改进-P表-20261011.md"
+      "source": "inbox/archive/versions-cold-20261224/AI可执行补收口与恢复改进-P表-20261011.md"
     },
     {
       "id": "AUD-D-019",
@@ -1055,35 +1055,35 @@
       "title": "原生 AI 探针未隔离宿主注入环境变量致 CLI 端口撞用、endpoint 永悬（此前所有 attempt 60s 挂死根因）",
       "status": "closed",
       "location": "architecture-manager/src/domains/platforms/native-ai-probe.mjs",
-      "source": "versions/管理台原生验证缺陷排查-20261013.md"
+      "source": "inbox/archive/versions-cold-20261224/管理台原生验证缺陷排查-20261013.md"
     },
     {
       "id": "D-147",
       "title": "AI 探针绑定校验弱于直连探针（只校验 config 哈希，不校验本体/cli 字节）",
       "status": "closed",
       "location": "architecture-manager/src/domains/platforms/native-ai-probe.mjs",
-      "source": "versions/管理台原生验证缺陷排查-20261013.md"
+      "source": "inbox/archive/versions-cold-20261224/管理台原生验证缺陷排查-20261013.md"
     },
     {
       "id": "D-148",
       "title": "原生验证单发单校、无模型钉扎、无重试：弱模型把工具参数当文本吐出即整局失败",
       "status": "closed",
       "location": "architecture-manager/src/domains/platforms/native-ai-probe.mjs",
-      "source": "versions/管理台原生验证缺陷排查-20261013.md"
+      "source": "inbox/archive/versions-cold-20261224/管理台原生验证缺陷排查-20261013.md"
     },
     {
       "id": "D-149",
       "title": "launcher 时限与 CLI 真实启动/内部超时不匹配，超时被掩码误报",
       "status": "closed",
       "location": "architecture-manager/src/runtime/native_workbuddy.py",
-      "source": "versions/管理台原生验证缺陷排查-20261013.md"
+      "source": "inbox/archive/versions-cold-20261224/管理台原生验证缺陷排查-20261013.md"
     },
     {
       "id": "D-150",
       "title": "共享认证库被桌面应用并发改写 + AtRestEncryption key 竞争：每次 attempt 需真人重登、连续重试互踩",
       "status": "closed",
       "location": "architecture-manager/src/runtime/native_workbuddy.py",
-      "source": "versions/管理台原生验证缺陷排查-20261013.md"
+      "source": "inbox/archive/versions-cold-20261224/管理台原生验证缺陷排查-20261013.md"
     },
     {
       "id": "D-151",
@@ -1092,7 +1092,7 @@
       "owner": "workbuddy 会话 2026-10-13 修复轮复核改判",
       "costMinutes": 10,
       "location": "architecture-manager/src/runtime/mcp_service.py",
-      "source": "versions/管理台原生验证缺陷排查-20261013.md",
+      "source": "inbox/archive/versions-cold-20261224/管理台原生验证缺陷排查-20261013.md",
       "evidence": "architecture-manager/src/runtime/mcp_service.py:88-95,121（argv 布局与标记路径）；复核过程见 versions/管理台原生验证缺陷修复-20261013.md",
       "suggestedHandling": "标记路径改为按 challenge（probe 文件路径）作用，或验证成功后由 manager 清理；修法须保持'一次授权读取'语义不被放宽。",
       "correctionNote": "2026-10-13 复核改判：登记时的分析读错了 argv 布局。mcp_service.py main() 中 sys.argv[1]=config、sys.argv[2]=--native-probe-file、sys.argv[3]=probe 文件路径（每 attempt 独立目录内的 challenge.json）。因此 `Path(sys.argv[3]+\".called\")` 标记本就按 challenge（即按 probe 文件）作用，\"Survives native-client server restarts; one authorized read per challenge\" 注释语义完全正确——不存在跨 attempt 阻断，无需任何修复或清理。裁定不成立，按 ruled 归档。"
@@ -1114,21 +1114,21 @@
       "title": "provision/restore 演练硬编码科学包导入清单（numpy/matplotlib/fitz），与 requirements 动态推导脱节——8 …",
       "status": "closed",
       "location": "architecture-manager/src/runtime/provision.py; architecture-manager/src/runtime/restore_env.py",
-      "source": "versions/管理台原生验证缺陷修复-20261013.md"
+      "source": "inbox/archive/versions-cold-20261224/管理台原生验证缺陷修复-20261013.md"
     },
     {
       "id": "D-154",
       "title": "onboarding client 步 serviceOnly 路由校验把 server 参数与 client 参数期望比对——standard 预设下必然 …",
       "status": "closed",
       "location": "architecture-manager/src/domains/onboarding/onboarding-client.mjs",
-      "source": "versions/管理台原生验证缺陷修复-20261013.md"
+      "source": "inbox/archive/versions-cold-20261224/管理台原生验证缺陷修复-20261013.md"
     },
     {
       "id": "D-155",
       "title": "敏感扫描裸关键词正则误报自身 bundle 代码（secret === \"string\"），COMMIT_BLOCKED_SENSITIVE 挡死 onboa…",
       "status": "closed",
       "location": "architecture-manager/src/domains/git/sensitive.mjs; architecture-manager/src/domains/git/git-executor.mjs",
-      "source": "versions/管理台原生验证缺陷修复-20261013.md"
+      "source": "inbox/archive/versions-cold-20261224/管理台原生验证缺陷修复-20261013.md"
     },
     {
       "id": "D-156",
@@ -1149,7 +1149,7 @@
       "title": "entrySkillSlots 对非六平台 id 硬抛 ENTRY_SKILL_SLOT_UNKNOWN，阻断新平台一键接入（NP1 回归）",
       "status": "closed",
       "location": "architecture-manager/src/domains/onboarding/onboarding-entry-skills.mjs:42-46（entrySkillSlots 硬编码 SLOTS 六平台，表外 id 硬抛）；生产唯一调用点 architecture-manager/src/domains/onboarding/onboarding-client.mjs:38（buildOnboardingClientPlan → collectEntrySkillFiles），经 architecture-manager/src/domains/intake/platform-body.mjs:51（applyPlatformBody）复用",
-      "source": "versions/D-158-entry-skill-表外平台-修法P表-20261015.md"
+      "source": "inbox/archive/versions-cold-20261224/D-158-entry-skill-表外平台-修法P表-20261015.md"
     },
     {
       "id": "D-159",
@@ -1180,21 +1180,21 @@
       "costMinutes": 60,
       "location": "architecture-manager/docs/entry-skill-locations.md:12-16（qoder 与表外平台均 kind=none）；architecture-manager/src/domains/onboarding/onboarding-entry-skills.mjs:29,57,152（derived slot → staging 导出）；architecture-manager/src/domains/onboarding/onboarding-client.mjs:38（入口技能只在 client 步落位）",
       "source": "qoder-cn/runtime/maintenance/manager-onboarding/state.json（pending.client『用户本次选择暂缓』）；qoder-cn/bridge/capabilities.json（attestedAt 2026-10-28T03:32:15Z）",
-      "evidence": "实勘 2026-10-28：qoder-cn/bridge/skills/ 与 qoder-cn/runtime/entry-skills-export/ 均不存在；<local-user-path> 只有 qoder-context@qoderapp-bundler，无 ai-workflow-hub；对照 qoder 平台的 /wf /wfa 由 qoder/plugins/ai-workflow-hub（.qoder-plugin/plugin.json + skills/{wf,wfa}/SKILL.md）提供。管理台 client 步即使通过，qoder-cn 作为表外平台按 D-158 只写 staging 导出（onboarding-entry-skills.mjs:152），不会让客户端出现斜杠命令。；2026-10-29 实勘与通路：客户端有插件机制（<local-user-path> 含 installed_plugins_v2.json，当前只装 qoder-context@qoderapp-bundler），qoder 国际版工作区级 plugins/ai-workflow-hub 为 .qoder-plugin/plugin.json + skills/{wf,wfa}/SKILL.md，而 E://ai//qoder-cn 下无 plugins/；管理台 0.8.13 已导出同构插件包到 <平台>/runtime/entry-skills-export/plugin/ai-workflow-hub/ 并给出 placementHint，不写平台目录、不改客户端插件状态。仍无法只读确认「Qoder CN 是否读取工作区级 plugins/ 目录」，故保持未核实：不谎报可用。",
+      "evidence": "实勘 2026-10-28：qoder-cn/bridge/skills/ 与 qoder-cn/runtime/entry-skills-export/ 均不存在；<local-user-path> 只有 qoder-context@qoderapp-bundler，无 ai-workflow-hub；对照 qoder 平台的 /wf /wfa 由 qoder/plugins/ai-workflow-hub（.qoder-plugin/plugin.json + skills/{wf,wfa}/SKILL.md）提供。管理台 client 步即使通过，qoder-cn 作为表外平台按 D-158 只写 staging 导出（onboarding-entry-skills.mjs:152），不会让客户端出现斜杠命令。；2026-10-29 实勘与通路：客户端有插件机制（<local-user-path> 含 installed_plugins_v2.json，当前只装 qoder-context@qoderapp-bundler），qoder 国际版工作区级 plugins/ai-workflow-hub 为 .qoder-plugin/plugin.json + skills/{wf,wfa}/SKILL.md，而 <workspace-root>//qoder-cn 下无 plugins/；管理台 0.8.13 已导出同构插件包到 <平台>/runtime/entry-skills-export/plugin/ai-workflow-hub/ 并给出 placementHint，不写平台目录、不改客户端插件状态。仍无法只读确认「Qoder CN 是否读取工作区级 plugins/ 目录」，故保持未核实：不谎报可用。",
       "suggestedHandling": "先实勘 Qoder CN 的插件/技能加载位（对照 qoder/plugins/ai-workflow-hub 形态），再把 qoder-cn 加入 SLOTS 或产出 CN 插件包，并做一次客户端加载实测；实测通过前不得声称 /wf /wfa 可用。管理台当前版本无法完成这一步（不是配置问题，是客户端接口与入口槽位缺口）。",
       "ruling": "用户 2026-11-26 裁决：直接删掉，以后都不做（外部依赖/厂商侧）",
       "planQTakeover": "2026-11-27方案Q：qoder-cn改为客户端安装位，/wf、/wfa、/wfat已同步qoder插件并完成protocol=qoder冒烟；D-162保持not-planned，不再作为运行平台接入缺口。证据：versions/qoder-cn客户端化-Q3入口切换摘要-20261127.json。"
     },
     {
       "id": "D-163",
-      "title": "qoder-cn 客户端本体位于 qoder 平台目录内（E:\\ai\\qoder\\qoder-cn\\Qoder CN），管理台 native 发现器与路径校验都不可达，原生注册与三仓只读回执无法出证（native 为辅助项）",
+      "title": "qoder-cn 客户端本体位于 qoder 平台目录内（<workspace-root>\\qoder\\qoder-cn\\Qoder CN），管理台 native 发现器与路径校验都不可达，原生注册与三仓只读回执无法出证（native 为辅助项）",
       "status": "not-planned",
-      "owner": "workbuddy 会话 2026-10-28：管理台侧三项已完成（discoverNativeBodies 认 \"Qoder CN.exe\"、workspace-mcp 认 qoder-cn 元数据名、跨目录本体报 NATIVE_BODY_OUTSIDE_PLATFORM 并给两条出路）；仍待：① 本体归属裁定（迁入 E://ai//qoder-cn 或登记外部本体例外，当前未开放）；② qoder-cn 会话实测原生注册与回执",
+      "owner": "workbuddy 会话 2026-10-28：管理台侧三项已完成（discoverNativeBodies 认 \"Qoder CN.exe\"、workspace-mcp 认 qoder-cn 元数据名、跨目录本体报 NATIVE_BODY_OUTSIDE_PLATFORM 并给两条出路）；仍待：① 本体归属裁定（迁入 <workspace-root>//qoder-cn 或登记外部本体例外，当前未开放）；② qoder-cn 会话实测原生注册与回执",
       "costMinutes": 60,
-      "location": "architecture-manager/src/domains/platforms/native-profile.mjs:7（ownNativePath 要求本体在本平台目录内）、:16（discoverNativeBodies 只扫平台目录，且正则只认 Qoder.exe/Codex.exe 等命名）；qoder-cn/bridge/client-adapter.json（nativeVerified=false，无 sourceBody）；<local-user-path> CN\\Qoder CN Launcher\\state.ini（installDir=E:\\ai\\qoder\\qoder-cn\\Qoder CN）",
+      "location": "architecture-manager/src/domains/platforms/native-profile.mjs:7（ownNativePath 要求本体在本平台目录内）、:16（discoverNativeBodies 只扫平台目录，且正则只认 Qoder.exe/Codex.exe 等命名）；qoder-cn/bridge/client-adapter.json（nativeVerified=false，无 sourceBody）；<local-user-path> CN\\Qoder CN Launcher\\state.ini（installDir=<workspace-root>\\qoder\\qoder-cn\\Qoder CN）",
       "source": "qoder-cn/runtime/maintenance/manager-onboarding/state.json（pending.native『客户端验证暂缓，原生调用尚未验证』）；qoder-cn/runtime/maintenance/manager-onboarding/history/automatic-2026-10-28T03-42-57-534Z-*.json（journal.native.auxiliary=true）",
-      "evidence": "实测 2026-10-28：state.ini 的 installDir=E:\\ai\\qoder\\qoder-cn\\Qoder CN、appExecutable=.qoder-versions\\0.4.11\\Qoder CN.exe；该本体在 qoder 平台目录内、不在 qoder-cn 平台目录，可执行名『Qoder CN.exe』也不匹配 discoverNativeBodies 的正则；qoder-cn/bridge/native-client.json 不存在。journal.native={nativeVendorClientVerified:false, auxiliary:true}（owner 2026-10-13 裁定 native 为辅助项，不阻断接入）。因此管理台无法为 qoder-cn 注册原生 MCP，也无法产出厂商原生三仓只读回执。 | 2026-10-28 管理台侧实测与修复：盘上 qoder-cn 本体 app.asar 的 package.json name=qoder-cn version=0.4.8（硬证据）；管理台已认 \"Qoder CN.exe\" 与 qoder-cn 元数据名（vendor 仍为 Qoder，edition=CN 仅在 CN 形态出现，国际版 profile 键集不变 ⇒ 已注册的 qoder 不会变成 BINDING_CHANGED）；本体在别平台目录内时改报 NATIVE_BODY_OUTSIDE_PLATFORM:path=...;owner=... 并给两条出路。单测 test/qoder-cn-alignment.test.mjs 4/4 绿。剩余为归属裁定 + qoder-cn 会话实测，本轮不代裁。",
-      "suggestedHandling": "① 归属裁定（迁入 E://ai//qoder-cn 或登记外部本体例外）——等用户拍板；② 裁定后由 qoder-cn 会话实测原生注册与三仓只读回执。管理台侧代码已就绪，无需再改。",
+      "evidence": "实测 2026-10-28：state.ini 的 installDir=<workspace-root>\\qoder\\qoder-cn\\Qoder CN、appExecutable=.qoder-versions\\0.4.11\\Qoder CN.exe；该本体在 qoder 平台目录内、不在 qoder-cn 平台目录，可执行名『Qoder CN.exe』也不匹配 discoverNativeBodies 的正则；qoder-cn/bridge/native-client.json 不存在。journal.native={nativeVendorClientVerified:false, auxiliary:true}（owner 2026-10-13 裁定 native 为辅助项，不阻断接入）。因此管理台无法为 qoder-cn 注册原生 MCP，也无法产出厂商原生三仓只读回执。 | 2026-10-28 管理台侧实测与修复：盘上 qoder-cn 本体 app.asar 的 package.json name=qoder-cn version=0.4.8（硬证据）；管理台已认 \"Qoder CN.exe\" 与 qoder-cn 元数据名（vendor 仍为 Qoder，edition=CN 仅在 CN 形态出现，国际版 profile 键集不变 ⇒ 已注册的 qoder 不会变成 BINDING_CHANGED）；本体在别平台目录内时改报 NATIVE_BODY_OUTSIDE_PLATFORM:path=...;owner=... 并给两条出路。单测 test/qoder-cn-alignment.test.mjs 4/4 绿。剩余为归属裁定 + qoder-cn 会话实测，本轮不代裁。",
+      "suggestedHandling": "① 归属裁定（迁入 <workspace-root>//qoder-cn 或登记外部本体例外）——等用户拍板；② 裁定后由 qoder-cn 会话实测原生注册与三仓只读回执。管理台侧代码已就绪，无需再改。",
       "ruling": "用户 2026-11-26 裁决：直接删掉，以后都不做（外部依赖/厂商侧）",
       "planQTakeover": "2026-11-27方案Q：qoder-cn独立平台注册注销；CN本体识别保留为qoder客户端版次，不再作为qoder-cn平台native认证项。D-163保持not-planned。证据：versions/qoder-cn客户端化-Q4注销摘要-20261127.json。"
     },
@@ -1280,14 +1280,14 @@
       "title": "备份区膨胀：inbox/backup/ 实测 3,988 MB / 95,092 文件，含 venv 完整副本与 restore-drill 内文件",
       "status": "closed",
       "location": "inbox/backup/",
-      "source": "versions/平台退役与搬迁配方.md"
+      "source": "inbox/archive/versions-cold-20261224/平台退役与搬迁配方.md"
     },
     {
       "id": "D-176",
       "title": "LX 符号链接残留：WSL 创建的 bin/python* 在 Windows 侧删除被拒，目录内容已清但链接壳残留",
       "status": "closed",
       "location": "<platform>/runtime/**/restore-drill*/**/bin/python*",
-      "source": "versions/平台退役与搬迁配方.md"
+      "source": "inbox/archive/versions-cold-20261224/平台退役与搬迁配方.md"
     },
     {
       "id": "D-177",
@@ -1308,7 +1308,7 @@
       "title": "wfat step() 签发 work-order 后追加 workOrderPath，submit() 全量重算哈希 → 宿主回传 step 返回值即 HA…",
       "status": "closed",
       "location": "tool/team-group/versions/1.0.0/wfat_driver.py:200-205（step 签发）与 :215-243（submit 校验）；签发对象与回传对象字段集合不一致",
-      "source": "tool/team-group/wfat_driver.py"
+      "source": "inbox/archive/retired-source-snapshots/pre-f05dfc3d/tool__team-group__wfat_driver.py"
     },
     {
       "id": "D-180",
@@ -1322,42 +1322,42 @@
       "title": "agent-team@1.0.0 tool-lock 精确锁 team-group@1.0.0，与 current 1.0.1 版本不一致",
       "status": "closed",
       "location": "agent/agent-team/versions/1.0.0/tool-lock.json（workflows.team-group=1.0.0）",
-      "source": "agent/agent-team/tool-lock.json"
+      "source": "inbox/archive/retired-source-snapshots/pre-f05dfc3d/agent__agent-team__tool-lock.json"
     },
     {
       "id": "D-182",
       "title": "team-group 1.0.1 的 workflow.yaml 仍声明 version 1.0.0，致 repo-lint R2 报 definition-…",
       "status": "closed",
       "location": "tool/team-group/versions/1.0.1/workflow.yaml:4（\"version\": \"1.0.0\"）与 manifest.json（1.0.1）不一致",
-      "source": "tool/team-group/workflow.yaml"
+      "source": "inbox/archive/retired-source-snapshots/pre-f05dfc3d/tool__team-group__workflow.yaml"
     },
     {
       "id": "D-183",
       "title": "团队 REVIEW 输出 status=blocked 且带 defects 时仍被放行：门禁只校验 critique schema，驱动的 repair()…",
       "status": "closed",
       "location": "tool/team-group/versions/1.0.2/wfat_driver.py:submit() 与 teams/sw-dev.yaml 的 REVIEW gates（仅 output-schema）",
-      "source": "tool/team-group/wfat_driver.py"
+      "source": "inbox/archive/retired-source-snapshots/pre-f05dfc3d/tool__team-group__wfat_driver.py"
     },
     {
       "id": "D-184",
       "title": "驱动 close() 硬编码 scriptEvidence / softwareEvidence 为空数组，CLOSURE 阶段写入的证据被抹掉",
       "status": "closed",
       "location": "tool/team-group/versions/1.0.2/wfat_driver.py:603-604",
-      "source": "tool/team-group/wfat_driver.py"
+      "source": "inbox/archive/retired-source-snapshots/pre-f05dfc3d/tool__team-group__wfat_driver.py"
     },
     {
       "id": "D-185",
       "title": "wfat_driver 1.1.1 peer() 直接把阶段 worker 当 peer-lock 键，非 fanout 专家阶段（ARCHITECT wor…",
       "status": "closed",
       "location": "tool/team-group/versions/1.1.1/wfat_driver.py:523-549（peer()）；对照 fanout() :359-401 有 stage-map agents 映射",
-      "source": "tool/team-group/wfat_driver.py"
+      "source": "inbox/archive/retired-source-snapshots/pre-f05dfc3d/tool__team-group__wfat_driver.py"
     },
     {
       "id": "D-186",
       "title": "wfat_driver 1.1.1 complete-peer 写 ai-team-handoff/v1 信封，但父阶段 ARCHITECT 输出 schem…",
       "status": "closed",
       "location": "tool/team-group/versions/1.1.1/wfat_driver.py:551-605（complete_peer）与 tool/team-sw-dev/versions/1.0.0/workflow.json:59-67（ARCHITECT outputs=schemas/arch.schema.json）",
-      "source": "tool/team-group/wfat_driver.py"
+      "source": "inbox/archive/retired-source-snapshots/pre-f05dfc3d/tool__team-group__wfat_driver.py"
     },
     {
       "id": "D-187",
@@ -1404,30 +1404,32 @@
     {
       "id": "D-193",
       "title": "wfat_driver complete-peer 对带 output-schema gate 的 peer 阶段提交空 gates，被引擎 REQUIRED_GATE_MISSING 拒绝",
-      "status": "open",
+      "status": "not-planned",
       "owner": "team-group（待修复方案）",
       "costMinutes": 30,
       "location": "tool/team-group/versions/1.2.0/wfat_driver.py:639-644（complete_peer 的 submit payload 固定 gates=[]）",
-      "source": "E:/ai/tool/team-group/versions/1.2.0/wfat_driver.py",
+      "source": "<workspace-root>/tool/team-group/versions/1.2.0/wfat_driver.py",
       "evidence": "2026-12-03 科研研究系统 M1 的 sw-dev run wfat-20261203-133343-c94392：ARCHITECT（无 gate）complete-peer 成功；REVIEW（gate-review，output-schema）提交空 gates 被 REQUIRED_GATE_MISSING 拒绝；改用 wfat_driver submit 携带同一 work-order 提交被 accepted。",
-      "suggestedHandling": "complete_peer 复用 submit 的 _gate_records 计算 gates（output-schema 记 pass，process 走 gate_exec），或对声明了 gates 的 peer 阶段回退 submit 路径；补一条带 output-schema gate 的 peer 阶段回归用例。"
+      "suggestedHandling": "complete_peer 复用 submit 的 _gate_records 计算 gates（output-schema 记 pass，process 走 gate_exec），或对声明了 gates 的 peer 阶段回退 submit 路径；补一条带 output-schema gate 的 peer 阶段回归用例。",
+      "ruling": "superseded by Map #137 / #143 / #155 S-19b: old wfat_driver complete-peer defect is not planned for repair; legacy entry retired from main roadmap."
     },
     {
       "id": "D-194",
       "title": "wfat_driver close() 的 peerRuns 只覆盖 fanout 子 run，遗漏非 fanout peer 子 run",
-      "status": "open",
+      "status": "not-planned",
       "owner": "team-group（待修复方案）",
       "costMinutes": 20,
       "location": "tool/team-group/versions/1.2.0/wfat_driver.py:683-708（用 stage.worker 直接查 peer-lock，角色名与 agent id 不同命名空间）",
-      "source": "E:/ai/tool/team-group/versions/1.2.0/wfat_driver.py",
+      "source": "<workspace-root>/tool/team-group/versions/1.2.0/wfat_driver.py",
       "evidence": "同一 run 的 close 输出 peerRuns 只有 4 条 fanout 子 run；ARCHITECT/REVIEW 子 run 已 succeeded 且父阶段 completed，但未进入 peerRuns，与 CLOSURE 阶段产物的 6 条 peerRuns 不一致。",
-      "suggestedHandling": "close 先用 stage map 的 agents 映射把 worker 转成 agent id 再查 peer-lock（同 D-185 修法），把非 fanout peer 阶段一并纳入 peerRuns 并计入一致性校验。"
+      "suggestedHandling": "close 先用 stage map 的 agents 映射把 worker 转成 agent id 再查 peer-lock（同 D-185 修法），把非 fanout peer 阶段一并纳入 peerRuns 并计入一致性校验。",
+      "ruling": "superseded by Map #137 / #143 / #155 S-19b: old wfat_driver close() peerRuns defect is not planned for repair; legacy entry retired from main roadmap."
     },
     {
       "id": "D-195",
       "title": "workbuddy 端 AUDIT 脚本阶段被本机安全策略拦截（wsl.exe 黑名单，WinError 5），P9 自证 run 终态 stopped",
       "location": "workbuddy/bridge/workbuddy-config.json（kernel-sandbox 档 → manager-sealed.json 拉起 wsl.exe）；tool/wf-runner/versions/0.13.4/engine.py:618-634 的 _select_rung 在 prepare 一次性定档、无运行时回退",
-      "status": "unverified-registration",
+      "status": "not-planned",
       "owner": "workbuddy（环境策略变更或该端生产配置授权后自证）",
       "costMinutes": 60,
       "source": "workbuddy/runtime/runs/wb-expert-task-smoke-20261207-2218/run-lock.json; workbuddy/runtime/logs/wf-runner/3ad5340ffef84818b0eb7a13c3ef33a7.log",
@@ -1438,7 +1440,7 @@
       "id": "D-196",
       "title": "MCP r3_probe 探针无法复跑：脚本仅存于 inbox/trash，check-mcp-binding 基线抬针（412→417）未同批复验",
       "location": "architecture-manager/scripts/check-mcp-binding.mjs:96（自述要求）；原址 workbuddy/runtime/tmp/feas/r3_probe.mjs 已不在",
-      "status": "unverified-registration",
+      "status": "not-planned",
       "owner": "用户裁定是否从 trash 恢复探针",
       "costMinutes": 45,
       "source": "inbox/trash/two-mcp-project-20261108/feas/r3_probe.mjs",
@@ -1452,8 +1454,8 @@
       "status": "closed",
       "owner": "architecture-manager（下一维护轮）",
       "costMinutes": 20,
-      "source": "architecture-manager/src/domains/onboarding/host-rules-export.mjs",
-      "evidence": "collectHostRuleFiles 对 kind=none 的客户端规划 `{platformId}/runtime/host-rules-export/AGENTS.md`；方案 §3.3/落点表写「表外端 → 本端 runtime staging」。当前只有测试消费该函数，尚无 UI/事务接线，故无实际写入发生。 另（2026-12-09 独立终审 M-1）：该导出器在 src/ 与 scripts/ 内零生产消费者（仅测试引用），workbuddy 落地为手工写盘。",
+      "source": "architecture-manager/src/domains/platforms/harness-sync.mjs",
+      "evidence": "collectHostRuleFiles 对 kind=none 的客户端规划 `{platformId}/runtime/host-rules-export/AGENTS.md`；方案 §3.3/落点表写「表外端 → 本端 runtime staging」。当前只有测试消费该函数，尚无 UI/事务接线，故无实际写入发生。 另（2026-12-09 独立终审 M-1）：该导出器在 src/ 与 scripts/ 内零生产消费者（仅测试引用），workbuddy 落地为手工写盘。 另（2026-12-20 核对）：architecture-manager/src/domains/onboarding/host-rules-export.mjs 已在提交 d43c0791 删除，入口/规则同步由 harness-sync.mjs 与 onboarding-entry-skills.mjs 承接。",
       "suggestedHandling": "接线前明确「本端」指管理台端口还是目标客户端；若指后者需在事务层加平台写边界，若指前者改为 manager runtime staging。"
     },
     {
@@ -1482,7 +1484,7 @@
       "id": "D-200",
       "title": "方案文档 12 条计划文本缺陷待修订（与 §0.1 裁定冲突、五视图不可满足、48px 未作验收项等）",
       "location": "docs/ui-and-harness-integration-proposal.md（§0.1 / §1.3 / §2.1.1 / §2.1.2 / §2.3.2 / §2.3.3 / §4.2 / §4.4）",
-      "status": "open",
+      "status": "not-planned",
       "owner": "方案文档修订轮",
       "costMinutes": 90,
       "source": "docs/ui-and-harness-integration-proposal.md；2026-12-09 终审 Plan-level observations（12 条）",
@@ -1500,12 +1502,13 @@
       "id": "D-202",
       "title": "管理台 S1 终审遗留 minors（Task 1/2/4 deferred + Task 3 自评审观察，共 13 条）",
       "location": "architecture-manager/src/renderer/styles/tokens.css、components.css、effects.css；test/accessibility.test.mjs；WorkspaceScreen.jsx；useWorkspaceState.mjs；App.jsx；Inspector.jsx",
-      "status": "open",
+      "status": "closed",
       "owner": "architecture-manager（下一维护轮）",
       "costMinutes": 180,
-      "source": ".superpowers/sdd/ui-and-harness-integration-proposal/progress.md（Task 1/2/4 Deferred minors 与 Task 3 报告 §5）",
+      "source": ".superpowers/sdd/ui-and-harness-integration-proposal/progress.md （Task 1/2/4 Deferred minors 与 Task 3 报告 §5）",
       "evidence": "Task 1：图色 token 冗余对、body.dark 规则无结构测试、.small-button.primary-small hover 对比失效（既有）、.pill.bad 无规则、effects.css 绿晕、test/accessibility.test.mjs 硬编码他平台输出目录（严重但既有）、两份报告行号笔误。Task 2：command-trigger aria-label 与可见文本不一致（既有）、<320px 裁剪、1024–1100px 副标题隐藏、@property 性能未复测、组件级对比度无自动测试。Task 3：展示词表复制而非导出、检查对象下拉只列平台/资源、离开运行视图后选择保留。Task 4：toast 无去重、图标 strokeWidth 不随 size、STATUS_GLYPH_TEXT 覆盖有限、科研仓图标未共享、App.jsx remount 与 useWorkspaceState TDZ 隐患（均既有）。",
-      "suggestedHandling": "按条排期；优先 test/accessibility.test.mjs 的输出目录可配置化（避免覆盖他平台证据）与 App.jsx remount/TDZ 两项既有隐患。"
+      "suggestedHandling": "按条排期；优先 test/accessibility.test.mjs 的输出目录可配置化（避免覆盖他平台证据）与 App.jsx remount/TDZ 两项既有隐患。",
+      "ruling": "D-202 subitems accepted as wontfix-minor: [D202-01, D202-07, D202-09, D202-10, D202-11, D202-14, D202-15, D202-16, D202-17, D202-18, D202-19] https://github.com/MC-freshman/ai-architecture-usability-map/issues/152#issuecomment-8138785350"
     },
     {
       "id": "D-203",
@@ -1539,7 +1542,7 @@
   "notes_20261127": "方案Q：D-162/D-163保持not-planned，只补planQTakeover引用；qoder-cn客户端化后不再占运行平台分母，三入口委托qoder，旧22个run与40个智能体原址保留。",
   "notes_20261202": "用户指令：4.0 sw-dev 执行发现的入口缺陷先登记、后续再改；L4 不做。新增 D-185（peer 角色映射：worker=architect 不在 peer-lock 键内，UNAUTHORIZED）、D-186（complete-peer 写 ai-team-handoff/v1 信封与父阶段 arch.schema.json 不匹配，GATE_FAILED）。本轮零测试新增、零共享仓字节改动；run wfat-20261202-134835-2ebf8d 在 ARCHITECT 后 stopped，方案产物在 workbuddy/runtime/tmp/4.0.0-wfat-trae 与 run evidence。4.0.0 测试集范围改为 L0-L3，L4 入口与平台层不做。",
   "notes_20261202b": "2026-12-02 收口轮：D-185/D-186 随 team-group 1.2.0 闭合（peer 角色映射 + parentOutput 约定 + peer-envelope 旁挂；1.1.1 字节未动，1.2.0 SHA256SUMS 50/50 复算一致，test_peer_fix 15/15 与既有测试全 PASS）。六端 config/bridge 已对齐 repo-lint 0.8.1；repo-lint 0.8.1 snapshot 剩 3 条已发布字节的 definition-mismatch（0.8.1/0.13.4 各一条 + 0.7.1 历史一条），按已发布只读不原地修。",
-  "notes_20261203": "科研研究系统 M1 业务轮（2026-12-03，wfat sw-dev / doubao）：交付八个数据契约、零依赖本地工作台与 API 骨架、安全与 Agent 领域配置（CCF 第七版种子）与 E:\\ai CLI 入口；REVIEW 14/14、42 测试全绿、接口 22/22。执行期登记 D-193（complete-peer 空 gates 被拒）与 D-194（close peerRuns 漏非 fanout peer），均属 team-group 驱动面，不影响 M1 交付；业务项目未触碰共享仓已发布字节。",
+  "notes_20261203": "科研研究系统 M1 业务轮（2026-12-03，wfat sw-dev / doubao）：交付八个数据契约、零依赖本地工作台与 API 骨架、安全与 Agent 领域配置（CCF 第七版种子）与 <workspace-root> CLI 入口；REVIEW 14/14、42 测试全绿、接口 22/22。执行期登记 D-193（complete-peer 空 gates 被拒）与 D-194（close peerRuns 漏非 fanout peer），均属 team-group 驱动面，不影响 M1 交付；业务项目未触碰共享仓已发布字节。",
   "notes_20261202c": "2026-12-02 修复轮：发布 wf-kernel 1.0.5（1.0.4 字节未动），D-187–D-192 全部闭合。修法：ENDS 从六端 config 读取；project id 单段校验 + ROOT 内断言；load 把无效 JSON/非对象转 INVALID_STATE；memory-check 越界 outside_root、孤儿 orphan、结构错误 INVALID_INDEX。验证：ADV 8/8 pass（原 2/8），repro 0/6（原 6/6），L0-L3 全 PASS，真实 share/memory OK(7)，repo-lint 仍仅 3 条已发布 definition-mismatch。证据 workbuddy/runtime/tmp/4.0.0-adv-after-fix 与 4.0.0-repro-after-fix。",
   "notes_20261209": "2026-12-09 终审登记：新增 D-195..D-202（2 条 unverified-registration：workbuddy wsl 拦截、r3_probe 不可复跑；6 条 open：host-rules staging 歧义、trae/codebuddy 目录未登记、科研仓 minors/未覆盖、方案文本 12 条、bridge/ 副本 pin、管理台 S1 minors）。同日已闭合不另立行：docs-site 双档混档读面（release-gate 两档各自判定 + docs-conform 按档位写报告）、源锁 AGENTS.md 条目过期（重算）、D4 版本抬版至 0.9.2（含 6 个根级 bridge.json pin）；D6 产物冒烟因 0.9.1 产物与 0.9.2 期望不符记为已知红，绑定 D4，留待下一次发布轮随 0.9.2 产物重建解决。 追加：D-203（三端 bridge 结构分叉，既有）；D-197 evidence 补「导出器零生产消费者」。",
   "notes_20261210": "2026-12-10 发布轮：D6 已知红随 0.9.2 本地产物转绿（release-gate ok:true / waiting []）；D-201（三份 bridge/ 副本 pin）与 D-204（同名 0.9.1 产物差异）闭合；发布与重装未做，留待授权。"

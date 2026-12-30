@@ -9,13 +9,13 @@ const workspaceRoot = join(dirname(dirname(fileURLToPath(import.meta.url))), '..
 test('module shelf projects registry/contracts/status without claiming replacements', () => {
   const shelf = listModuleShelf({ workspaceRoot });
   assert.equal(shelf.schema, 'ai-manager-module-shelf/v1');
-  assert.equal(shelf.summary.moduleCount, 85);
-  assert.equal(shelf.summary.replaceable, 81);
+  assert.equal(shelf.summary.moduleCount, 86);
+  assert.equal(shelf.summary.replaceable, 82);
   assert.equal(shelf.summary.protected, 4);
-  assert.equal(shelf.summary.adapterSlots, 81);
+  assert.equal(shelf.summary.adapterSlots, 82);
   assert.equal(shelf.summary.realReplacement, 0);
   assert.equal(shelf.summary.channelCount, 127);
-  assert.equal(shelf.modules.length, 85);
+  assert.equal(shelf.modules.length, 86);
 
   const resources = shelf.modules.find((row) => row.id === 'domain-resources');
   assert.equal(resources.adapterSlot, true);

@@ -41,9 +41,9 @@ and should be rechecked if redistributed outside this workspace.
 
 The workspace documents remain authoritative and were not imported as Skills:
 
-- `E:\ai\AGENTS.md` controls workspace operations.
-- `E:\ai\AI_ARCHITECTURE_SYSTEM_PROMPT.md` controls isolation, versioning, locks, and rollback.
-- `E:\ai\tool\README.md` documents the shared registry.
+- `<workspace-root>\AGENTS.md` controls workspace operations.
+- `<workspace-root>\AI_ARCHITECTURE_SYSTEM_PROMPT.md` controls isolation, versioning, locks, and rollback.
+- `<workspace-root>\tool\README.md` documents the shared registry.
 
 Source-local `AGENTS.md`, `CLAUDE.md`, and README files stay inside the immutable
 source snapshots and do not override the workspace rules.

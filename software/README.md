@@ -1,4 +1,20 @@
+> [!WARNING] **2026-12-20 现行状态（Map 3 扁平模型 · 软件调用通道暂不可用）**
+> - **结构现状**：本仓已扁平化（`software/<id>/`，无 `versions/` 与 `current.json`）；`software/registry.json` 登记 **11** 条配方（**全部 `frozen: true`**，`invocable: false`），盘上另有 1 个未登记目录 `software/PacketTracer 8.0/`（含调试/逆向文件，本轮按裁定原样保留、不删不改）。原登记例外 `software/phpStudy_64/` 当前已不在盘上。
+> - **通道状态（暂不可用 / 未验证）**：当前 62 个工作流中 **0 个**声明 `dependencies.software` 或 `software-call`；`software/_connector/connector.py` 已迁至 Map 3 扁平模型并在 `1.1.1` 补齐同构 fail-closed `softwareProfiles`/`consent` 校验（`software/_gateway/gateway.py` 仍停留在 `entry['current']` 与 `versions/<v>/` 旧路径）；`softwareProfiles` 唯一真相源收敛至 `<end>/bridge/software-gateway-config.json`。**在专项修复并通过端到端真实工作流验证前，本仓调用通道按“暂不可用”看待，不得宣称已就绪。**
+> - 下文 2026-09～2026-11 内容保留作历史记录；其中“严格同构”“6 个未冻结”“9 个配方”及未勾选旧 TODO 均已被本提示覆盖，`versions/架构基本原则.md`（BP-1~BP-7）已退役。
+
 # software — 共享软件配方仓库
+
+<!-- derive:registry-summary:start -->
+| 管理表 | 机器派生读数（单源：`registry.json` / `client-map.json` / `package.json`） |
+| --- | --- |
+| `tool/registry.json` | 工作流 22（可调用 21） · 技能 383（active 377 + declared 6；`tool/skills/` 未登记一级目录 1646） · 能力包 8 · 契约 1 · 治理工具 4 · 工具 8 |
+| `agent/registry.json` | 独立专家 35 |
+| `software/registry.json` | 软件配方 11 |
+| `tool/team-group/registry.json` | 团队 9（内嵌专家引用 51，按 id 去重 24） |
+| `config/client-map.json` | 运行平台 6 · 客户端 9 |
+| `architecture-manager/package.json` | 现行管理台为 0.9.2 |
+<!-- derive:registry-summary:end -->
 
 > 架构 3.0 第三共享仓库（与 `tool/`、`agent/` 严格同构）。
 > 设立日期：2026-09-18（经用户授权）。
@@ -53,7 +69,7 @@ software/<id>/
 | nmap | Nmap Network Scanner | 7.95 | cli-wrapper | per-run | 3 | <local-tool-body-path> |
 | wireshark-cli | Wireshark CLI (tshark/editcap/mergecap) | 4.2.6 | cli-wrapper | per-run | 5 | <local-tool-body-path> |
 | burp-suite | Burp Suite Pro (MCP) | 2024.5.1 | mcp-http | singleton | 4（2 待冻结） | <local-tool-body-path> V2024.5.1 |
-| dirsearch | Dirsearch Web Path Scanner | 0.4.3 | cli-wrapper（python） | per-run | 2 | D:\Various_programming_languages\PPython\dirsearch-master |
+| dirsearch | Dirsearch Web Path Scanner | 0.4.3 | cli-wrapper（python） | per-run | 2 | <local-tool-body-path> |
 | veracrypt | VeraCrypt Encryption | 1.26.7 | cli-wrapper | singleton | 4 | <local-tool-body-path> |
 | mysql-cli | MySQL Client CLI | 8.0.39 | cli-wrapper | per-run | 3 | <local-tool-body-path> |
 

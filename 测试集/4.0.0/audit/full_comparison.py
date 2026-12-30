@@ -15,10 +15,10 @@ import time
 from pathlib import Path
 
 PY = sys.executable if False else None  # noqa: F841 (由调用方传入)
-SCRIPTS = Path(r"E:\ai\tool\repo-lint\versions\0.7.2\scripts")
-WORK = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-audit\full-comparison")
-BUNDLE = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-audit\check_bundle.py")
-HANDOFF = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p7\handoff.py")
+SCRIPTS = Path(r"<workspace-root>\tool\repo-lint\versions\0.7.2\scripts")
+WORK = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-audit\full-comparison")
+BUNDLE = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-audit\check_bundle.py")
+HANDOFF = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p7\handoff.py")
 
 
 def sh(*argv):
@@ -30,12 +30,12 @@ def path_a():
     """3.x 手工编排：五步，其中第 3、4 步在 3.x 时代靠手工/临时拼凑。"""
     steps = []
     t0 = time.perf_counter()
-    rc1, out1 = sh(PYEXE, "-B", str(SCRIPTS / "bytecode_check.py"), "--root", r"E:\ai")
+    rc1, out1 = sh(PYEXE, "-B", str(SCRIPTS / "bytecode_check.py"), "--root", r"<workspace-root>")
     steps.append(("run bytecode_check", rc1))
     rc2, out2 = sh(PYEXE, "-B", str(SCRIPTS / "entry_skill_check.py"),
-                   "--root", r"E:\ai\.zcode\skills", "--root", r"E:\ai\workbuddy\skills",
-                   "--root", r"E:\ai\qoder\plugins\ai-workflow-hub\skills",
-                   "--root", r"E:\ai\doubao\skills", "--root", r"E:\ai\codex\bridge\skills")
+                   "--root", r"<workspace-root>\.zcode\skills", "--root", r"<workspace-root>\workbuddy\skills",
+                   "--root", r"<workspace-root>\qoder\plugins\ai-workflow-hub\skills",
+                   "--root", r"<workspace-root>\doubao\skills", "--root", r"<workspace-root>\codex\bridge\skills")
     steps.append(("run entry_skill_check", rc2))
     combined = WORK / "a-result.json"
     combined.parent.mkdir(parents=True, exist_ok=True)

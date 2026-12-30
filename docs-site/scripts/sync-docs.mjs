@@ -81,7 +81,7 @@ const resolver = {
     if (profile === 'shareable' && hit.visibility !== 'public') return null;
     return hit.slug;
   },
-  /** 图片：能在盘上定位就复制进 static/img/synced/，返回站内路径 */
+  /** 图片：能在盘上定位就复制进 static/img/synced.<profile>/，返回站内路径 */
   image(target, fromRel) {
     const n = normalizeLinkTarget(target, fromRel);
     if (n.kind === 'external') return null;
@@ -92,7 +92,7 @@ const resolver = {
     const out = path.join(IMG_OUT_FOR(profile), `${h}-${path.basename(n.rel)}`);
     fs.mkdirSync(IMG_OUT_FOR(profile), { recursive: true });
     fs.copyFileSync(abs, out);
-    return `/img/synced/${path.basename(out)}`;
+    return `/img/synced.${profile}/${path.basename(out)}`;
   },
 };
 
@@ -125,7 +125,7 @@ for (const e of manifest) {
     status: e.status,
     sourceLabel: e.kind === 'authored'
       ? `<code>${originRel}</code>（本站撰写的导览页）`
-      : `<code>${e.source}</code>（E:\\ai 原文，构建时只读同步）`,
+      : `<code>${e.source}</code>（<workspace-root> 原文，构建时只读同步）`,
     sourceSha: sha256File(abs),
     sourceMtime: mtimeIso(abs),
     reviewedAt: e.reviewedAt || '—',

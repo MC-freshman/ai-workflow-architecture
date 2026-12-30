@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  AI_ROOT, GENERATED_SECTIONS, SITE_DIR, exists, frontMatter, loadExclude,
+  AI_ROOT, CLIENT_MAP, GENERATED_SECTIONS, SITE_DIR, exists, frontMatter, loadExclude,
   nowStamp, readJson, rewriteLinks, sha256File, sha256Text, shortHash, walkFiles, writeText, globToRe, PLATFORMS,
 } from './lib.mjs';
 
@@ -49,11 +49,34 @@ function countLines(p) {
   return fs.readFileSync(p, 'utf8').split(/\r?\n/).filter((l) => l.trim()).length;
 }
 
-/** 逐资源指针 + 版本目录 + 完整性清单的复算结果 */
+/** 逐资源指针 / 扁平资源根 + 完整性清单的复算结果 */
 function inspectItem(repoDir, item) {
   const id = item.id;
   const curRel = item.current || item.path;
   const curAbs = curRel ? path.join(AI_ROOT, repoDir, curRel) : null;
+  const isFlatDir = Boolean(!item.current && curAbs && exists(curAbs) && fs.statSync(curAbs).isDirectory());
+  if (isFlatDir) {
+    const manifest = readIfJson(path.join(curAbs, 'manifest.json'));
+    const v = manifest?.version ?? item.version ?? null;
+    const sums = countLines(path.join(curAbs, 'SHA256SUMS'));
+    const files = walkFiles(curAbs, { maxDepth: 6, skipDirs: new Set(['.git', '__pycache__', 'node_modules']) });
+    return {
+      id,
+      repo: repoDir,
+      pointerRel: `${repoDir}/${curRel}`,
+      pointer: null,
+      version: v,
+      pointerMatchesDir: Boolean(manifest),
+      versions: v ? [v] : [],
+      versionDirRel: path.relative(AI_ROOT, curAbs).split(path.sep).join('/'),
+      versionsDirRel: null,
+      manifest,
+      sumsCount: sums,
+      fileCount: files.length,
+      totalBytes: files.reduce((a, b) => a + b.size, 0),
+      registry: item,
+    };
+  }
   const pointer = curAbs ? readIfJson(curAbs) : null;
   const versionsDir = curAbs ? path.join(path.dirname(curAbs), 'versions') : null;
   const versions = versionsDir && exists(versionsDir)
@@ -211,6 +234,8 @@ fs.rmSync(OUT_FOR(profile), { recursive: true, force: true });
 const toolReg = readJson(path.join(AI_ROOT, 'tool/registry.json'));
 const agentReg = readJson(path.join(AI_ROOT, 'agent/registry.json'));
 const swReg = readJson(path.join(AI_ROOT, 'software/registry.json'));
+const teamReg = readJson(path.join(AI_ROOT, 'tool/team-group/registry.json'));
+const managerPkg = readJson(path.join(AI_ROOT, 'architecture-manager/package.json'));
 
 const groups = {
   workflows: { dir: 'workflows', label: '工作流目录', items: toolReg.workflows, repo: 'tool', sources: ['tool/registry.json', 'tool/<id>/current.json'] },
@@ -219,7 +244,18 @@ const groups = {
   software: { dir: 'software', label: '软件配方目录', items: swReg.software, repo: 'software', sources: ['software/registry.json', 'software/<id>/current.json'] },
 };
 
-const built = { repos: {}, platforms: [], counts: {} };
+const built = {
+  repos: {},
+  platforms: [],
+  counts: {},
+  clientMap: {
+    platforms: [...CLIENT_MAP.platforms],
+    clients: [...CLIENT_MAP.clients],
+  },
+  managerVersion: String(managerPkg.version),
+};
+built.repos.teams = (teamReg.teams || []).map((t) => ({ id: t.id, path: t.path }));
+built.counts.teams = built.repos.teams.length;
 
 // workflows / packs / governance / software
 for (const [key, g] of Object.entries(groups)) {
@@ -241,6 +277,38 @@ for (const [key, g] of Object.entries(groups)) {
   indexPage('agents', '专家目录', list, { sources: ['agent/registry.json', 'agent/<id>/current.json'] });
   built.repos.agents = list.map((x) => ({ id: x.id, version: x.version, versions: x.versions, sums: x.sumsCount }));
   built.counts.agents = list.length;
+}
+
+// teams (Map 103 PE.1b / #114-1)
+{
+  const teamsList = (teamReg.teams || []).map((t) => ({
+    id: t.id,
+    path: t.path,
+    state: t.state || 'active',
+    enabled: Boolean(t.enabled),
+  }));
+  fs.mkdirSync(path.join(OUT_FOR(profile), 'teams'), { recursive: true });
+  category('teams');
+  const teamRows = teamsList.map((t) => [
+    code(t.id),
+    code(`tool/${t.path}`),
+    t.state,
+    String(t.enabled),
+  ]);
+  page('teams/index.md', {
+    id: 'ref-teams-index',
+    title: '专家团队目录',
+    sidebar_label: '总表',
+    sidebar_position: 0,
+    slug: `${REF_BASE}/teams`,
+    description: '第四张管理表 tool/team-group/registry.json 自动生成',
+  }, [
+    '# 专家团队目录',
+    '',
+    `共 **${teamsList.length}** 个自包含团队（单源 \`tool/team-group/registry.json\`）。`,
+    '',
+    tbl(['团队 ID', '目录', 'state', 'enabled'], teamRows),
+  ].join('\n'), ['tool/team-group/registry.json']);
 }
 
 // 契约：runtime-contracts 当前版本的契约文本同步进 generated/contracts
@@ -427,7 +495,14 @@ if (profile !== 'shareable') {
     '- **结论不互抄**：平台页只读那个平台自己的 `bridge/capabilities.json`。',
     '- **完整性**：`SHA256SUMS 行数`＝该版本目录被清单覆盖的文件数；哈希内容不复制进本页。',
     '- 与原文不一致时以注册表与 `SHA256SUMS` 为准，并跑 `node scripts/docs-conform.mjs` 看差在哪。',
-  ].join('\n'), ['tool/registry.json', 'agent/registry.json', 'software/registry.json', '<platform>/bridge/capabilities.json']);
+    '',
+    '## 客户端 → 运行平台矩阵（单源 `config/client-map.json`）',
+    '',
+    tbl(
+      ['客户端', '显示名', '平台', '派发', '状态'],
+      CLIENT_MAP.clients.map((c) => [code(c.client), c.displayName || c.client, code(c.platform), code(c.dispatch), code(c.status)]),
+    ),
+  ].join('\n'), ['tool/registry.json', 'agent/registry.json', 'software/registry.json', 'tool/team-group/registry.json', 'config/client-map.json', '<platform>/bridge/capabilities.json']);
 }
 
 function listAbs(v) {
@@ -480,7 +555,10 @@ writeText(path.join(SITE_DIR, 'data', 'home-summary.json'), JSON.stringify({
   workflows: built.counts?.workflows ?? null,
   agents: built.counts?.agents ?? null,
   software: built.counts?.software ?? null,
-  platforms: built.counts?.platforms ?? built.platforms?.length ?? null
+  teams: built.counts?.teams ?? null,
+  platforms: built.counts?.platforms ?? CLIENT_MAP.platforms.length,
+  clients: CLIENT_MAP.clients.length,
+  managerVersion: String(managerPkg.version),
 }, null, 2) + '\n');
 writeText(path.join(SITE_DIR, 'data', `generated-report.${profile}.json`), JSON.stringify({
   schema: 'ai-docs-generated/v1',

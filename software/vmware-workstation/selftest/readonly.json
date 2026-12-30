@@ -22,7 +22,7 @@
       "id": "vmrun-file-integrity",
       "kind": "file-integrity",
       "files": [
-        "D:\\VMwareVMware\\vmrun.exe"
+        "<local-tool-body-path>"
       ],
       "notes": "Absolute path by design: the body stays outside this repository (BP-1)."
     }

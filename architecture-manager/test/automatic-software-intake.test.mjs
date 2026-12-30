@@ -19,7 +19,11 @@ test('unknown GUI automatically publishes only a standard session and binds with
   const f=intakeFixture(t),python=process.env.ARCHITECTURE_MANAGER_TEST_PYTHON || 'python';
   const {execFileSync}=await import('node:child_process');const executable=execFileSync(python,['-c','import sys;print(sys.executable)'],{encoding:'utf8',windowsHide:true}).trim();
   fs.mkdirSync(join(f.root,f.platformId,'bridge'),{recursive:true});
-  fs.writeFileSync(join(f.root,f.platformId,'bridge/runner-config.json'),JSON.stringify({platform:f.platformId,platformRoot:join(f.root,f.platformId),interpreters:{'.py':executable},softwareGateway:join(f.root,'software/_connector/versions/1.0.0/connector.py'),softwareGatewayConfig:join(f.root,f.platformId,'bridge/software-gateway-config.json')}));
+  fs.mkdirSync(join(f.root,f.platformId,'runtime'),{recursive:true});
+  fs.writeFileSync(join(f.root,f.platformId,'runtime/machine-local.json'),JSON.stringify({schema:'ai-machine-local/v1',platform:f.platformId,interpreters:{'.py':executable}}));
+  fs.mkdirSync(join(f.root,'software/_connector'),{recursive:true});
+  fs.writeFileSync(join(f.root,'software/_connector/connector.py'),'# fixture connector\n');
+  fs.writeFileSync(join(f.root,f.platformId,'bridge/runner-config.json'),JSON.stringify({platform:f.platformId,platformRoot:join(f.root,f.platformId),softwareGateway:join(f.root,'software/_connector/connector.py'),softwareGatewayConfig:join(f.root,f.platformId,'bridge/software-gateway-config.json')}));
   fs.writeFileSync(join(f.root,f.platformId,'bridge/software-gateway-config.json'),JSON.stringify({bodies:{},interpreters:{'.py':executable}}));
   f.git('add','--',f.platformId+'/bridge');f.git('commit','-m','GUI binding rollback baseline');
   const body=join(f.base,'example-desktop.exe'),bytes=Buffer.alloc(512);bytes.writeUInt16LE(0x5a4d);bytes.writeUInt32LE(64,60);bytes.writeUInt32LE(0x4550,64);bytes.writeUInt16LE(2,64+24+68);fs.writeFileSync(body,bytes);

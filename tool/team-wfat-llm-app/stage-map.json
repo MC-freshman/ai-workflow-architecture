@@ -1,0 +1,98 @@
+{
+  "schema": "wfat-stage-map/v1",
+  "teamId": "wfat-llm-app",
+  "workflowId": "team-wfat-llm-app",
+  "order": [
+    "INTAKE",
+    "FANOUT_1",
+    "SYNTHESIS",
+    "ARCHITECT",
+    "IMPLEMENT",
+    "REVIEW",
+    "CLOSURE"
+  ],
+  "fanout": {
+    "FANOUT_1": [
+      {
+        "stage": "RESEARCH",
+        "worker": "research",
+        "outputs": "schemas/peer-result.schema.json"
+      },
+      {
+        "stage": "LLM",
+        "worker": "llm",
+        "outputs": "schemas/peer-result.schema.json"
+      }
+    ]
+  },
+  "agents": {
+    "research": "research-analyst",
+    "llm": "llm-engineer",
+    "architect": "software-architect",
+    "implement": "software-engineer",
+    "audit": "qa-engineer"
+  },
+  "canWrite": {
+    "research": false,
+    "llm": false,
+    "architect": false,
+    "implement": true,
+    "audit": false
+  },
+  "roleDetails": {
+    "research": {
+      "agent": "research-analyst",
+      "tools": [
+        "repo-read",
+        "dep-query",
+        "web-search"
+      ],
+      "description": "查同类实现、依赖版本、已知坑与证据边界。",
+      "displayName": "调研员"
+    },
+    "llm": {
+      "agent": "llm-engineer",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "设计上下文预算、提示词约束与失败形态。",
+      "displayName": "大模型工程师"
+    },
+    "architect": {
+      "agent": "software-architect",
+      "tools": [
+        "repo-read",
+        "draw"
+      ],
+      "description": "定模块边界与接口契约。",
+      "displayName": "架构师"
+    },
+    "implement": {
+      "agent": "software-engineer",
+      "tools": [
+        "repo-read",
+        "fs-write",
+        "test-run"
+      ],
+      "description": "按契约实现最小应用并自跑测试。",
+      "displayName": "实现工程师"
+    },
+    "audit": {
+      "agent": "qa-engineer",
+      "tools": [
+        "repo-read",
+        "test-run"
+      ],
+      "description": "独立验收，不改实现。",
+      "displayName": "审计员"
+    }
+  },
+  "budget": {
+    "perStage": 8000,
+    "total": 140000,
+    "maxRepair": 10,
+    "warnAtPercent": 80
+  },
+  "teamDisplayName": "wfat 大模型应用研发专家团",
+  "teamVersion": "1.0.0"
+}

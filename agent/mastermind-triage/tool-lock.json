@@ -1,7 +1,7 @@
 {
-  "schema": "ai-tool-lock/v1",
-  "workflows": {
-    "mastermind-peer-task": "1.0.0"
-  },
-  "tools": []
+  "schema": "ai-tool-lock/v3",
+  "workflows": [],
+  "skills": [],
+  "packs": [],
+  "agents": []
 }

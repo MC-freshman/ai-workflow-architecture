@@ -4,7 +4,7 @@ import shutil
 import sys
 from pathlib import Path
 
-sys.path.insert(0, r"E:\ai\tool\wf-kernel\versions\1.0.1")
+sys.path.insert(0, r"<workspace-root>\tool\wf-kernel\versions\1.0.1")
 import project_state as ps  # noqa: E402
 
 enc = "utf-8-sig"
@@ -23,8 +23,8 @@ print("records:", len(state["records"]), "archive:", state.get("recordsArchiveCo
       "newest_seq:", state["records"][-1]["payload"]["seq"])
 
 # --- 2: REVIEW blocked E2E ---
-SRC = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s4\team-templates\parent")
-DST = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s4\team-templates\parent-blocked")
+SRC = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s4\team-templates\parent")
+DST = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s4\team-templates\parent-blocked")
 if DST.exists():
     shutil.rmtree(DST)
 shutil.copytree(SRC, DST)

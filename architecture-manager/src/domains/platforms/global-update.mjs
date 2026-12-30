@@ -1,5 +1,5 @@
 import {existsSync,readFileSync,mkdirSync,readdirSync} from 'node:fs';
-import {join,relative} from 'node:path';
+import {isAbsolute,join,relative,resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {targetPath,defaultAuditRoot} from '../../core/paths.mjs';
@@ -24,6 +24,7 @@ import {buildGitPlan} from '../git/git.mjs';
 import {applyGitTransaction} from '../git/git-executor.mjs';
 import {assertConfigurationReferences} from '../onboarding/onboarding-config.mjs';
 import {bridgeCompatibility,bridgeFiles,normaliseRunner} from './bridge-compatibility.mjs';
+import {readMachineLocal} from './machine-local.mjs';
 import {withScopedCleanup,assertScopedActive} from '../../infrastructure/process-scope.mjs';
 
 const encode=value=>JSON.stringify(value,null,2)+'\n';
@@ -32,11 +33,21 @@ const hashFile=path=>existsSync(path)?sha256(readFileSync(path)):null;
 const git=(root,...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:16*1024*1024}).trim();
 const ID=/^[a-z0-9][a-z0-9._-]*$/i;
 const cancelled=error=>['ONBOARDING_CANCELLED','TASK_CANCELLED'].includes(error.message);
+function portableOrNull(root,value) {
+  if(typeof value!=='string' || !value)return null;
+  const abs=isAbsolute(value)?resolve(value):resolve(root,value);
+  const rel=relative(root,abs).replaceAll('\\','/');
+  if(!rel || rel==='..' || rel.startsWith('../') || isAbsolute(rel))return null;
+  return rel;
+}
 function current(root,repo,id,files) {
-  const path=`${repo}/${id}/current.json`,pointer=readJson(targetPath(root,path));
-  validateFrozenResource(root,repo,id,pointer.version);
-  files[path]=hashFile(targetPath(root,path));
-  return {id,version:pointer.version,path:`${repo}/${id}/versions/${pointer.version}`};
+  const base=`${repo}/${id}`,manifestPath=`${base}/manifest.json`,sumsPath=`${base}/SHA256SUMS`;
+  const manifest=readJson(targetPath(root,manifestPath));
+  if(manifest.id!==id || typeof manifest.version!=='string' || !manifest.version)throw Error('RELEASE_IDENTITY_MISMATCH');
+  validateFrozenResource(root,repo,id,manifest.version);
+  files[manifestPath]=hashFile(targetPath(root,manifestPath));
+  files[sumsPath]=hashFile(targetPath(root,sumsPath));
+  return {id,version:manifest.version,path:base};
 }
 export function sharedUpdateTarget(root) {
   const files={},resources=[],registries={};
@@ -44,23 +55,20 @@ export function sharedUpdateTarget(root) {
     files[`${repo}/registry.json`]=hashFile(targetPath(root,`${repo}/registry.json`));registries[repo]=readJson(targetPath(root,`${repo}/registry.json`));
     for(const entry of registries[repo][{tool:'workflows',agent:'agents',software:'software'}[repo]] || []) {
       if(entry.enabled===false || entry.deprecated || !ID.test(entry.id))continue;
-      const path=`${repo}/${entry.current || entry.id+'/current.json'}`;
-      const pointer=readJson(targetPath(root,path));files[path]=hashFile(targetPath(root,path));
-      resources.push({repository:repo,id:entry.id,version:pointer.version});
+      const base=`${repo}/${entry.id}`,manifestPath=`${base}/manifest.json`,sumsPath=`${base}/SHA256SUMS`;
+      const manifest=readJson(targetPath(root,manifestPath));
+      if(manifest.id!==entry.id || typeof manifest.version!=='string' || !manifest.version)throw Error('RELEASE_IDENTITY_MISMATCH');
+      files[manifestPath]=hashFile(targetPath(root,manifestPath));
+      files[sumsPath]=hashFile(targetPath(root,sumsPath));
+      resources.push({repository:repo,id:entry.id,version:manifest.version});
     }
   }
   const axis=(id)=>current(root,'tool',id,files);
   const engine=axis('wf-runner'),checker=axis('repo-lint'),contracts=axis('runtime-contracts'),conformance=axis('platform-conformance');
-  let judge=axis('architecture-ops');
+  const judge=axis('architecture-ops');
   const manifest=readJson(targetPath(root,engine.path+'/manifest.json'));
   if(manifest.dependencies?.workflows?.['repo-lint']!==checker.version)throw Error('VERSION_PAIR_MISMATCH');
-  if(manifest.interface?.['x-invocationSmoke']==='ai-invocation-smoke/v1' && readJson(targetPath(root,judge.path+'/manifest.json')).interface?.invocationSmoke!=='ai-invocation-smoke/v1') {
-    const path=targetPath(root,'versions/anchor.json');
-    const declared=existsSync(path)?readJson(path).judge:null;
-    if(!declared || readJson(targetPath(root,declared.path+'/manifest.json')).interface?.invocationSmoke!=='ai-invocation-smoke/v1')throw Error('VERSION_PAIR_MISMATCH');
-    validateFrozenResource(root,'tool','architecture-ops',declared.version);files['versions/anchor.json']=hashFile(path);
-    judge={id:'architecture-ops',version:declared.version,path:declared.path,resolvedFrom:'workspace-declared-anchor'};
-  }
+  if(manifest.interface?.['x-invocationSmoke']==='ai-invocation-smoke/v1' && readJson(targetPath(root,judge.path+'/manifest.json')).interface?.invocationSmoke!=='ai-invocation-smoke/v1')throw Error('VERSION_PAIR_MISMATCH');
   const connector=current(root,'software','_connector',files),gateway=current(root,'software','_gateway',files);
   const software={connector:connector.version,gateway:gateway.version,recipes:resources.filter(r=>r.repository==='software')};
   const anchor={engine,checker,contracts,judge,conformance,software};
@@ -75,26 +83,15 @@ function platformRows(root) {
 function platformPlan(root,id,target,settings={}) {
   const bridgePath=`${id}/bridge.json`,configPath=relative(root,platformConfigPath(root,id)).replaceAll('\\','/');
   const config=readJson(targetPath(root,configPath)),compatibility=bridgeCompatibility(root,id,config),bridge=compatibility.value;
-  if(bridge.platform!==id || !config.runner || !existsSync(join(config.runner,'cli.py')) || !config.capabilities)throw Error('PLATFORM_NOT_PREVIOUSLY_CONNECTED');
+  if(bridge.platform!==id || !config.runner || !existsSync(join(resolve(root,config.runner),'cli.py')) || !config.capabilities)throw Error('PLATFORM_NOT_PREVIOUSLY_CONNECTED');
   assertConfigurationReferences(config);assertConfigurationReferences(bridge);
   const alignment=buildAnchorAlignmentPlan({workspaceRoot:root,platformId:id,targetAnchor:target.anchor});
   const proposed=Object.fromEntries(alignment.payload.files.map(file=>[file.path,JSON.parse(file.content)]));
   const nextConfig=proposed[configPath] || structuredClone(config),nextBridge=proposed[bridgePath] || structuredClone(bridge);
   nextBridge.runner=normaliseRunner(nextBridge.runner);
-  const retained=settings.retain || [];
   nextBridge.defaults ||= {};
   const overrides=[];
-  for(const [repository,key] of [['tool','workflowVersions'],['agent','agentVersions']]) {
-    nextBridge.defaults[key]={...nextBridge.defaults[key]};
-    for(const [id,value] of Object.entries(nextBridge.defaults[key])) {
-      if(repository==='tool' && ['wf-runner','repo-lint','architecture-ops'].includes(id))continue;
-      const shared=target.resources.find(row=>row.repository===repository && row.id===id);
-      if(!shared)continue;
-      const keep=retained.includes(repository+':'+id);overrides.push({repository,id,previous:value,target:keep?value:shared.version,retained:keep});
-      if(!keep)delete nextBridge.defaults[key][id];
-    }
-  }
-  const resources=target.resources.map(row=>({...row,version:nextBridge.defaults[row.repository==='agent'?'agentVersions':'workflowVersions']?.[row.id] || row.version}));
+  const resources=target.resources;
   const requirements=collectResourceRequirements(root,resources);
   const supplied=settings.contextWindowTokens!==undefined && settings.contextWindowTokens!=='';
   const window=Number(supplied?settings.contextWindowTokens:config.contextWindowTokens);
@@ -105,7 +102,9 @@ function platformPlan(root,id,target,settings={}) {
     if(typeof source!=='string' || !source.trim() || /^(unknown|auto|猜测|未知)$/i.test(source.trim()))pending.push('CONTEXT_WINDOW_SOURCE_REQUIRED');
     else {nextConfig.contextWindowTokens=window;nextConfig.contextWindowSource=source.trim();}
   }
-  const python=settings.pythonExecutable || config.interpreters?.['.py'] || bridge.runner?.python;
+  const local=readMachineLocal(root,id);
+  const pythonCandidate=settings.pythonExecutable || local.interpreters?.['.py'] || config.interpreters?.['.py'] || bridge.runner?.python;
+  const python=typeof pythonCandidate==='string' && pythonCandidate?(isAbsolute(pythonCandidate)?resolve(pythonCandidate):resolve(root,pythonCandidate)):null;
   if(!python || !existsSync(python))pending.push('RUNTIME_COMPATIBLE_PYTHON_REQUIRED');
   const nativeBinding=`${id}/bridge/native-client.json`;
   const basePaths=[bridgePath,configPath,...compatibility.mirrors,...(existsSync(targetPath(root,nativeBinding))?[nativeBinding]:[])];
@@ -218,8 +217,19 @@ function activationPlan(plan,row,state) {
   const root=plan.workspaceRoot,config=structuredClone(row.nextConfig),bridge=structuredClone(row.nextBridge),files=[];
   if(state.foundation?.preparedFields) {
     const f=state.foundation.preparedFields;config.environmentManifest=f.environmentManifest;config.scriptEnvironment=f.scriptEnvironment;
-    config.interpreters={...config.interpreters,'.py':f.pythonExecutable};bridge.runner={...bridge.runner,python:f.pythonExecutable};
+    const portablePy=portableOrNull(root,f.pythonExecutable);
+    if(portablePy) {
+      config.interpreters={...config.interpreters,'.py':portablePy};
+      bridge.runner={...bridge.runner,python:portablePy};
+    }
     config.scriptEnvironmentRungs=[{execPath:'kernel-sandbox',executionBackend:f.executionBackend,scriptEnvironment:f.scriptEnvironment,requiresSealedEnvironment:true}];
+  }
+  if(config.interpreters && '.py' in config.interpreters && !portableOrNull(root,config.interpreters['.py'])) {
+    const rest={...config.interpreters};delete rest['.py'];
+    if(Object.keys(rest).length)config.interpreters=rest;else delete config.interpreters;
+  }
+  if(bridge.runner?.python && !portableOrNull(root,bridge.runner.python)) {
+    bridge.runner={...bridge.runner};delete bridge.runner.python;
   }
   if(state.resource?.manifest)config.resourceEnvironmentManifest=state.resource.manifest;
   for(const file of [{path:row.configPath,content:encode(config)},...bridgeFiles(root,row.platformId,bridge,row.nextConfig)])if(hashFile(targetPath(root,file.path))!==sha256(file.content))files.push(file);

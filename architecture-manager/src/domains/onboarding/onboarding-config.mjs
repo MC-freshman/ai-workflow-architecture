@@ -72,7 +72,6 @@ export function readOnboardingConfig({ workspaceRoot, platformId }) {
     displayName: ctx.bridge.displayName || platformId,
     pythonExecutable: resolved(python),
     environmentManifest: resolved(ctx.config.environmentManifest), scriptEnvironment: resolved(ctx.config.scriptEnvironment), executionBackend: backendPath,
-    peerDispatcherModule: resolved(ctx.config.peerDispatcherModule), peerContentRoot: resolved(ctx.config.peerContentRoot),
     softwareGateway: ctx.config.softwareGateway?.replaceAll('\\', '/').includes('/_connector/') ? resolved(ctx.config.softwareGateway) : join(release(ctx.root, 'software', '_connector').path, 'connector.py'),
     softwareEnvironment: resolved(ctx.config.softwareEnvironment),
     clientKind: client.kind || 'cli', clientExecutable: resolved(machine.clientExecutable || client.executable) || '', clientArgs: client.args || [],
@@ -126,7 +125,7 @@ export function buildOnboardingConfigPlan({ workspaceRoot, platformId, fields = 
     config.contextWindowTokens=tokens;config.contextWindowSource=fields.contextWindowSource || config.contextWindowSource || 'user-declared';
   }
   if (fields.gitAuthorName || fields.gitAuthorEmail) config.commitIdentity = { name: fields.gitAuthorName || '', email: fields.gitAuthorEmail || '' };
-  for (const key of ['environmentManifest', 'scriptEnvironment', 'executionBackend', 'peerDispatcherModule', 'peerContentRoot', 'softwareEnvironment','resourceEnvironmentManifest']) {
+  for (const key of ['environmentManifest', 'scriptEnvironment', 'executionBackend', 'softwareEnvironment','resourceEnvironmentManifest']) {
     if (key in fields) {
       const path = ownPath(root, platformId, fields[key]);
       if (path) config[key] = mustPortable(path); else delete config[key];

@@ -4,9 +4,9 @@ import io
 import runpy
 import sys
 
-SCRIPT = r"E:\ai\tool\repo-lint\versions\0.7.2\scripts\entry_skill_check.py"
-ROOT = r"E:\ai"
-OUT = r"E:\ai\workbuddy\runtime\tmp\4.0.0-p7\baseline\entry_skill.json"
+SCRIPT = r"<workspace-root>\tool\repo-lint\versions\0.7.2\scripts\entry_skill_check.py"
+ROOT = r"<workspace-root>"
+OUT = r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p7\baseline\entry_skill.json"
 
 sys.argv = ["entry_skill_check.py", "--root", ROOT]
 buffer = io.StringIO()

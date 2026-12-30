@@ -20,7 +20,7 @@
   "software/_gateway": "1.0.2",
   "agent/research-analyst": "1.2.0"
  },
- "pointerBackup": "E:/ai/inbox/backup/shared-pointers-20261129",
+ "pointerBackup": "<workspace-root>/inbox/backup/shared-pointers-20261129",
  "nonTerminalRuns": 82,
  "notes": "封条已逐文件复算 bad=0；repo-lint 0.8.0 派生自 0.7.0，缺 0.7.2 的 bytecode_check/entry_skill_check；_gateway 1.0.2 覆盖其 pointerPolicy；research-analyst 1.2.0 为 qoder-only 变体。"
 }

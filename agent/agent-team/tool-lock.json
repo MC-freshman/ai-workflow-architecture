@@ -1,8 +1,0 @@
-{
-  "schema": "ai-tool-lock/v1",
-  "workflows": {
-    "team-group": "1.2.1"
-  },
-  "skills": {},
-  "packs": {}
-}

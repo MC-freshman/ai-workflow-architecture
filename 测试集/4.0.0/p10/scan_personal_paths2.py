@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 enc = "utf-8-sig"
-ROOT = Path(r"E:\ai")
+ROOT = Path(r"<workspace-root>")
 pat = re.compile(r"C:[\\/]+Users[\\/]+wk", re.I)
 TEXT_SUFFIXES = (".json", ".md", ".mjs", ".js", ".ts", ".txt", ".yaml", ".yml", ".py", ".html", ".css")
 

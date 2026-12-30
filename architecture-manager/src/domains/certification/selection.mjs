@@ -5,9 +5,14 @@ import {stableJson} from './fingerprints.mjs';
 import {readCoverage,legacyCoverage,pendingCoverage} from './evidence.mjs';
 
 const generation=version=>{const [major,minor]=String(version).split('.');return major==='0'?'0.'+minor:major;};
-export function selectCertification(snapshot,baseline,{mode='full',only=null,baselineStatus='missing'}={}) {
+export function selectCertification(snapshot,baseline,{mode='full',only=null,baselineStatus='missing',representative=null}={}) {
   const selected=new Set(),reasons={},keys=Object.keys(snapshot.cells);
   const add=(key,reason)=>{selected.add(key);(reasons[key] ||= []).push(reason);};
+  const requireRepresentative=()=>{
+    if(typeof representative!=='string' || !representative.trim()) throw Error('CERTIFICATION_REPRESENTATIVE_REQUIRED');
+    if(!keys.includes(representative)) throw Error('CERTIFICATION_EMPTY_SELECTION:'+representative);
+    return representative;
+  };
   const generationChanged=baseline?.snapshot && ['runner','contracts'].some(key=>generation(snapshot.pins[key].version)!==generation(baseline.snapshot.pins[key].version));
   if(generationChanged) baseline=null;
   let kind;
@@ -29,7 +34,7 @@ export function selectCertification(snapshot,baseline,{mode='full',only=null,bas
       }
     }
     if(baseline.snapshot && stableJson(baseline.snapshot.pins.runner)!==stableJson(snapshot.pins.runner)) {
-      const representative=keys.includes('workflow:expert-task')?'workflow:expert-task':keys[0];if(representative) add(representative,'引擎补丁代表格');
+      add(requireRepresentative(),'引擎补丁代表格');
     }
   }
   if(only) {
@@ -39,7 +44,7 @@ export function selectCertification(snapshot,baseline,{mode='full',only=null,bas
       for(const key of matches) add(key,'用户点名');
     }
   } else if(mode==='quick') {
-    const representative=keys.includes('workflow:expert-task')?'workflow:expert-task':keys[0];if(representative) add(representative,'用户请求实测代表格');
+    add(requireRepresentative(),'用户请求实测代表格');
   }
   if(!keys.length || (!selected.size && !baseline)) throw Error('CERTIFICATION_EMPTY_SELECTION');
   return {kind,mode:kind==='full'?'full':'quick',selected:[...selected],only:[...selected].join(','),baseline,reasons,removed:Object.keys(baseline?.rows || {}).filter(key=>!snapshot.cells[key]),reused:keys.filter(key=>!selected.has(key))};

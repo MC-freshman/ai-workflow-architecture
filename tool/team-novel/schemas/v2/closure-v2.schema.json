@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/repo-lint/1.0/closure-v2.schema.json",
+  "title": "Team closure output (ai-team-closure/v2, #144 Q6)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scenario",
+    "expandedGraphSha256",
+    "graphHashKind",
+    "plannedNodes",
+    "completedNodes",
+    "peerRuns",
+    "resultSha256",
+    "status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-team-closure/v2"
+    },
+    "scenario": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "expandedGraphSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "graphHashKind": {
+      "const": "ai-expanded-graph/v2"
+    },
+    "plannedNodes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "completedNodes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "peerRuns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/subgraphHandoffV2"
+      }
+    },
+    "resultSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "stopped",
+        "blocked"
+      ]
+    },
+    "contextSkills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scriptEvidence": {
+      "type": "array"
+    },
+    "softwareEvidence": {
+      "type": "array"
+    },
+    "humanApprovals": {
+      "type": "array"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "subgraphHandoffV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "parentRunId",
+        "nodeId",
+        "branchIndex",
+        "peerId",
+        "peerVersion",
+        "parentEffectiveRigor",
+        "childEffectiveRigor",
+        "rigorInheritance",
+        "status"
+      ],
+      "properties": {
+        "schema": {
+          "const": "ai-subgraph-handoff/v2"
+        },
+        "parentRunId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branchIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "peerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "peerVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentEffectiveRigor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "childEffectiveRigor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rigorInheritance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "stopped",
+            "cancelled"
+          ]
+        },
+        "childRunId": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "childLockSha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "resultRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resultSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "childRunId",
+              "childLockSha256",
+              "resultRef",
+              "resultSha256"
+            ],
+            "properties": {
+              "childRunId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "childLockSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "failed",
+                  "stopped"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "childRunId",
+              "childLockSha256",
+              "error"
+            ],
+            "properties": {
+              "childRunId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "childLockSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "cancelled"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "error"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "childRunId",
+                  "childLockSha256"
+                ],
+                "properties": {
+                  "childRunId": {
+                    "type": "null"
+                  },
+                  "childLockSha256": {
+                    "type": "null"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "childRunId",
+                  "childLockSha256"
+                ],
+                "properties": {
+                  "childRunId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "childLockSha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

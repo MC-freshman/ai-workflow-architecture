@@ -7,12 +7,14 @@ import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {discoverNativeBodies,ownNativePath,workspaceMcpEdition} from '../src/domains/platforms/native-profile.mjs';
 import {FORMAL_TOP_LEVEL_DIRECTORIES} from '../src/domains/resources/inventory.mjs';
-import {PLATFORM_IDS,allPlatformIds} from '../src/core/platforms.mjs';
+import {allPlatformIds} from '../src/core/platforms.mjs';
+import {writeClientMap} from './support/client-map-fixture.mjs';
 
 const thrown=(fn)=>{try{fn();}catch(error){return error;}throw Error('expected the call to throw');};
 function workspace(t){
   const root=mkdtempSync(join(tmpdir(),'manager-qoder-'));
   t.after(()=>rmSync(root,{recursive:true,force:true}));
+  writeClientMap(root,['qoder']);
   const put=(path,value='x')=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),value);};
   for(const id of ['qoder'])put(`${id}/bridge.json`,JSON.stringify({schema:'ai-platform-bridge/v1.1',platform:id,shared:{readOnly:true}}));
   return {root,put};
@@ -48,15 +50,12 @@ test('a body owned by another platform directory is refused with a readable way 
 });
 test('the formal top-level list matches the registered platforms in both directions (D-165)',(t)=>{
   const {root}=workspace(t);
-  for(const id of PLATFORM_IDS)assert.ok(FORMAL_TOP_LEVEL_DIRECTORIES.includes(id),`${id} is a formal platform`);
-  assert.ok(FORMAL_TOP_LEVEL_DIRECTORIES.includes('qoder-cn'),'the CN client install directory is formal');
-  assert.ok(!PLATFORM_IDS.includes('qoder-cn'),'the CN client directory is not a run platform');
-  assert.ok(!allPlatformIds(root).includes('qoder-cn'),'without bridge.json the CN client directory is not dynamically registered');
-  assert.ok(!FORMAL_TOP_LEVEL_DIRECTORIES.includes('ai学习笔记'),'a directory that never existed at top level is not formal');
-  assert.deepEqual(allPlatformIds(root).filter(id=>!FORMAL_TOP_LEVEL_DIRECTORIES.includes(id)),[],'every registered platform of a workspace is covered');
-  // Live workspace: the constant is the manager's reading of the governance text, so a directory
-  // that no longer exists or a platform that was never added must fail here, not in the UI.
   const live=process.env.ARCHITECTURE_MANAGER_TEST_WORKSPACE || resolve(dirname(fileURLToPath(import.meta.url)),'../..');
   for(const id of allPlatformIds(live))assert.ok(FORMAL_TOP_LEVEL_DIRECTORIES.includes(id),`${id} is registered in ${live} but missing from the formal list`);
+  assert.ok(FORMAL_TOP_LEVEL_DIRECTORIES.includes('qoder-cn'),'the CN client install directory is formal');
+  assert.ok(!allPlatformIds(live).includes('qoder-cn'),'the CN client directory is not a run platform');
+  assert.ok(!allPlatformIds(root).includes('qoder-cn'),'without client-map entry the CN client directory is not registered');
+  assert.ok(!FORMAL_TOP_LEVEL_DIRECTORIES.includes('ai学习笔记'),'a directory that never existed at top level is not formal');
+  assert.deepEqual(allPlatformIds(root).filter(id=>!FORMAL_TOP_LEVEL_DIRECTORIES.includes(id)),[],'every registered platform of a workspace is covered');
   for(const name of FORMAL_TOP_LEVEL_DIRECTORIES)assert.ok(fs.existsSync(join(live,name)),`${name} is listed as formal but does not exist in ${live}`);
 });

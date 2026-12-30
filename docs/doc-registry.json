@@ -8,8 +8,8 @@
       "oneLine": "唯一启动入口：六块固定，模板确定性导出。",
       "status": "current",
       "role": "startup",
-      "sha256": "0975390d6a421f856b695ce2ae356d9c4fb2ea63ced0e826029b9595782c0b14",
-      "bytes": 2465
+      "sha256": "8556a9c737f4ddee1f8fa2df3aa4f264802ce1f5ae918f675afd19e648f956f0",
+      "bytes": 3144
     },
     {
       "id": "archive-agentic-workflow-master-manual",
@@ -20,7 +20,9 @@
       "role": "history",
       "sha256": "ea907b0060509e3a0557ea87d4f766b438772adcbc017d06a655cce69e0ab6bb",
       "bytes": 24353,
-      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#agentic-workflow-master-manual.md"
+      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#agentic-workflow-master-manual.md",
+      "archiveSha256": "6166d9759e80bab858e542c35eaf2964c6df96d57d4b16afaef50a8af86fc94e",
+      "archiveBytes": 64765
     },
     {
       "id": "archive-ai-architecture-system-prompt",
@@ -31,7 +33,9 @@
       "role": "history",
       "sha256": "569e13400f07dbc050e589ff44a867e67fd75aada93ea65e9d43b5ef436fd05f",
       "bytes": 53168,
-      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#AI_ARCHITECTURE_SYSTEM_PROMPT.md"
+      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#AI_ARCHITECTURE_SYSTEM_PROMPT.md",
+      "archiveSha256": "6166d9759e80bab858e542c35eaf2964c6df96d57d4b16afaef50a8af86fc94e",
+      "archiveBytes": 64765
     },
     {
       "id": "archive-handoff",
@@ -42,7 +46,9 @@
       "role": "history",
       "sha256": "0d62e2c8e4803a07c0361ce0f659b64679fb1df9356af6ae6a1c1f12331f3151",
       "bytes": 45460,
-      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#HANDOFF.md"
+      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#HANDOFF.md",
+      "archiveSha256": "6166d9759e80bab858e542c35eaf2964c6df96d57d4b16afaef50a8af86fc94e",
+      "archiveBytes": 64765
     },
     {
       "id": "archive-post-competition-closeout",
@@ -53,7 +59,29 @@
       "role": "history",
       "sha256": "ea0507db25a0323bb0620cf63648750a303adc4ecef6b78018d27ab9dd70a1c6",
       "bytes": 26911,
-      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#post-competition-closeout.md"
+      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#post-competition-closeout.md",
+      "archiveSha256": "6166d9759e80bab858e542c35eaf2964c6df96d57d4b16afaef50a8af86fc94e",
+      "archiveBytes": 64765
+    },
+    {
+      "id": "attached-item-update-spec",
+      "path": "docs/接入工具更新规范.md",
+      "title": "接入工具更新规范（自包含与第三方零改动）",
+      "oneLine": "四表边界、自包含更新命令、第三方零改动与临时接入规范。",
+      "status": "current",
+      "role": "spec",
+      "sha256": "08872f4b132eda2568e410ba60beb3fd0c8c74b486f9a6820d8bb811d010f861",
+      "bytes": 15810
+    },
+    {
+      "id": "audit-and-fix-plan-20261220",
+      "path": "docs/架构排查与修复方案-20261220.md",
+      "title": "架构排查文档与分批修复方案（2026-12-20）",
+      "oneLine": "只读排查、裁定与批 1–4 修复及全绿 conform 读数。",
+      "status": "current",
+      "role": "manual",
+      "sha256": "97000d9c4bc79f4c2cbfc10a1ddfae7506d00eb7018cf8bae48317294de2ad8f",
+      "bytes": 13543
     },
     {
       "id": "client-map",
@@ -115,8 +143,8 @@
       "oneLine": "六平台九客户端的原生入口、接续、同步、回滚与故障恢复。",
       "status": "current",
       "role": "manual",
-      "sha256": "aef11a4abb77872071f6d395919ab6444458c08d791893130514a4053c237d63",
-      "bytes": 18849
+      "sha256": "08de3f63c9432463619e72b4da59132a0b158256de6695573ce36353d2bb28b8",
+      "bytes": 21863
     },
     {
       "id": "map3-batch01-plan",
@@ -155,8 +183,8 @@
       "oneLine": "人读总入口：架构介绍、一级目录、平台入口与现行状态。",
       "status": "current",
       "role": "manual",
-      "sha256": "e4db5cd33d2f3a99bfb15001e5d2164767ecd605a4c91477f1b0e7751ba2cebd",
-      "bytes": 61354
+      "sha256": "882191b1c01b273f948f167a9d3356b464d3cc11bc37a02bf46d631465f0be8b",
+      "bytes": 65796
     },
     {
       "id": "spec-invocation-adapters",
@@ -165,8 +193,18 @@
       "oneLine": "平台接入接口与验收判据的现行规范。",
       "status": "current",
       "role": "spec",
-      "sha256": "eb947cd32ee3c398d79cb169d41531caaba1c142d1198d16db5c49e773837314",
-      "bytes": 65814
+      "sha256": "a81d8844d7a2741aea4016c83c5e0b376b6b78009a065bd838e5bfbc9e2e00d0",
+      "bytes": 66112
+    },
+    {
+      "id": "team-quality-gates-handoff-spec",
+      "path": "docs/专家团质量门与接力规范.md",
+      "title": "专家团质量门与接力规范",
+      "oneLine": "硬门审计术语、G1-G10门库与接力/升级卡规范",
+      "status": "current",
+      "role": "spec",
+      "sha256": "81c547ba63639b98e5619daef24e864b4eaedbf52190dce35803e6fed1a1efbc",
+      "bytes": 28875
     },
     {
       "id": "versions-bp-basics",

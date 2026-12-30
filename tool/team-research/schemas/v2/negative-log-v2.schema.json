@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-research/2.0/negative-log-v2.schema.json",
+  "title": "Negative and null experiment log (ai-negative-log/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "entries"],
+  "properties": {
+    "schema": {
+      "const": "ai-negative-log/v2"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "hypothesisId",
+          "command",
+          "exitCode",
+          "failureMode",
+          "lessonLearned"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$"
+          },
+          "hypothesisId": {
+            "type": "string",
+            "pattern": "^H[0-9][A-Z0-9_-]{0,31}$"
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exitCode": {
+            "type": "integer"
+          },
+          "failureMode": {
+            "type": "string",
+            "minLength": 2
+          },
+          "lessonLearned": {
+            "type": "string",
+            "minLength": 4
+          },
+          "outcome": {
+            "enum": ["failed", "null", "error"]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

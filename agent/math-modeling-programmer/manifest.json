@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -48,5 +47,15 @@
   "x-runtimeRequirements": {},
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "domain-core-math-modeling-programmer",
+    "domain-source-catalog",
+    "math-modeling-programmer-task-01",
+    "math-modeling-programmer-task-02",
+    "math-modeling-programmer-task-03",
+    "math-modeling-programmer-task-04",
+    "math-modeling-programmer-task-05",
+    "math-modeling-programmer-task-06"
+  ]
 }

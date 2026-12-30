@@ -35,10 +35,10 @@ test('the report names every platform that carries a bridge, and says why the an
   assert.equal(refused.writePerformed,false);
 
   // A usable engine and judge make the anchor computable, and the per-platform rows compare against it.
-  const copyDirectory=(from,to)=>{for(const entry of readdirSync(from,{withFileTypes:true})){const source=join(from,entry.name),target=join(to,entry.name);if(entry.isDirectory()){mkdirSync(target,{recursive:true});copyDirectory(source,target);}else writeFileSync(target,readFileSync(source));}};
+  const copyDirectory=(from,to)=>{mkdirSync(to,{recursive:true});for(const entry of readdirSync(from,{withFileTypes:true})){const source=join(from,entry.name),target=join(to,entry.name);if(entry.isDirectory()){mkdirSync(target,{recursive:true});copyDirectory(source,target);}else writeFileSync(target,readFileSync(source));}};
   const engineDir=join(root,'tool/wf-runner/versions/0.12.2');
   copyDirectory(join(dirname(dirname(fileURLToPath(import.meta.url))),'..','tool','wf-runner'),engineDir);
-  const engineManifest=JSON.parse(readFileSync(join(engineDir,'manifest.json'),'utf8')); engineManifest.version='0.12.2'; writeFileSync(join(engineDir,'manifest.json'),JSON.stringify(engineManifest,null,2)+'\n');
+  const engineManifest=JSON.parse(readFileSync(join(engineDir,'manifest.json'),'utf8')); engineManifest.version='0.12.2'; engineManifest.dependencies={workflows:{'repo-lint':'0.11.0'},skills:{},packs:{}}; writeFileSync(join(engineDir,'manifest.json'),JSON.stringify(engineManifest,null,2)+'\n');
   const engineWorkflow=JSON.parse(readFileSync(join(engineDir,'workflow.yaml'),'utf8')); engineWorkflow.version='0.12.2'; writeFileSync(join(engineDir,'workflow.yaml'),JSON.stringify(engineWorkflow,null,2)+'\n');
   const sums=[]; const walk=(current,prefix='')=>{for(const entry of readdirSync(current,{withFileTypes:true})){if(entry.name==='SHA256SUMS') continue; const relative=prefix?`${prefix}/${entry.name}`:entry.name; if(entry.isDirectory()) walk(join(current,entry.name),relative); else sums.push(`${sha256(readFileSync(join(current,entry.name)))}  ${relative}`);}}; walk(engineDir); writeFileSync(join(engineDir,'SHA256SUMS'),sums.sort().join('\n')+'\n');
   seedRelease(root,'tool','repo-lint','0.11.0',{'scripts/repo_lint.py':'# fixture only\n'});

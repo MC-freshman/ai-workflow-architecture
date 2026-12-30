@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -48,5 +47,16 @@
   "x-runtimeRequirements": {},
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "domain-core-mastermind-bug-bounty",
+    "domain-source-catalog",
+    "mastermind-bug-bounty-task-01",
+    "mastermind-bug-bounty-task-02",
+    "mastermind-bug-bounty-task-03",
+    "mastermind-bug-bounty-task-04",
+    "mastermind-bug-bounty-task-05",
+    "mastermind-bug-bounty-task-06",
+    "security-web-resources"
+  ]
 }

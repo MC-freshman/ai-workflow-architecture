@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/repo-lint/1.0/ai-run-children-scheduled-v1.schema.json",
+  "title": "Immutable children-scheduled evidence envelope (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "runId",
+    "nodeId",
+    "superstep",
+    "branches"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-run-children-scheduled/v1"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "nodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "superstep": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "branches": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "branchIndex",
+          "childRunId",
+          "childPlatform",
+          "childLockSha256"
+        ],
+        "properties": {
+          "branchIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "childRunId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "childPlatform": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,30}$"
+          },
+          "childLockSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "uniqueItems": true
+    }
+  },
+  "description": "JSON Schema enforces uniqueItems; strict ascending `branchIndex` is enforced by envelope_checks.py."
+}

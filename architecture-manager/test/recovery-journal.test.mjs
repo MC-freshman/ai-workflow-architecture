@@ -8,9 +8,11 @@ import {sha256} from '../src/core/hash.mjs';
 import {prepareRecovery,completeRecovery,resumeRecovery,resumePendingRecoveries} from '../src/transactions/recovery-journal.mjs';
 import {applyPlan} from '../src/transactions/router.mjs';
 import {buildIntegrationPlan} from '../src/domains/platforms/integration.mjs';
+import {writeClientMap} from './support/client-map-fixture.mjs';
 
 function fixture(t) {
   const root=mkdtempSync(join(tmpdir(),'manager-journal-'));t.after(()=>{assert.ok(relative(tmpdir(),root).startsWith('manager-journal-'));rmSync(root,{recursive:true,force:true});});
+  writeClientMap(root,['codex']);
   const auditRoot=join(root,'audit'),entries=['first','second','third'].map((name,index)=>{
     const target=join(root,name);writeFileSync(target,'after '+name);
     return {target,before:index===2?null:'before '+name,afterSha256:sha256('after '+name)};

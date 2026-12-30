@@ -11,7 +11,7 @@
 开发者在源码目录执行：
 
 ```powershell
-npm run conform -- --workspace E:\ai --out E:\ai\codex\runtime\maintenance\audit-report
+npm run conform -- --workspace <workspace-root> --out <workspace-root>\codex\runtime\maintenance\audit-report
 ```
 
 一条命令执行 lint、preload 合约检查、完整实现测试和可选三仓只读审计，输出 `conform.json`、各步 stdout/stderr 和 `workspace-audit.json`。不带 `--workspace` 时只验证管理台实现。有效测试必须有完整 TAP 汇总、至少一项实际通过、零失败和零取消，全部跳过或零测试不会通过。报告绑定 `src/`、`scripts/`、`test/`、package/lock 和 lint 配置的 SHA-256，并检测验证过程中的源码变化。

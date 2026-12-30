@@ -28,32 +28,32 @@
     }
   },
   "interpreters": {
-    ".py": "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe"
+    ".py": "doubao/runtime/manager-environments/8ba731db-fd57-4f36-8185-c5e172773aca/host/Scripts/python.exe"
   },
   "interpreterAliases": {},
   "credentialProvider": [
-    "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
+    "doubao/runtime/manager-environments/8ba731db-fd57-4f36-8185-c5e172773aca/host/Scripts/python.exe",
     "-B",
     "doubao/bridge/manager-providers/platform_provider.py",
     "credential",
     "doubao/runtime/software/provider-state"
   ],
   "sessionLaunch": [
-    "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
+    "doubao/runtime/manager-environments/8ba731db-fd57-4f36-8185-c5e172773aca/host/Scripts/python.exe",
     "-B",
     "doubao/bridge/manager-providers/platform_provider.py",
     "launch",
     "doubao/runtime/software/provider-state"
   ],
   "sessionLiveness": [
-    "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
+    "doubao/runtime/manager-environments/8ba731db-fd57-4f36-8185-c5e172773aca/host/Scripts/python.exe",
     "-B",
     "doubao/bridge/manager-providers/platform_provider.py",
     "liveness",
     "doubao/runtime/software/provider-state"
   ],
   "sessionTerminate": [
-    "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
+    "doubao/runtime/manager-environments/8ba731db-fd57-4f36-8185-c5e172773aca/host/Scripts/python.exe",
     "-B",
     "doubao/bridge/manager-providers/platform_provider.py",
     "terminate",
@@ -78,7 +78,15 @@
       ],
       "credentials": [
         "none"
-      ]
+      ],
+      "process": [
+        "none",
+        "self"
+      ],
+      "sideEffects": [
+        "none"
+      ],
+      "consent": "auto"
     },
     "administrator": {
       "filesystem": [
@@ -92,7 +100,24 @@
       "credentials": [
         "none"
       ],
-      "consentPolicy": "per-call-user-confirmation"
+      "process": [
+        "none",
+        "self"
+      ],
+      "sideEffects": [
+        "none",
+        "local-write",
+        "external"
+      ],
+      "consent": "confirm-call"
     }
+  },
+  "consentAssertionKeysEnv": {
+    "local-prod-1": "AI_SOFTWARE_CONSENT_HMAC_KEY"
+  },
+  "consentAssertionSigning": {
+    "keyId": "local-prod-1",
+    "secretEnv": "AI_SOFTWARE_CONSENT_HMAC_KEY",
+    "ttlSeconds": 120
   }
 }

@@ -2,7 +2,7 @@
   "schema": "architecture-manager-client/v1",
   "platformId": "doubao",
   "kind": "cli",
-  "executable": "doubao/runtime/manager-environments/4b7648ce-85d4-4e20-946c-745e5d3af9d7/host/Scripts/python.exe",
+  "executable": "doubao/runtime/manager-environments/8ba731db-fd57-4f36-8185-c5e172773aca/host/Scripts/python.exe",
   "args": [
     "-B",
     "doubao/bridge/manager-client/cli_client.py",
@@ -19,5 +19,7 @@
       "doubao/bridge/doubao-config.json"
     ],
     "moduleSha256": "3ef9d7c661dac41a8591d301511014aac002908a26ce857c82b404f194c36ff0"
-  }
+  },
+  "probeTool": "",
+  "probeArguments": {}
 }

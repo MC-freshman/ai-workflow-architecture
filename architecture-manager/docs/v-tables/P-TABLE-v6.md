@@ -1,7 +1,7 @@
 # 更新版 P 表（P-TABLE-v6）
 
 - 日期：2026-11-16（Asia/Shanghai）
-- 基线：`E:\ai`，HEAD `0f89eaca`；管理台 `architecture-manager` 0.9.1；共享 `wf-runner 0.13.1 / runtime-contracts 1.6.0 / repo-lint 0.7.0`。
+- 基线：`<workspace-root>`，HEAD `0f89eaca`；管理台 `architecture-manager` 0.9.1；共享 `wf-runner 0.13.1 / runtime-contracts 1.6.0 / repo-lint 0.7.0`。
 - 输入：`GAP-ANALYSIS-v6.md`（16 项差距）与 `MODULAR-OPT-v6.md`（M-01～M-10）。
 - 定位：经多轮可行性校验后的**有序执行计划**。每个 P 为 2–3 小时、含 2–4 个子块，每个子块结束可安全停手。
 - 边界：不新增一级目录；不改已发布版本字节；不切共享 `current`；不远程加载代码；不把 74 个契约候选写成 74 个生产替换；不执行 V9 全局删除、V10 登录/UAC、V11 自动更新。

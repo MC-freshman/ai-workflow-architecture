@@ -1,4 +1,4 @@
-# E:\ai 架构现状速览（4.0.0 代际）
+# <workspace-root> 架构现状速览（4.0.0 代际）
 
 > 编写日期：2026-12-06。本次只做只读梳理 + 本文件，**未改动任何代码、配置、共享仓字节或指针，未做任何 git 操作**。
 > 证据口径：文中带路径的为本次实读/实测；标注「文档记载」的为治理文本自述，未逐条复算；标注「未核实」的需下一阶段确认。
@@ -7,7 +7,7 @@
 
 ## 0. 一句话
 
-E:\ai 是一套**多客户端共享的 AI 工作流架构**：专家（agent）、工作流与技能（tool）、软件配方（software）三份共享资源按语义化版本冻结并被六个运行平台只读复用；4.0.0（2026-11-30 收口）把「选版、项目状态、执行派发、门禁验收、恢复判定」收敛进统一内核 `tool/wf-kernel`，客户端只保留连接、授权与宿主会话。配套有两个消费面（Electron 管理台 `architecture-manager`、Docusaurus 文档站）与一个业务承载区 `ai软件开发`（内含**科研研究系统**与**工作流搭建/B段方案**）。
+<workspace-root> 是一套**多客户端共享的 AI 工作流架构**：专家（agent）、工作流与技能（tool）、软件配方（software）三份共享资源按语义化版本冻结并被六个运行平台只读复用；4.0.0（2026-11-30 收口）把「选版、项目状态、执行派发、门禁验收、恢复判定」收敛进统一内核 `tool/wf-kernel`，客户端只保留连接、授权与宿主会话。配套有两个消费面（Electron 管理台 `architecture-manager`、Docusaurus 文档站）与一个业务承载区 `ai软件开发`（内含**科研研究系统**与**工作流搭建/B段方案**）。
 
 ---
 
@@ -51,7 +51,7 @@ E:\ai 是一套**多客户端共享的 AI 工作流架构**：专家（agent）�
 | tool 仓 | `tool/` | 工作流定义、技能、pack、执行引擎与治理工具 | 69 个一级子目录、66 个带 `current.json`；`skills/` 2029 个技能目录、`packs/` 8 个；registry（`ai-tool-registry/v2` v20）实列 workflows 62 / skills 15 / packs 8 / contracts 1 / governance 2 / tools 1 |
 | agent 仓 | `agent/` | 专家角色、提示词、主工作流、精确依赖锁 | 36 个专家目录全部带指针；registry v14 共 36 条 |
 | software 仓 | `software/` | 软件配方、能力快照、schema、获取/校验/启动规则、连接器/网关 | registry v1 共 11 条，**全部 `invocable:false`**；共享件 `_connector 1.0.8` / `_gateway 1.0.5`；配方含 nmap、wireshark-cli、burp-suite、dirsearch、veracrypt、mysql-cli、vmware-workstation、architecture-manager-mcp 3.1.0、ai-novel-platform-mcp 3.2.0、xmind-mcp 1.0.1、research-workbench-mcp 1.0.3 |
-| 统一内核 | `tool/wf-kernel` | 4.0.0 的核心，单入口多命令 | current **1.0.5**；`kernel.py` 1139 行 + `project_state.py` 301 行；11 个子命令 `run / verify / dispatch / advance / submitprobe / pipeline / team / status / select / guard / memory-check`；`--state-root` 默认 `E:\ai\share\projects`；`guard` 写策略默认拒绝 |
+| 统一内核 | `tool/wf-kernel` | 4.0.0 的核心，单入口多命令 | current **1.0.5**；`kernel.py` 1139 行 + `project_state.py` 301 行；11 个子命令 `run / verify / dispatch / advance / submitprobe / pipeline / team / status / select / guard / memory-check`；`--state-root` 默认 `<workspace-root>\share\projects`；`guard` 写策略默认拒绝 |
 | 团队层 | `tool/team-group` 1.2.0 · `agent/agent-team` 1.0.4 · 根级 `team-group/` | 定义层（teams yaml）/ 执行层（`wfat_driver.py`）/ 专家层 / 入口层四层；根级 `team-group/` 是 ADR 与审计证据区，**不是共享资源** | 9 份 `teams/*.yaml` + 10 份 schemas；六个 wfat 专家团：架构评审(5 角色)、数据科学(6)、游戏制作(6)、大模型应用研发(5)、安全审计(5)、技术调研(4)，另有原始团 sw-dev(5)/research(4)/novel(4)；八阶段 INTAKE→并行→SYNTHESIS→ARCHITECT→并行→REVIEW→REPAIR(≤10 轮)→CLOSURE；明确拒绝 LangGraph/CrewAI/AutoGen 本体 |
 | 运行平台 | `codex` `dsh` `workbuddy` `zcode` `qoder` `doubao` | 六个运行平台，各自隔离配置/凭据/缓存/日志/runtime | 六端 config 与 `bridge.json` 钉版一致：runner **0.13.4** / contracts **1.6.0** / scanner **0.8.1**；runtime 布局统一为 `runs / maintenance / tmp / software / logs / manager-check` |
 | 委托端 | `qoder-cn`（委托 qoder）· `codebuddy`（委托 workbuddy）· `trae`（委托 doubao） | 客户端安装位，不进运行平台分母 | qoder-cn 已按 2026-11-27 方案 Q 注销独立平台注册（`bridge.json` 移除）；三者委托关系**仅由文档记载，无机器可读指针**（未核实） |
@@ -194,7 +194,7 @@ topic → stage1（arXiv 采集 → PDF 解析 → LLM 主张抽取，引文逐�
 
 ### 4.2 定位
 
-- 目标：在**现有管理台（0.9.1）**上做「可视化查看 + 可视化搭建」，**不接入 E:\ai 生产配置**（删掉该目录即完成清理）。
+- 目标：在**现有管理台（0.9.1）**上做「可视化查看 + 可视化搭建」，**不接入 <workspace-root> 生产配置**（删掉该目录即完成清理）。
 - 结论前提：管理台缺的不是数据（`runs:detail` 已返回阶段与事件），是**图渲染**；补一条只读通道 + 一个图面板即可，**不改任何既有契约形状**。
 - 体验件（Node-RED / Langflow）只作对照，方案明确**不接它们作运行时**（CSP 禁远程加载，且它们不读本架构 YAML）。
 - 明确「不做」清单（5 条）：不做双向同步、不在图上执行 run、不接 Node-RED/Langflow、不改 `runtime-contracts` 加 `stageId`、不做跨平台共享视图服务。
@@ -261,7 +261,7 @@ topic → stage1（arXiv 采集 → PDF 解析 → LLM 主张抽取，引文逐�
 
 - 入口技能壳：`/wf` `/wfa` `/wfat`（15 份 SKILL.md，按 `wf-kernel/current.json` 解析内核）；workbuddy 与 zcode 的技能副本中未检出 `wf-kernel` 字样（**未核实**）。
 - MCP 面：`software/architecture-manager-mcp` 3.1.0（21 工具，读开放、写需 plan + confirm token）、`research-workbench-mcp` 1.0.3、`xmind-mcp` 1.0.1、`ai-novel-platform-mcp` 3.2.0；`_gateway 1.0.5` 提供 mcp-stdio 长驻会话；`_connector 1.0.8`。
-- 接入面：六端 `bridge.json` + `bridge/*-config.json`（钉 runner/contracts/scanner，`projectWriteRoots` 已含 `E:\ai\ai软件开发`）；`bridge/platform.md` 为平台章；委托端 qoder-cn / codebuddy / trae 无 `bridge.json` 与 `runtime/`。
+- 接入面：六端 `bridge.json` + `bridge/*-config.json`（钉 runner/contracts/scanner，`projectWriteRoots` 已含 `<workspace-root>\ai软件开发`）；`bridge/platform.md` 为平台章；委托端 qoder-cn / codebuddy / trae 无 `bridge.json` 与 `runtime/`。
 - 写权限：内核 `guard` 策略（默认拒绝，`--policy` 指向 policy.json）；`--state-root` 共享项目状态；`memory-check` 记忆库只读校验。
 - 4.0.0 明写不做：跨机调度、在途 run 热迁移、常驻模型总控。
 

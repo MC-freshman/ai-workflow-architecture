@@ -74,7 +74,7 @@ mysqldump.exe --single-transaction --routines --triggers --events
 | mysqldump.exe | 逻辑备份 | c20e50124716fb23 |
 | mysqladmin.exe | 管理/健康检查 | 7011e4e08283f2aa |
 
-本体检测路径：`<local-tool-body-path> DLL 与上级 share/）。完整哈希见 `recipes/windows.json`。
+本体检测路径：`<local-tool-body-path>`（便携发行版，依赖同目录 DLL 与上级 share/）。完整哈希见 `recipes/windows.json`。
 
 ## 已知边界
 - 不编排 mysqld 服务端、实例初始化、权限 GRANT

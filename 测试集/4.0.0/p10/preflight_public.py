@@ -4,8 +4,8 @@ import re
 from pathlib import Path
 
 enc = "utf-8-sig"
-S = Path(r"E:\ai\workbuddy\runtime\tmp\public-staging")
-P = Path(r"E:\ai\workbuddy\runtime\tmp\github-public")
+S = Path(r"<workspace-root>\workbuddy\runtime\tmp\public-staging")
+P = Path(r"<workspace-root>\workbuddy\runtime\tmp\github-public")
 pat = re.compile(r"C:[\\/]+Users[\\/]+wk", re.I)
 
 em = json.loads((S / "EXPORT-MANIFEST.json").read_text(encoding=enc))

@@ -1,0 +1,1196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/repo-lint/1.0/team-graph-v2.schema.json",
+  "title": "Declarative team control-flow graph IR (ai-team-graph/v2, merges #144 + #151 §1.4 + #148 Q9)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "workflowId",
+    "workflowVersion",
+    "entry",
+    "roles",
+    "channels",
+    "nodes",
+    "edges",
+    "conditionalEdges",
+    "limits",
+    "interruptTargets"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-team-graph/v2"
+    },
+    "workflowId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,63}$"
+    },
+    "workflowVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+    },
+    "scenario": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "skills": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "entry": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/role"
+      }
+    },
+    "channels": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "not": {
+          "const": "memoryRecall"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/channel"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "conditionalEdges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/conditionalEdge"
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxSupersteps",
+        "repeatLimit"
+      ],
+      "properties": {
+        "maxSupersteps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "repeatLimit": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "budget": {
+      "type": "object"
+    },
+    "interruptTargets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/gateDeclaration"
+      }
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+    },
+    "relPosix": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//)(?!.*\\*)[^\\u0000-\\u001f]+(?<!/)$"
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "tools"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "agent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "repo-read",
+              "fs-write",
+              "test-run",
+              "doc-search",
+              "dep-query",
+              "draw",
+              "pdf-extract",
+              "web-search"
+            ]
+          }
+        },
+        "canWrite": {
+          "type": "boolean"
+        },
+        "allowedCapabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*:[A-Za-z0-9][A-Za-z0-9._-]*$"
+          }
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "reducer"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "object",
+            "array",
+            "integer",
+            "string",
+            "boolean",
+            "ref"
+          ]
+        },
+        "reducer": {
+          "enum": [
+            "last_value",
+            "append_unique",
+            "merge_dict",
+            "sum_int",
+            "keep_first"
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "normal",
+            "sensitive"
+          ]
+        },
+        "maxInlineBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "initial": {}
+      }
+    },
+    "scenarioBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "value"
+          ],
+          "properties": {
+            "mode": {
+              "const": "explicit"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "channel",
+            "pointer"
+          ],
+          "properties": {
+            "mode": {
+              "const": "from-channel"
+            },
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pointer": {
+              "type": "string",
+              "pattern": "^(/.*)?$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "child-default"
+            }
+          }
+        }
+      ]
+    },
+    "fanoutFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "pointer",
+        "maxFanout",
+        "itemChannel",
+        "failurePolicy"
+      ],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "const": "memoryRecall"
+          }
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(/.*)?$"
+        },
+        "maxFanout": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "itemChannel": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "const": "memoryRecall"
+          }
+        },
+        "failurePolicy": {
+          "enum": [
+            "fail-fast",
+            "collect-partial",
+            "interrupt-g10"
+          ]
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "reads",
+        "writes",
+        "sideEffect",
+        "forkPolicy"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$"
+        },
+        "kind": {
+          "enum": [
+            "prompt",
+            "script",
+            "software-call",
+            "subgraph",
+            "router",
+            "interrupt"
+          ]
+        },
+        "worker": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        },
+        "reads": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "writes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "const": "memoryRecall"
+            }
+          }
+        },
+        "outputs": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "auditGates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "activation": {
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "sideEffect": {
+          "enum": [
+            "none",
+            "workspace-write",
+            "external"
+          ]
+        },
+        "forkPolicy": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "writeRoots": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relPosix"
+          }
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "id",
+            "version",
+            "scenario"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "workflow",
+                "embedded-agent"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "$ref": "#/$defs/semver"
+            },
+            "scenario": {
+              "$ref": "#/$defs/scenarioBinding"
+            }
+          }
+        },
+        "inputMap": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "const": "memoryRecall"
+            }
+          }
+        },
+        "outputMap": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "const": "memoryRecall"
+            }
+          }
+        },
+        "fanoutFrom": {
+          "$ref": "#/$defs/fanoutFrom"
+        },
+        "software": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arguments": {
+          "type": "object"
+        },
+        "externalBoundary": {
+          "type": "object"
+        },
+        "script": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeoutAction": {
+          "enum": [
+            "release-lease",
+            "stop-run"
+          ]
+        },
+        "branchRoleDirective": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "skillDelivery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "required",
+            "optional"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "strict",
+                "warn"
+              ]
+            },
+            "required": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]*$"
+              }
+            },
+            "optional": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]*$"
+              }
+            }
+          }
+        },
+        "routerSpec": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "countBlocking"
+          ],
+          "properties": {
+            "countBlocking": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sourceChannel",
+                  "pointer",
+                  "outputChannel",
+                  "buckets"
+                ],
+                "properties": {
+                  "sourceChannel": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pointer": {
+                    "type": "string",
+                    "pattern": "^(/.*)?$"
+                  },
+                  "outputChannel": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "totalField": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "buckets": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "field",
+                        "stages"
+                      ],
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "stages": {
+                          "type": "array",
+                          "minItems": 1,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "g10LedgerChannel": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "subgraph"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "target",
+              "inputMap",
+              "outputMap"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "script",
+                  "software-call"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "worker"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "prompt"
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "writeRoots": {
+                "maxItems": 0
+              },
+              "reads": {
+                "items": {
+                  "not": {
+                    "const": "memoryRecall"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sideEffect": {
+                "enum": [
+                  "workspace-write",
+                  "external"
+                ]
+              }
+            },
+            "required": [
+              "sideEffect"
+            ]
+          },
+          "then": {
+            "properties": {
+              "forkPolicy": {
+                "const": "deny"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "subgraph"
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "skillDelivery": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "router"
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "routerSpec": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "interrupt"
+                }
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "g10LedgerChannel": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "auditGates": {
+                "contains": {
+                  "const": "G2"
+                }
+              }
+            },
+            "required": [
+              "auditGates"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "prompt"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "edgeKind": {
+          "const": "forward"
+        }
+      }
+    },
+    "whenExpr": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "channel",
+            "pointer",
+            "op"
+          ],
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "const": "memoryRecall"
+              }
+            },
+            "pointer": {
+              "type": "string",
+              "pattern": "^(/.*)?$"
+            },
+            "op": {
+              "enum": [
+                "eq",
+                "ne",
+                "in",
+                "not_in",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "exists",
+                "empty"
+              ]
+            },
+            "value": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all"
+          ],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/whenExpr"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "any"
+          ],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/whenExpr"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not"
+          ],
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/whenExpr"
+            }
+          }
+        }
+      ]
+    },
+    "conditionalEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "cases",
+        "default"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "when",
+              "to",
+              "edgeKind"
+            ],
+            "properties": {
+              "when": {
+                "$ref": "#/$defs/whenExpr"
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "edgeKind": {
+                "enum": [
+                  "forward",
+                  "back"
+                ]
+              }
+            }
+          }
+        },
+        "default": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "to",
+            "edgeKind"
+          ],
+          "properties": {
+            "to": {
+              "type": "string",
+              "minLength": 1
+            },
+            "edgeKind": {
+              "const": "forward"
+            }
+          }
+        }
+      }
+    },
+    "gateDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "file",
+            "json-schema",
+            "hash",
+            "pattern-scan",
+            "process",
+            "output-schema"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "crossHash": {
+          "type": "boolean"
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "sha256"
+            ],
+            "properties": {
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expectExit": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "expectArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target"
+            ],
+            "properties": {
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minBytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "cwd": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reasonFrom": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gGate": {
+          "const": "G3"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "file"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "target"
+            ],
+            "properties": {
+              "gGate": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "json-schema"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "target",
+              "schema"
+            ],
+            "properties": {
+              "gGate": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "hash"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "entries"
+            ],
+            "properties": {
+              "gGate": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "pattern-scan"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "rules",
+              "targets"
+            ],
+            "properties": {
+              "gGate": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "process"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "argv"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "output-schema"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "schema"
+            ],
+            "properties": {
+              "gGate": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}

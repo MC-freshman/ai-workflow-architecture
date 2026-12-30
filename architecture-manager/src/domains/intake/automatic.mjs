@@ -35,7 +35,7 @@ export async function suggestBodyImport({intake}) {
   if(intake.type==='agent'){
     const options=listBodyDependencies({workspaceRoot:intake.workspaceRoot});
     if(manifest?.toolLock && intake.files.some(row=>row.path===manifest.toolLock && row.included))fields.dependencies=JSON.parse(await readExternalText(intake,manifest.toolLock));
-    if(!fields.runnerWorkflow){const workflow=options.workflows.find(row=>row.id==='expert-task') || options.workflows[0];if(!workflow)throw Error('AGENT_MAIN_WORKFLOW_REQUIRED');fields.runnerWorkflow=workflow.id;fields.dependencies={...fields.dependencies,workflows:{...fields.dependencies.workflows,[workflow.id]:workflow.version}};}
+    if(!fields.runnerWorkflow){if(options.workflows.length!==1)throw Error('AGENT_MAIN_WORKFLOW_REQUIRED');const workflow=options.workflows[0];fields.runnerWorkflow=workflow.id;fields.dependencies={...fields.dependencies,workflows:{...fields.dependencies.workflows,[workflow.id]:workflow.version}};}
   }
   let mode=null;
   if(intake.type==='software'){

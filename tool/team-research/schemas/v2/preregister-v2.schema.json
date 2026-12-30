@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-research/2.0/preregister-v2.schema.json",
+  "title": "Locked preregistration record (ai-preregister/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "hypotheses",
+    "baselines",
+    "metrics",
+    "ablationMatrix",
+    "seeds",
+    "lockedBeforeExperiment"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-preregister/v2"
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement", "falsifiablePrediction"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^H[0-9][A-Z0-9_-]{0,31}$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 4
+          },
+          "falsifiablePrediction": {
+            "type": "string",
+            "minLength": 4
+          },
+          "mechanism": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "baselines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^B[0-9][A-Z0-9_-]{0,31}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "definition", "direction"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^M[0-9][A-Z0-9_-]{0,31}$"
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 4
+          },
+          "direction": {
+            "enum": ["maximize", "minimize"]
+          }
+        }
+      }
+    },
+    "ablationMatrix": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^A[0-9][A-Z0-9_-]{0,31}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 4
+          },
+          "variable": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "seeds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "lockedBeforeExperiment": {
+      "const": true
+    },
+    "lockedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "preregHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "amendments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reason", "at"],
+        "properties": {
+          "reason": { "type": "string", "minLength": 4 },
+          "at": { "type": "string", "format": "date-time" },
+          "impact": { "type": "string" }
+        }
+      }
+    }
+  }
+}

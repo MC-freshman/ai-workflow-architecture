@@ -1,9 +1,9 @@
 {
   "schema": "v5-table-review/v1",
   "ok": true,
-  "table": "E:\\ai\\qoder-cn\\runtime\\maintenance\\20261113-v-round\\V-TABLE-v5.md",
+  "table": "<workspace-root>\\qoder-cn\\runtime\\maintenance\\20261113-v-round\\V-TABLE-v5.md",
   "tableSha256": "71e3117aea48bccf1c1fb85ee0d1f5fd4944c82bc22872c739eddbc5b7fda2fe",
-  "matrix": "E:\\ai\\qoder-cn\\runtime\\maintenance\\20261113-v-round\\V-TABLE-v5-MODULE-MATRIX.md",
+  "matrix": "<workspace-root>\\qoder-cn\\runtime\\maintenance\\20261113-v-round\\V-TABLE-v5-MODULE-MATRIX.md",
   "matrixSha256": "82db3ed0ceafa2b4d7183198d677da31dd588d5591d87cb179e2fb4fd5e2d943",
   "git": {
     "head": "0f89eacabc3330d88dab15e92594babf9fac27e2",

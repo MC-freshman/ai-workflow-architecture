@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { runDeriveDocs } from './derive-docs.mjs';
 
 const argv = process.argv.slice(2);
 const read = (flag, fallback = null) => {
@@ -83,7 +84,17 @@ for (const entry of registryEntries ?? []) {
   const abs = path.resolve(root, entry.path);
   if (entry.kind === 'directory') continue;
   if (entry.archivePath) {
-    add(`doc-registry:${id}:archive`, insideRoot(abs) && isRegularFile(abs), `archive zip=${entry.path}`);
+    if (entry.archiveSha256 !== undefined || entry.archiveBytes !== undefined) {
+      const zipActual = readFileSha(abs);
+      const declaredZipSha = normalizeSha(entry.archiveSha256);
+      add(`doc-registry:${id}:archive`,
+        insideRoot(abs) && isRegularFile(abs) && zipActual !== null && declaredZipSha !== null
+          && zipActual.sha256 === declaredZipSha
+          && Number.isInteger(entry.archiveBytes) && entry.archiveBytes === zipActual.bytes,
+        `archive zip=${entry.path} declared=${declaredZipSha}/${entry.archiveBytes}B actual=${zipActual ? `${zipActual.sha256}/${zipActual.bytes}B` : 'MISSING'}`);
+    } else {
+      add(`doc-registry:${id}:archive`, insideRoot(abs) && isRegularFile(abs), `archive zip=${entry.path}`);
+    }
     continue;
   }
   const actual = readFileSha(abs);
@@ -135,12 +146,11 @@ else {
       if (row.dispatch === 'runnable' && row.platform !== row.client) { error = `runnable client ${row.client} must use platform ${row.client}`; break; }
       if (row.dispatch === 'delegated' && row.platform === row.client) { error = `delegated client ${row.client} must use another platform`; break; }
     }
-    if (!error && doc.platforms.length !== 6) error = `platforms must contain 6 entries, got ${doc.platforms.length}`;
-    if (!error && doc.clients.length !== 9) error = `clients must contain 9 entries, got ${doc.clients.length}`;
   }
   if (error) clientMapError = error; else clientMapDoc = doc;
 }
-add('client-map:schema', clientMapError === null, clientMapError ?? 'config/client-map.json 6 platforms / 9 clients');
+add('client-map:schema', clientMapError === null,
+  clientMapError ?? `config/client-map.json ${clientMapDoc.platforms.length} platforms / ${clientMapDoc.clients.length} clients`);
 const clientMapRegistry = registryById.get('client-map') ?? null;
 add('client-map:registered',
   clientMapRegistry?.path === 'config/client-map.json' && !clientMapRegistry?.kind,
@@ -201,13 +211,17 @@ const siteReadme = text('docs-site/README.md');
 add('manager:version', !!pkg && siteReadme.includes(`现行管理台为 ${pkg.version}`),
   pkg ? `package.json=${pkg.version}` : 'package.json missing');
 
-// 4. Platform count from disk must be six; qoder-cn is a client directory without bridge.json.
+// 4. Platform count from disk must match config/client-map.json platforms; delegated client directories carry no bridge.json.
 const platforms = fs.existsSync(root)
   ? fs.readdirSync(root, { withFileTypes: true })
       .filter(e => e.isDirectory() && fs.existsSync(path.join(root, e.name, 'bridge.json')))
       .map(e => e.name)
+      .sort()
   : [];
-add('platforms:count', platforms.length === 6, platforms.join(','));
+const expectedPlatforms = clientMapDoc ? [...clientMapDoc.platforms].sort() : [];
+add('platforms:count',
+  expectedPlatforms.length > 0 && platforms.join(',') === expectedPlatforms.join(','),
+  `disk=[${platforms.join(',')}] expected=[${expectedPlatforms.join(',')}]`);
 
 // 5. No stale readouts left in the release gate doc.
 const gate = text('architecture-manager/docs/发布门禁.md');
@@ -244,6 +258,12 @@ if (delegateRows !== null) {
       mapRow?.dispatch === 'delegated' && mapRow?.platform === row.delegatesTo,
       `client-map platform=${mapRow?.platform} dispatch=${mapRow?.dispatch}`);
   }
+}
+
+// 8. Derived documentation blocks (Map 103 PE.1a, #114-1).
+const deriveReport = runDeriveDocs(root, { mode: 'check' });
+for (const chk of deriveReport.checks) {
+  add(chk.id, chk.ok, chk.detail);
 }
 
 const failed = checks.filter(c => !c.ok);

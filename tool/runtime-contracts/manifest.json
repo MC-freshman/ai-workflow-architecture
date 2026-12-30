@@ -2,35 +2,42 @@
   "schema": "ai-runtime-contracts/v1",
   "id": "runtime-contracts",
   "displayName": "Runtime Protocol & Schema Contracts",
-  "version": "1.8.0",
+  "version": "1.10.0",
   "kind": "contracts",
   "invocable": false,
   "entry": "contracts/runtime/validate_contracts.py",
   "protocols": [
     "ai-run-protocol/v1.1",
     "ai-run-protocol/v1.2",
-    "ai-run-protocol/v1.3"
+    "ai-run-protocol/v1.3",
+    "ai-run-protocol/v1.4",
+    "ai-run-protocol/v1.5"
   ],
   "carriedSchemaVersions": {
     "common": "1.1",
     "protocol": [
       "v1.1",
       "v1.2",
-      "v1.3"
+      "v1.3",
+      "v1.4",
+      "v1.5"
     ],
     "run-lock": [
       "v1.1",
       "v1.2",
       "v1.3",
-      "v1.4"
+      "v1.4",
+      "v1.5"
     ],
     "state": [
       "v1.1",
-      "v1.2"
+      "v1.2",
+      "v1.3"
     ],
     "event": [
       "v1.1",
-      "v1.2"
+      "v1.2",
+      "v1.3"
     ],
     "transaction": "v1.1",
     "error-envelope": [
@@ -98,5 +105,16 @@
     "ai-run-error/v2.1 (adds optional reason enum of 8 for CAPABILITY_UNAVAILABLE)",
     "ai-run-handoff/v1.0 (in/out projection inside the platform-private run package)",
     "environmentSnapshot/v1 (environment section of share/projects state; inline domainProfile with requires)"
+  ],
+  "additionsIn190": [
+    "common.status gains interrupted and waiting-children (7->9); common.error.code stays 22; $id unchanged",
+    "ai-run-state/v1.3, ai-run-event/v1.3 (6 new event types, 14->20), ai-run-protocol/v1.4 (resume op + task.roleTools), ai-run-lock/v1.5 (formal embeddedParent/resourceIsolation/graphHashKind/stages[].acl) with reverse gates on v1.1-v1.4",
+    "platform-descriptor pure append v1.3/v1.4/resume; error-envelope pure append resume (35 codes unchanged)"
+  ],
+  "additionsIn1100": [
+    "common.$defs.attempt and common.$defs.completion gain optional inputChannels and inputMemoryRecall (state inherits via $ref)",
+    "run-lock.schema.json execution.stages[] gains optional skippableFastGates (reverse-closed on v1.1-v1.4; stages.minItems remains 1 per D10 Option A)",
+    "new ai-run-protocol/v1.5 (submit/result propertyNames whitelist and non-v2/v2 repair shapes; v1.3/v1.4 NOT retroactively tightened); platform-descriptor adds ai-run-protocol/v1.5; prepare adds optional graphHashKind (reverse-closed on v1.1-v1.3)",
+    "bundle_check.py: exact is_v2_graph (graphHashKind==ai-expanded-graph/v2, L263 unchanged), v2 L210/L219 replace-skip + attempt_input_v2 + exact gates, non-v2 v1.5 repair contract (attempt-failed/failed, L359-only exemption, exhausted task:null)"
   ]
 }

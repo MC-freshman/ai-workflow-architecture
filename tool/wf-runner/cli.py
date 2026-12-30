@@ -29,11 +29,12 @@ from engine import Engine
 from runtime_core import Rejected
 from jsonschema.exceptions import ValidationError
 
-# Rejections whose same configuration must NOT be retried unchanged (ADR-2).
+# Rejections whose same configuration must NOT be retried unchanged (ADR-2, #145, #147 G4 Option A).
 NON_RETRYABLE = {
     "CONTEXT_BUDGET_EXCEEDED", "UNSUPPORTED_PROTOCOL", "UNSUPPORTED_OPERATION", "CAPABILITY_UNAVAILABLE",
     "VERSION_CONFLICT", "INTEGRITY_MISMATCH", "HASH_MISMATCH", "IDEMPOTENCY_CONFLICT",
     "UNAUTHORIZED", "TERMINAL_RUN", "PERSISTENCE_ERROR", "STALE_ATTEMPT", "INPUT_MISMATCH",
+    "INTERNAL_ERROR", "TIMEOUT", "EXECUTION_TIMEOUT", "GATE_FAILED",
 }
 
 
@@ -166,16 +167,25 @@ def _identity(args):
 def _envelope(code, message, *, rid, op, run_id, phase, outcome="known", retryable=None, diag=None):
     if retryable is None:
         retryable = code not in NON_RETRYABLE
+    err_obj = {"code": code, "message": message, "retryable": bool(retryable)}
+    try:
+        import acl_guard
+        er = acl_guard.extract_error_reason(message)
+        if er is not None:
+            err_obj["x-errorReason"] = er
+    except Exception:
+        pass
     return {
         "ok": False,
-        "error": {"code": code, "message": message, "retryable": bool(retryable)},
+        "error": err_obj,
         "requestId": rid, "operation": op, "runId": run_id,
         "phase": phase, "outcome": outcome, "diagnosticRef": diag,
     }
 
 
 def _rejected(e, rid, op, run_id, phase, config):
-    _emit(_envelope(e.code, str(e), rid=rid, op=op, run_id=run_id, phase=phase, diag=_write_diagnostic(config, e)))
+    explicit = getattr(e, "retryable", None)
+    _emit(_envelope(e.code, str(e), rid=rid, op=op, run_id=run_id, phase=phase, retryable=explicit, diag=_write_diagnostic(config, e)))
     return 1
 
 
@@ -247,9 +257,10 @@ def main():
     parser.add_argument('--request', type=Path)
     parser.add_argument('--invocation-smoke', type=Path, help='One-process prepare/next/stop maintenance interface; never executes a task')
     parser.add_argument('--execute', metavar='RUN_ID')
-    parser.add_argument('--tool', choices=['render-figure', 'record-visual-review'])
+    parser.add_argument('--tool', default=None)
     parser.add_argument('--review', type=Path)
     parser.add_argument('--history', type=Path)
+    parser.add_argument('--memory-recall-file', type=Path, default=None, help='Transient read-only memoryRecall text file (deleted by caller; never persisted)')
     args = parser.parse_args()
     rid, op, run_id = _identity(args)
 
@@ -302,7 +313,14 @@ def main():
             result = engine.execute_claimed(args.execute, args.tool,
                                             json.loads(args.review.read_text(encoding='utf-8')) if args.review else None)
         elif args.request:
-            result = engine.dispatch(engine.c.read(args.request))
+            recall_text = None
+            if args.memory_recall_file is not None:
+                try:
+                    if args.memory_recall_file.is_file():
+                        recall_text = args.memory_recall_file.read_text(encoding='utf-8')
+                except (OSError, UnicodeError):
+                    recall_text = ''
+            result = engine.dispatch(engine.c.read(args.request), memory_recall_text=recall_text)
         else:
             parser.error('A request, claimed execution or history record is required')
             return 2

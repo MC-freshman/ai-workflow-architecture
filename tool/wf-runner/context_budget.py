@@ -4,6 +4,7 @@ import yaml
 ESTIMATOR='cjk-1.1-other-3.6-v1'
 CJK=re.compile(r'[\u3000-\u9fff\uff00-\uffef\u0400-\u04ff\u3040-\u30ff]')
 DEFAULT={'schema':'ai-context-budget-policy/v1','coreMax':2500,'auxiliaryMax':4000,'stageMax':1500,'normalMax':8000,'absoluteMax':12000,'windowSharePercent':25,'reworkAllowance':2,'deepReadBatchMax':4000,'handoffMax':2000,'estimator':ESTIMATOR}
+DEFAULT_MENU_MAX=2500
 def estimate(text):
     cjk=len(CJK.findall(text));return int(cjk*1.1+(len(text)-cjk)/3.6)
 def load(path):return json.loads(pathlib.Path(path).read_text(encoding='utf-8-sig'))
@@ -30,8 +31,10 @@ def skill_body(root,ident,version):
     m=load(root/'manifest.json');body=text(safe(root,m.get('entry','SKILL.md')))
     digest=hashlib.sha256((root/'manifest.json').read_bytes()).hexdigest()
     return '<!-- skill '+ident+'@'+str(version)+' manifestSha256='+digest[:16]+' -->\n\n'+body
-def evaluate(head,skills,stages,policy=None,window_tokens=128000):
-    """Skills are a union keyed by id. Stage rows have id/prompt/optional repairPrompt."""
+def evaluate(head,skills,stages,policy=None,window_tokens=128000,menu=''):
+    """Skills are a union keyed by id. Stage rows have id/prompt/optional repairPrompt.
+    Optional menu (Level 1 available_skills XML) is accounted independently of head/coreTokens.
+    """
     w=window(window_tokens);policy=dict(policy or {});strict=bool(policy)
     if strict:
         missing=set(DEFAULT)-set(policy)
@@ -39,12 +42,16 @@ def evaluate(head,skills,stages,policy=None,window_tokens=128000):
         if policy['schema']!=DEFAULT['schema'] or policy['estimator']!=ESTIMATOR:raise ValueError('unknown budget policy')
         for key,limit in DEFAULT.items():
             if isinstance(limit,(int,float)) and (isinstance(policy[key],bool) or not isinstance(policy[key],(int,float)) or policy[key]<=0 or policy[key]>limit):raise ValueError('budget policy weakens '+key)
-    rules=dict(DEFAULT,**policy);core=policy.get('coreSkill')
+        if 'menuMax' in policy and (isinstance(policy['menuMax'],bool) or not isinstance(policy['menuMax'],(int,float)) or policy['menuMax']<=0 or policy['menuMax']>DEFAULT_MENU_MAX):
+            raise ValueError('budget policy weakens menuMax')
+    rules=dict(DEFAULT,**policy);menu_max=rules.get('menuMax',DEFAULT_MENU_MAX);core=policy.get('coreSkill')
     failures=[]
     if strict and (not isinstance(core,str) or core not in skills):failures.append('core-skill-not-selected')
     core_text='\n\n'.join([head]+([skills[core]] if core in skills else []))
     core_tokens=estimate(core_text);aux_tokens=estimate('\n\n'.join(body for ident,body in sorted(skills.items()) if ident!=core))
-    fixed='\n\n'.join([body for _,body in sorted(skills.items())]+([head] if head else []))
+    menu_tokens=estimate(menu) if menu else 0
+    if menu_tokens>menu_max:failures.append('menu-cap')
+    fixed='\n\n'.join([body for _,body in sorted(skills.items())]+([head] if head else [])+([menu] if menu else []))
     rows=[];prompt_stages=[s for s in stages if s.get('action','prompt')=='prompt']
     cap=w*rules['windowSharePercent']//(100*(len(prompt_stages)+rules['reworkAllowance']))
     if strict:cap=min(cap,rules['absoluteMax'])
@@ -62,12 +69,12 @@ def evaluate(head,skills,stages,policy=None,window_tokens=128000):
     if total>w*rules['windowSharePercent']//100:failures.append('cumulative-reserved-cap')
     if strict and core_tokens>rules['coreMax']:failures.append('core-cap')
     if strict and aux_tokens>rules['auxiliaryMax']:failures.append('auxiliary-cap')
-    return {'schema':'ai-context-budget-report/v1','policy':rules,'estimator':ESTIMATOR,'measure':'estimate-not-tokenizer','scope':'agent+markdown-policies+unique-selected-skills+actual-stage-body; excludes outer history, native tool schemas and project file reads','windowTokens':w,'coreTokens':core_tokens,'auxiliaryTokens':aux_tokens,'selectedSkills':sorted(skills),'stageReadings':rows,'maxFixedTokens':max_tokens,'reservedRunTokens':total,'runCap':w*rules['windowSharePercent']//100,'failures':failures,'pass':not failures}
+    return {'schema':'ai-context-budget-report/v1','policy':rules,'estimator':ESTIMATOR,'measure':'estimate-not-tokenizer','scope':'agent+markdown-policies+unique-selected-skills+available-skills-menu+actual-stage-body; excludes outer history, native tool schemas and project file reads','windowTokens':w,'coreTokens':core_tokens,'auxiliaryTokens':aux_tokens,'menuTokens':menu_tokens,'menuMax':menu_max,'selectedSkills':sorted(skills),'stageReadings':rows,'maxFixedTokens':max_tokens,'reservedRunTokens':total,'runCap':w*rules['windowSharePercent']//100,'failures':failures,'pass':not failures}
 def release_hash(root):
     listed={}
     for line in text(root/'SHA256SUMS').splitlines():
         digest,name=line.split('  ',1);listed[name]=digest
-    actual={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.name!='SHA256SUMS'}
+    actual={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p!=root/'SHA256SUMS' and '__pycache__' not in p.parts and p.suffix!='.pyc'}
     if set(listed)!=actual:raise ValueError('release manifest is not bidirectional')
     for name,digest in listed.items():
         if hashlib.sha256(safe(root,name).read_bytes()).hexdigest()!=digest:raise ValueError('release integrity mismatch: '+name)
@@ -82,19 +89,19 @@ def audit_agent(agent_root,tool_root,ident,version=None,window_tokens=None):
     agent_root=pathlib.Path(agent_root);tool_root=pathlib.Path(tool_root)
     root=agent_root/ident;m=load(root/'manifest.json')
     label=m.get('version')
-    if version and str(version)!=str(label):raise ValueError('pinned version differs from the resource root manifest label: '+ident)
+    # Map 78 #81: manifest.version is an optional display label, never matched.
     version=label
-    lock=load(safe(root,m['toolLock']))
+    lock=load(safe(root,m['toolLock'])) if m.get('toolLock') and (root/m['toolLock']).is_file() else {'schema':'ai-tool-lock/v3','workflows':[],'skills':[],'packs':[],'agents':[]}
     digests={};errors=[];reports=[];coverage=[]
     def verify(key,p):
         if key not in digests:digests[key]=release_hash(p)
-    verify('agent:'+ident+'@'+version,root)
+    verify('agent:'+ident+'@'+str(version or 'unlabeled'),root)
     head=[text(safe(root,m['prompt']))]
-    for p in m.get('policies',[]):
-        if '/' in p.replace('\\','/') or (root/p).is_file():head.append(text(safe(root,p)))
+    for p in (m.get('policies') if isinstance(m.get('policies'), list) else []):
+        if isinstance(p, str) and p and ('/' in p.replace('\\','/') or (root/p).is_file()):head.append(text(safe(root,p)))
     for wid,wver in lock.get('workflows',{}).items():
         wr=tool_root/wid;wm=load(wr/'manifest.json')
-        if str(wm.get('version'))!=str(wver):raise ValueError('workflow root version label differs from the exact lock: '+wid)
+        wver=wm.get('version')
         verify('workflow:'+wid+'@'+wver,wr)
         d=yaml.safe_load(text(safe(wr,wm['entry'])));declared=(wm.get('dependencies') or {}).get('skills',{})
         cases=d.get('scenarios') or {None:{}}
@@ -103,7 +110,7 @@ def audit_agent(agent_root,tool_root,ident,version=None,window_tokens=None):
             union={s:declared.get(s) or lock.get('skills',{}).get(s) for s in selected}
             for pid,pver in lock.get('packs',{}).items():
                 pr=tool_root/'packs'/pid;pm=load(pr/'manifest.json')
-                if str(pm.get('version'))!=str(pver):raise ValueError('pack root version label differs from the exact lock: '+pid)
+                pver=pm.get('version')
                 verify('pack:'+pid+'@'+pver,pr)
                 for s in pm.get('skillIds',[]):
                     if s in lock.get('skills',{}) or s in declared:union.setdefault(s,(pm.get('skillVersions') or {}).get(s) or lock.get('skills',{}).get(s) or declared.get(s))
@@ -111,7 +118,7 @@ def audit_agent(agent_root,tool_root,ident,version=None,window_tokens=None):
             for sid,sver in union.items():
                 if not sver or lock.get('skills',{}).get(sid)!=sver:raise ValueError('skill is not authorized exactly: '+sid)
                 sr=tool_root/'skills'/sid;sm=load(sr/'manifest.json')
-                if str(sm.get('version'))!=str(sver):raise ValueError('skill root version label differs from the exact lock: '+sid)
+                sver=sm.get('version')
                 verify('skill:'+sid+'@'+sver,sr)
                 bodies[sid]=skill_body(sr,sid,sver)
                 refs=sm.get('x-referenceIndex',[])

@@ -1,0 +1,31 @@
+{
+  "modules": [
+    "paths_client.py",
+    "subproc.py",
+    "summary.py",
+    "verbs.py",
+    "cli.py"
+  ],
+  "dependencies": {
+    "subproc.py": [
+      "paths_client.py"
+    ],
+    "summary.py": [
+      "paths_client.py",
+      "subproc.py"
+    ],
+    "verbs.py": [
+      "paths_client.py",
+      "subproc.py",
+      "summary.py"
+    ],
+    "cli.py": [
+      "paths_client.py",
+      "summary.py",
+      "verbs.py"
+    ]
+  },
+  "docstringModule": "paths_client.py",
+  "headerModule": "paths_client.py",
+  "mainModule": "cli.py"
+}

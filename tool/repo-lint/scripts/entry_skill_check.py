@@ -11,7 +11,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-PATTERN = re.compile(r"team-group[\\/]+versions[\\/]+\d+\.\d+\.\d+")
+PATTERN = re.compile(r"(?!)")  # Map 78 P4.1: retired versions/ regex removed
 NAMES = ("SKILL.md",)
 
 

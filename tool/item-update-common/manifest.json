@@ -1,0 +1,17 @@
+{
+  "schema": "ai-tool/v1",
+  "id": "item-update-common",
+  "displayName": "Item Update Common Library",
+  "kind": "tool",
+  "invocable": false,
+  "description": "Shared update helper library for update_team.py, update_agent.py, and update_skill.py (Map 78 D-A).",
+  "entry": "__init__.py",
+  "permissions": {
+    "network": "deny",
+    "process": "allowlisted-only",
+    "filesystem": "project-scoped"
+  },
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  }
+}

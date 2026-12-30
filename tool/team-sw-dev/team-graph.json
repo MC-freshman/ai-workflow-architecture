@@ -1,0 +1,801 @@
+{
+  "schema": "ai-team-graph/v2",
+  "workflowId": "team-sw-dev",
+  "workflowVersion": "2.0.0",
+  "scenario": "default",
+  "displayName": "软件创作专家团（8 人 · 双模自适应）",
+  "description": "原则 #9（能力自适应约束）：standard 默认必选完整角色与过程技能脚手架，frontier 支持按 run 显式关闭过程约束（含 x-skillOptOut）并强化薄需求/期望契约（OUTCOME_CONTRACT）；隔离副本、真执行日志/实图、5 维非问答 AI 压测（PRESSURE_TEST）、三维结果盲审（AUDIT_TECH/ART/USE）与人工安全停等（SAFETY_STOP）永不放松。",
+  "entry": "AUTO_INTAKE",
+  "roles": [
+    {
+      "name": "research",
+      "agent": "research-analyst",
+      "tools": ["repo-read", "dep-query", "web-search"],
+      "canWrite": false,
+      "description": "查同类实现、依赖版本、已知坑；只给结论与来源，不改任何代码。"
+    },
+    {
+      "name": "product",
+      "agent": "product-manager",
+      "tools": ["repo-read"],
+      "canWrite": false,
+      "description": "自动立项、产出 runProfile / OUTCOME_CONTRACT / SPEC / CLOSURE 与实用可用性验收。"
+    },
+    {
+      "name": "architect",
+      "agent": "software-architect",
+      "tools": ["repo-read", "draw"],
+      "canWrite": false,
+      "description": "定模块边界与接口契约；产出被实现与审计共同引用的接口清单。"
+    },
+    {
+      "name": "design",
+      "agent": "ui-ux-designer",
+      "tools": ["repo-read", "draw"],
+      "canWrite": false,
+      "description": "视觉气质、信息架构、可选交互原型与审美工艺验收（空/加载/错误态完整）。"
+    },
+    {
+      "name": "implement",
+      "agent": "software-engineer",
+      "tools": ["repo-read", "fs-write", "test-run"],
+      "canWrite": true,
+      "description": "隔离副本施工、跑测/构建/调试与 diff 冒烟；不碰共享仓。"
+    },
+    {
+      "name": "frontend",
+      "agent": "frontend-engineer",
+      "tools": ["repo-read", "fs-write", "test-run"],
+      "canWrite": true,
+      "description": "UI 语义结构、状态机、无障碍与真实渲染自检。"
+    },
+    {
+      "name": "security",
+      "agent": "security-researcher",
+      "tools": ["repo-read"],
+      "canWrite": false,
+      "description": "默认关闭，遇鉴权/加密/不可信输入/外网/写盘/凭据/子进程等风险自动升为开启。"
+    },
+    {
+      "name": "audit",
+      "agent": "qa-engineer",
+      "tools": ["repo-read", "test-run"],
+      "canWrite": false,
+      "description": "5 维非问答红队压测与独立技术盲审验收；不得改实现，只产出结构化缺陷。"
+    }
+  ],
+  "channels": {
+    "objective": { "type": "string", "reducer": "last_value", "initial": "" },
+    "intake": { "type": "object", "reducer": "last_value" },
+    "runProfile": {
+      "type": "object",
+      "reducer": "last_value",
+      "initial": {
+        "schema": "ai-sw-run-profile/v2",
+        "track": "cli",
+        "constraintProfile": "standard",
+        "protoRoute": "auto",
+        "stageScenario": "standard",
+        "optionalRoles": {
+          "research": true,
+          "uiDesign": true,
+          "frontendSplit": true,
+          "archSplit": true,
+          "securityReview": false
+        },
+        "securityRiskTriggers": [],
+        "optionalSkills": { "mode": "default-required", "disabled": [] },
+        "outcomeContractOnly": false,
+        "autoApproveReversible": true,
+        "artProtoEnabled": false,
+        "skippedOptionalRoles": []
+      }
+    },
+    "researchResult": { "type": "object", "reducer": "last_value" },
+    "specResult": { "type": "object", "reducer": "last_value" },
+    "artPlanResult": { "type": "object", "reducer": "last_value" },
+    "synthesis": { "type": "object", "reducer": "last_value" },
+    "arch": { "type": "object", "reducer": "last_value" },
+    "outcomeContract": { "type": "object", "reducer": "last_value" },
+    "pressureTestReport": { "type": "object", "reducer": "last_value" },
+    "decisionsLog": { "type": "array", "reducer": "append_unique", "initial": [] },
+    "showProto": { "type": "object", "reducer": "last_value" },
+    "workcopyResult": { "type": "object", "reducer": "last_value" },
+    "implementResult": { "type": "object", "reducer": "last_value" },
+    "frontendResult": { "type": "object", "reducer": "last_value" },
+    "testDesignResult": { "type": "object", "reducer": "last_value" },
+    "directBuildResult": { "type": "object", "reducer": "last_value" },
+    "testBuildResult": { "type": "object", "reducer": "last_value" },
+    "debugFixResult": { "type": "object", "reducer": "last_value" },
+    "smokeResult": { "type": "object", "reducer": "last_value" },
+    "securityResult": { "type": "object", "reducer": "last_value" },
+    "critique": { "type": "object", "reducer": "last_value" },
+    "artAuditResult": { "type": "object", "reducer": "last_value" },
+    "useAuditResult": { "type": "object", "reducer": "last_value" },
+    "critiqueSummary": { "type": "object", "reducer": "last_value" },
+    "closure": { "type": "object", "reducer": "last_value" },
+    "peerRuns": { "type": "array", "reducer": "append_unique", "initial": [] },
+    "g10Decision": { "type": "object", "reducer": "last_value" },
+    "g10Ledger": {
+      "type": "object",
+      "reducer": "last_value",
+      "initial": {
+        "schema": "ai-g10-ledger/v1",
+        "reviewRounds": 0,
+        "lastStatus": "none",
+        "fingerprints": {},
+        "lastTrip": null,
+        "grantedExtraSupersteps": 0,
+        "gateRefs": []
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "AUTO_INTAKE",
+      "kind": "prompt",
+      "worker": "product",
+      "reads": ["objective"],
+      "writes": ["intake", "runProfile", "decisionsLog"],
+      "outputs": "schemas/intake.schema.json",
+      "auditGates": ["G1"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "自动立项、风险扫描（命中 auth/crypto/untrusted-input/network/filesystem-write/secrets/subprocess 自动将 optionalRoles.securityReview 升为 true）与生成 runProfile。"
+    },
+    {
+      "id": "ROUTE_PLAN_SPLIT",
+      "kind": "router",
+      "reads": ["runProfile"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "RESEARCH",
+      "kind": "subgraph",
+      "worker": "research",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["researchResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "research-analyst",
+        "version": "1.2.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "objective": "objective", "intake": "intake" },
+      "outputMap": { "result": "researchResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-research-analyst", "research-analyst-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "可选角色（默认必选）；runProfile 可显式关闭并记入 skippedOptionalRoles，单 skill 关闭须经 x-skillOptOut。"
+    },
+    {
+      "id": "SPEC",
+      "kind": "subgraph",
+      "worker": "product",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["specResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "product-manager",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "objective": "objective", "intake": "intake" },
+      "outputMap": { "result": "specResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-product-manager", "product-manager-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "PLAN_ART",
+      "kind": "subgraph",
+      "worker": "design",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["artPlanResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "ui-ux-designer",
+        "version": "1.1.1",
+        "scenario": { "mode": "explicit", "value": "product-ui" }
+      },
+      "inputMap": { "objective": "objective", "intake": "intake" },
+      "outputMap": { "result": "artPlanResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-ui-ux-designer",
+          "ui-ux-designer-task-03",
+          "product-onboarding",
+          "interface-copy",
+          "interface-visual-design"
+        ],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "艺术与交互体验规划（UI 轨默认必选；强模型或非 UI 轨可显式关闭）。"
+    },
+    {
+      "id": "SYNTHESIS",
+      "kind": "prompt",
+      "worker": "product",
+      "reads": ["intake", "researchResult", "specResult", "artPlanResult", "pressureTestReport"],
+      "writes": ["synthesis"],
+      "outputs": "schemas/synthesis.schema.json",
+      "gates": ["gate-synthesis"],
+      "activation": "all",
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "ARCHITECT",
+      "kind": "prompt",
+      "worker": "architect",
+      "reads": ["synthesis", "critique"],
+      "writes": ["arch"],
+      "outputs": "schemas/arch.schema.json",
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny"
+    },
+    {
+      "id": "OUTCOME_CONTRACT",
+      "kind": "prompt",
+      "worker": "product",
+      "reads": ["objective", "intake", "runProfile", "pressureTestReport"],
+      "writes": ["outcomeContract"],
+      "outputs": "schemas/v2/outcome-contract-v2.schema.json",
+      "gates": ["gate-outcome-contract"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "前沿强模型路径：200-400 词薄期望契约 + 二值 AC + 6 项硬底线 + 显式 opt-out 记录，不塞步骤废话。"
+    },
+    {
+      "id": "PRESSURE_TEST",
+      "kind": "prompt",
+      "worker": "audit",
+      "reads": ["runProfile", "synthesis", "arch", "outcomeContract"],
+      "writes": ["pressureTestReport", "decisionsLog"],
+      "outputs": "schemas/v2/pressure-test-report-v2.schema.json",
+      "gates": ["gate-pressure-test"],
+      "activation": "any",
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "硬底线：5 维非问答 AI 红队压测（standard 压方法+需求，frontier 只压需求/期望/隐含假设/反例）；可逆项写入 decisionsLog 自动推进。"
+    },
+    {
+      "id": "ART_PROTO",
+      "kind": "prompt",
+      "worker": "design",
+      "reads": ["runProfile", "artPlanResult", "outcomeContract", "pressureTestReport", "showProto"],
+      "writes": ["showProto"],
+      "outputs": "schemas/v2/show-proto-v2.schema.json",
+      "gates": ["gate-show-proto"],
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny",
+      "notes": "可选艺术/交互原型路由（独立单文件原型供用户查看）。"
+    },
+    {
+      "id": "SHOW_PROTO",
+      "kind": "interrupt",
+      "reads": ["showProto"],
+      "writes": [],
+      "auditGates": ["G1"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "展示点 1：仅当 artProtoEnabled=true 时停等用户查看原型。"
+    },
+    {
+      "id": "WORKCOPY",
+      "kind": "prompt",
+      "worker": "implement",
+      "reads": ["runProfile", "arch", "outcomeContract", "pressureTestReport", "showProto"],
+      "writes": ["workcopyResult"],
+      "activation": "any",
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "硬底线：建立隔离工作副本、锁定 baseCommit 与 writeScope。"
+    },
+    {
+      "id": "ROUTE_EXEC_STANDARD",
+      "kind": "router",
+      "reads": ["runProfile"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "IMPLEMENT",
+      "kind": "subgraph",
+      "worker": "implement",
+      "reads": ["arch", "workcopyResult", "critique", "runProfile"],
+      "writes": ["implementResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "software-engineer",
+        "version": "1.8.2",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "arch": "arch", "critique": "critique" },
+      "outputMap": { "result": "implementResult", "peerRun": "peerRuns" },
+      "auditGates": ["G3", "G4", "G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-software-engineer", "software-product-experience"],
+        "optional": ["software-engineer-task-01"]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "FRONTEND_UI",
+      "kind": "subgraph",
+      "worker": "frontend",
+      "reads": ["arch", "artPlanResult", "workcopyResult", "critique", "runProfile"],
+      "writes": ["frontendResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "frontend-engineer",
+        "version": "1.1.1",
+        "scenario": { "mode": "explicit", "value": "product-ui" }
+      },
+      "inputMap": { "arch": "arch", "critique": "critique" },
+      "outputMap": { "result": "frontendResult", "peerRun": "peerRuns" },
+      "auditGates": ["G3", "G4", "G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-frontend-engineer",
+          "frontend-engineer-task-01",
+          "product-onboarding",
+          "interface-copy",
+          "interface-visual-design",
+          "interface-visual-review"
+        ],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "可选前端拆分角色（UI 轨默认必选；单模型/强模型可关闭并入 DIRECT_BUILD）。"
+    },
+    {
+      "id": "TEST_DESIGN",
+      "kind": "subgraph",
+      "worker": "audit",
+      "reads": ["arch", "workcopyResult", "critique", "runProfile"],
+      "writes": ["testDesignResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "qa-engineer",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "arch": "arch", "critique": "critique" },
+      "outputMap": { "result": "testDesignResult", "peerRun": "peerRuns" },
+      "auditGates": ["G3", "G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-qa-engineer", "qa-engineer-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "DIRECT_BUILD",
+      "kind": "prompt",
+      "worker": "implement",
+      "reads": ["outcomeContract", "workcopyResult", "critique", "runProfile"],
+      "writes": ["directBuildResult"],
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "前沿强模型路径：不套过程脚手架，持薄期望契约自由完成设计与施工（仍受隔离副本与后续真执行/盲审硬底线约束）。"
+    },
+    {
+      "id": "TEST_BUILD",
+      "kind": "prompt",
+      "worker": "implement",
+      "reads": ["implementResult", "frontendResult", "testDesignResult", "directBuildResult", "debugFixResult", "workcopyResult"],
+      "writes": ["testBuildResult"],
+      "activation": "any",
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "硬底线：真实跑测/构建/lint 并留存退出码与日志；同错误连续 >=2 次熔断进 SAFETY_STOP。"
+    },
+    {
+      "id": "DEBUG_FIX",
+      "kind": "prompt",
+      "worker": "implement",
+      "reads": ["testBuildResult", "workcopyResult"],
+      "writes": ["debugFixResult"],
+      "sideEffect": "external",
+      "forkPolicy": "deny"
+    },
+    {
+      "id": "DIFF_SMOKE",
+      "kind": "prompt",
+      "worker": "implement",
+      "reads": ["runProfile", "testBuildResult", "workcopyResult"],
+      "writes": ["smokeResult"],
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "硬底线：diff/writeScope 核验 + 启动冒烟 +（UI 轨）真实截图读回。"
+    },
+    {
+      "id": "SECURITY_REVIEW",
+      "kind": "subgraph",
+      "worker": "security",
+      "reads": ["runProfile", "smokeResult", "workcopyResult"],
+      "writes": ["securityResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "security-researcher",
+        "version": "1.4.1",
+        "scenario": { "mode": "child-default" }
+      },
+      "inputMap": { "smokeResult": "smokeResult", "workcopyResult": "workcopyResult" },
+      "outputMap": { "result": "securityResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "默认关闭（optionalRoles.securityReview=false）；遇鉴权/加密/不可信输入/外网/写盘/凭据/子进程等风险由 AUTO_INTAKE 自动开启。"
+    },
+    {
+      "id": "ROUTE_AUDIT_3D",
+      "kind": "router",
+      "reads": ["runProfile", "smokeResult", "securityResult"],
+      "writes": [],
+      "activation": "any",
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "AUDIT_TECH",
+      "kind": "prompt",
+      "worker": "audit",
+      "reads": ["arch", "outcomeContract", "smokeResult", "securityResult", "testDesignResult", "implementResult", "directBuildResult"],
+      "writes": ["critique"],
+      "outputs": "schemas/v2/critique-v2.schema.json",
+      "gates": ["gate-review"],
+      "auditGates": ["G2", "G4", "G8", "G9", "G10"],
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "硬底线：结果导向异构盲审（审功能/边界/安全/回归，不审是否背诵过程 skill）。"
+    },
+    {
+      "id": "AUDIT_ART",
+      "kind": "prompt",
+      "worker": "design",
+      "reads": ["runProfile", "outcomeContract", "artPlanResult", "smokeResult"],
+      "writes": ["artAuditResult"],
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny",
+      "notes": "硬底线（UI 轨）：基于真实截图审视觉层级、留白、一致性与空/加载/错误态。"
+    },
+    {
+      "id": "AUDIT_USE",
+      "kind": "prompt",
+      "worker": "product",
+      "reads": ["runProfile", "outcomeContract", "specResult", "smokeResult"],
+      "writes": ["useAuditResult"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "硬底线：按首次真实用户路径核查上手成本、报错文案与开箱启动。"
+    },
+    {
+      "id": "SUMMARIZE_CRITIQUE",
+      "kind": "router",
+      "reads": ["critique", "artAuditResult", "useAuditResult", "g10Ledger", "runProfile"],
+      "writes": ["critiqueSummary"],
+      "activation": "all",
+      "routerSpec": {
+        "countBlocking": [
+          {
+            "sourceChannel": "critique",
+            "pointer": "/defects",
+            "outputChannel": "critiqueSummary",
+            "totalField": "totalBlocking",
+            "buckets": [
+              { "field": "architectBlocking", "stages": ["ARCHITECT"] },
+              { "field": "implementBlocking", "stages": ["IMPLEMENT", "FRONTEND_UI", "TEST_DESIGN", "DIRECT_BUILD"] }
+            ]
+          }
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "SAFETY_STOP",
+      "kind": "interrupt",
+      "reads": ["g10Decision", "g10Ledger", "pressureTestReport", "testBuildResult"],
+      "writes": [],
+      "g10LedgerChannel": "g10Ledger",
+      "auditGates": ["G10"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "硬底线停等：不可逆分叉、同错>=2、push/删移/发版/写共享仓/付费 API 强制人工拍板。"
+    },
+    {
+      "id": "SHOW_DELIVER",
+      "kind": "interrupt",
+      "reads": ["critique", "artAuditResult", "useAuditResult", "smokeResult"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "展示点 2：三维验收通过后向用户展示成品。"
+    },
+    {
+      "id": "CLOSURE",
+      "kind": "prompt",
+      "worker": "product",
+      "reads": ["intake", "runProfile", "synthesis", "outcomeContract", "arch", "critique", "artAuditResult", "useAuditResult", "securityResult", "decisionsLog", "peerRuns"],
+      "writes": ["closure"],
+      "outputs": "schemas/v2/closure-v2.schema.json",
+      "gates": ["gate-closure"],
+      "auditGates": ["G8", "G9"],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    }
+  ],
+  "edges": [
+    { "from": "ROUTE_PLAN_SPLIT", "to": "RESEARCH", "edgeKind": "forward" },
+    { "from": "ROUTE_PLAN_SPLIT", "to": "SPEC", "edgeKind": "forward" },
+    { "from": "ROUTE_PLAN_SPLIT", "to": "PLAN_ART", "edgeKind": "forward" },
+    { "from": "RESEARCH", "to": "SYNTHESIS", "edgeKind": "forward" },
+    { "from": "SPEC", "to": "SYNTHESIS", "edgeKind": "forward" },
+    { "from": "PLAN_ART", "to": "SYNTHESIS", "edgeKind": "forward" },
+    { "from": "SYNTHESIS", "to": "ARCHITECT", "edgeKind": "forward" },
+    { "from": "ARCHITECT", "to": "PRESSURE_TEST", "edgeKind": "forward" },
+    { "from": "OUTCOME_CONTRACT", "to": "PRESSURE_TEST", "edgeKind": "forward" },
+    { "from": "ART_PROTO", "to": "SHOW_PROTO", "edgeKind": "forward" },
+    { "from": "ROUTE_EXEC_STANDARD", "to": "IMPLEMENT", "edgeKind": "forward" },
+    { "from": "ROUTE_EXEC_STANDARD", "to": "FRONTEND_UI", "edgeKind": "forward" },
+    { "from": "ROUTE_EXEC_STANDARD", "to": "TEST_DESIGN", "edgeKind": "forward" },
+    { "from": "IMPLEMENT", "to": "TEST_BUILD", "edgeKind": "forward" },
+    { "from": "FRONTEND_UI", "to": "TEST_BUILD", "edgeKind": "forward" },
+    { "from": "TEST_DESIGN", "to": "TEST_BUILD", "edgeKind": "forward" },
+    { "from": "DIRECT_BUILD", "to": "TEST_BUILD", "edgeKind": "forward" },
+    { "from": "DEBUG_FIX", "to": "TEST_BUILD", "edgeKind": "forward" },
+    { "from": "SECURITY_REVIEW", "to": "ROUTE_AUDIT_3D", "edgeKind": "forward" },
+    { "from": "ROUTE_AUDIT_3D", "to": "AUDIT_TECH", "edgeKind": "forward" },
+    { "from": "ROUTE_AUDIT_3D", "to": "AUDIT_ART", "edgeKind": "forward" },
+    { "from": "ROUTE_AUDIT_3D", "to": "AUDIT_USE", "edgeKind": "forward" },
+    { "from": "AUDIT_TECH", "to": "SUMMARIZE_CRITIQUE", "edgeKind": "forward" },
+    { "from": "AUDIT_ART", "to": "SUMMARIZE_CRITIQUE", "edgeKind": "forward" },
+    { "from": "AUDIT_USE", "to": "SUMMARIZE_CRITIQUE", "edgeKind": "forward" },
+    { "from": "SHOW_DELIVER", "to": "CLOSURE", "edgeKind": "forward" },
+    { "from": "CLOSURE", "to": "$end", "edgeKind": "forward" }
+  ],
+  "conditionalEdges": [
+    {
+      "from": "AUTO_INTAKE",
+      "cases": [
+        {
+          "when": { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" },
+          "to": "OUTCOME_CONTRACT",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "ROUTE_PLAN_SPLIT", "edgeKind": "forward" }
+    },
+    {
+      "from": "PRESSURE_TEST",
+      "cases": [
+        {
+          "when": { "channel": "pressureTestReport", "pointer": "/hasIrreversibleEscalation", "op": "eq", "value": true },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "all": [
+              { "channel": "pressureTestReport", "pointer": "/autoReworkRequired", "op": "eq", "value": true },
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" }
+            ]
+          },
+          "to": "OUTCOME_CONTRACT",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "all": [
+              { "channel": "pressureTestReport", "pointer": "/autoReworkRequired", "op": "eq", "value": true },
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "standard" }
+            ]
+          },
+          "to": "SYNTHESIS",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "runProfile", "pointer": "/artProtoEnabled", "op": "eq", "value": true },
+          "to": "ART_PROTO",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "WORKCOPY", "edgeKind": "forward" }
+    },
+    {
+      "from": "SHOW_PROTO",
+      "cases": [
+        {
+          "when": { "channel": "showProto", "pointer": "/status", "op": "eq", "value": "rework-requested" },
+          "to": "ART_PROTO",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "any": [
+              { "channel": "showProto", "pointer": "/status", "op": "eq", "value": "confirmed" },
+              { "channel": "showProto", "pointer": "/status", "op": "eq", "value": "skipped" }
+            ]
+          },
+          "to": "WORKCOPY",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "SAFETY_STOP", "edgeKind": "forward" }
+    },
+    {
+      "from": "WORKCOPY",
+      "cases": [
+        {
+          "when": { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" },
+          "to": "DIRECT_BUILD",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "ROUTE_EXEC_STANDARD", "edgeKind": "forward" }
+    },
+    {
+      "from": "TEST_BUILD",
+      "cases": [
+        {
+          "when": { "channel": "testBuildResult", "pointer": "/status", "op": "eq", "value": "pass" },
+          "to": "DIFF_SMOKE",
+          "edgeKind": "forward"
+        },
+        {
+          "when": { "channel": "testBuildResult", "pointer": "/sameErrorCount", "op": "gte", "value": 2 },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": { "channel": "testBuildResult", "pointer": "/status", "op": "eq", "value": "fail" },
+          "to": "DEBUG_FIX",
+          "edgeKind": "back"
+        }
+      ],
+      "default": { "to": "SAFETY_STOP", "edgeKind": "forward" }
+    },
+    {
+      "from": "DIFF_SMOKE",
+      "cases": [
+        {
+          "when": { "channel": "runProfile", "pointer": "/optionalRoles/securityReview", "op": "eq", "value": true },
+          "to": "SECURITY_REVIEW",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "ROUTE_AUDIT_3D", "edgeKind": "forward" }
+    },
+    {
+      "from": "SUMMARIZE_CRITIQUE",
+      "cases": [
+        {
+          "when": {
+            "all": [
+              { "channel": "critiqueSummary", "pointer": "/totalBlocking", "op": "eq", "value": 0 },
+              { "channel": "critique", "pointer": "/status", "op": "eq", "value": "pass" }
+            ]
+          },
+          "to": "SHOW_DELIVER",
+          "edgeKind": "forward"
+        },
+        {
+          "when": { "channel": "g10Ledger", "pointer": "/lastTrip", "op": "exists" },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "all": [
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" },
+              { "channel": "critiqueSummary", "pointer": "/implementBlocking", "op": "gt", "value": 0 }
+            ]
+          },
+          "to": "DIRECT_BUILD",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "critiqueSummary", "pointer": "/architectBlocking", "op": "gt", "value": 0 },
+          "to": "ARCHITECT",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "critiqueSummary", "pointer": "/implementBlocking", "op": "gt", "value": 0 },
+          "to": "ROUTE_EXEC_STANDARD",
+          "edgeKind": "back"
+        }
+      ],
+      "default": { "to": "$fail", "edgeKind": "forward" }
+    },
+    {
+      "from": "SAFETY_STOP",
+      "cases": [
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-architect" },
+          "to": "ARCHITECT",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-implement" },
+          "to": "ROUTE_EXEC_STANDARD",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-direct" },
+          "to": "DIRECT_BUILD",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-proto" },
+          "to": "ART_PROTO",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-closure" },
+          "to": "CLOSURE",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "$fail", "edgeKind": "forward" }
+    }
+  ],
+  "limits": {
+    "maxSupersteps": 64,
+    "repeatLimit": 2
+  },
+  "interruptTargets": {
+    "G1": "SHOW_PROTO",
+    "G10": "SAFETY_STOP"
+  },
+  "gates": {
+    "gate-synthesis": {
+      "type": "output-schema",
+      "schema": "schemas/synthesis.schema.json"
+    },
+    "gate-outcome-contract": {
+      "type": "output-schema",
+      "schema": "schemas/v2/outcome-contract-v2.schema.json"
+    },
+    "gate-pressure-test": {
+      "type": "output-schema",
+      "schema": "schemas/v2/pressure-test-report-v2.schema.json"
+    },
+    "gate-show-proto": {
+      "type": "output-schema",
+      "schema": "schemas/v2/show-proto-v2.schema.json"
+    },
+    "gate-review": {
+      "type": "output-schema",
+      "schema": "schemas/v2/critique-v2.schema.json"
+    },
+    "gate-closure": {
+      "type": "output-schema",
+      "schema": "schemas/v2/closure-v2.schema.json"
+    }
+  }
+}

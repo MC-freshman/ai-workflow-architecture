@@ -3,7 +3,7 @@
 > 历史基线：2026-11-15。2026-11-16 的现行执行定稿是 `V-TABLE-v6.md`；本文件关键旧段落已按实况更正，但不再作为最终入口。
 
 - 版本：`v5.1`（2026-11-15，Asia/Shanghai）
-- 基线：`E:\ai`，Git `main`，HEAD = 远端 `0f89eacabc3330d88dab15e92594babf9fac27e2`（`0f89eaca`）；V5 证据版本与 V 表已提交并推送；V3/V7 执行证据与 V 表本轮变更未提交、未推送。
+- 基线：`<workspace-root>`，Git `main`，HEAD = 远端 `0f89eacabc3330d88dab15e92594babf9fac27e2`（`0f89eaca`）；V5 证据版本与 V 表已提交并推送；V3/V7 执行证据与 V 表本轮变更未提交、未推送。
 - 前版：`V-TABLE-v4.md`（执行闭合版，约 405 行）；本表**更新而非覆盖**，V1–V11 的历史证据保留在 `execution-v2/CLOSURE/`。
 - 定位：把“项目目标、现有架构、管理台能力、使用场景与约束、外部对照、未完成项、逐项 V、模块替换矩阵、多轮校验、执行队列、提交边界”收在一张可执行表里。
 - 结论摘要：**78 模块 / 74 可替换 / 4 受保护 / 119 通道 / 83 DAG 边 / 44 runtime coupling / 1 SCC**；`module-replacement-status.json` 为 **74 contract-tested / 3 pilot / 0 生产 real-replacement**；最新全量 conform **618 tests / 613 pass / 0 fail / 5 skipped**、digest `0c3238084f09531756f2e2a333205c2c594a20445c5d3de5ab1abb7b18507eba`（V5 自身历史 conform 为 614/609/0/5）。
@@ -31,25 +31,25 @@
 
 ### 1.1 项目目标
 
-`E:\ai` 是一个 Windows 本机的 AI 工作流治理工作区。它的目标不是“再写一个 AI 客户端”，而是把多个相互隔离的 AI 平台（codex、dsh、workbuddy、zcode、qoder、doubao、qoder-cn）放进同一套可冻结、可审计、可复现的共享骨架里：
+`<workspace-root>` 是一个 Windows 本机的 AI 工作流治理工作区。它的目标不是“再写一个 AI 客户端”，而是把多个相互隔离的 AI 平台（codex、dsh、workbuddy、zcode、qoder、doubao、qoder-cn）放进同一套可冻结、可审计、可复现的共享骨架里：
 
 1. **共享**：`tool`、`agent`、`software` 三个共享仓保存可跨平台复用的工作流、专家、软件配方。
 2. **隔离**：每个平台目录保存自己的配置、凭据、缓存、日志、运行产物和软件本体；平台之间不互改配置、不互读 `runtime/`。
 3. **可复现**：每个版本有语义化目录、逐版本 `SHA256SUMS`、`current.json` 指针和钉版依赖；已发布版本只读。
-4. **可审计**：管理台 `E:\ai\architecture-manager` 负责扫描、选版、组合根、审计、证据、发布门禁、MCP 驾驶舱、trace、文件治理与平台接入。
+4. **可审计**：管理台 `<workspace-root>\architecture-manager` 负责扫描、选版、组合根、审计、证据、发布门禁、MCP 驾驶舱、trace、文件治理与平台接入。
 5. **可继续**：一个项目可以拆成多个 run 跨平台执行；续跑要有版本一致性校验和带 sha256 的交接载体，达到“run 粒度续跑等价”。
 
 ### 1.2 现有架构
 
 | 层 | 目录/对象 | 职责 | 不可逾越的边界 |
 |---|---|---|---|
-| 共享工作流仓 | `E:\ai\tool` | 工作流、引擎、判据 harness、scanner | 只放可冻结文本；已发布版本只读 |
-| 共享专家仓 | `E:\ai\agent` | 专家定义、技能引用、依赖钉版 | 不存平台凭据/运行产物 |
-| 共享软件配方仓 | `E:\ai\software` | 软件 manifest、能力快照、schema、recipe、selftest | 只存配方文本，不存软件本体 |
+| 共享工作流仓 | `<workspace-root>\tool` | 工作流、引擎、判据 harness、scanner | 只放可冻结文本；已发布版本只读 |
+| 共享专家仓 | `<workspace-root>\agent` | 专家定义、技能引用、依赖钉版 | 不存平台凭据/运行产物 |
+| 共享软件配方仓 | `<workspace-root>\software` | 软件 manifest、能力快照、schema、recipe、selftest | 只存配方文本，不存软件本体 |
 | 平台目录 | `codex`、`dsh`、`workbuddy`、`zcode`、`qoder`、`doubao`、`qoder-cn` | 平台配置、凭据、缓存、日志、运行产物、软件本体 | 平台不得互改配置或互读 `runtime/` |
-| 管理台 | `E:\ai\architecture-manager` | Electron 桌面控制面 | 源码仓独立；生产写入必须走 plan/apply/verify |
-| 治理文档 | `E:\ai\versions`、根级文档 | 架构基本原则、版本基线、平台接入清单 | 一级目录变更须授权 |
-| 隔离区 | `E:\ai\inbox` | `backup` / `archive` / `trash` | 不自动发现、不执行、不删除 |
+| 管理台 | `<workspace-root>\architecture-manager` | Electron 桌面控制面 | 源码仓独立；生产写入必须走 plan/apply/verify |
+| 治理文档 | `<workspace-root>\versions`、根级文档 | 架构基本原则、版本基线、平台接入清单 | 一级目录变更须授权 |
+| 隔离区 | `<workspace-root>\inbox` | `backup` / `archive` / `trash` | 不自动发现、不执行、不删除 |
 
 **三仓骨架（BP-1，2026-11-18 修订）**：三仓的存在与职责不可取消、合并、降级，也不得在平台目录内另建平行功能面绕过。**仓的数量可变**：新增仓须过审计（边界 / 重复 / 成环四项）+ 用户本人明示授权。**同构五项**（`current.json` 指针 + 语义化 `versions/` + 逐版本 `SHA256SUMS` + 依赖锁钉版 + 一句话切默认）**已降为功能完善后的次选保障**，不作准入条件；未齐时仍守三条底线：可按 id + 版本查到、已发布版本不得原地覆盖、改动有审计记录。
 
@@ -287,9 +287,9 @@
 - **模块替换**：A001 `domain-audit`、A010 `domain-runs`、A007 `domain-plans`、A047/A048 面板；自写 JSONL 默认，OTLP Collector 为可选软件接入，renderer 不直接联网。
 - **已执行证据**：P1 `test/trace.test.mjs` 先红灯 0/7，实现后 7/7；`V7-P1/green.tap`、`trace.schema.json`、`association.json`、`schema-check.stdout.txt` 显示 `SCHEMA_OK spans=7 terminal=true`。P2 `test/trace-exporter.test.mjs` 先红灯 0/5，实现后 5/5；`V7-P2/green.tap`。P3 `test/run-diff.test.mjs`、`test/trace-waterfall.test.mjs` 先红灯（两个模块均缺失），实现后 7/7；`real-run-diff.json` 使用真实 `workbuddy/20261027-executor-adoption-run-01` 与 `run-03`：阶段差异 1、事件 6→11、事件链均 ok、坏行 0，且 `businessSuccess=null`；5000 个合成 span 的瀑布构建实测约 23ms、显示上限 200；`runs-diff.png` 与 `cockpit-trace.png` 为真实源码版 Electron CDP 截图。
 - **最终回归**：`V7-P3/npm-test-v7-p3-r4.tap` 578 tests / 575 pass / 0 fail / 3 skipped；`V7-P3/build-ui-final.stdout.txt` 退出码 0。中间两次全量失败分别暴露契约旧字节与应用边界白名单漏项，均已修订并保留原始 TAP。
-- **边界**：P3 只读复用 `runs:ledger` / `runs:detail`；P4 新增 `runs:start`，只执行第一个已领取的 script stage，prompt stage 拒绝执行；run 在 stage 完成观测后主动 stop。trace 只读 `architecture-manager/runtime/traces`，renderer 不能指定任意目录。真实 run 证据：`E:\ai\doubao\runtime\runs\v7-20261115134430`（exit 0、`elapsedMilliseconds≈237712`）与 `E:\ai\doubao\runtime\runs\v7-trace-1794752053609`（exit 0、271681ms、`landlockAbi=3`、`stopRequested=true`）；生产 trace 见 `PHASE4/v7-trace.json`。
+- **边界**：P3 只读复用 `runs:ledger` / `runs:detail`；P4 新增 `runs:start`，只执行第一个已领取的 script stage，prompt stage 拒绝执行；run 在 stage 完成观测后主动 stop。trace 只读 `architecture-manager/runtime/traces`，renderer 不能指定任意目录。真实 run 证据：`<workspace-root>\doubao\runtime\runs\v7-20261115134430`（exit 0、`elapsedMilliseconds≈237712`）与 `<workspace-root>\doubao\runtime\runs\v7-trace-1794752053609`（exit 0、271681ms、`landlockAbi=3`、`stopRequested=true`）；生产 trace 见 `PHASE4/v7-trace.json`。
 - **本轮生产 trace 增补**：`src/electron/operation-trace.mjs` 仅纳入 `plan:`、`runs:`、`gate:`、`transaction:`、`native-mcp:`、`onboarding:capability-probe`、`audit:`；trace 包装点已从 `registerOperations` 的 handler 移到 `ipc-router` 的统一 dispatch，否则 `runs:start` 这类声明了 backend 的操作会被 `runTask` 分流绕过。真实 Electron + 生产 `registerOperations` + 生产 preload 下，`traceId=0123456789abcdef0123456789abcdef` 产生 3 spans：`plan:defect-book-edit`、`runs:start`、`gate:cockpit`，`ok=true`、`sameTrace=true`、`statuses=["ok","ok","ok"]`；`runs:start` span 的 `runId=v7-trace-1794752053609`、`stageId=inspect`、`stageStatus=executed` 与返回结果 `run.value` 逐字一致。证据 `PHASE4/v7-trace.json`、`PHASE4/traces-v7-final/spans.jsonl`、`test/ipc-router-trace.test.mjs`（5/5，含 backend dispatch trace 回归）。
-- **运行时组件重排**：`npm run build:ui` 重生成 `src/runtime/platform_defaults.mjs`（含 fast-uri 安全修补），使七平台 `bridge/manager-client/platform_defaults.mjs` 出现 1 文件/平台的 drift。用管理台既有 `node src/cli.mjs relayout --root E:\ai` 真实重排，`changes=7`、`backups=7`、`mismatches=[]`、`ok=true`；旧副本在 `inbox/backup/<platform>/runtime-components/2026-11-15/`，新副本 SHA-256 前 12 位 `98af37ba5ebf`。重排后 `check-runtime-drift` 的 `drifted=[]`、`ok=true`。证据 `PHASE4/v7-relayout.json`。
+- **运行时组件重排**：`npm run build:ui` 重生成 `src/runtime/platform_defaults.mjs`（含 fast-uri 安全修补），使七平台 `bridge/manager-client/platform_defaults.mjs` 出现 1 文件/平台的 drift。用管理台既有 `node src/cli.mjs relayout --root <workspace-root>` 真实重排，`changes=7`、`backups=7`、`mismatches=[]`、`ok=true`；旧副本在 `inbox/backup/<platform>/runtime-components/2026-11-15/`，新副本 SHA-256 前 12 位 `98af37ba5ebf`。重排后 `check-runtime-drift` 的 `drifted=[]`、`ok=true`。证据 `PHASE4/v7-relayout.json`。
 - **一次未成功的平台探针**：qoder 平台手动 `wf-runner 0.13.1` 的 `v7-manual-20261115-1` 已完成 `prepare`、`next` 领取 `inspect` script，但 `execute` 返回 `ENVIRONMENT_VERIFY_TIMEOUT`（qoder backend `verifyTimeoutSeconds=120`），真实 stage 未执行；随后已 stop（status stopped、stateRevision 3）。因此 V7 的成功证据只来自 doubao 平台，不是“两个平台都通过”。
 - **V7 未证边界**：MCP span 是 manager `gate:cockpit` 审计读取，不是外部 MCP server 进程；plan span 是计划生成，不是 apply；run 只执行第一个 script stage 后 stop，不是整条 workflow；未覆盖全部 119 通道；本地 JSONL，不是 OTLP collector；`runs.jsx` 的启动表单只过 `build:ui`/preload 编译，未做人工 GUI 点击，生产 trace 走 Electron harness 的 IPC 调用，不是点击表单。
 

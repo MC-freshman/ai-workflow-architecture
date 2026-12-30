@@ -6,9 +6,6 @@
   "role": "负责授权范围内的被动侦察、安全审计和报告",
   "prompt": "prompt.md",
   "toolLock": "tool-lock.json",
-  "packs": {
-    "security-audit": "1.1.0"
-  },
   "workflows": [
     "expert-task"
   ],
@@ -26,5 +23,10 @@
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
   },
-  "runnerWorkflow": "expert-task"
+  "runnerWorkflow": "expert-task",
+  "skills": [
+    "coding-input-validation",
+    "coding-secrets-handling",
+    "coding-security-review"
+  ]
 }

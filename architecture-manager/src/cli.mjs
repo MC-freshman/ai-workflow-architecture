@@ -45,8 +45,7 @@ function modules(args) {
 const COMPONENTS = [
   'bridge/manager-client/cli_client.py',
   'bridge/manager-client/platform_defaults.mjs',
-  'bridge/manager-providers/platform_provider.py',
-  'bridge/manager-providers/peer_dispatcher.py'
+  'bridge/manager-providers/platform_provider.py'
 ];
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 

@@ -1,7 +1,7 @@
 {
  "schema": "ai-docs-manifest/v1",
  "generated": "hand-maintained whitelist — 只有列在这里的文档会进入站点构建",
- "comment": "kind=source 表示事实来源在 E:\\ai 原文（本站只读复制，不反向修改）；kind=authored 表示站点自己撰写的导览页。status 词表：current=当前有效 / companion=配套现行 / history=历史基线 / frozen=冻结历史 / proposal=提案未定稿。visibility=public 的条目才会进 shareable 产物。",
+ "comment": "kind=source 表示事实来源在 <workspace-root> 原文（本站只读复制，不反向修改）；kind=authored 表示站点自己撰写的导览页。status 词表：current=当前有效 / companion=配套现行 / history=历史基线 / frozen=冻结历史 / proposal=提案未定稿。visibility=public 的条目才会进 shareable 产物。",
  "entries": [
   {
    "id": "site-intro",

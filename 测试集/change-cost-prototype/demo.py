@@ -274,7 +274,7 @@ def main() -> None:
     print("- manifest.workflows 是语义字段：manifest.json 文件变了 1 次，但语义文件重算 0 次；语义哈希由 manifest 投影变化触发。")
     print()
     print("注意：本原型用 size+mtime 做缓存提示；生产实现应以 git blob 或内容哈希为缓存键。")
-    print("本原型只在系统临时目录里创建/修改文件，不读写 E:\\ai 的生产版本目录。")
+    print("本原型只在系统临时目录里创建/修改文件，不读写 <workspace-root> 的生产版本目录。")
 
 
 if __name__ == "__main__":

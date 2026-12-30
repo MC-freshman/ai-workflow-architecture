@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -49,5 +48,19 @@
   "x-runtimeRequirements": {},
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "domain-core-ui-ux-designer",
+    "domain-source-catalog",
+    "interface-copy",
+    "interface-visual-design",
+    "product-onboarding",
+    "ui-design-reference-library",
+    "ui-ux-designer-task-01",
+    "ui-ux-designer-task-02",
+    "ui-ux-designer-task-03",
+    "ui-ux-designer-task-04",
+    "ui-ux-designer-task-05",
+    "ui-ux-designer-task-06"
+  ]
 }

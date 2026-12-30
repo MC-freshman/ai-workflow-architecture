@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team/1.0/workflow-source.schema.json",
+  "title": "Compiled team self-proof (ai-workflow-source/v2, slim)",
+  "description": "Map 78 D-D: drops the four per-file sha256 fields duplicated by SHA256SUMS; retains only derivedFrom and compiledSha256.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "derivedFrom", "compiledSha256"],
+  "properties": {
+    "schema": {
+      "const": "ai-workflow-source/v2"
+    },
+    "derivedFrom": {
+      "type": "string",
+      "minLength": 1
+    },
+    "compiledSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

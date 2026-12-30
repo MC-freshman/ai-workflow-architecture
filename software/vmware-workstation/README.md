@@ -21,9 +21,9 @@
 
 ## 先决条件
 
-1. 已安装 VMware Workstation（本机 `D:\VMwareVMware`）。
+1. 已安装 VMware Workstation（本机 `<local-tool-body-path>`）。
 2. `vmrun.exe` 可用。默认按以下顺序探测，也可用 `VMWARE_VMRUN` / `VMRUN_PATH` 指定：
-   - `D:\VMwareVMware\vmrun.exe`
+   - `<local-tool-body-path>`
    - `C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe`
    - `C:\Program Files\VMware\VMware Workstation\vmrun.exe`
    - `C:\Program Files (x86)\VMware\VMware VIX\vmrun.exe`
@@ -47,8 +47,8 @@ Qoder / Claude 等 MCP 客户端的通用配置片段（字段名以客户端为
       "command": "node",
       "args": ["software/vmware-workstation/src/server.mjs"],
       "env": {
-        "VMWARE_VMRUN": "D:\\VMwareVMware\\vmrun.exe",
-        "VMWARE_VMX_ROOTS": "D:\\VMwareVMware",
+        "VMWARE_VMRUN": "<local-tool-body-path>",
+        "VMWARE_VMX_ROOTS": "<local-tool-body-path>",
         "VMWARE_WORKSPACE_ROOT": "qoder-cn/workspaces"
       }
     }

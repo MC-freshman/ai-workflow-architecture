@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team/1.0/team-registry.schema.json",
+  "title": "Team management registry (ai-team-registry/v1)",
+  "description": "Fourth management table at tool/team-group/registry.json (excluded from tool/team-group/SHA256SUMS and exempted from R3 unlisted-file).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "teams"],
+  "properties": {
+    "schema": {
+      "const": "ai-team-registry/v1"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "typeNote": {
+      "type": "string"
+    },
+    "teams": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "path", "sha256", "state", "enabled"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^team-[a-z][a-z0-9-]{1,32}$" },
+              "path": { "type": "string", "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\u0000-\\u001f]+(?<!/)$" },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{12}$" },
+              "state": { "const": "active" },
+              "enabled": { "type": "boolean" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "path", "sha256", "state", "enabled", "sourceId"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^team-[a-z][a-z0-9-]{1,32}$" },
+              "path": { "type": "string", "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\u0000-\\u001f]+(?<!/)$" },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{12}$" },
+              "state": { "const": "temporary" },
+              "enabled": { "const": true },
+              "sourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+              "expiresAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

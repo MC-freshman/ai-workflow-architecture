@@ -1,0 +1,11 @@
+{
+  "schema": "ai-peer-lock/v2",
+  "peers": [
+    "frontend-engineer",
+    "game-builder",
+    "game-designer",
+    "product-manager",
+    "qa-engineer",
+    "ui-ux-designer"
+  ]
+}

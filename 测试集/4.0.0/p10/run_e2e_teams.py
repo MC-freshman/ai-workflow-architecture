@@ -5,8 +5,8 @@ import sys
 from pathlib import Path
 
 enc = "utf-8"
-OUT = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\e2e-teams")
-KERNEL = r"E:\ai\tool\wf-kernel\versions\1.0.1\kernel.py"
+OUT = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\e2e-teams")
+KERNEL = r"<workspace-root>\tool\wf-kernel\versions\1.0.1\kernel.py"
 PY = sys.executable
 TEAMS = ["team-sw-dev", "team-research", "team-wfat-architecture-review",
          "team-wfat-data-science", "team-wfat-game-production", "team-wfat-llm-app",

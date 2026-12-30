@@ -1,15 +1,7 @@
 import React from 'react';
 import { Icon } from '../shared/Icon.jsx';
 import { EmptyState } from '../shared/EmptyState.jsx';
-
-const STATUS = {
-  'missing-directory': '缺平台目录', 'missing-bridge': '缺 bridge.json', 'bridge-conflict': '配置冲突',
-  'invalid-bridge': '配置有误', 'adapter-required': '待适配', 'invalid-runner-config': '客户端配置有误',
-  'reference-mismatch': '客户端引用待迁移', configured: '已配置·待检查', callable: '已检查调用·待接入登记',
-  complete: '接入完成', 'check-failed': '检查未通过', 'check-cancelled': '检查已取消'
-};
-
-const LAYER_LABEL = { l1: 'L1 能用', l2: 'L2 已认证', l3: 'L3 能力完整' };
+import { PLATFORM_STAGE as STATUS, LAYER_LABEL } from '../shared/status-labels.mjs';
 
 function LayerPill({ layerKey, layer }) {
   const label = LAYER_LABEL[layerKey];

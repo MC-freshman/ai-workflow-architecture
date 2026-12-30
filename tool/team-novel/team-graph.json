@@ -1,0 +1,753 @@
+{
+  "schema": "ai-team-graph/v2",
+  "workflowId": "team-novel",
+  "workflowVersion": "2.0.0",
+  "scenario": "default",
+  "displayName": "小说创作专家团（4 人 · 以人为主双模）",
+  "description": "原则 #8/#9（端侧解耦 + 能力自适应约束）：以人为主（humanLeadMode=true，章纲与逐章声口/情绪签核强制人工停等）；standard 默认启用完整可选角色与过程技能脚手架，frontier 支持按 run 显式退出过程约束并强化薄 chapter contract；连续性硬审、异质压测、禁 AI 味基线与 SAFETY_STOP 硬底线永不放松。",
+  "entry": "AUTO_INTAKE",
+  "roles": [
+    {
+      "name": "worldbuilder",
+      "agent": "story-architect",
+      "tools": ["repo-read"],
+      "canWrite": false,
+      "description": "维护世界观圣经、人物动态状态与连续性账本，并按三本账切出最小上下文切片。"
+    },
+    {
+      "name": "plotter",
+      "agent": "story-architect",
+      "tools": ["repo-read"],
+      "canWrite": false,
+      "description": "负责章纲结构、冲突、伏笔生命周期与账本写回 schema；不写正文。"
+    },
+    {
+      "name": "strategist",
+      "agent": "content-strategist",
+      "tools": ["repo-read"],
+      "canWrite": false,
+      "description": "负责读者钩子定位、受众阅读情境与发展编辑视角；不写正文。"
+    },
+    {
+      "name": "writer",
+      "agent": "novel-writer",
+      "tools": ["repo-read", "fs-write"],
+      "canWrite": true,
+      "description": "只持最小上下文切片写正文/行文打磨；不得发明设定，不直接写账本。"
+    },
+    {
+      "name": "critic",
+      "agent": "qa-engineer",
+      "tools": ["repo-read"],
+      "canWrite": false,
+      "description": "独立异质压测、连续性硬审与发展编辑四维审稿；不改正文，只出结构化缺陷。"
+    }
+  ],
+  "channels": {
+    "objective": { "type": "string", "reducer": "last_value", "initial": "" },
+    "intake": { "type": "object", "reducer": "last_value" },
+    "runProfile": {
+      "type": "object",
+      "reducer": "last_value",
+      "initial": {
+        "schema": "ai-novel-run-profile/v2",
+        "track": "short-literary",
+        "constraintProfile": "standard",
+        "humanLeadMode": true,
+        "humanCheckpoints": {
+          "outlineApprove": true,
+          "styleSampleProto": true,
+          "chapterSignOff": true,
+          "majorTwistApprove": true
+        },
+        "optionalRoles": {
+          "readerHook": true,
+          "devBeta": true,
+          "linePolish": true,
+          "styleProto": true
+        },
+        "optionalSkills": { "mode": "default-required", "disabled": [] },
+        "skippedOptionalRoles": []
+      }
+    },
+    "worldResult": { "type": "object", "reducer": "last_value" },
+    "characterResult": { "type": "object", "reducer": "last_value" },
+    "plotResult": { "type": "object", "reducer": "last_value" },
+    "readerHookResult": { "type": "object", "reducer": "last_value" },
+    "bibleSync": { "type": "object", "reducer": "last_value" },
+    "chapterContract": { "type": "object", "reducer": "last_value" },
+    "pressureTestReport": { "type": "object", "reducer": "last_value" },
+    "decisionsLog": { "type": "array", "reducer": "append_unique", "initial": [] },
+    "humanApproval": { "type": "object", "reducer": "last_value" },
+    "showProto": { "type": "object", "reducer": "last_value" },
+    "draftResult": { "type": "object", "reducer": "last_value" },
+    "revisedDraft": { "type": "object", "reducer": "last_value" },
+    "continuityAudit": { "type": "object", "reducer": "last_value" },
+    "devBetaAudit": { "type": "object", "reducer": "last_value" },
+    "linePolishResult": { "type": "object", "reducer": "last_value" },
+    "chapterSignOff": { "type": "object", "reducer": "last_value" },
+    "stateCommitResult": { "type": "object", "reducer": "last_value" },
+    "closure": { "type": "object", "reducer": "last_value" },
+    "peerRuns": { "type": "array", "reducer": "append_unique", "initial": [] },
+    "g10Decision": { "type": "object", "reducer": "last_value" },
+    "g10Ledger": {
+      "type": "object",
+      "reducer": "last_value",
+      "initial": {
+        "schema": "ai-g10-ledger/v1",
+        "reviewRounds": 0,
+        "lastStatus": "none",
+        "fingerprints": {},
+        "lastTrip": null,
+        "grantedExtraSupersteps": 0,
+        "gateRefs": []
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "AUTO_INTAKE",
+      "kind": "prompt",
+      "worker": "strategist",
+      "reads": ["objective"],
+      "writes": ["intake", "runProfile", "decisionsLog"],
+      "outputs": "schemas/v2/run-profile-v2.schema.json",
+      "gates": ["gate-run-profile"],
+      "auditGates": ["G1"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "自动识别创作轨道并生成 humanLeadMode=true 的 runProfile；禁 AI 味基线与所有降级/跳过项必须显式记录（silent=false）。"
+    },
+    {
+      "id": "ROUTE_BIBLE_SPLIT",
+      "kind": "router",
+      "reads": ["runProfile"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "WORLD",
+      "kind": "subgraph",
+      "worker": "worldbuilder",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["worldResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "story-architect",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "objective": "objective", "intake": "intake" },
+      "outputMap": { "result": "worldResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-story-architect", "story-architect-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "世界观圣经只读规则切片；与 CHARACTER/PLOT 并行。"
+    },
+    {
+      "id": "CHARACTER",
+      "kind": "subgraph",
+      "worker": "worldbuilder",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["characterResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "story-architect",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "objective": "objective", "intake": "intake" },
+      "outputMap": { "result": "characterResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-story-architect", "story-architect-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "人物动态状态账最小切片；与 WORLD/PLOT 并行。"
+    },
+    {
+      "id": "PLOT",
+      "kind": "subgraph",
+      "worker": "plotter",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["plotResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "story-architect",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "objective": "objective", "intake": "intake" },
+      "outputMap": { "result": "plotResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-story-architect", "story-architect-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "时间线窗口与待回收伏笔（短/中/长生命周期）切片；与 WORLD/CHARACTER 并行。"
+    },
+    {
+      "id": "READER_HOOK",
+      "kind": "subgraph",
+      "worker": "strategist",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["readerHookResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "content-strategist",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "objective": "objective", "intake": "intake" },
+      "outputMap": { "result": "readerHookResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-content-strategist", "content-strategist-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "可选读者钩子定位角色（默认可显式关闭并记入 skippedOptionalRoles）；与三路账本切片并行。"
+    },
+    {
+      "id": "BIBLE_SYNC",
+      "kind": "prompt",
+      "worker": "worldbuilder",
+      "reads": ["worldResult", "characterResult", "plotResult", "readerHookResult", "runProfile"],
+      "writes": ["bibleSync"],
+      "outputs": "schemas/v2/story-bible-ledgers-v2.schema.json",
+      "gates": ["gate-bible-sync"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "standard 并行规划汇合点：把 WORLD+CHARACTER+PLOT+READER_HOOK 汇成章纲卡与最小上下文切片，绝不倾倒全书。"
+    },
+    {
+      "id": "CHAPTER_CONTRACT",
+      "kind": "subgraph",
+      "worker": "plotter",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["chapterContract", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "story-architect",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "frontier" }
+      },
+      "inputMap": { "runProfile": "runProfile" },
+      "outputMap": { "result": "chapterContract", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "frontier 专用薄章纲契约（~150–250 字 + 声口/钩子/禁 AI 味期望契约），合并三路圣经同步但不替代硬底线。"
+    },
+    {
+      "id": "PRESSURE_TEST",
+      "kind": "prompt",
+      "worker": "critic",
+      "reads": ["runProfile", "bibleSync", "chapterContract", "decisionsLog"],
+      "writes": ["pressureTestReport", "decisionsLog"],
+      "outputs": "schemas/v2/pressure-test-report-v2.schema.json",
+      "gates": ["gate-pressure-test"],
+      "activation": "any",
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "硬底线：异质红队攻击章纲（逻辑/动机/战力膨胀/Info-dump），可逆争议写 decisions.log，不可逆/硬矛盾升级 SAFETY_STOP。"
+    },
+    {
+      "id": "HUMAN_OUTLINE_APPROVE",
+      "kind": "interrupt",
+      "reads": ["humanApproval", "runProfile"],
+      "writes": [],
+      "auditGates": ["G1"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "强制人工停等 1：人类拍板章纲与声口（humanLeadMode=true 的硬性要求）后才允许进入样章与正文起草。"
+    },
+    {
+      "id": "STYLE_PROTO",
+      "kind": "prompt",
+      "worker": "writer",
+      "reads": ["runProfile", "bibleSync", "chapterContract", "pressureTestReport"],
+      "writes": ["showProto"],
+      "outputs": "schemas/v2/show-proto-v2.schema.json",
+      "gates": ["gate-show-proto"],
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny",
+      "notes": "可选样章/章纲文风原型，供人类低成本校准声口与钩子。"
+    },
+    {
+      "id": "SHOW_PROTO",
+      "kind": "interrupt",
+      "reads": ["showProto"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "可选展示停等：人类确认样章文风与钩子；打回回边重做 STYLE_PROTO，关闭/跳过必须显式记入 closure.notes。"
+    },
+    {
+      "id": "DRAFT",
+      "kind": "subgraph",
+      "worker": "writer",
+      "reads": [
+        "runProfile",
+        "bibleSync",
+        "chapterContract",
+        "showProto",
+        "humanApproval",
+        "revisedDraft",
+        "decisionsLog"
+      ],
+      "writes": ["draftResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "novel-writer",
+        "version": "1.7.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "chapterContract": "chapterContract", "bibleSync": "bibleSync" },
+      "outputMap": { "result": "draftResult", "peerRun": "peerRuns" },
+      "auditGates": ["G3", "G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-novel-writer", "novel-writer-task-01"],
+        "optional": []
+      },
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny",
+      "notes": "只持最小上下文切片写正文，不得发明设定，章节结尾落出口钩子，不直接写账本。"
+    },
+    {
+      "id": "ROUTE_AUDIT",
+      "kind": "router",
+      "reads": ["runProfile"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "AUDIT_CONTINUITY",
+      "kind": "subgraph",
+      "worker": "critic",
+      "reads": ["draftResult", "bibleSync", "chapterContract", "runProfile"],
+      "writes": ["continuityAudit", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "qa-engineer",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "draftResult": "draftResult", "bibleSync": "bibleSync" },
+      "outputMap": { "result": "continuityAudit", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-qa-engineer", "qa-engineer-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "硬底线：逐条抽取正文事实比对世界观圣经与三本账；吃书/死人复活/规则违背 → REVISE 回边，同错≥2 → SAFETY_STOP。"
+    },
+    {
+      "id": "AUDIT_DEV_BETA",
+      "kind": "subgraph",
+      "worker": "critic",
+      "reads": ["draftResult", "chapterContract", "runProfile", "bibleSync"],
+      "writes": ["devBetaAudit", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "qa-engineer",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "draftResult": "draftResult", "chapterContract": "chapterContract" },
+      "outputMap": { "result": "devBetaAudit", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-qa-engineer", "qa-engineer-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "发展编辑 + 读者模拟：钩子/节奏/声口/AI 说教味四维审稿，standard 默认开，frontier 可显式 opt-out。"
+    },
+    {
+      "id": "REVISE",
+      "kind": "prompt",
+      "worker": "writer",
+      "reads": ["draftResult", "continuityAudit", "devBetaAudit", "chapterContract", "runProfile"],
+      "writes": ["revisedDraft"],
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny",
+      "notes": "REVISE 回边修复：逐条按连续性硬审/发展编辑缺陷修正，不回写矛盾事实。"
+    },
+    {
+      "id": "ROUTE_POLISH",
+      "kind": "router",
+      "reads": ["continuityAudit", "devBetaAudit", "runProfile"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "LINE_POLISH",
+      "kind": "subgraph",
+      "worker": "writer",
+      "reads": ["draftResult", "runProfile", "chapterContract", "continuityAudit", "devBetaAudit"],
+      "writes": ["linePolishResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "novel-writer",
+        "version": "1.7.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "draftResult": "draftResult", "chapterContract": "chapterContract" },
+      "outputMap": { "result": "linePolishResult", "peerRun": "peerRuns" },
+      "auditGates": ["G3", "G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-novel-writer", "novel-writer-task-01"],
+        "optional": []
+      },
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny",
+      "notes": "行文打磨过程步骤：只动句法/节奏/对白呼吸，不改剧情事实；standard 默认开，frontier 默认显式 opt-out。"
+    },
+    {
+      "id": "HUMAN_CHAPTER_SIGN_OFF",
+      "kind": "interrupt",
+      "reads": ["chapterSignOff", "runProfile", "draftResult"],
+      "writes": [],
+      "auditGates": ["G1"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "强制人工停等 2：人类对最终声口与情绪签核后才允许写回账本与交付；打回回边 REVISE。"
+    },
+    {
+      "id": "STATE_COMMIT",
+      "kind": "prompt",
+      "worker": "plotter",
+      "reads": ["draftResult", "continuityAudit", "chapterSignOff", "runProfile", "bibleSync", "decisionsLog"],
+      "writes": ["stateCommitResult"],
+      "outputs": "schemas/v2/story-bible-ledgers-v2.schema.json",
+      "gates": ["gate-state-commit"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "账本写回：仅写入经 CONTINUITY 通过且经人工签核的事实，更新三本账与伏笔生命周期（短/中/长）。"
+    },
+    {
+      "id": "SHOW_DELIVER",
+      "kind": "interrupt",
+      "reads": [
+        "stateCommitResult",
+        "draftResult",
+        "continuityAudit",
+        "devBetaAudit",
+        "decisionsLog",
+        "showProto",
+        "bibleSync"
+      ],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "交付停等：展示成品正文、三本账更新摘要、decisions.log 与显式跳过/opt-out 清单。"
+    },
+    {
+      "id": "CLOSURE",
+      "kind": "prompt",
+      "worker": "plotter",
+      "reads": [
+        "intake",
+        "runProfile",
+        "bibleSync",
+        "chapterContract",
+        "pressureTestReport",
+        "draftResult",
+        "continuityAudit",
+        "devBetaAudit",
+        "linePolishResult",
+        "stateCommitResult",
+        "decisionsLog",
+        "peerRuns",
+        "humanApproval",
+        "chapterSignOff",
+        "showProto"
+      ],
+      "writes": ["closure"],
+      "outputs": "schemas/v2/closure-v2.schema.json",
+      "gates": ["gate-closure"],
+      "auditGates": ["G8", "G9"],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "SAFETY_STOP",
+      "kind": "interrupt",
+      "reads": [
+        "g10Decision",
+        "g10Ledger",
+        "pressureTestReport",
+        "continuityAudit",
+        "devBetaAudit",
+        "chapterSignOff",
+        "runProfile"
+      ],
+      "writes": [],
+      "g10LedgerChannel": "g10Ledger",
+      "auditGates": ["G10"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "硬底线熔断：同错≥2、设定硬矛盾、不可逆剧情分叉或删章必须人工拍板；任何模式（含 frontier）不可豁免。"
+    }
+  ],
+  "edges": [
+    { "from": "ROUTE_BIBLE_SPLIT", "to": "WORLD", "edgeKind": "forward" },
+    { "from": "ROUTE_BIBLE_SPLIT", "to": "CHARACTER", "edgeKind": "forward" },
+    { "from": "ROUTE_BIBLE_SPLIT", "to": "PLOT", "edgeKind": "forward" },
+    { "from": "ROUTE_BIBLE_SPLIT", "to": "READER_HOOK", "edgeKind": "forward" },
+    { "from": "WORLD", "to": "BIBLE_SYNC", "edgeKind": "forward" },
+    { "from": "CHARACTER", "to": "BIBLE_SYNC", "edgeKind": "forward" },
+    { "from": "PLOT", "to": "BIBLE_SYNC", "edgeKind": "forward" },
+    { "from": "READER_HOOK", "to": "BIBLE_SYNC", "edgeKind": "forward" },
+    { "from": "BIBLE_SYNC", "to": "PRESSURE_TEST", "edgeKind": "forward" },
+    { "from": "CHAPTER_CONTRACT", "to": "PRESSURE_TEST", "edgeKind": "forward" },
+    { "from": "STYLE_PROTO", "to": "SHOW_PROTO", "edgeKind": "forward" },
+    { "from": "DRAFT", "to": "ROUTE_AUDIT", "edgeKind": "forward" },
+    { "from": "ROUTE_AUDIT", "to": "AUDIT_CONTINUITY", "edgeKind": "forward" },
+    { "from": "ROUTE_AUDIT", "to": "AUDIT_DEV_BETA", "edgeKind": "forward" },
+    { "from": "REVISE", "to": "DRAFT", "edgeKind": "forward" },
+    { "from": "AUDIT_DEV_BETA", "to": "ROUTE_POLISH", "edgeKind": "forward" },
+    { "from": "LINE_POLISH", "to": "HUMAN_CHAPTER_SIGN_OFF", "edgeKind": "forward" },
+    { "from": "STATE_COMMIT", "to": "SHOW_DELIVER", "edgeKind": "forward" },
+    { "from": "SHOW_DELIVER", "to": "CLOSURE", "edgeKind": "forward" },
+    { "from": "CLOSURE", "to": "$end", "edgeKind": "forward" }
+  ],
+  "conditionalEdges": [
+    {
+      "from": "AUTO_INTAKE",
+      "cases": [
+        {
+          "when": { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" },
+          "to": "CHAPTER_CONTRACT",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "ROUTE_BIBLE_SPLIT", "edgeKind": "forward" }
+    },
+    {
+      "from": "PRESSURE_TEST",
+      "cases": [
+        {
+          "when": { "channel": "pressureTestReport", "pointer": "/hasIrreversibleEscalation", "op": "eq", "value": true },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "all": [
+              { "channel": "pressureTestReport", "pointer": "/autoReworkRequired", "op": "eq", "value": true },
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" }
+            ]
+          },
+          "to": "CHAPTER_CONTRACT",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "all": [
+              { "channel": "pressureTestReport", "pointer": "/autoReworkRequired", "op": "eq", "value": true },
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "standard" }
+            ]
+          },
+          "to": "ROUTE_BIBLE_SPLIT",
+          "edgeKind": "back"
+        }
+      ],
+      "default": { "to": "HUMAN_OUTLINE_APPROVE", "edgeKind": "forward" }
+    },
+    {
+      "from": "HUMAN_OUTLINE_APPROVE",
+      "cases": [
+        {
+          "when": {
+            "all": [
+              { "channel": "humanApproval", "pointer": "/status", "op": "eq", "value": "rework-requested" },
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" }
+            ]
+          },
+          "to": "CHAPTER_CONTRACT",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "humanApproval", "pointer": "/status", "op": "eq", "value": "rework-requested" },
+          "to": "ROUTE_BIBLE_SPLIT",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "all": [
+              { "channel": "humanApproval", "pointer": "/status", "op": "eq", "value": "confirmed" },
+              { "channel": "runProfile", "pointer": "/humanCheckpoints/styleSampleProto", "op": "eq", "value": true }
+            ]
+          },
+          "to": "STYLE_PROTO",
+          "edgeKind": "forward"
+        },
+        {
+          "when": { "channel": "humanApproval", "pointer": "/status", "op": "eq", "value": "confirmed" },
+          "to": "DRAFT",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "SAFETY_STOP", "edgeKind": "forward" }
+    },
+    {
+      "from": "SHOW_PROTO",
+      "cases": [
+        {
+          "when": { "channel": "showProto", "pointer": "/status", "op": "eq", "value": "rework-requested" },
+          "to": "STYLE_PROTO",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "any": [
+              { "channel": "showProto", "pointer": "/status", "op": "eq", "value": "confirmed" },
+              { "channel": "showProto", "pointer": "/status", "op": "eq", "value": "skipped" }
+            ]
+          },
+          "to": "DRAFT",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "SAFETY_STOP", "edgeKind": "forward" }
+    },
+    {
+      "from": "AUDIT_CONTINUITY",
+      "cases": [
+        {
+          "when": { "channel": "continuityAudit", "pointer": "/status", "op": "eq", "value": "canon-contradiction" },
+          "to": "REVISE",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "continuityAudit", "pointer": "/sameErrorCount", "op": "gte", "value": 2 },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "ROUTE_POLISH", "edgeKind": "forward" }
+    },
+    {
+      "from": "ROUTE_POLISH",
+      "cases": [
+        {
+          "when": { "channel": "devBetaAudit", "pointer": "/status", "op": "eq", "value": "rework" },
+          "to": "REVISE",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "all": [
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "standard" },
+              { "channel": "runProfile", "pointer": "/optionalRoles/linePolish", "op": "eq", "value": true }
+            ]
+          },
+          "to": "LINE_POLISH",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "HUMAN_CHAPTER_SIGN_OFF", "edgeKind": "forward" }
+    },
+    {
+      "from": "HUMAN_CHAPTER_SIGN_OFF",
+      "cases": [
+        {
+          "when": { "channel": "chapterSignOff", "pointer": "/status", "op": "eq", "value": "rework-requested" },
+          "to": "REVISE",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "chapterSignOff", "pointer": "/status", "op": "eq", "value": "approved" },
+          "to": "STATE_COMMIT",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "SAFETY_STOP", "edgeKind": "forward" }
+    },
+    {
+      "from": "SAFETY_STOP",
+      "cases": [
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-outline" },
+          "to": "ROUTE_BIBLE_SPLIT",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-chapter" },
+          "to": "DRAFT",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-closure" },
+          "to": "CLOSURE",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "$fail", "edgeKind": "forward" }
+    }
+  ],
+  "limits": {
+    "maxSupersteps": 64,
+    "repeatLimit": 2
+  },
+  "interruptTargets": {
+    "G1": "HUMAN_OUTLINE_APPROVE",
+    "G10": "SAFETY_STOP"
+  },
+  "gates": {
+    "gate-run-profile": {
+      "type": "output-schema",
+      "schema": "schemas/v2/run-profile-v2.schema.json"
+    },
+    "gate-bible-sync": {
+      "type": "output-schema",
+      "schema": "schemas/v2/story-bible-ledgers-v2.schema.json"
+    },
+    "gate-pressure-test": {
+      "type": "output-schema",
+      "schema": "schemas/v2/pressure-test-report-v2.schema.json"
+    },
+    "gate-show-proto": {
+      "type": "output-schema",
+      "schema": "schemas/v2/show-proto-v2.schema.json"
+    },
+    "gate-state-commit": {
+      "type": "output-schema",
+      "schema": "schemas/v2/story-bible-ledgers-v2.schema.json"
+    },
+    "gate-closure": {
+      "type": "output-schema",
+      "schema": "schemas/v2/closure-v2.schema.json"
+    }
+  }
+}

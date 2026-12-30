@@ -6,6 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { writeClientMap } from './support/client-map-fixture.mjs';
 
 const managerRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const cli = path.join(managerRoot, 'src', 'cli.mjs');
@@ -13,14 +14,14 @@ const canonical = path.join(managerRoot, 'src', 'runtime');
 const COMPONENTS = [
   'bridge/manager-client/cli_client.py',
   'bridge/manager-client/platform_defaults.mjs',
-  'bridge/manager-providers/platform_provider.py',
-  'bridge/manager-providers/peer_dispatcher.py'
+  'bridge/manager-providers/platform_provider.py'
 ];
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 function makeWorkspace(t, { tamper = 'codex' } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cli-relayout-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  writeClientMap(root, ['codex', 'doubao']);
   for (const id of ['codex', 'doubao']) {
     for (const rel of COMPONENTS) {
       const dst = path.join(root, id, rel);
@@ -64,7 +65,7 @@ test('relayout repairs a drifted copy, backs it up and verifies', async t => {
   assert.equal(data.changes.length, 1);
   assert.equal(data.changes[0].platformId, 'codex');
   assert.equal(data.backups, 1);
-  assert.equal(sha(target), sha(path.join(canonical, 'peer_dispatcher.py')));
+  assert.equal(sha(target), sha(path.join(canonical, 'platform_provider.py')));
   assert.notEqual(before, sha(target));
   const backupRoot = path.join(root, 'inbox', 'backup', 'codex', 'runtime-components');
   assert.equal(fs.readdirSync(backupRoot).length, 1);

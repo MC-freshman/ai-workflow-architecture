@@ -9,7 +9,7 @@ const teamGraph = {
   id: 'sw-dev',
   displayName: '写软件团（5 人）',
   version: '1.0.0',
-  agentVersionScope: 'current-pointer',
+  agentVersionScope: 'manifest-label',
   source: 'tool/team-group/versions/1.2.0/teams/sw-dev.yaml',
   roles: [
     { name: 'research', agent: 'research-analyst', agentVersion: '1.2.0', tools: ['repo-read'], canWrite: false, description: '调研', derived: false },

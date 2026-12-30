@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 enc = "utf-8"
-ROOT = Path(r"E:\ai\tool\wf-kernel")
+ROOT = Path(r"<workspace-root>\tool\wf-kernel")
 V1 = ROOT / "versions" / "1.0.1"
 V2 = ROOT / "versions" / "1.0.2"
 if V2.exists():
@@ -15,7 +15,7 @@ if V2.exists():
 shutil.copytree(V1, V2)
 k = V2 / "kernel.py"
 t = k.read_text(encoding=enc)
-t = t.replace('"E:\\\\ai\\\\tool\\\\wf-runner\\\\versions\\\\" + runner', "SENTINEL_NOPE")  # noop guard
+t = t.replace('"<workspace-root>\\\\tool\\\\wf-runner\\\\versions\\\\" + runner', "SENTINEL_NOPE")  # noop guard
 t = t.replace('_end("0.13.1", "0.7.0", "codex", "runner-config.json")', '_end("0.13.4", "0.7.0", "codex", "runner-config.json")')
 t = t.replace('_end("0.13.1", "0.7.0", "dsh", "runner-config.json")', '_end("0.13.4", "0.7.0", "dsh", "runner-config.json")')
 t = t.replace('_end("0.13.3", "0.7.2", "workbuddy", "workbuddy-config.json")', '_end("0.13.4", "0.7.2", "workbuddy", "workbuddy-config.json")')

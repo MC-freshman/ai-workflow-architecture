@@ -23,8 +23,8 @@ function finalizeFixture(t){
   t.after(()=>rmSync(root,{recursive:true,force:true}));
   const put=(path,value)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),typeof value==='string'?value:JSON.stringify(value,null,2)+'\n');};
   const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',windowsHide:true}).trim();
-  seedRuntimeReleases(root);
-  put(`${PLATFORM}/bridge/${PLATFORM}-config.json`,{schema:'ai-platform-config/v1',platformId:PLATFORM,runner:join(root,'tool/wf-runner/versions/0.12.0'),contracts:join(root,'tool/runtime-contracts/versions/1.5.0'),scannerRelease:join(root,'tool/repo-lint/versions/0.6.3'),commitIdentity:{name:'Fixture',email:'fixture@example.invalid'}});
+  seedRuntimeReleases(root,{flat:true});
+  put(`${PLATFORM}/bridge/${PLATFORM}-config.json`,{schema:'ai-platform-config/v1',platformId:PLATFORM,runner:'tool/wf-runner',contracts:'tool/runtime-contracts',scannerRelease:'tool/repo-lint',commitIdentity:{name:'Fixture',email:'fixture@example.invalid'}});
   put(`${PLATFORM}/bridge/client-adapter.json`,{schema:'architecture-manager-client/v1',platformId:PLATFORM,kind:'cli',executable:'fixture-python.exe',args:[]});
   for(const path of GOVERNANCE)put(path,path.endsWith('.json')?{schema:'ai-platform-bridge/v1',platformId:PLATFORM}:`${path} baseline\n`);
   git('init');git('config','user.name','Fixture');git('config','user.email','fixture@example.invalid');

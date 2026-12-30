@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-novel/2.0/pressure-test-report-v2.schema.json",
+  "title": "Non-Q&A red-team pressure test report (ai-pressure-test-report/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "constraintProfile",
+    "targetRef",
+    "dimensions",
+    "autoReworkRequired",
+    "hasIrreversibleEscalation",
+    "summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-pressure-test-report/v2"
+    },
+    "constraintProfile": {
+      "enum": ["standard", "frontier"]
+    },
+    "targetRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logic", "motivation", "powerCreep", "infoDump"],
+      "properties": {
+        "logic": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "motivation": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "powerCreep": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "infoDump": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        }
+      }
+    },
+    "autoReworkRequired": {
+      "type": "boolean"
+    },
+    "hasIrreversibleEscalation": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 4
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "severity",
+        "reversible",
+        "claim",
+        "counterexampleOrRisk",
+        "proposedResolution",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$"
+        },
+        "severity": {
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "reversible": {
+          "type": "boolean"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 4
+        },
+        "counterexampleOrRisk": {
+          "type": "string",
+          "minLength": 4
+        },
+        "proposedResolution": {
+          "type": "string",
+          "minLength": 4
+        },
+        "status": {
+          "enum": ["auto-resolved", "needs-rework", "escalate-human"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "auto-resolved" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": { "reversible": { "const": true } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "reversible": { "const": false } },
+            "required": ["reversible"]
+          },
+          "then": {
+            "properties": { "status": { "enum": ["needs-rework", "escalate-human"] } }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "hasIrreversibleEscalation": { "const": false } },
+        "required": ["hasIrreversibleEscalation"]
+      },
+      "then": {
+        "properties": {
+          "dimensions": {
+            "properties": {
+              "logic": { "items": { "properties": { "status": { "not": { "const": "escalate-human" } } } } },
+              "motivation": { "items": { "properties": { "status": { "not": { "const": "escalate-human" } } } } },
+              "powerCreep": { "items": { "properties": { "status": { "not": { "const": "escalate-human" } } } } },
+              "infoDump": { "items": { "properties": { "status": { "not": { "const": "escalate-human" } } } } }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

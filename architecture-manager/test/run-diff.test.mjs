@@ -4,7 +4,7 @@ import { diffRuns } from '../src/domains/runs/run-diff.mjs';
 
 function run(id, overrides = {}) {
   return {
-    runRoot: `E:/ai/codex/runtime/runs/${id}`,
+    runRoot: `<workspace-root>/codex/runtime/runs/${id}`,
     run: {
       runId: id,
       schemaVersion: 'ai-run-lock/v1.3',

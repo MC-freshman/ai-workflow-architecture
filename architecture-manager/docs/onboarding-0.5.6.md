@@ -1,6 +1,6 @@
 # 0.5.6 接入修复使用说明
 
-双击 `Architecture-Manager-0.5.6-portable-x64.exe`，工作区选择 `E:\ai`。不需要开控制台，也不需要 AI 手改平台配置。
+双击 `Architecture-Manager-0.5.6-portable-x64.exe`，工作区选择 `<workspace-root>`。不需要开控制台，也不需要 AI 手改平台配置。
 
 ## 已有平台继续接入
 

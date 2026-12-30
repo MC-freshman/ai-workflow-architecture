@@ -4,8 +4,8 @@ import shutil
 from pathlib import Path
 
 enc = "utf-8"
-RUNS = Path(r"E:\ai\workbuddy\runtime\runs")
-DST = Path(r"E:\ai\inbox\archive\workbuddy-runs-20261130")
+RUNS = Path(r"<workspace-root>\workbuddy\runtime\runs")
+DST = Path(r"<workspace-root>\inbox\archive\workbuddy-runs-20261130")
 TERMINAL = ("succeeded", "failed", "stopped")
 
 DST.mkdir(parents=True, exist_ok=True)

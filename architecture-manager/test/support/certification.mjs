@@ -6,10 +6,12 @@ import {certificationSnapshot} from '../../src/domains/certification/fingerprint
 import {certificationSelection} from '../../src/domains/certification/selection.mjs';
 import {mergeCertification,matrixSummary} from '../../src/domains/certification/evidence.mjs';
 import {sha256} from '../../src/core/hash.mjs';
+import {writeClientMap} from './client-map-fixture.mjs';
 
 export function certificationFixture(t) {
   const root=mkdtempSync(join(tmpdir(),'manager-certification-')),id='test-client';
   t.after(()=>rmSync(root,{recursive:true,force:true}));
+  writeClientMap(root,[id]);
   const put=(path,value)=>{const file=join(root,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,typeof value==='string'?value:JSON.stringify(value));return file;};
   seedRuntimeReleases(root);
   seedRelease(root,'tool','expert-task','1.0.0');seedPointer(root,'tool','expert-task','1.0.0');

@@ -4,10 +4,10 @@ import shutil
 from pathlib import Path
 
 enc = "utf-8"
-S6 = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6")
+S6 = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6")
 pairs = [(S6 / "SKILL.md", "wfat"), (S6 / "SKILL-wf.md", "wf"), (S6 / "SKILL-wfa.md", "wfa")]
-base = Path(r"E:\ai\qoder-cn\plugins\ai-workflow-hub\skills")
-BK = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\orig-cn")
+base = Path(r"<workspace-root>\qoder-cn\plugins\ai-workflow-hub\skills")
+BK = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\orig-cn")
 rows = []
 for src, name in pairs:
     target = base / name / "SKILL.md"
@@ -21,7 +21,7 @@ for src, name in pairs:
 print(json.dumps(rows, ensure_ascii=False))
 
 print("== trae 侦察 ==")
-t = Path(r"E:\ai\trae\Trae CN")
+t = Path(r"<workspace-root>\trae\Trae CN")
 for p in sorted(t.iterdir()):
     print(" ", p.name, "(dir)" if p.is_dir() else "(file)")
 skills_hits = [str(p) for p in t.rglob("SKILL.md")][:5]

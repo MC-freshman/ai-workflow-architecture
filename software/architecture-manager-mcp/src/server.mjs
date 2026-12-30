@@ -3,7 +3,7 @@ import readline from 'node:readline';
 import { preload } from '../lib/guard.mjs';
 import { TOOLS, handle, INJECT_SPEC, configure } from '../lib/handlers.mjs';
 const PROTOCOLS = new Set(['2024-11-05','2025-03-26','2025-06-18','2025-11-25']);
-const NAME = 'architecture-manager-mcp', VERSION = '3.1.0';
+const NAME = 'architecture-manager-mcp', VERSION = '3.2.0';
 const guard = await preload(INJECT_SPEC);
 configure(guard);
 let client = {};

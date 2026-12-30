@@ -12,8 +12,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-BACKUP = Path(r"E:\ai\inbox\backup")
-WORK = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p12\small-drills")
+BACKUP = Path(r"<workspace-root>\inbox\backup")
+WORK = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p12\small-drills")
 OUT = WORK / "small-drills-result.json"
 TARGETS = ["architecture-manager", "codex", "doubao", "dsh", "qoder-cn",
            "runtime-components", "shared-pointers-20261129", "workbuddy", "zcode"]

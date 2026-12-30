@@ -17,7 +17,6 @@
     "src/runtime/native_mcp.py",
     "src/runtime/native_workbuddy.py",
     "src/runtime/owned_guest.py",
-    "src/runtime/peer_dispatcher.py",
     "src/runtime/platform_provider.py",
     "src/runtime/provision.py",
     "src/runtime/resource_env.py",

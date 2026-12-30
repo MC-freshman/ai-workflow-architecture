@@ -58,7 +58,7 @@
    "snapshotFrozen": false
   },
   "dirsearch": {
-   "detectedPath": "D:\\Various_programming_languages\\PPython\\dirsearch-master\\dirsearch-master",
+   "detectedPath": "<local-tool-body-path>",
    "entrypoint": "dirsearch.py",
    "acquire": "package-manager",
    "source": "GitHub 源码（本机以源码目录形式存在于 PPython 下）",
@@ -81,7 +81,7 @@
      "bytes": 2504,
      "pin": "7bd588252f0724d8a6af21fd39585621547300cf4fbb1851301a28c4c2b1e011",
      "pinLength": 64,
-     "absolute": "D:\\Various_programming_languages\\PPython\\dirsearch-master\\dirsearch-master\\dirsearch.py"
+     "absolute": "<local-tool-body-path>"
     },
     "${pythonPath}/python.exe": {
      "result": "ABSENT",
@@ -89,7 +89,7 @@
      "bytes": null,
      "pin": "fd5c46d73d29ba21b04c844bbaf9096066136526911230645a2a040d23fb612b",
      "pinLength": 64,
-     "absolute": "D:\\Various_programming_languages\\PPython\\dirsearch-master\\dirsearch-master\\${pythonPath}\\python.exe"
+     "absolute": "<local-tool-body-path>"
     }
    },
    "fileVerdict": [

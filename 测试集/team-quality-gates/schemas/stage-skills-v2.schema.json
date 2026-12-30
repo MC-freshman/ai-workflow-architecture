@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai-team-stage-skills/v2",
+  "title": "Team Stage Skills Declaration (v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "team", "stages"],
+  "properties": {
+    "schema": { "const": "ai-team-stage-skills/v2" },
+    "team": { "type": "string", "minLength": 1 },
+    "stages": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^(?!FANOUT_)[A-Z][A-Z0-9_]*$": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scenarios"],
+          "properties": {
+            "defaultScenario": { "type": "string", "minLength": 1 },
+            "scenarios": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["expectedRequired", "expectedAllowed"],
+                "properties": {
+                  "expectedRequired": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": { "type": "string", "pattern": "^[^@\\s]+$" }
+                  },
+                  "expectedAllowed": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": { "type": "string", "pattern": "^[^@\\s]+$" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

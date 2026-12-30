@@ -1,7 +1,6 @@
 import React, {useEffect,useRef,useState} from 'react';
 import {createRefreshController} from '../shared/refresh-controller.mjs';
-
-const STATUS={started:'开始执行',completed:'执行返回',applied:'已应用','already-applied':'重复确认，未重复执行',blocked:'被拒绝',failed:'执行失败',cancelled:'已取消'};
+import {AUDIT_STATUS as STATUS} from '../shared/status-labels.mjs';
 export function AuditPanel({api,workspace,initialPlanId=''}) {
   const [audit,setAudit]=useState(null),[error,setError]=useState(null),[status,setStatus]=useState(''),[planId,setPlanId]=useState(initialPlanId),[workspaceOnly,setWorkspaceOnly]=useState(true),[auto,setAuto]=useState(false);
   const request=useRef(0);

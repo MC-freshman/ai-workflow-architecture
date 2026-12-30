@@ -5,9 +5,9 @@ import shutil
 from pathlib import Path
 
 enc = "utf-8"
-src = Path(r"E:\ai\tool\repo-lint\versions\0.8.0")
-dst = Path(r"E:\ai\tool\repo-lint\versions\0.8.1")
-old = Path(r"E:\ai\tool\repo-lint\versions\0.7.2\scripts")
+src = Path(r"<workspace-root>\tool\repo-lint\versions\0.8.0")
+dst = Path(r"<workspace-root>\tool\repo-lint\versions\0.8.1")
+old = Path(r"<workspace-root>\tool\repo-lint\versions\0.7.2\scripts")
 if dst.exists():
     raise SystemExit("0.8.1 exists")
 shutil.copytree(src, dst)
@@ -34,7 +34,7 @@ for p in sorted(dst.rglob("*")):
     if p.is_file() and p.name != "SHA256SUMS":
         lines.append(hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.relative_to(dst).as_posix())
 (dst / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding=enc, newline="\n")
-cur = Path(r"E:\ai\tool\repo-lint\current.json")
+cur = Path(r"<workspace-root>\tool\repo-lint\current.json")
 oldv = json.loads(cur.read_text(encoding="utf-8-sig"))["version"]
 cur.write_text(json.dumps({"version": "0.8.1"}, ensure_ascii=False, indent=1) + "\n",
                encoding=enc, newline="\n")

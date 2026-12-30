@@ -1,6 +1,6 @@
 from pathlib import Path
 
-p = Path(r"E:\ai\architecture-manager\scripts\export-governance-public.mjs")
+p = Path(r"<workspace-root>\architecture-manager\scripts\export-governance-public.mjs")
 t = p.read_text(encoding="utf-8")
 t = t.replace("const redacted=[],retainedFrozenPathReferences=[];",
               "const redacted=[],retainedFrozenPathReferences=[],frozenRedacted=[];", 1)

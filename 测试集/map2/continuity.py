@@ -16,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-BASE = Path(r"E:\ai\workbuddy\runtime\maintenance\map2-20261212\p11\continuity")
+BASE = Path(r"<workspace-root>\workbuddy\runtime\maintenance\map2-20261212\p11\continuity")
 FIXTURE = BASE / "fixture"
 TOOL = FIXTURE / "repo" / "tool"
 AGENT = FIXTURE / "repo" / "agent"
@@ -28,10 +28,10 @@ BRIDGE = FIXTURE / "bridge.json"
 CAPABILITIES = FIXTURE / "capabilities.json"
 PROJECTS = FIXTURE / "projects"
 
-RUNNER = Path("E:/ai/tool/wf-runner/versions/0.15.0")
-CONTRACTS = Path("E:/ai/tool/runtime-contracts/versions/1.7.0")
-SCANNER = Path("E:/ai/tool/repo-lint/versions/0.9.0")
-BRIDGE_CLI = Path("E:/ai/tool/environment-bridge/versions/0.1.0/bridge.py")
+RUNNER = Path("<workspace-root>/tool/wf-runner/versions/0.15.0")
+CONTRACTS = Path("<workspace-root>/tool/runtime-contracts/versions/1.7.0")
+SCANNER = Path("<workspace-root>/tool/repo-lint/versions/0.9.0")
+BRIDGE_CLI = Path("<workspace-root>/tool/environment-bridge/versions/0.1.0/bridge.py")
 
 PARAMETER_VALUE = "fixture-task-body-do-not-project"
 OUTPUT_VALUE = "fixture-result-body-do-not-project"
@@ -106,7 +106,7 @@ def build_fixture():
     add_release("1.0.0")
     point_to("1.0.0")
     write(BRIDGE, {"schema": "ai-platform-bridge/v1", "platform": "workbuddy",
-                   "shared": {"readOnly": ["E:/ai/tool", "E:/ai/agent"]}})
+                   "shared": {"readOnly": ["<workspace-root>/tool", "<workspace-root>/agent"]}})
     write(CAPABILITIES, {
         "schema": "ai-platform-capabilities/v1",
         "checks": {"promptStage": True, "projectScopedWrites": True},

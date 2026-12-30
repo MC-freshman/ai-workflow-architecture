@@ -45,6 +45,7 @@ function addFile(absPath) {
 
 function addTree(absDir) {
   for (const entry of readdirSync(absDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (entry.name === '__pycache__') continue;
     const child = join(absDir, entry.name);
     if (entry.isDirectory()) addTree(child);
     else if (entry.isFile()) addFile(child);
@@ -73,8 +74,11 @@ for (const repo of REPOS) {
         addTree(releaseDir);
         entries.push({ section, id: entry.id, pointer: entry.current, version: pointer.version });
       } else if (entry.path) {
-        const indexAbs = join(workspaceRoot, repo, entry.path);
-        if (existsSync(indexAbs)) addFile(indexAbs);
+        const targetAbs = join(workspaceRoot, repo, entry.path);
+        if (existsSync(targetAbs)) {
+          if (statSync(targetAbs).isDirectory()) addTree(targetAbs);
+          else addFile(targetAbs);
+        }
         entries.push({ section, id: entry.id, index: entry.path });
       }
     }
@@ -82,16 +86,22 @@ for (const repo of REPOS) {
   repoSummaries[repo] = { entries: entries.length, pointers: entries.filter((e) => e.pointer).length, indexes: entries.filter((e) => e.index).length };
 }
 
-// Software-side gateway faces are not registry entries but are resolved the
-// same way (ai-software-pointer/v1, id `_connector`/`_gateway`); collect them.
+// Software-side gateway faces are not registry entries; support both legacy
+// current.json/versions/<v> pointers and the Map 3 flat root layout.
 for (const special of ['_connector', '_gateway']) {
-  const pointerAbs = join(workspaceRoot, 'software', special, 'current.json');
-  if (!existsSync(pointerAbs)) continue;
-  addFile(pointerAbs);
-  const pointer = parseJson(readFileSync(pointerAbs, 'utf8'));
-  const releaseDir = join(workspaceRoot, 'software', special, 'versions', String(pointer.version));
-  if (existsSync(releaseDir)) addTree(releaseDir);
-  repoSummaries[special] = { entries: 1, pointers: 1, indexes: 0, version: pointer.version };
+  const baseDir = join(workspaceRoot, 'software', special);
+  const pointerAbs = join(baseDir, 'current.json');
+  if (existsSync(pointerAbs)) {
+    addFile(pointerAbs);
+    const pointer = parseJson(readFileSync(pointerAbs, 'utf8'));
+    const releaseDir = join(baseDir, 'versions', String(pointer.version));
+    if (existsSync(releaseDir)) addTree(releaseDir);
+    repoSummaries[special] = { entries: 1, pointers: 1, indexes: 0, version: pointer.version };
+  } else if (existsSync(join(baseDir, 'manifest.json'))) {
+    addTree(baseDir);
+    const manifest = parseJson(readFileSync(join(baseDir, 'manifest.json'), 'utf8'));
+    repoSummaries[special] = { entries: 1, pointers: 0, indexes: 1, version: manifest?.version ?? null };
+  }
 }
 
 // Skill-catalog entries are invocable:false indexes; their bodies live in

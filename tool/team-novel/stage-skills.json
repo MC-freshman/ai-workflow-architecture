@@ -1,0 +1,150 @@
+{
+  "schema": "ai-team-stage-skills/v2",
+  "team": "novel",
+  "stages": {
+    "WORLD": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-story-architect",
+            "story-architect-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "CHARACTER": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-story-architect",
+            "story-architect-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "PLOT": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-story-architect",
+            "story-architect-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "READER_HOOK": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-content-strategist",
+            "content-strategist-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "CHAPTER_CONTRACT": {
+      "defaultScenario": "frontier",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-story-architect",
+            "story-architect-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "DRAFT": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-novel-writer",
+            "novel-writer-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "AUDIT_CONTINUITY": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "AUDIT_DEV_BETA": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-qa-engineer",
+            "qa-engineer-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "LINE_POLISH": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-novel-writer",
+            "novel-writer-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    }
+  }
+}

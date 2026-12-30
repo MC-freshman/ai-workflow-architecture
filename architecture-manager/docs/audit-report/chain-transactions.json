@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-10-10T02:48:29.234Z",
   "mode": "chain",
-  "bookPath": "E:/ai/versions/缺陷状态簿.json",
+  "bookPath": "<workspace-root>/versions/缺陷状态簿.json",
   "baselineSha256": "e2d9743ce292fe5de7291ff678ff9abd31462b67bab4b7d62649d23ee1649ea8",
   "finalBookSha256": "51322f3b571f8bdd676ab35eb8d56eb423838bc42c2311bd52ac73b2075e3ff7",
   "rows": [

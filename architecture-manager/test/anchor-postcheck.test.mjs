@@ -3,25 +3,26 @@ import test from 'node:test';
 import {mkdtempSync,rmSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
-import {seedPointer,seedRuntimeReleases} from './support/resources.mjs';
+import {seedRuntimeReleases} from './support/resources.mjs';
 import {executePostAlignmentChecks} from '../src/domains/onboarding/onboarding-state.mjs';
 import {readOnboardingState} from '../src/domains/onboarding/onboarding-state.mjs';
+import {writeClientMap} from './support/client-map-fixture.mjs';
 
 // A platform that is configured but has never passed a first matrix. The post-alignment run must be
 // able to act on it, must ask for the affected-cell mode only, and must never claim a client loop.
 function seedConfiguredPlatform(root,platformId='aligned-client') {
-  seedRuntimeReleases(root);
+  writeClientMap(root,[platformId]);
+  seedRuntimeReleases(root,{flat:true});
   for(const [repository,key] of [['tool','workflows'],['agent','agents'],['software','software']]) {
     mkdirSync(join(root,repository),{recursive:true});
     writeFileSync(join(root,repository,'registry.json'),JSON.stringify({[key]:[]},null,2)+'\n');
   }
-  seedPointer(root,'tool','architecture-ops','1.5.0');
   const write=(relative,value)=>{mkdirSync(dirname(join(root,relative)),{recursive:true});writeFileSync(join(root,relative),JSON.stringify(value,null,2)+'\n');};
   write(`${platformId}/bridge/runner-config.json`,{
-    platform:platformId,platformRoot:join(root,platformId),toolRoot:join(root,'tool'),agentRoot:join(root,'agent'),softwareRoot:join(root,'software'),
-    runsRoot:join(root,platformId,'runtime/runs'),runner:join(root,'tool/wf-runner/versions/0.12.0'),contracts:join(root,'tool/runtime-contracts/versions/1.5.0'),
-    scannerRelease:join(root,'tool/repo-lint/versions/0.6.3'),bridge:join(root,platformId,'bridge.json')});
-  write(`${platformId}/bridge.json`,{schema:'ai-platform-bridge/v1.1',platform:platformId,displayName:platformId,runtimeRoot:join(root,platformId,'runtime'),shared:{toolRegistry:join(root,'tool/registry.json'),agentRegistry:join(root,'agent/registry.json'),readOnly:true},modes:['workflow','agent-workflow'],defaults:{workflowVersions:{'repo-lint':'0.6.3'}},runner:{enabled:true,version:'0.12.0',config:join(root,platformId,'bridge/runner-config.json')}});
+    platform:platformId,platformRoot:platformId,toolRoot:'tool',agentRoot:'agent',softwareRoot:'software',
+    runsRoot:`${platformId}/runtime/runs`,runner:'tool/wf-runner',contracts:'tool/runtime-contracts',
+    scannerRelease:'tool/repo-lint',bridge:`${platformId}/bridge.json`});
+  write(`${platformId}/bridge.json`,{schema:'ai-platform-bridge/v1.1',platform:platformId,displayName:platformId,runtimeRoot:`${platformId}/runtime`,shared:{toolRegistry:'tool/registry.json',agentRegistry:'agent/registry.json',readOnly:true},modes:['workflow','agent-workflow'],defaults:{},runner:{enabled:true,config:`${platformId}/bridge/runner-config.json`}});
   write(`${platformId}/bridge/client-adapter.json`,{schema:'architecture-manager-client/v1',platformId,kind:'cli',executable:'',args:[],probeTool:'',probeArguments:{},nativeVerified:false});
   return platformId;
 }

@@ -2,7 +2,7 @@
   "schema": "ai-tool/v1",
   "id": "environment-bridge",
   "displayName": "环境环薄桥（摘要、分模式派发、续步与壳同步）",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "entry": "bridge.py",
   "integrity": {
     "sha256Manifest": "SHA256SUMS"

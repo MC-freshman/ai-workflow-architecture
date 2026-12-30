@@ -588,8 +588,15 @@ class Scanner:
                             self.add('R3','error','hash-mismatch','File hash differs from the published checksum.',key,target)
                     except OSError:
                         self.add('R3','error','unreadable-file','File cannot be hashed.',key,target)
+        UNSEALED_FIXED_TABLES = {('tool/team-group', 'registry.json')}
+        try:
+            rel_root = release.resolve().relative_to(self.tool.resolve().parent).as_posix()
+        except ValueError:
+            rel_root = release.name
         for file in files:
             relative = file.relative_to(release).as_posix()
+            if (rel_root, relative) in UNSEALED_FIXED_TABLES:
+                continue
             if file != sums and relative.casefold() not in listed:
                 self.add('R3','error','unlisted-file','File is absent from SHA256SUMS.',key,file)
 
@@ -721,7 +728,7 @@ class Scanner:
         if not isinstance(definition,dict):
             self.add('R5','error','definition-shape','Workflow definition must be an object.',key,path)
             return
-        if definition.get('id') != key[1] or str(definition.get('version')) != key[2]:
+        if definition.get('id') != key[1] or (key[2] and definition.get('version') not in (None, key[2])):
             self.add('R2','error','definition-mismatch','Definition id/version differs from manifest.',key,path)
         schema=definition.get('schema')
         new=schema in ('ai-workflow-definition/v2','ai-workflow-definition/v3')
@@ -997,7 +1004,7 @@ class Scanner:
         path=self.path(release,'manifest.json','R4',key)
         manifest=self.load(path,'R4',key) if path else None
         if not isinstance(manifest,dict):return
-        if not valid_version(version):
+        if version and not valid_version(version):
             self.add('R2','error','invalid-version','Resource version must be exact semantic version.',key);return
         self.note_extension(manifest,key,path)
         self.active.add(key)
@@ -1013,7 +1020,7 @@ class Scanner:
                 if 'runtime' in manifest:
                     self.path(release,manifest['runtime']['entry'],'R4',key)
                     self.path(release,manifest['runtime']['environmentLock'],'R4',key)
-            if manifest.get('id') != ident or manifest.get('version') != version:self.add('R2','error','manifest-mismatch','Manifest id/version does not match requested release.',key,path)
+            if manifest.get('id') != ident or (version and manifest.get('version') not in (None, version)):self.add('R2','error','manifest-mismatch','Manifest id does not match requested release.',key,path)
             self.integrity(release,manifest,key)
             if kind=='workflow':
                 for field in ['entry','inputSchema','outputSchema','permissions','dependencies']:
@@ -1021,9 +1028,13 @@ class Scanner:
                 for field in ['inputSchema','outputSchema']:
                     if field in manifest:self.schema_file(release,manifest[field],key)
                 self.validate_definition(release,manifest,key)
-                self.dependency_sections(manifest.get('dependencies'),key)
+                deps = manifest.get('dependencies')
+                if manifest.get('kind') != 'engine' and ident not in {'wf-runner', 'repo-lint'} and isinstance(deps, dict) and any(deps.get(sec) for sec in ('workflows', 'skills', 'packs')):
+                    self.add('R12','error','legacy-dependencies-nonempty','Non-empty manifest.dependencies retired; bundle under skills/ or declare in tool-lock.json (ai-tool-lock/v3).',key,path)
             elif kind=='agent':
-                for field in ['prompt','toolLock','workflows']:
+                if manifest.get('schema') != 'ai-agent/v2':
+                    self.add('R4','error','unsupported-agent-schema','Agent manifest schema must be ai-agent/v2.',key,path)
+                for field in ['prompt']:
                     if field not in manifest:self.add('R4','error','missing-field','Required Agent field is absent: '+field,key,path)
                 self.path(release,manifest.get('prompt'),'R4',key)
                 policies=manifest.get('policies',[])
@@ -1036,38 +1047,21 @@ class Scanner:
                         elif ID.fullmatch(policy) and '.' not in policy:
                             self.add('R4','info','legacy-policy-label','Legacy policy label retained as a requirement, without claiming enforcement: '+policy,key,path)
                         else:self.path(release,policy,'R4',key)
-                lock_path=self.path(release,manifest.get('toolLock'),'R12',key)
-                lock=self.load(lock_path,'R12',key) if lock_path else None
-                if not isinstance(lock,dict) or lock.get('schema') not in {'ai-tool-lock/v1','ai-tool-lock/v2'}:
-                    self.add('R12','error','tool-lock-schema','Agent requires a supported exact tool lock.',key,lock_path)
-                else:
-                    locked=dict(self.entries(lock.get('workflows'),key,'workflows'))
-                    self.resources[key]['lockedWorkflows']=[['workflow',child,child_version] for child,child_version in locked.items()]
-                    self.resources[key]['allowedDependencies'] = [list((kind,child,child_version)) for section,kind in KINDS.items() if section != 'agents' for child,child_version in self.entries(lock.get(section),key,section)]
-                    declared=manifest.get('workflows',[])
-                    if isinstance(declared,dict):declared=list(declared)
-                    if not isinstance(declared,list) or not all(isinstance(item,str) and item in locked for item in declared):
-                        self.add('R12','error','workflow-not-locked','Agent manifest Workflow declarations are not covered by tool-lock.',key,path)
-                    self.dependency_sections(lock,key)
-                    if lock.get('profiles'):self.add('R12','warning','profile-selection-required','Profiles need explicit runtime selection and conflict validation; lint does not select one.',key,lock_path)
-                    if not manifest.get('runnerWorkflow') and ident not in locked:
-                        self.add('R12','warning','agent-without-main-workflow','Agent declares no runnerWorkflow and locks no same-named workflow, so runner mode cannot select a main workflow.',key,path)
-                    for profile,value in sorted((lock.get('profiles') or {}).items()):
-                        if SUPPORTED_PROFILES.get(profile) != value:
-                            self.add('R12','warning','agent-profile-unsupported','Locked profile is not honoured declaratively by the pinned runner: '+str(profile)+'='+str(value)+'.',key,lock_path)
-                    # Map 3 / 1A: the former `lock-lag` warning compared the pin with the shared
-                    # current.json default. There is no shared default any more; a pin that the
-                    # resource root does not carry is reported by dependency() as R12.
+                tl_rel = manifest.get('toolLock') or 'tool-lock.json'
+                if (release / tl_rel).is_file():
+                    lock_path=self.path(release,tl_rel,'R12',key)
+                    lock=self.load(lock_path,'R12',key) if lock_path else None
+                    if not isinstance(lock,dict) or lock.get('schema') != 'ai-tool-lock/v3':
+                        self.add('R12','error','tool-lock-schema','Agent tool-lock must be ai-tool-lock/v3.',key,lock_path)
+                    else:
+                        self._check_tool_lock_v3(lock, key, lock_path)
                 if manifest.get('peerLock'):
                     peer_path=self.path(release,manifest['peerLock'],'R14',key)
                     peer=self.load(peer_path,'R14',key) if peer_path else None
-                    if not isinstance(peer,dict) or peer.get('schema')!='ai-peer-lock/v1' or not isinstance(peer.get('peers'),dict):
-                        self.add('R14','error','peer-lock-schema','Peer lock schema is invalid.',key,peer_path)
+                    if not isinstance(peer,dict) or peer.get('schema')!='ai-peer-lock/v2' or not isinstance(peer.get('peers'),list) or not all(isinstance(x,str) and ID.fullmatch(x) for x in peer['peers']):
+                        self.add('R14','error','peer-lock-schema','Peer lock schema must be ai-peer-lock/v2 id array.',key,peer_path)
                     else:
-                        entries=list(self.entries(peer['peers'],key,'peers'))
-                        self.resources[key]['peerLockEntries']={child:child_version for child,child_version in entries}
-                        for child,child_version in entries:self.dependency(key,'agent',child,child_version)
-                    self.add('R14','warning','peer-capability-unverified','Peer execution remains disabled until platform capability is tested.',key,peer_path)
+                        self.resources[key]['peerLockEntries']={child:'' for child in peer['peers']}
             elif kind=='skill':
                 self.path(release,manifest.get('entry'),'R4',key)
                 self.dependency_sections(manifest.get('dependencies'),key)
@@ -1078,21 +1072,15 @@ class Scanner:
                 pass
             else:
                 ids=manifest.get('skillIds',[])
-                versions=manifest.get('skillVersions',{})
-                if not isinstance(ids,list) or not isinstance(versions,dict):
-                    self.add('R12','error','pack-shape','Pack skillIds/skillVersions are invalid.',key,path)
+                if not isinstance(ids,list):
+                    self.add('R12','error','pack-shape','Pack skillIds must be an array.',key,path)
                 else:
+                    if 'skillVersions' in manifest or 'pinning' in manifest:
+                        self.add('R12','error','pack-legacy-field','Pack skillVersions/pinning are retired (use skillIds only).',key,path)
                     self.resources[key]['selectorIds'] = [item for item in ids if isinstance(item,str)]
                     for child in ids:
-                        # Registry membership needs a registry scan; a caller resolving one root
-                        # (the pinned runner) still gets the pin and dependency checks below.
                         if not isinstance(child,str) or (self.discovered and child not in self.registered['skill']):
                             self.add('R12','error','pack-skill-missing','Pack references an unregistered Skill.',key,path);continue
-                        child_version=versions.get(child)
-                        if not child_version:
-                            self.add('R12','warning','pack-selector-unpinned','Legacy Pack selects Skill ids without exact versions; a consuming lock must supply versions.',key,path)
-                        elif valid_version(child_version):self.dependency(key,'skill',child,child_version)
-                        else:self.add('R12','error','unlocked-dependency','Pack Skill version is not exact semantic version.',key,path)
                 self.resources[key]['conflicts']=manifest.get('conflicts',[])
         except (TypeError,ValueError,AttributeError,RecursionError,OSError) as error:
             self.add('R4','error','invalid-resource-structure','Resource metadata cannot be safely interpreted: '+type(error).__name__,key,path)
@@ -1131,6 +1119,402 @@ class Scanner:
             except (OSError, ValueError, TypeError, KeyError) as error:
                 self.add('R17', 'error', 'content-budget-unresolved', str(error), key)
 
+
+    def _check_tool_lock_v3(self, lock, key, lock_path):
+        from datetime import datetime
+        section_map = {
+            'workflows': (self.tool / 'registry.json', 'workflows', True),
+            'skills': (self.tool / 'registry.json', 'skills', False),
+            'packs': (self.tool / 'registry.json', 'packs', True),
+            'agents': (self.agent / 'registry.json', 'agents', True),
+        }
+        allowed_keys = {'schema', 'workflows', 'skills', 'packs', 'agents', 'profiles'}
+        if set(lock) - allowed_keys:
+            self.add('R12','error','tool-lock-shape','Unknown ai-tool-lock/v3 field(s).',key,lock_path)
+        for sec, (reg_path, reg_sec, has_enabled) in section_map.items():
+            items = lock.get(sec)
+            if items is None:
+                continue
+            if not isinstance(items, list) or not all(isinstance(x, str) and ID.fullmatch(x) for x in items):
+                self.add('R12','error','lock-shape','ai-tool-lock/v3 section must be pure id array: '+sec,key,lock_path)
+                continue
+            if len(items) != len(set(items)):
+                self.add('R12','error','duplicate-dependency','Duplicate id in ai-tool-lock/v3 section: '+sec,key,lock_path)
+            if not reg_path.is_file():
+                continue
+            try:
+                rows = read_json(reg_path).get(reg_sec) or []
+            except (OSError, ValueError):
+                continue
+            by_id = {r.get('id'): r for r in rows if isinstance(r, dict)}
+            for ref_id in items:
+                row = by_id.get(ref_id)
+                if row is None:
+                    self.add('R12','error','unregistered-dependency','Referenced id missing from registry: '+sec+':'+ref_id,key,lock_path)
+                    continue
+                if row.get('state') not in {'active', 'temporary'}:
+                    self.add('R12','error','invalid-dependency-state','Referenced id has non-directly-usable state: '+sec+':'+ref_id,key,lock_path)
+                if has_enabled and row.get('enabled', True) is False:
+                    self.add('R12','error','disabled-dependency','Referenced entry is disabled (enabled:false): '+sec+':'+ref_id,key,lock_path)
+                if row.get('state') == 'temporary' and row.get('expiresAt'):
+                    try:
+                        exp = datetime.fromisoformat(str(row['expiresAt']).replace('Z','+00:00'))
+                        if datetime.now(exp.tzinfo) > exp:
+                            self.add('R12','error','expired-dependency','Referenced temporary entry expired: '+sec+':'+ref_id,key,lock_path)
+                    except ValueError:
+                        self.add('R12','error','invalid-expiry','Invalid expiresAt on '+sec+':'+ref_id,key,lock_path)
+
+    def _seal_check_raw(self, root_dir, exclude=()):
+        excl = {'SHA256SUMS'} | set(exclude)
+        sums = root_dir / 'SHA256SUMS'
+        if not sums.is_file():
+            return False, None, ['SHA256SUMS missing']
+        listed = {}
+        errs = []
+        for line in sums.read_text(encoding='utf-8').splitlines():
+            if not line:
+                continue
+            if '  ' not in line:
+                errs.append('malformed SHA256SUMS line'); continue
+            h, rel = line.split('  ', 1)
+            if rel in excl:
+                errs.append('excluded file listed: ' + rel); continue
+            listed[rel] = h
+        actual = set()
+        for p in root_dir.rglob('*'):
+            if not p.is_file() or '__pycache__' in p.parts or p.suffix == '.pyc':
+                continue
+            rel = p.relative_to(root_dir).as_posix()
+            if rel in excl:
+                continue
+            actual.add(rel)
+            if rel in listed and digest(p) != listed[rel]:
+                errs.append('hash mismatch: ' + rel)
+        for m in sorted(set(listed) - actual):
+            errs.append('listed missing: ' + m)
+        for u in sorted(actual - set(listed)):
+            errs.append('unlisted: ' + u)
+        return not errs, digest(sums), errs
+
+    def check_team_resources(self):
+        # Map 78 P4.3: R18 team-resource-consistency (D1-D7, README excluded from D3, slim SOURCE.json)
+        treg_file = self.tool / 'team-group' / 'registry.json'
+        tool_reg_file = self.tool / 'registry.json'
+        if tool_reg_file.is_file():
+            try:
+                treg_doc = read_json(tool_reg_file)
+                if isinstance(treg_doc, dict):
+                    for wf in (treg_doc.get('workflows') or []):
+                        if not isinstance(wf, dict):
+                            continue
+                        wid = wf.get('id', '')
+                        if wid == 'team-group' or wid.startswith('team-'):
+                            self.add('R18','error','team-in-tool-workflows','tool/registry.json workflows must not contain team-* or team-group: '+wid,path=tool_reg_file)
+            except (OSError, ValueError):
+                self.add('R18','error','registry-unreadable','Cannot read tool/registry.json',path=tool_reg_file)
+        tg_sums = self.tool / 'team-group' / 'SHA256SUMS'
+        if tg_sums.is_file():
+            for ln in tg_sums.read_text(encoding='utf-8').splitlines():
+                if '  ' in ln and ln.split('  ', 1)[1] == 'registry.json':
+                    self.add('R18','error','REGISTRY_INCONSISTENT','tool/team-group/SHA256SUMS must NOT seal mutable registry.json.',path=tg_sums)
+        if not treg_file.is_file():
+            has_team_area = (self.tool / 'team-group').is_dir() or (
+                self.tool.is_dir() and any(
+                    p.is_dir() and p.name.startswith('team-') for p in self.tool.iterdir()
+                )
+            )
+            if has_team_area:
+                self.add('R18','error','team-registry-missing','Fourth management table tool/team-group/registry.json is missing.',path=treg_file)
+            return
+        try:
+            doc = read_json(treg_file)
+        except (OSError, ValueError):
+            self.add('R18','error','team-registry-invalid','Cannot parse tool/team-group/registry.json.',path=treg_file)
+            return
+        reg_schema_path = self.tool / 'team-group' / 'schemas' / 'team-registry.schema.json'
+        if reg_schema_path.is_file():
+            try:
+                schema = read_json(reg_schema_path)
+                for err in jsonschema.Draft202012Validator(schema).iter_errors(doc):
+                    self.add('R18','error','team-registry-schema',err.message,path=treg_file)
+            except Exception as exc:
+                self.add('R18','error','team-registry-schema',str(exc),path=treg_file)
+        team_schema_path = self.tool / 'team-group' / 'schemas' / 'team.schema.json'
+        team_schema = read_json(team_schema_path) if team_schema_path.is_file() else None
+        src_schema_path = self.tool / 'team-group' / 'schemas' / 'workflow-source.schema.json'
+        src_schema = read_json(src_schema_path) if src_schema_path.is_file() else None
+        seen_ids = set()
+        seen_paths = set()
+        for row in (doc.get('teams') or []):
+            tid = row.get('id', '')
+            rel = row.get('path', '')
+            if tid in seen_ids:
+                self.add('R18','error','duplicate-team-id','Duplicate team id: '+tid,path=treg_file); continue
+            seen_ids.add(tid)
+            if not rel:
+                self.add('R18','error','missing-team-path','Team entry missing path: '+tid,path=treg_file); continue
+            troot = self.tool / rel
+            seen_paths.add(rel.replace('\\', '/').rstrip('/'))
+            if not troot.is_dir():
+                self.add('R18','error','team-root-missing','Registered team root missing: '+tid,path=troot); continue
+            # D6: full seal check (includes optional README.md and embedded agents/)
+            ok_seal, full_sha, seal_errs = self._seal_check_raw(troot)
+            if not ok_seal:
+                self.add('R18','error','D6','; '.join(seal_errs[:5]),('workflow',tid,''),troot)
+            elif full_sha and full_sha[:12] != row.get('sha256'):
+                self.add('R18','error','registry-sha-drift','Team registry sha256 mismatch for '+tid,('workflow',tid,''),treg_file)
+            # D1: team.yaml valid
+            ty_path = troot / 'team.yaml'
+            team_def = None
+            if not ty_path.is_file():
+                self.add('R18','error','D1','Missing team.yaml in '+tid,('workflow',tid,''),ty_path)
+            else:
+                try:
+                    team_def = yaml.load(ty_path.read_text(encoding='utf-8-sig'), Loader=UniqueLoader)
+                    if team_schema:
+                        for err in jsonschema.Draft202012Validator(team_schema).iter_errors(team_def):
+                            self.add('R18','error','D1',err.message,('workflow',tid,''),ty_path)
+                except Exception as exc:
+                    self.add('R18','error','D1',str(exc),('workflow',tid,''),ty_path)
+            # #148 Q3/Q9: non-blocking v1 role ACL XOR self-consistency warning (does not modify team.yaml)
+            if isinstance(team_def, dict):
+                stage_by_worker = {}
+                for node in (team_def.get('graph') or []):
+                    if isinstance(node, dict) and isinstance(node.get('stage'), str) and isinstance(node.get('worker'), str):
+                        stage_by_worker.setdefault(node['worker'], []).append(node['stage'])
+                for role in (team_def.get('roles') or []):
+                    if not isinstance(role, dict):
+                        continue
+                    rname = role.get('name') or ''
+                    cw = (role.get('canWrite') is True)
+                    fw = ('fs-write' in (role.get('tools') or []))
+                    if cw != fw:
+                        rule_kind = 'canWrite-true-without-fs-write' if cw else 'canWrite-false-with-fs-write'
+                        self.add('R18','warning','team-role-acl-conflict',
+                                 f'{tid}/{rname}: {rule_kind} (disposition=narrowed-deny-write, blocking=false)',
+                                 ('workflow',tid,''),ty_path)
+            # D2: workflow.md anchors
+            wm_path = troot / 'workflow.md'
+            if not wm_path.is_file():
+                self.add('R18','error','D2','Missing workflow.md in '+tid,('workflow',tid,''),wm_path)
+            elif team_def:
+                wmd = wm_path.read_text(encoding='utf-8-sig')
+                needed = []
+                for node in (team_def.get('graph') or []):
+                    if 'stage' in node: needed.append(node['stage'])
+                    elif 'group' in node: needed.extend(node['group'])
+                needed.append('REPAIR_HINT')
+                for sid in dict.fromkeys(needed):
+                    if not re.search(r'<!--\s*stage:' + re.escape(sid) + r'\s*-->', wmd):
+                        self.add('R18','error','D2','Missing anchor <!-- stage:'+sid+' --> in '+tid,('workflow',tid,''),wm_path)
+            # D4: peer-lock v2 id array == sorted unique roles[].agent == embedded agents/<id>/ dirs
+            if team_def:
+                expected_peers = sorted({r['agent'] for r in (team_def.get('roles') or []) if isinstance(r, dict) and r.get('agent')})
+                pl_path = troot / 'peer-lock.json'
+                if not pl_path.is_file():
+                    self.add('R18','error','D4','Missing peer-lock.json in '+tid,('workflow',tid,''),pl_path)
+                else:
+                    try:
+                        pl = read_json(pl_path)
+                        if pl.get('schema') != 'ai-peer-lock/v2' or pl.get('peers') != expected_peers:
+                            self.add('R18','error','D4','peer-lock.json mismatch vs roles[].agent in '+tid,('workflow',tid,''),pl_path)
+                    except (OSError, ValueError):
+                        self.add('R18','error','D4','Unreadable peer-lock.json in '+tid,('workflow',tid,''),pl_path)
+                agents_dir = troot / 'agents'
+                actual_agents = sorted(p.name for p in agents_dir.iterdir() if p.is_dir()) if agents_dir.is_dir() else []
+                if actual_agents != expected_peers:
+                    self.add('R18','error','D4','agents/ dirs do not match roles[].agent in '+tid,('workflow',tid,''),agents_dir)
+                for aid in expected_peers:
+                    aroot = agents_dir / aid
+                    ok_a, _, a_errs = self._seal_check_raw(aroot) if aroot.is_dir() else (False, None, ['missing'])
+                    if not ok_a:
+                        self.add('R18','error','D4','Embedded agent incomplete/unsealed '+aid+': '+'; '.join(a_errs[:3]),('workflow',tid,''),aroot)
+            # D5: slim SOURCE.json (ai-workflow-source/v2: schema, derivedFrom, compiledSha256)
+            src_path = troot / 'SOURCE.json'
+            if not src_path.is_file():
+                self.add('R18','error','D5','Missing SOURCE.json in '+tid,('workflow',tid,''),src_path)
+            elif src_schema:
+                try:
+                    sd = read_json(src_path)
+                    for err in jsonschema.Draft202012Validator(src_schema).iter_errors(sd):
+                        self.add('R18','error','D5',err.message,('workflow',tid,''),src_path)
+                except (OSError, ValueError):
+                    self.add('R18','error','D5','Unreadable SOURCE.json in '+tid,('workflow',tid,''),src_path)
+            # D6 manifest declarations
+            mf_path = troot / 'manifest.json'
+            if mf_path.is_file():
+                try:
+                    mf = read_json(mf_path)
+                    for k in ('entry', 'stageMap', 'peerLock', 'inputSchema', 'outputSchema'):
+                        val = mf.get(k)
+                        if not val or not (troot / val).is_file():
+                            self.add('R18','error','D6','Manifest declaration missing/unreachable: '+k,('workflow',tid,''),mf_path)
+                    # D6b: validate team manifest.json and entry workflow definition so static R18 matches runtime Scanner.release()
+                    if mf.get('schema') == 'ai-workflow/v2.1':
+                        mf_contract = read_json(Path(__file__).resolve().parents[1] / 'schemas' / 'manifest-v2.1.schema.json')
+                        for err in jsonschema.Draft202012Validator(mf_contract).iter_errors(mf):
+                            self.add('R18','error','manifest-contract',err.message,('workflow',tid,''),mf_path)
+                    entry_rel = mf.get('entry')
+                    if entry_rel and (troot / entry_rel).is_file():
+                        try:
+                            wf_doc = read_json(troot / entry_rel)
+                            wf_schema_name = wf_doc.get('schema')
+                            if wf_schema_name in ('ai-workflow-definition/v2', 'ai-workflow-definition/v3'):
+                                cname = 'workflow-definition-v3.schema.json' if wf_schema_name == 'ai-workflow-definition/v3' else 'workflow-definition-v2.schema.json'
+                                def_contract = read_json(Path(__file__).resolve().parents[1] / 'schemas' / cname)
+                                for err in jsonschema.Draft202012Validator(def_contract).iter_errors(wf_doc):
+                                    self.add('R18','error','definition-contract',err.message,('workflow',tid,''),troot/entry_rel)
+                            # #141 S1 (Q6): validate non-output-schema gateDefinitions against wf-runner gate.schema.json#/$defs/declaration
+                            gdefs = wf_doc.get('gateDefinitions')
+                            if isinstance(gdefs, dict):
+                                non_out = {gid: gval for gid, gval in gdefs.items() if not (isinstance(gval, dict) and gval.get('type') == 'output-schema')}
+                                if non_out:
+                                    gate_schema_path = self.tool / 'wf-runner' / 'schemas' / 'gate.schema.json'
+                                    if not gate_schema_path.is_file():
+                                        self.add('R18','error','gate-declaration','Missing wf-runner/schemas/gate.schema.json to validate non-output-schema gateDefinitions',('workflow',tid,''),troot/entry_rel)
+                                    else:
+                                        try:
+                                            gate_schema = read_json(gate_schema_path)
+                                            decl_validator = jsonschema.Draft202012Validator({
+                                                '$schema': 'https://json-schema.org/draft/2020-12/schema',
+                                                '$defs': gate_schema['$defs'],
+                                                '$ref': '#/$defs/declaration',
+                                            })
+                                            for gid, gval in sorted(non_out.items()):
+                                                for err in decl_validator.iter_errors(gval):
+                                                    self.add('R18','error','gate-declaration',f'{gid}: {err.message}',('workflow',tid,''),troot/entry_rel)
+                                        except (OSError, ValueError, KeyError) as gexc:
+                                            self.add('R18','error','gate-declaration',f'Unreadable gate.schema.json: {gexc}',('workflow',tid,''),gate_schema_path)
+                        except (OSError, ValueError):
+                            self.add('R18','error','definition-contract','Unreadable workflow definition: '+str(entry_rel),('workflow',tid,''),troot/entry_rel)
+                    # D7: schemas match team-group/schemas/ template bytes
+                    sdir = troot / 'schemas'
+                    tdir = self.tool / 'team-group' / 'schemas'
+                    if sdir.is_dir() and tdir.is_dir():
+                        for sf in sorted(sdir.glob('*.json')):
+                            tpl = tdir / sf.name
+                            if tpl.is_file() and sf.read_bytes() != tpl.read_bytes():
+                                self.add('R18','error','D7','Schema differs from team-group template: '+sf.name,('workflow',tid,''),sf)
+                except (OSError, ValueError):
+                    self.add('R18','error','D6','Unreadable manifest.json in '+tid,('workflow',tid,''),mf_path)
+            # Optional sidecar tool-lock.json (ai-tool-lock/v3)
+            if (troot / 'tool-lock.json').is_file():
+                try:
+                    tl = read_json(troot / 'tool-lock.json')
+                    if not isinstance(tl, dict) or tl.get('schema') != 'ai-tool-lock/v3':
+                        self.add('R18','error','tool-lock-schema','Team tool-lock.json must be ai-tool-lock/v3.',('workflow',tid,''),troot/'tool-lock.json')
+                    else:
+                        self._check_tool_lock_v3(tl, ('workflow',tid,''), troot/'tool-lock.json')
+                except (OSError, ValueError):
+                    self.add('R18','error','tool-lock-schema','Unreadable tool-lock.json',('workflow',tid,''),troot/'tool-lock.json')
+        # Detect unregistered tool/team-* directories
+        for child in sorted(self.tool.iterdir()):
+            if child.is_dir() and child.name.startswith('team-') and child.name != 'team-group':
+                if child.name not in seen_paths and ('team-' + child.name[5:]) not in seen_ids:
+                    self.add('R18','error','unregistered-team-root','Unregistered team directory: '+child.name,path=child)
+
+    def check_agent_packages(self):
+        # Map 78 P4.4: R19 agent-package-consistency (A1-A7, standalone agent/registry.json only)
+        areg_file = self.agent / 'registry.json'
+        if not areg_file.is_file():
+            return
+        try:
+            doc = read_json(areg_file)
+        except (OSError, ValueError):
+            self.add('R19','error','agent-registry-invalid','Cannot parse agent/registry.json.',path=areg_file)
+            return
+        if not isinstance(doc, dict):
+            return
+        seen_paths = set()
+        for row in (doc.get('agents') or []):
+            aid = row.get('id', '')
+            rel = row.get('path', '')
+            st = row.get('state')
+            if st not in {'active', 'temporary'}:
+                self.add('R19','error','A7','Invalid state in agent/registry.json: '+aid+'='+str(st),('agent',aid,''),areg_file)
+            aroot = self.agent / rel
+            seen_paths.add(rel.replace('\\', '/').rstrip('/'))
+            if not aroot.is_dir():
+                self.add('R19','error','A7','Agent root missing: '+aid,('agent',aid,''),aroot); continue
+            ok_seal, full_sha, errs = self._seal_check_raw(aroot)
+            if not ok_seal:
+                self.add('R19','error','A1','; '.join(errs[:5]),('agent',aid,''),aroot)
+            elif full_sha and full_sha[:12] != row.get('sha256'):
+                self.add('R19','error','A7','Agent registry sha256 mismatch: '+aid,('agent',aid,''),areg_file)
+            mf_path = aroot / 'manifest.json'
+            if not mf_path.is_file():
+                self.add('R19','error','A2','Agent manifest.json missing: '+aid,('agent',aid,''),mf_path); continue
+            try:
+                m = read_json(mf_path)
+            except (OSError, ValueError):
+                self.add('R19','error','A2','Unreadable manifest.json: '+aid,('agent',aid,''),mf_path); continue
+            if m.get('schema') != 'ai-agent/v2' or m.get('id') != aid or not m.get('prompt') or not m.get('runnerWorkflow'):
+                self.add('R19','error','A2','Agent manifest must be ai-agent/v2 with id==registry id, prompt, runnerWorkflow: '+aid,('agent',aid,''),mf_path)
+            # A5: prompt / bundled workflow reachable
+            if m.get('prompt') and not (aroot / m['prompt']).is_file():
+                self.add('R19','error','A5','Agent prompt missing: '+m['prompt'],('agent',aid,''),aroot)
+            if not (aroot / 'workflow' / 'manifest.json').is_file():
+                self.add('R19','error','A4','Bundled workflow/manifest.json missing: '+aid,('agent',aid,''),aroot/'workflow')
+            # A3: bundled skills/<sid>/ subroots
+            skills_dir = aroot / 'skills'
+            if skills_dir.is_dir():
+                for sd in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
+                    ok_s, _, s_errs = self._seal_check_raw(sd)
+                    if not ok_s:
+                        self.add('R19','error','A3','Bundled skill unsealed '+sd.name+': '+'; '.join(s_errs[:3]),('agent',aid,''),sd)
+                    smf = sd / 'manifest.json'
+                    if not smf.is_file() or read_json(smf).get('schema') != 'ai-skill/v1':
+                        self.add('R19','error','A3','Bundled skill manifest must be ai-skill/v1: '+sd.name,('agent',aid,''),sd)
+            # A6: optional tool-lock.json (ai-tool-lock/v3)
+            tl_rel = m.get('toolLock') or 'tool-lock.json'
+            if (aroot / tl_rel).is_file():
+                try:
+                    tl = read_json(aroot / tl_rel)
+                    if not isinstance(tl, dict) or tl.get('schema') != 'ai-tool-lock/v3':
+                        self.add('R19','error','A6','tool-lock.json must be ai-tool-lock/v3: '+aid,('agent',aid,''),aroot/tl_rel)
+                    else:
+                        self._check_tool_lock_v3(tl, ('agent',aid,''), aroot/tl_rel)
+                except (OSError, ValueError):
+                    self.add('R19','error','A6','Unreadable tool-lock.json: '+aid,('agent',aid,''),aroot/tl_rel)
+
+    def check_skill_resources(self):
+        # Map 78 P4.4: R20 skill-resource-consistency (S1-S5, registered ONLY; NEVER scans 1646 market)
+        treg_file = self.tool / 'registry.json'
+        if not treg_file.is_file():
+            return
+        try:
+            doc = read_json(treg_file)
+        except (OSError, ValueError):
+            self.add('R20','error','tool-registry-invalid','Cannot parse tool/registry.json.',path=treg_file)
+            return
+        if not isinstance(doc, dict):
+            return
+        for row in (doc.get('skills') or []):
+            sid = row.get('id', '')
+            rel = row.get('path', '')
+            st = row.get('state')
+            if st not in {'active', 'declared', 'temporary'}:
+                self.add('R20','error','S5','Invalid skill state: '+sid+'='+str(st),('skill',sid,''),treg_file)
+            sroot = self.tool / rel
+            if not sroot.is_dir():
+                self.add('R20','error','S5','Skill root missing: '+sid,('skill',sid,''),sroot); continue
+            ok_seal, full_sha, errs = self._seal_check_raw(sroot)
+            if not ok_seal:
+                self.add('R20','error','S1','; '.join(errs[:5]),('skill',sid,''),sroot)
+            elif full_sha and full_sha[:12] != row.get('sha256'):
+                self.add('R20','error','S5','Skill registry sha256 mismatch: '+sid,('skill',sid,''),treg_file)
+            mf_path = sroot / 'manifest.json'
+            if not mf_path.is_file():
+                self.add('R20','error','S2','Skill manifest.json missing: '+sid,('skill',sid,''),mf_path); continue
+            try:
+                m = read_json(mf_path)
+            except (OSError, ValueError):
+                self.add('R20','error','S2','Unreadable manifest.json: '+sid,('skill',sid,''),mf_path); continue
+            if m.get('schema') != 'ai-skill/v1' or m.get('id') != sid or not m.get('entry'):
+                self.add('R20','error','S2','Skill manifest must be ai-skill/v1 with id==registry id and entry: '+sid,('skill',sid,''),mf_path)
+            elif not (sroot / m['entry']).is_file():
+                self.add('R20','error','S3','Skill entry missing: '+m['entry'],('skill',sid,''),sroot)
+
     def closure(self,key):
         seen=set();todo=[key]
         while todo:
@@ -1155,9 +1539,8 @@ class Scanner:
                 conflicts=self.resources.get(key,{}).get('conflicts',[])
                 if isinstance(conflicts,list) and any(c in pack_ids for c in conflicts if isinstance(c,str)):
                     self.add('R12','error','pack-conflict','Selected Pack closure contains explicitly conflicting Packs.',root)
-                for selector in self.resources.get(key,{}).get('selectorIds',[]):
-                    if ('skill',selector) not in groups:
-                        self.add('R12','error','pack-selector-not-locked','Selected Pack Skill selector has no exact version in the consuming dependency closure: '+selector,root)
+                # Map 78 #95: pack skillIds expand under id-only tool-lock/v3, not exact version pins.
+                pass
 
     def governance(self):
         for root in [self.tool,self.agent]:
@@ -1220,6 +1603,7 @@ class Scanner:
                 selected=(match[1],match[2],match[3]);self.release(*selected)
             else:self.add('R1','error','invalid-selection','Selection must name an enabled resource and exact version.')
         self.check_extensions();self.check_peer_coverage();self.check_closures();self.governance()
+        self.check_team_resources();self.check_agent_packages();self.check_skill_resources()
         self.check_injection_budget()
         closure=self.closure(selected) if selected else set(self.resources)
         # 3.1-A F-3 (T-P2) kept R2 global so drift stays visible. 0.9.0 (Map 2 P3, #19/#26):

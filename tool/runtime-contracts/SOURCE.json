@@ -1,9 +1,8 @@
 {
   "schema": "ai-release-source/v1",
-  "id": "runtime-contracts",
-  "version": "1.8.0",
-  "derivedFrom": "runtime-contracts@1.7.0",
-  "change": "MP1: environment snapshot v1, run-handoff v1.0, run-lock v1.4 environmentSnapshot, error reason enum v2.1；P8/P9：校验脚本夹具路径去真实盘位",
-  "author": "workspace maintainer",
-  "license": "existing release terms for unchanged bytes; new operational implementation by workspace maintainer"
+  "softwareId": "runtime-contracts",
+  "version": "1.10.0",
+  "derivedFrom": "1.9.0",
+  "reason": "#147/#155/#156 S-02 optional inputChannels/inputMemoryRecall/skippableFastGates, D10 Option A, new ai-run-protocol/v1.5 (no retroactive tightening of v1.3/v1.4), non-v2 repair contract & v2 bundle_check exemptions",
+  "date": "2026-12-28"
 }

@@ -427,7 +427,10 @@ def start_script(release, entry, argv, work, environment, attempt_root, timeout=
     write_bytes(config_path, json.dumps(config).encode("utf-8"), exclusive=True)
     controller = Path(__file__).with_name("sandbox_host.py" if backend.get("kind") == "host"
                                            else "sandbox_linux.py")
-    process = subprocess.Popen(_launch_command(backend, controller, config_path), stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        process = subprocess.Popen(_launch_command(backend, controller, config_path), stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError as exc:
+        raise Rejected("CAPABILITY_UNAVAILABLE", "Failed to spawn isolation controller: " + str(exc)) from exc
     return process
 
 

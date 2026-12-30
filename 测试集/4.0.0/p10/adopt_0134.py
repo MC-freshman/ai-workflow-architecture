@@ -7,8 +7,8 @@ import uuid
 from pathlib import Path
 
 enc = "utf-8-sig"
-ROOT = Path(r"E:\ai")
-BK = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p10\adopt-backup")
+ROOT = Path(r"<workspace-root>")
+BK = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p10\adopt-backup")
 CLI = ROOT / "tool" / "wf-runner" / "versions" / "0.13.4" / "cli.py"
 ENDS = {
     "codex": "runner-config.json", "dsh": "runner-config.json",
@@ -37,7 +37,7 @@ for end, cfg_name in ENDS.items():
 
     # 逐端 CLI 冒烟：prepare→next→stop
     rid = "adopt-" + end + "-" + uuid.uuid4().hex[:6]
-    work = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p10\adopt-work")
+    work = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p10\adopt-work")
     work.mkdir(parents=True, exist_ok=True)
 
     def call(op, payload, expected_rev=None):

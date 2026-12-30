@@ -1,0 +1,10 @@
+{
+  "schema": "ai-peer-lock/v2",
+  "peers": [
+    "mastermind-bug-bounty",
+    "product-manager",
+    "qa-engineer",
+    "software-architect",
+    "software-engineer"
+  ]
+}

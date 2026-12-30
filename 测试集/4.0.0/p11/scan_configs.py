@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(r"E:\ai")
+ROOT = Path(r"<workspace-root>")
 PLATFORMS = ["codex", "dsh", "workbuddy", "zcode", "qoder", "doubao"]
 CONFIG_WHITELIST = {
     "codex": "runner-config.json",

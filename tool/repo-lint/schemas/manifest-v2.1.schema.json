@@ -5,7 +5,6 @@
   "required": [
     "schema",
     "id",
-    "version",
     "mode",
     "entry",
     "inputSchema",
@@ -38,6 +37,18 @@
       ]
     },
     "entry": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stageMap": {
+      "type": "string",
+      "minLength": 1
+    },
+    "peerLock": {
+      "type": "string",
+      "minLength": 1
+    },
+    "toolLock": {
       "type": "string",
       "minLength": 1
     },

@@ -37,7 +37,6 @@
     "codex/runtime/runs/20260905-phase1-implementation-02/sample-source"
   ],
   "notes_20260923": "2026-09-23整理：本配置已对齐 wf-runner 0.10.0、runtime-contracts 1.4.0、repo-lint 0.5.1；旧 notes 是历史快照。",
-  "peerDispatcherModule": "codex/bridge/manager-providers/peer_dispatcher.py",
   "peerContentRoot": "codex/runtime/peer-content",
   "invocationMatrixRelease": "tool/architecture-ops",
   "contextWindowTokens": 128000,

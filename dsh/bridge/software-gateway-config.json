@@ -64,7 +64,15 @@
       ],
       "credentials": [
         "none"
-      ]
+      ],
+      "process": [
+        "none",
+        "self"
+      ],
+      "sideEffects": [
+        "none"
+      ],
+      "consent": "auto"
     },
     "administrator": {
       "filesystem": [
@@ -78,7 +86,16 @@
       "credentials": [
         "none"
       ],
-      "consentPolicy": "per-call-user-confirmation"
+      "process": [
+        "none",
+        "self"
+      ],
+      "sideEffects": [
+        "none",
+        "local-write",
+        "external"
+      ],
+      "consent": "confirm-call"
     }
   }
 }

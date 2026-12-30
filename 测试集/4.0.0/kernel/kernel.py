@@ -11,9 +11,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-RUNNER = r"E:\ai\tool\wf-runner\versions\0.13.3"
+RUNNER = r"<workspace-root>\tool\wf-runner\versions\0.13.3"
 _LOCAL = Path(__file__).parent
-STATE_MOD = str(_LOCAL) if (_LOCAL / "project_state.py").is_file() else r"E:\ai\workbuddy\runtime\tmp\4.0.0-p6"
+STATE_MOD = str(_LOCAL) if (_LOCAL / "project_state.py").is_file() else r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p6"
 sys.path.insert(0, RUNNER)
 sys.path.insert(0, STATE_MOD)
 
@@ -21,16 +21,16 @@ from runtime_core import Contracts  # noqa: E402
 from resolution import Resolver  # noqa: E402
 import project_state as ps  # noqa: E402
 
-TOOL_ROOT = r"E:\ai\tool"
-AGENT_ROOT = r"E:\ai\agent"
-WORK = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-kernel")
+TOOL_ROOT = r"<workspace-root>\tool"
+AGENT_ROOT = r"<workspace-root>\agent"
+WORK = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-kernel")
 
 def _end(runner, scanner, platform, config_name):
-    return {"contracts": r"E:\ai\tool\runtime-contracts\versions\1.6.0",
-            "scanner": "E:\\ai\\tool\\repo-lint\\versions\\" + scanner,
-            "runner": "E:\\ai\\tool\\wf-runner\\versions\\" + runner,
-            "bridge": "E:\\ai\\" + platform + r"\bridge.json",
-            "config": "E:\\ai\\" + platform + "\\bridge\\" + config_name}
+    return {"contracts": r"<workspace-root>\tool\runtime-contracts\versions\1.6.0",
+            "scanner": "<workspace-root>\\tool\\repo-lint\\versions\\" + scanner,
+            "runner": "<workspace-root>\\tool\\wf-runner\\versions\\" + runner,
+            "bridge": "<workspace-root>\\" + platform + r"\bridge.json",
+            "config": "<workspace-root>\\" + platform + "\\bridge\\" + config_name}
 
 
 ENDS_CURRENT = ["workbuddy"]
@@ -342,7 +342,7 @@ def cmd_pipeline(args):
         return 3
 
     runs_root = Path(args.runs_root)
-    if args.runs_root == r"E:\ai\workbuddy\runtime\runs":
+    if args.runs_root == r"<workspace-root>\workbuddy\runtime\runs":
         # 未显式指定时，以平台 config 声明的 runsRoot 为准（引擎按它写盘）
         try:
             cfg = json.loads(Path(ENDS[args.end]["config"]).read_text(encoding="utf-8-sig"))
@@ -377,7 +377,7 @@ def cmd_pipeline(args):
                     "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
                     "size": len(text.encode("utf-8"))}]
         gate_entries = []
-        workflow_root = Path(r"E:\ai\tool") / picked["workflow"] / "versions" / picked["version"]
+        workflow_root = Path(r"<workspace-root>\tool") / picked["workflow"] / "versions" / picked["version"]
         plan_path = runs_root / run_id / "plan.json"
         gate_defs, stage_gates = {}, []
         if plan_path.is_file():
@@ -489,7 +489,7 @@ def cmd_status(args):
     selection = payload.get("selection") or {}
     run_id = payload.get("runId")
     runs_root = Path(args.runs_root)
-    if args.runs_root == r"E:\ai\workbuddy\runtime\runs":
+    if args.runs_root == r"<workspace-root>\workbuddy\runtime\runs":
         try:
             cfg = json.loads(Path(ENDS[args.end]["config"]).read_text(encoding="utf-8-sig"))
             if cfg.get("runsRoot"):
@@ -590,7 +590,7 @@ def cmd_select(args):
     return 0 if ok else 1
 
 
-POLICY_PATH = r"E:\ai\workbuddy\runtime\tmp\4.0.0-p12\policy.json"
+POLICY_PATH = r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p12\policy.json"
 
 
 def load_policy():
@@ -994,7 +994,7 @@ def main():
     dis_p.add_argument("--end", default="workbuddy")
     dis_p.add_argument("--objective", default="kernel dispatch probe")
     dis_p.add_argument("--rigor", default="fast")
-    dis_p.add_argument("--runs-root", default=r"E:\ai\workbuddy\runtime\runs")
+    dis_p.add_argument("--runs-root", default=r"<workspace-root>\workbuddy\runtime\runs")
     dis_p.add_argument("--target-version", default="1.0.4")
     dis_p.set_defaults(func=cmd_dispatch)
     adv_p = sub.add_parser("advance")
@@ -1003,19 +1003,19 @@ def main():
     adv_p.add_argument("--end", default="workbuddy")
     adv_p.add_argument("--objective", default="kernel advance probe")
     adv_p.add_argument("--rigor", default="fast")
-    adv_p.add_argument("--runs-root", default=r"E:\ai\workbuddy\runtime\runs")
+    adv_p.add_argument("--runs-root", default=r"<workspace-root>\workbuddy\runtime\runs")
     adv_p.set_defaults(func=cmd_advance)
     sub_p = sub.add_parser("submitprobe")
     sub_p.add_argument("--ident", required=True)
     sub_p.add_argument("--end", default="workbuddy")
     sub_p.add_argument("--objective", default="kernel submit probe run")
     sub_p.add_argument("--rigor", default="fast")
-    sub_p.add_argument("--runs-root", default=r"E:\ai\workbuddy\runtime\runs")
+    sub_p.add_argument("--runs-root", default=r"<workspace-root>\workbuddy\runtime\runs")
     sub_p.set_defaults(func=cmd_submitprobe)
     st_p = sub.add_parser("status")
     st_p.add_argument("--project", required=True)
     st_p.add_argument("--end", default="workbuddy")
-    st_p.add_argument("--runs-root", default=r"E:\ai\workbuddy\runtime\runs")
+    st_p.add_argument("--runs-root", default=r"<workspace-root>\workbuddy\runtime\runs")
     st_p.set_defaults(func=cmd_status)
     sel_p = sub.add_parser("select")
     sel_p.add_argument("--ident", default="se-pipeline")
@@ -1048,7 +1048,7 @@ def main():
     pipe_p.add_argument("--stages", type=int, default=2)
     pipe_p.add_argument("--outputs-dir", default=None,
                         help="目录，内含 <阶段ID>.json 作为该阶段输出；缺省用内置 fixture")
-    pipe_p.add_argument("--runs-root", default=r"E:\ai\workbuddy\runtime\runs")
+    pipe_p.add_argument("--runs-root", default=r"<workspace-root>\workbuddy\runtime\runs")
     pipe_p.set_defaults(func=cmd_pipeline)
     args = parser.parse_args()
     return args.func(args)

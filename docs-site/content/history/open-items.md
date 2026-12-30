@@ -35,7 +35,7 @@
 
 | 事项 | 现状 |
 |---|---|
-| `docs-site/` 入库 | 已在根仓白名单；当前白名单 **54 条**（含 2026-10-30 新增的 3.6.0 基线页） |
+| `docs-site/` 入库 | 已在根仓白名单；活跃条目数以 `data/docs-manifest.json` 与 `docs-conform` C2 复算为准 |
 | 英文版本未建 | 中文是事实版本；英文需单独维护翻译状态，避免语义漂移。届时把 `'en'` 加进 `docusaurus.config.ts` 的 `i18n.locales` 并跑 `write-translations` |
 | 站点级版本选择器未启用 | 架构版本在这里是**文档主题**，用状态徽章区分；要冻结某一天的整站阅读面再切 site version |
 | 收录范围 | 精选治理层 + 三仓自动生成目录；`tool` 下各资源 README、各平台 `bridge/platform.md` 平台章仍按白名单逐条纳入 |

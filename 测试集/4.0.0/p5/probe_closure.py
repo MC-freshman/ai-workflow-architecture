@@ -6,29 +6,29 @@ import hashlib
 import json
 import sys
 
-RUNNER = r"E:\ai\tool\wf-runner\versions\0.13.3"
+RUNNER = r"<workspace-root>\tool\wf-runner\versions\0.13.3"
 sys.path.insert(0, RUNNER)
 
 from runtime_core import Contracts, Rejected  # noqa: E402
 from resolution import Resolver  # noqa: E402
 
-TOOL_ROOT = r"E:\ai\tool"
-AGENT_ROOT = r"E:\ai\agent"
+TOOL_ROOT = r"<workspace-root>\tool"
+AGENT_ROOT = r"<workspace-root>\agent"
 
 ENDS = [
     {
         "end": "codex",
-        "contracts": r"E:\ai\tool\runtime-contracts\versions\1.6.0",
-        "scanner": r"E:\ai\tool\repo-lint\versions\0.7.0",
-        "bridge": r"E:\ai\codex\bridge\bridge.json",
-        "runner": r"E:\ai\tool\wf-runner\versions\0.13.1",
+        "contracts": r"<workspace-root>\tool\runtime-contracts\versions\1.6.0",
+        "scanner": r"<workspace-root>\tool\repo-lint\versions\0.7.0",
+        "bridge": r"<workspace-root>\codex\bridge\bridge.json",
+        "runner": r"<workspace-root>\tool\wf-runner\versions\0.13.1",
     },
     {
         "end": "workbuddy",
-        "contracts": r"E:\ai\tool\runtime-contracts\versions\1.6.0",
-        "scanner": r"E:\ai\tool\repo-lint\versions\0.7.2",
-        "bridge": r"E:\ai\workbuddy\bridge\bridge.json",
-        "runner": r"E:\ai\tool\wf-runner\versions\0.13.3",
+        "contracts": r"<workspace-root>\tool\runtime-contracts\versions\1.6.0",
+        "scanner": r"<workspace-root>\tool\repo-lint\versions\0.7.2",
+        "bridge": r"<workspace-root>\workbuddy\bridge\bridge.json",
+        "runner": r"<workspace-root>\tool\wf-runner\versions\0.13.3",
     },
 ]
 

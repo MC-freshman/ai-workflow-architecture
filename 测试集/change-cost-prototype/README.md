@@ -1,7 +1,7 @@
 # 小改动小重算 — 可运行原型
 
 > 目的：用一个 6 文件的假资源版本，直观看到“现行全量哈希”和“语义/分发分层 + 增量缓存 + 影响面收窄”的差别。
-> 位置：`测试集/change-cost-prototype/`。只读写系统临时目录，不碰 `E:\ai` 的生产版本目录。
+> 位置：`测试集/change-cost-prototype/`。只读写系统临时目录，不碰 `<workspace-root>` 的生产版本目录。
 
 ## 一分钟版本
 
@@ -117,4 +117,4 @@ flowchart TD
 - 原型只模拟 `contentManifestSha256` 这一层；实际 run-lock 还钉 `manifestSha256`、`dependencies[].source.sha256` 等字段，方向相同，但实现要覆盖全部字段。
 - 影响面图是手写的 2 个平台；生产实现要从 `manifest.json` / `tool-lock` / workflow 依赖自动生成，未知依赖默认全量检查。
 - 没有模拟 Merkle 树、版本目录 overlay、管理台计数契约；这些是后续实现项，不是本原型的前提。
-- 本原型不是生产实现，也没有修改 `E:\ai` 的任何生产版本、指针或配置。
+- 本原型不是生产实现，也没有修改 `<workspace-root>` 的任何生产版本、指针或配置。

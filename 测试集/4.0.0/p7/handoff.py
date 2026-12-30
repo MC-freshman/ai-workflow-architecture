@@ -4,21 +4,21 @@ import json
 import sys
 from pathlib import Path
 
-BASE = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p7\baseline")
-HANDOFF = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p7\handoff.json")
-VERIFY = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-p7\verify.json")
+BASE = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p7\baseline")
+HANDOFF = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p7\handoff.json")
+VERIFY = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p7\verify.json")
 
 POSITIVE = {
-    "bytecode_check": {"ok": True, "count": 0, "scope": "repo/*/versions/*", "root": r"E:\ai"},
+    "bytecode_check": {"ok": True, "count": 0, "scope": "repo/*/versions/*", "root": r"<workspace-root>"},
     "entry_skill_check": {"ok": True, "count": 0,
-                          "roots": [r"E:\ai\.zcode\skills", r"E:\ai\workbuddy\skills",
-                                    r"E:\ai\qoder\plugins\ai-workflow-hub\skills",
-                                    r"E:\ai\doubao\skills", r"E:\ai\codex\bridge\skills"]},
+                          "roots": [r"<workspace-root>\.zcode\skills", r"<workspace-root>\workbuddy\skills",
+                                    r"<workspace-root>\qoder\plugins\ai-workflow-hub\skills",
+                                    r"<workspace-root>\doubao\skills", r"<workspace-root>\codex\bridge\skills"]},
 }
 NEGATIVE = {
     "entry_skill_check": {"ok": False, "count": 1,
                           "match": "team-group/versions/1.0.4",
-                          "path": r"E:\ai\workbuddy\runtime\tmp\4.0.0-p7\isolated\skills\demo\SKILL.md"},
+                          "path": r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p7\isolated\skills\demo\SKILL.md"},
 }
 
 

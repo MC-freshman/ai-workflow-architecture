@@ -106,7 +106,7 @@
 
 调用手册：[invocation-manual.md](invocation-manual.md)。引擎：[qoder-config.json](qoder-config.json)。环境：[environment.json](environment.json)。能力：[capabilities.json](capabilities.json)。例外清单：[invocation-exceptions.json](invocation-exceptions.json)。
 
-Qoder 用户级配置与凭据在 `<local-user-path> `mcp-router.json` 密钥），**不迁入、不复制进**平台或共享仓库目录。
+Qoder 用户级配置与凭据在 `<local-user-path>`（含 `mcp-router.json` 密钥），**不迁入、不复制进**平台或共享仓库目录。
 
 ## 数模档位
 

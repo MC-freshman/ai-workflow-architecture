@@ -4,7 +4,7 @@ import {buildNativeClientPlan,applyNativeClient,nativeClientStatus} from '../pla
 import {gatewayBinding} from '../software/gateway-binding.mjs';
 import {parseJson as parseJsonText} from '../../core/json.mjs';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readOnboardingConfig, buildOnboardingConfigPlan, applyOnboardingConfig } from './onboarding-config.mjs';
 import { buildOnboardingBackendPlan, applyOnboardingBackend, buildOnboardingRuntimePlan, applyOnboardingRuntime, runtimeRequirements } from './onboarding-runtime.mjs';
@@ -108,7 +108,7 @@ export async function applyAutomaticOnboarding(plan, options = {}) {
     if (journal && plan.target.recovery?.mode!=='restart' && (journal.inputsSha256 === plan.target.inputsSha256 || samePreparation || plan.target.recovery?.mode==='reconcile') && journal.status !== 'complete') {
       for (const [path, hash] of Object.entries(journal.finalTargets || {})) if (!existsSync(targetPath(workspaceRoot, path)) || sha256(readFileSync(targetPath(workspaceRoot, path))) !== hash) throw new Error('ONBOARDING_RESUME_DRIFT');
       const configured = readOnboardingConfig({ workspaceRoot, platformId }).config;
-      if (journal.steps.some((item) => item.step === 'configuration' && item.status === 'passed') && ['runner', 'contracts', 'scanner'].some((name) => configured[name === 'scanner' ? 'scannerRelease' : name] !== plan.target.versions[name].path)) throw new Error('ONBOARDING_RESUME_DRIFT');
+      if (journal.steps.some((item) => item.step === 'configuration' && item.status === 'passed') && ['runner', 'contracts', 'scanner'].some((name) => { const configuredPath = configured[name === 'scanner' ? 'scannerRelease' : name]; return !configuredPath || resolve(workspaceRoot, configuredPath) !== resolve(plan.target.versions[name].path); })) throw new Error('ONBOARDING_RESUME_DRIFT');
     } else journal = { schema: 'architecture-manager-auto/v1', planId: plan.planId, platformId, inputsSha256: plan.target.inputsSha256, status: 'running', steps: [], finalTargets: {}, startedAt: new Date().toISOString() };
     if(history)(journal.history ||= []).push(history);
     const templates=providerTemplateStatus(workspaceRoot,platformId);
@@ -171,7 +171,7 @@ export async function applyAutomaticOnboarding(plan, options = {}) {
     });
     await step('capabilities', async () => {
       const proof = await probeOnboardingCapabilities({ workspaceRoot, platformId }, { onProgress: progress, registerCancel: control.registerCancel });
-      if (!['script-environment-isolation-jail', 'prompt-stage-claim', 'peerDispatch', 'administrator-consent-denied'].every((key) => proof.checks[key] === true)) throw new Error('ONBOARDING_CAPABILITY_PROBE_FAILED');
+      if (!['script-environment-isolation-jail', 'prompt-stage-claim', 'administrator-consent-denied'].every((key) => proof.checks[key] === true)) throw new Error('ONBOARDING_CAPABILITY_PROBE_FAILED');
       return apply(buildOnboardingAttestationPlan({ workspaceRoot, platformId, evidencePath: proof.evidencePath }), applyOnboardingAttestation);
     });
     // NP2: L1 "usable" receipt — one workflow + one agent really driven

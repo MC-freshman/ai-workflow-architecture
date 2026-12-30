@@ -34,7 +34,9 @@
         "blocked",
         "failed",
         "succeeded",
-        "stopped"
+        "stopped",
+        "interrupted",
+        "waiting-children"
       ]
     },
     "file": {
@@ -170,9 +172,6 @@
             "INTEGRITY_MISMATCH",
             "CONTEXT_UNRESOLVED",
             "HANDOFF_VERSION_MISMATCH",
-            "INTEGRITY_MISMATCH",
-            "CONTEXT_UNRESOLVED",
-            "HANDOFF_VERSION_MISMATCH",
             "REQUIRED_GATE_MISSING",
             "CAPABILITY_UNAVAILABLE",
             "UNAUTHORIZED",
@@ -184,12 +183,6 @@
             "GATE_FAILED",
             "TIMEOUT",
             "VERSION_CONFLICT",
-            "CONTEXT_BUDGET_EXCEEDED",
-            "CONTEXT_BUDGET_EXCEEDED",
-            "CONTEXT_BUDGET_EXCEEDED",
-            "CONTEXT_BUDGET_EXCEEDED",
-            "CONTEXT_BUDGET_EXCEEDED",
-            "CONTEXT_BUDGET_EXCEEDED",
             "CONTEXT_BUDGET_EXCEEDED"
           ]
         },
@@ -273,6 +266,47 @@
           "items": {
             "$ref": "#/$defs/file"
           }
+        },
+        "inputChannels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "channel",
+              "valueSha256",
+              "size"
+            ],
+            "properties": {
+              "channel": {
+                "$ref": "#/$defs/id"
+              },
+              "valueSha256": {
+                "$ref": "#/$defs/hash"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "inputMemoryRecall": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "blockSha256",
+            "blockSize"
+          ],
+          "properties": {
+            "blockSha256": {
+              "$ref": "#/$defs/hash"
+            },
+            "blockSize": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
         }
       },
       "patternProperties": {
@@ -317,6 +351,47 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/gate"
+          }
+        },
+        "inputChannels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "channel",
+              "valueSha256",
+              "size"
+            ],
+            "properties": {
+              "channel": {
+                "$ref": "#/$defs/id"
+              },
+              "valueSha256": {
+                "$ref": "#/$defs/hash"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "inputMemoryRecall": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "blockSha256",
+            "blockSize"
+          ],
+          "properties": {
+            "blockSha256": {
+              "$ref": "#/$defs/hash"
+            },
+            "blockSize": {
+              "type": "integer",
+              "minimum": 1
+            }
           }
         }
       },

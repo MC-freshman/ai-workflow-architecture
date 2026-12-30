@@ -20,19 +20,19 @@ const CARD_GROUPS = [
         kicker: '从零开始',
         to: '/docs/quick-start/site-intro',
         title: '文档站说明',
-        desc: '本站是生成物：事实来源在 E:\\ai 原文与三仓注册表，HTML 不可反向编辑。',
+        desc: '本站是生成物：事实来源在 <workspace-root> 原文与三仓注册表，HTML 不可反向编辑。',
       },
       {
         kicker: '全貌',
         to: '/docs/quick-start/overview',
         title: '当前架构概览',
-        desc: '三仓骨架、七个平台目录与当前入口；版本号以自动生成目录页为准。',
+        desc: `三仓骨架、${home?.platforms ?? '—'} 个运行平台（${home?.clients ?? '—'} 个客户端）与当前入口；版本号以自动生成目录页为准。`,
       },
       {
         kicker: '操作',
         to: '/docs/quick-start/manager-operations',
         title: '管理台操作手册',
-        desc: '0.7.0 历史版操作说明；现行管理台 0.9.0 的增量以根仓 README 与更新日志为准。',
+        desc: `0.7.0 历史版操作说明；现行管理台 ${home?.managerVersion ?? '—'} 的增量以根仓 README 与更新日志为准。`,
       },
     ],
   },
@@ -50,7 +50,7 @@ const CARD_GROUPS = [
         kicker: '最新命名基线',
         to: '/docs/architecture/3.7.0',
         title: '架构 3.7.0',
-        desc: '管理台自动接入基线；管理台 0.8.14 的增量见更新日志。3.0.0 作为三仓基线保留。',
+        desc: '管理台自动接入基线；3.0.0 作为三仓基线保留，现行源码版本见首页复算读数。',
       },
       {
         kicker: '运行契约',
@@ -110,8 +110,11 @@ export default function Home(): JSX.Element {
     { n: home?.lockEntries ?? '—', t: '已发布页面（本档位）' },
     { n: home?.workflows ?? '—', t: '工作流条目' },
     { n: home?.agents ?? '—', t: '专家条目' },
+    { n: home?.teams ?? '—', t: '团队条目' },
     { n: home?.software ?? '—', t: '软件配方' },
-    { n: home?.platforms ?? '—', t: '平台状态页' },
+    { n: home?.platforms ?? '—', t: '运行平台' },
+    { n: home?.clients ?? '—', t: '客户端' },
+    { n: home?.managerVersion ?? '—', t: '管理台源码版本' },
     { n: inventory?.totals?.markdownCandidates ?? '—', t: '盘上 Markdown 候选' },
   ];
 
@@ -119,10 +122,10 @@ export default function Home(): JSX.Element {
     <Layout title={siteConfig.title} description={siteConfig.tagline}>
       <header className="hero hero--eai">
         <div className="container">
-          <p className="hero-kicker">E:\ai · 架构与治理阅读入口</p>
+          <p className="hero-kicker"><workspace-root> · 架构与治理阅读入口</p>
           <h1>把复杂的架构，读成一页一页的书。</h1>
           <p className="lede">
-            三共享仓、七个平台目录、一套可复算的治理文本。精选原文按主题分组，
+            三共享仓、{home?.platforms ?? '—'} 个运行平台（{home?.clients ?? '—'} 个客户端）、一套可复算的治理文本。精选原文按主题分组，
             自动生成的目录给出当前版本；中文是事实版本，页面状态用徽章区分，
             当前基线、历史基线与提案不会混在一起。
           </p>
@@ -170,7 +173,7 @@ export default function Home(): JSX.Element {
           <ul>
             <li><b>发布 ≠ 采纳</b>：目录里的版本号是「已发布的当前指针」，不代表任何平台已经用它跑过。</li>
             <li><b>结论不互抄</b>：平台能力读数只来自该平台自己的证据文件，一个平台不为另一个平台申报。</li>
-            <li><b>原文优先</b>：本页任何内容与 <code>E:\ai</code> 原文不一致时，以原文与注册表为准，重跑构建即可。</li>
+            <li><b>原文优先</b>：本页任何内容与 <code><workspace-root></code> 原文不一致时，以原文与注册表为准，重跑构建即可。</li>
           </ul>
         </section>
       </main>

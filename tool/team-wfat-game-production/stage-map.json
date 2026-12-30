@@ -1,0 +1,120 @@
+{
+  "schema": "wfat-stage-map/v1",
+  "teamId": "wfat-game-production",
+  "workflowId": "team-wfat-game-production",
+  "order": [
+    "INTAKE",
+    "FANOUT_1",
+    "SYNTHESIS",
+    "FANOUT_2",
+    "REVIEW",
+    "CLOSURE"
+  ],
+  "fanout": {
+    "FANOUT_1": [
+      {
+        "stage": "GAME_DESIGN",
+        "worker": "design",
+        "outputs": "schemas/peer-result.schema.json"
+      },
+      {
+        "stage": "UI_DESIGN",
+        "worker": "ui",
+        "outputs": "schemas/peer-result.schema.json"
+      }
+    ],
+    "FANOUT_2": [
+      {
+        "stage": "GAME_BUILD",
+        "worker": "build",
+        "outputs": "schemas/peer-result.schema.json"
+      },
+      {
+        "stage": "FRONTEND",
+        "worker": "frontend",
+        "outputs": "schemas/peer-result.schema.json"
+      }
+    ]
+  },
+  "agents": {
+    "product": "product-manager",
+    "design": "game-designer",
+    "ui": "ui-ux-designer",
+    "build": "game-builder",
+    "frontend": "frontend-engineer",
+    "audit": "qa-engineer"
+  },
+  "canWrite": {
+    "product": false,
+    "design": false,
+    "ui": false,
+    "build": true,
+    "frontend": false,
+    "audit": false
+  },
+  "roleDetails": {
+    "product": {
+      "agent": "product-manager",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "定义版本目标、验收与发布边界。",
+      "displayName": "产品经理"
+    },
+    "design": {
+      "agent": "game-designer",
+      "tools": [
+        "repo-read",
+        "draw"
+      ],
+      "description": "定义核心循环、规则与平衡假设。",
+      "displayName": "游戏设计师"
+    },
+    "ui": {
+      "agent": "ui-ux-designer",
+      "tools": [
+        "repo-read",
+        "draw"
+      ],
+      "description": "定义流程、状态机与可访问性约束。",
+      "displayName": "交互设计师"
+    },
+    "build": {
+      "agent": "game-builder",
+      "tools": [
+        "repo-read",
+        "fs-write",
+        "test-run"
+      ],
+      "description": "实现最小可运行原型并保留测试证据。",
+      "displayName": "游戏构建工程师"
+    },
+    "frontend": {
+      "agent": "frontend-engineer",
+      "tools": [
+        "repo-read",
+        "fs-write",
+        "test-run"
+      ],
+      "description": "输出前端实现清单与接口，不写游戏构建产物。",
+      "displayName": "前端工程师"
+    },
+    "audit": {
+      "agent": "qa-engineer",
+      "tools": [
+        "repo-read",
+        "test-run"
+      ],
+      "description": "独立测试规则、流程与回归。",
+      "displayName": "游戏测试员"
+    }
+  },
+  "budget": {
+    "perStage": 8000,
+    "total": 160000,
+    "maxRepair": 10,
+    "warnAtPercent": 80
+  },
+  "teamDisplayName": "wfat 游戏制作专家团",
+  "teamVersion": "1.0.0"
+}

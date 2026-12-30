@@ -7,7 +7,6 @@
     "runner-protocol-prepare": true,
     "prompt-stage-claim": true,
     "script-environment-isolation-jail": true,
-    "peerDispatch": true,
     "software-call": true
   },
   "permissions": {
@@ -20,19 +19,19 @@
       "filesystem": "project-scoped",
       "network": "deny",
       "process": "allowlisted-only",
-      "evidence": "Target-platform jail probe E:\\ai\\dsh\\runtime\\maintenance\\manager-onboarding\\capabilities\\22c01905-5f57-4f80-8149-14c9327b2775\\probe.json sha256=f883a6c36c80810680b63df5ddd5afd0a0294a4b2e960764118348d15a259b3d"
+      "evidence": "Target-platform jail probe <workspace-root>\\dsh\\runtime\\maintenance\\manager-onboarding\\capabilities\\22c01905-5f57-4f80-8149-14c9327b2775\\probe.json sha256=f883a6c36c80810680b63df5ddd5afd0a0294a4b2e960764118348d15a259b3d"
     },
     {
       "filesystem": "platform-runtime-write-shared-read-only",
       "network": "deny",
       "process": "isolated-python",
-      "evidence": "Target-platform jail probe E:\\ai\\dsh\\runtime\\maintenance\\manager-onboarding\\capabilities\\22c01905-5f57-4f80-8149-14c9327b2775\\probe.json sha256=f883a6c36c80810680b63df5ddd5afd0a0294a4b2e960764118348d15a259b3d"
+      "evidence": "Target-platform jail probe <workspace-root>\\dsh\\runtime\\maintenance\\manager-onboarding\\capabilities\\22c01905-5f57-4f80-8149-14c9327b2775\\probe.json sha256=f883a6c36c80810680b63df5ddd5afd0a0294a4b2e960764118348d15a259b3d"
     },
     {
       "filesystem": "shared-read-only-platform-report-write",
       "network": "deny",
       "process": "none",
-      "evidence": "Target-platform jail probe E:\\ai\\dsh\\runtime\\maintenance\\manager-onboarding\\capabilities\\22c01905-5f57-4f80-8149-14c9327b2775\\probe.json sha256=f883a6c36c80810680b63df5ddd5afd0a0294a4b2e960764118348d15a259b3d"
+      "evidence": "Target-platform jail probe <workspace-root>\\dsh\\runtime\\maintenance\\manager-onboarding\\capabilities\\22c01905-5f57-4f80-8149-14c9327b2775\\probe.json sha256=f883a6c36c80810680b63df5ddd5afd0a0294a4b2e960764118348d15a259b3d"
     }
   ],
   "descriptor": {
@@ -64,10 +63,9 @@
         "evidenceSha256": "f883a6c36c80810680b63df5ddd5afd0a0294a4b2e960764118348d15a259b3d"
       },
       "peer": {
-        "supported": true,
-        "enforcement": "mediated",
-        "evidencePath": "dsh/runtime/maintenance/manager-onboarding/capabilities/22c01905-5f57-4f80-8149-14c9327b2775/probe.json",
-        "evidenceSha256": "f883a6c36c80810680b63df5ddd5afd0a0294a4b2e960764118348d15a259b3d"
+        "supported": false,
+        "enforcement": "none",
+        "reason": "retired per #143 Q5 (2026-12-29)"
       },
       "software-call": {
         "supported": true,

@@ -10,7 +10,7 @@ import json
 import shutil
 from pathlib import Path
 
-ROOT = Path(r"E:\ai\software\_gateway")
+ROOT = Path(r"<workspace-root>\software\_gateway")
 SRC = ROOT / "versions" / "1.0.2"
 DST = ROOT / "versions" / "1.0.3"
 enc = "utf-8"

@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 
 enc = "utf-8-sig"
-subprocess.run([sys.executable, "-B", r"E:\ai\测试集\4.0.0\p10\build_e2e_teams.py"],
+subprocess.run([sys.executable, "-B", r"<workspace-root>\测试集\4.0.0\p10\build_e2e_teams.py"],
                capture_output=True, timeout=120)
-OUT = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\e2e-teams")
-KERNEL = r"E:\ai\tool\wf-kernel\versions\1.0.1\kernel.py"
+OUT = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\e2e-teams")
+KERNEL = r"<workspace-root>\tool\wf-kernel\versions\1.0.1\kernel.py"
 PY = sys.executable
 TEAMS = ["team-research", "team-wfat-architecture-review", "team-wfat-data-science",
          "team-wfat-game-production", "team-wfat-llm-app", "team-wfat-security-audit",

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 PY = sys.executable
-SCRIPT = r"E:\ai\workbuddy\runtime\tmp\4.0.0-p6\project_state.py"
+SCRIPT = r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p6\project_state.py"
 
 
 def run(*args):
@@ -34,7 +34,7 @@ def main():
     print(json.dumps({"step": "race", "a": out_a, "b": out_b,
                       "aExit": proc_a.returncode, "bExit": proc_b.returncode}, ensure_ascii=False))
 
-    state = json.loads(Path(rf"E:\ai\workbuddy\runtime\tmp\4.0.0-p6\projects\{pid}\state.json")
+    state = json.loads(Path(rf"<workspace-root>\workbuddy\runtime\tmp\4.0.0-p6\projects\{pid}\state.json")
                        .read_text(encoding="utf-8"))
     print(json.dumps({"step": "final-state", "rev": state["rev"]}, ensure_ascii=False))
     return 0

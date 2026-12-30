@@ -2,7 +2,7 @@
   "name": "ai-docs-site",
   "version": "1.0.0",
   "private": true,
-  "description": "E:\\ai 架构与治理文档静态站（Docusaurus 3.x，精选白名单 + 三仓自动生成）",
+  "description": "<workspace-root> 架构与治理文档静态站（Docusaurus 3.x，精选白名单 + 三仓自动生成）",
   "scripts": {
     "docusaurus": "docusaurus",
     "inventory": "node scripts/inventory.mjs",

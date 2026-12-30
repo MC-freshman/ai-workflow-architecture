@@ -1,7 +1,7 @@
 {
  "schema": "ai-workflow/v2.1",
  "id": "wf-runner",
- "version": "0.16.1",
+ "version": "0.18.6",
  "mode": "pipeline",
  "entry": "workflow.yaml",
  "inputSchema": "schemas/input.json",
@@ -13,7 +13,7 @@
  },
  "dependencies": {
   "workflows": {
-   "repo-lint": "0.11.0"
+   "repo-lint": "0.13.0"
   },
   "skills": {},
   "packs": {}

@@ -10,6 +10,7 @@
 }
 
 .status-dot { animation: am-breathe 2.4s var(--ease) infinite; }
+body.dark .status-dot { animation: none; box-shadow: none; }
 
 /* P4 面板进入：切视图单次 fade+translateY（不循环） */
 @keyframes am-view-in {

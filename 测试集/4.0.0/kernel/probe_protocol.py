@@ -2,12 +2,12 @@
 import json
 import sys
 
-sys.path.insert(0, r"E:\ai\tool\wf-runner\versions\0.13.3")
+sys.path.insert(0, r"<workspace-root>\tool\wf-runner\versions\0.13.3")
 from runtime_core import Contracts  # noqa: E402
 from jsonschema.exceptions import ValidationError  # noqa: E402
 
-CONTRACTS = r"E:\ai\tool\runtime-contracts\versions\1.6.0"
-SCANNER = r"E:\ai\tool\repo-lint\versions\0.7.2"
+CONTRACTS = r"<workspace-root>\tool\runtime-contracts\versions\1.6.0"
+SCANNER = r"<workspace-root>\tool\repo-lint\versions\0.7.2"
 
 
 def request_with(objective):

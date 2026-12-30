@@ -1,4 +1,4 @@
-# _gateway - reference software gateway 1.0.5
+# _gateway - reference software gateway 1.1.1
 
 One JSON message in on stdin, one out on stdout. The engine never speaks MCP and never holds a body process; this component does, and it answers with the adapter contract only.
 
@@ -19,3 +19,5 @@ reclaimed after `idleTimeoutSeconds`, restarted once for read-only calls
 `TRANSPORT_UNREACHABLE` for mutating calls instead of risking a duplicate. An optional
 `authTokenEnv` requires the request's `authToken` to match that environment variable.
 `mode = "one-shot"` keeps the old positional-JSON dispatch for comparison.
+
+1.1.1 (`S-15b`) aligns `gateway.py` consent verification with `software/_connector` `1.2.0` (`hmac-sha256/v1` `consentAssertion` verified against `consentAssertionKeys`; bare `consented: true` is no longer accepted for `confirm-stage`/`confirm-call`). Real signing secrets are supplied only at runtime via env/config, never committed to shared recipes.

@@ -6,7 +6,7 @@ build/
 npm-debug.log*
 .npm-install.log
 
-# 生成物：事实来源是 data/docs-manifest.json + content/ + E:\ai 原文
+# 生成物：事实来源是 data/docs-manifest.json + content/ + <workspace-root> 原文
 /docs/
 /generated/
 /static/img/synced/

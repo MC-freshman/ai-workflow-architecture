@@ -2,7 +2,7 @@
 
 - **执行时间**：2026-10-10 10:47（用户确认「确认登记」后放行）
 - **执行方式**：`node docs/audit-report/build-defect-plans.mjs docs/audit-report/defect-rows.json chain`——19 条 build→applyPlan 串行事务，全部走应用治理流（buildDefectBookEditPlan + applyPlan：requirePlan 断言 → SHA 基线 → saveCheckpoint → atomicWrite → 写后 SHA 复核 → 审计链），**零手写 JSON**。
-- **目标簿**：`E:/ai/versions/缺陷状态簿.json`
+- **目标簿**：`<workspace-root>/versions/缺陷状态簿.json`
 - **基线 book SHA256**：`e2d9743ce292fe5de7291ff678ff9abd31462b67bab4b7d62649d23ee1649ea8`（执行前复核未变，无 EXTERNAL_CHANGE）
 - **终版 book SHA256**：`51322f3b571f8bdd676ab35eb8d56eb423838bc42c2311bd52ac73b2075e3ff7`
 - **登记条数**：19（AUD-D-001 ~ AUD-D-019）；状态分布 open ×2 + unverified-registration ×17；簿内缺陷总数 139 条。

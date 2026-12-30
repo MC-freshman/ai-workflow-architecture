@@ -1,0 +1,91 @@
+{
+  "modules": [
+    "bootstrap.py",
+    "platform_paths.py",
+    "runner_client.py",
+    "readonly.py",
+    "memory_fts.py",
+    "lifecycle.py",
+    "drivers.py",
+    "env_ops.py",
+    "state_ops.py",
+    "memory_flywheel.py",
+    "memory_approve.py",
+    "audit_ops.py",
+    "cli.py"
+  ],
+  "dependencies": {
+    "bootstrap.py": [],
+    "platform_paths.py": [
+      "bootstrap.py"
+    ],
+    "runner_client.py": [
+      "bootstrap.py",
+      "platform_paths.py"
+    ],
+    "readonly.py": [
+      "bootstrap.py",
+      "platform_paths.py",
+      "runner_client.py"
+    ],
+    "memory_fts.py": [
+      "bootstrap.py",
+      "platform_paths.py",
+      "readonly.py"
+    ],
+    "lifecycle.py": [
+      "bootstrap.py",
+      "platform_paths.py",
+      "runner_client.py",
+      "readonly.py"
+    ],
+    "drivers.py": [
+      "bootstrap.py",
+      "platform_paths.py",
+      "runner_client.py",
+      "readonly.py",
+      "lifecycle.py"
+    ],
+    "env_ops.py": [
+      "bootstrap.py",
+      "platform_paths.py",
+      "runner_client.py"
+    ],
+    "state_ops.py": [
+      "bootstrap.py",
+      "platform_paths.py"
+    ],
+    "memory_flywheel.py": [
+      "bootstrap.py",
+      "platform_paths.py",
+      "readonly.py"
+    ],
+    "memory_approve.py": [
+      "bootstrap.py",
+      "platform_paths.py",
+      "readonly.py",
+      "memory_flywheel.py"
+    ],
+    "audit_ops.py": [
+      "bootstrap.py",
+      "platform_paths.py",
+      "memory_fts.py"
+    ],
+    "cli.py": [
+      "bootstrap.py",
+      "platform_paths.py",
+      "runner_client.py",
+      "readonly.py",
+      "lifecycle.py",
+      "drivers.py",
+      "env_ops.py",
+      "state_ops.py",
+      "memory_flywheel.py",
+      "memory_approve.py",
+      "audit_ops.py"
+    ]
+  },
+  "docstringModule": "bootstrap.py",
+  "headerModule": "bootstrap.py",
+  "mainModule": "cli.py"
+}

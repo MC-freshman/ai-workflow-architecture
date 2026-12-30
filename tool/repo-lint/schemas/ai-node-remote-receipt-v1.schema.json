@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/repo-lint/1.0/ai-node-remote-receipt-v1.schema.json",
+  "title": "Cross-platform remote child node receipt (v1, #145)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "parentRunId",
+    "childRunId",
+    "childLockSha256",
+    "childRunLockFileRef",
+    "platform",
+    "status",
+    "finalOutput",
+    "artifacts",
+    "stages",
+    "manifestSha256",
+    "objectiveSha256",
+    "embeddedParent",
+    "versions"
+  ],
+  "properties": {
+    "schema": { "const": "ai-node-remote-receipt/v1" },
+    "parentRunId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    "childRunId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    "childLockSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "childRunLockFileRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["childRunId", "base", "path", "sha256", "size"],
+      "properties": {
+        "childRunId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+        "base": { "const": "child-run" },
+        "path": { "const": "run-lock.json" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "size": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+      }
+    },
+    "platform": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,30}$" },
+    "status": { "enum": ["succeeded", "failed", "stopped"] },
+    "finalOutput": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "size"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//)(?!.*[. ](?:/|$))[^\\u0000-\\u001f]+(?<!/)$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "size"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//)(?!.*[. ](?:/|$))[^\\u0000-\\u001f]+(?<!/)$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stageId", "outputs"],
+        "properties": {
+          "stageId": { "type": "string", "minLength": 1 },
+          "outputs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "manifestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "objectiveSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "embeddedParent": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id", "sha256"],
+          "properties": {
+            "kind": { "const": "workflow" },
+            "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        }
+      ]
+    },
+    "versions": { "type": "object" },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "object" }
+      ]
+    },
+    "exportReceiptRef": { "type": "string" },
+    "importReceiptRef": { "type": "string" }
+  },
+  "patternProperties": { "^x-": true }
+}

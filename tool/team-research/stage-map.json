@@ -1,0 +1,134 @@
+{
+  "schema": "wfat-stage-map/v1",
+  "teamId": "research",
+  "workflowId": "team-research",
+  "order": [
+    "INTAKE",
+    "FANOUT_1",
+    "SYNTHESIS",
+    "ANALYZE",
+    "DRAFT",
+    "REVIEW",
+    "CLOSURE"
+  ],
+  "fanout": {
+    "FANOUT_1": [
+      {
+        "stage": "SEARCH",
+        "worker": "scout",
+        "outputs": "schemas/peer-result.schema.json"
+      },
+      {
+        "stage": "BACKGROUND",
+        "worker": "analyst",
+        "outputs": "schemas/peer-result.schema.json"
+      }
+    ]
+  },
+  "agents": {
+    "scout": "research-analyst",
+    "analyst": "research-analyst",
+    "writer": "paper-author",
+    "audit": "qa-engineer",
+    "modeler": "modeling-analyst",
+    "engineer": "ml-engineer",
+    "solver": "math-modeling-programmer",
+    "stats": "data-analyst",
+    "visualizer": "visualization-engineer"
+  },
+  "canWrite": {
+    "scout": false,
+    "analyst": false,
+    "writer": false,
+    "audit": false,
+    "modeler": false,
+    "engineer": true,
+    "solver": true,
+    "stats": false,
+    "visualizer": false
+  },
+  "roleDetails": {
+    "scout": {
+      "agent": "research-analyst",
+      "tools": [
+        "repo-read",
+        "pdf-extract",
+        "web-search",
+        "doc-search"
+      ],
+      "description": "只做检索与摘录，给出候选来源清单；不做结论。"
+    },
+    "analyst": {
+      "agent": "research-analyst",
+      "tools": [
+        "repo-read",
+        "pdf-extract"
+      ],
+      "description": "把材料拆成可证实主张，标出证据强度与矛盾；负责背景梳理与最终分析。"
+    },
+    "writer": {
+      "agent": "paper-author",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "在分析结论上成稿，不引入新材料；引用必须可回溯到 scout 给的来源。"
+    },
+    "audit": {
+      "agent": "qa-engineer",
+      "tools": [
+        "repo-read",
+        "test-run"
+      ],
+      "description": "独立核查事实与引用是否一致；不改稿，只出结构化缺陷。"
+    },
+    "modeler": {
+      "agent": "modeling-analyst",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "把研究问题转为可证伪假设与建模规格，并承担双盲审稿人模拟。"
+    },
+    "engineer": {
+      "agent": "ml-engineer",
+      "tools": [
+        "repo-read",
+        "fs-write",
+        "test-run"
+      ],
+      "description": "隔离沙盒执行 Baseline 与消融实验，成败全记 negative-log.json。"
+    },
+    "solver": {
+      "agent": "math-modeling-programmer",
+      "tools": [
+        "repo-read",
+        "fs-write",
+        "test-run"
+      ],
+      "description": "方案轨最小证伪与数值探测，保留失败条件与数值稳定性。"
+    },
+    "stats": {
+      "agent": "data-analyst",
+      "tools": [
+        "repo-read",
+        "test-run"
+      ],
+      "description": "复核统计检验、效应量与多重比较校正；图表数据必须可从原始输出复算。"
+    },
+    "visualizer": {
+      "agent": "visualization-engineer",
+      "tools": [
+        "repo-read",
+        "draw"
+      ],
+      "description": "生成图表代码与渲染实图，执行 VLM/人工实图对账；不修改数据。"
+    }
+  },
+  "budget": {
+    "perStage": 8000,
+    "total": 100000,
+    "maxRepair": 10,
+    "warnAtPercent": 80
+  },
+  "teamDisplayName": "科研研究专家团（8 人 · 空白与目标前置门）",
+  "teamVersion": "2.0.0"
+}

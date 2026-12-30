@@ -3,8 +3,8 @@ import json
 import sys
 from pathlib import Path
 
-RUNS = Path(r"E:\ai\workbuddy\runtime\runs")
-RUNNER_ROOT = Path(r"E:\ai\tool\wf-runner\versions")
+RUNS = Path(r"<workspace-root>\workbuddy\runtime\runs")
+RUNNER_ROOT = Path(r"<workspace-root>\tool\wf-runner\versions")
 TERMINAL = {"succeeded", "failed", "stopped"}
 
 

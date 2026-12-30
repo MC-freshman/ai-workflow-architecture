@@ -9,7 +9,7 @@
  "replacedWorkingCopy": {
   "sha256": "9285ffbf81b01ef185e8d4b7684dcce43ca8549cee97ce1a16f98fc0090026be",
   "bytes": 20034,
-  "archivedAt": "E:/ai/qoder/runtime/maintenance/2.0-X/retired-platform-copy/invocation_matrix.20260919-200549.copy"
+  "archivedAt": "<workspace-root>/qoder/runtime/maintenance/2.0-X/retired-platform-copy/invocation_matrix.20260919-200549.copy"
  },
  "history": {
   "schema": "qoder-platform-ops-provenance/v1",

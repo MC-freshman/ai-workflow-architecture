@@ -14,8 +14,8 @@
   },
   "install": {
     "location": "${platformRuntime}/software/dirsearch",
-    "detectedPath": "D:\\Various_programming_languages\\PPython\\dirsearch-master\\dirsearch-master",
-    "pythonPath": "D:\\Various_programming_languages\\PPython",
+    "detectedPath": "<local-tool-body-path>",
+    "pythonPath": "<local-tool-body-path>",
     "pythonVersion": "3.12.4",
     "stepsRef": null,
     "notes": "通过 PPython 解释器运行源码目录下 dirsearch.py。Scripts\\dirsearch.exe 入口存在但 shebang 指向失效路径（failed to create process），禁止使用该 exe；另在 Lib\\site-packages\\dirsearch-0.4.3-py3.12.egg 有一份已安装副本，本配方固定使用源码目录副本"

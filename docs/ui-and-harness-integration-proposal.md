@@ -1,7 +1,7 @@
-# E:\ai UI 改造与 harness 互补整合方案
+# <workspace-root> UI 改造与 harness 互补整合方案
 
 > **日期**：2026-12-06　**性质**：方案报告，**已获裁定并进入执行**（S0 收口完成；S1→S2→S3 按 §4 的 P 块推进）
-> **事实基础**：`E:\ai\docs\architecture-overview-4.0.0.md`（第一阶段架构现状速览）+ 本次三轮只读实勘（管理台 UI 现状 / 科研系统前端现状 / 六端接入面现状）
+> **事实基础**：`<workspace-root>\docs\architecture-overview-4.0.0.md`（第一阶段架构现状速览）+ 本次三轮只读实勘（管理台 UI 现状 / 科研系统前端现状 / 六端接入面现状）
 > **外部依据**：用户提供的 Codex 风格 UI 调研材料（OpenAI Codex 产品页、v0/Lovable 官方 prompting 文档、GitHub API 实测 star、shadcn/xterm 官方文档；配色为对 Codex 客户端截图的逐像素采样近似值）
 > **授权边界**：用户 2026-12-06 在 §5.2 逐条裁定 11 项（见 §0.1），并授权按 §4 的 P 块执行。**T1 候选档动作（改管理台/科研系统源码与本文件）已授权；T2 生产档动作（改已发布字节、切 `current.json`、改平台生产配置、抬版本号、新增依赖、git 提交与推送）一律暂停，逐项等用户当次授权。** 执行期工作区策略：**原地改、不建分支、不建 worktree、不做任何 git 提交或推送**（本地提交在 4.0.0 r2 §3 写权限表中属 T2）。
 
@@ -9,7 +9,7 @@
 
 ## 0. 结论摘要
 
-1. **目标形态**：E:\ai 最终是「**一个跨 harness 的治理与执行底座 + 两个 Codex 风格的深色 IDE 式消费面**」——harness 负责在某个会话里干活（模型、终端、编辑、对话），本架构负责干什么、谁来干、按哪个版本干、干完怎么验。
+1. **目标形态**：<workspace-root> 最终是「**一个跨 harness 的治理与执行底座 + 两个 Codex 风格的深色 IDE 式消费面**」——harness 负责在某个会话里干活（模型、终端、编辑、对话），本架构负责干什么、谁来干、按哪个版本干、干完怎么验。
 2. **管理台改造的真实成本比预想低**：它**已经有**完整 CSS 变量体系（`tokens.css` 113 行、`:root` + `body.dark`）、深色默认、⌘K 命令面板、`focus-visible`、overlay 机制，且组件样式里**零裸 hex**。所以档 A 是「换 token 表 + 壳层重排 + 补一个右栏检查器」，不是重写 601 行组件样式。真正的硬约束是 `test/contrast.test.mjs` 与 8 个计数契约测试。
 3. **科研系统是主要工作量**：浅色、只有 9 个变量、30+ 硬编码 hex、无 `focus-visible`、无 toast（用 `window.alert`）、4 个面板纵向堆叠、2600 行单 IIFE 且**无前端测试**。档 A 走「纯 CSS 变量 + 原生 JS 渐进改造」，不做构建、不重写 app.js。
 4. **Codex 配色与现有设计有三处硬冲突**（已实读 `test/contrast.test.mjs` 与 `tokens.css`）：① 该测试断言的是**浅色语义 token 配对**（`good/good-bg`、`text/panel`、`ink-on-accent/accent` 等），换 Codex token 后这些名字不存在 → **会抛 TypeError，必须重写配对表**；② `--text-faint #686869` 对 `--bg` 只有 ≈3.2:1，**不得进新配对表**；③ 现有设计含**渐变 `--topbar-grad`、发光 `--glow`、多档阴影**，Codex 全部禁止，P1 必须删。另：白字放在 `--accent` 上只有 ≈2.9:1，**accent 上的前景必须用深色**（见 §2.1.3）。
@@ -49,7 +49,7 @@
 
 ### 1.1 一句话定义
 
-**E:\ai 是一个跨 harness 的 AI 工作治理与执行底座**：它把「专家 / 工作流 / 技能 / 软件配方」做成可钉版、可校验、跨客户端共享的资源，把「选版、项目状态、派发、门禁、恢复」收敛进统一内核 `tool/wf-kernel`，并用两个 **Codex 风格深色 IDE 式消费面**（管理台 = 架构控制面，科研研究系统 = 领域工作台）把这套底座变成人能用、看得见、可核验的东西。
+**<workspace-root> 是一个跨 harness 的 AI 工作治理与执行底座**：它把「专家 / 工作流 / 技能 / 软件配方」做成可钉版、可校验、跨客户端共享的资源，把「选版、项目状态、派发、门禁、恢复」收敛进统一内核 `tool/wf-kernel`，并用两个 **Codex 风格深色 IDE 式消费面**（管理台 = 架构控制面，科研研究系统 = 领域工作台）把这套底座变成人能用、看得见、可核验的东西。
 
 ### 1.2 与 harness 的关系：互补，而非重复
 
@@ -345,7 +345,7 @@ for (const [foreground, background] of [['good','good-bg'],['warn','warn-bg'],['
 You are refactoring an existing production Electron app into a Codex-style desktop shell.
 Visual and structural refactor only — NOT a rewrite.
 
-TARGET: E:\ai\architecture-manager (v0.9.1, Electron + React 19 + Vite 8, plain CSS, no Tailwind).
+TARGET: <workspace-root>\architecture-manager (v0.9.1, Electron + React 19 + Vite 8, plain CSS, no Tailwind).
 
 SCOPE — KEEP UNCHANGED: all IPC channels (src/app/operations.json), all data-fetching and
 domain logic (src/domains/**), the view/panel/module registries and their counts
@@ -360,8 +360,8 @@ HARD CONSTRAINTS:
      CSP is `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
      font-src 'self'; connect-src 'none'` (src/renderer index.html) — remote resources are
      impossible. Fonts stay on the existing system stack; icons become inline SVG components.
-  3. Do NOT touch E:\ai\tool, E:\ai\agent, E:\ai\share or any platform directory. This task
-     writes only inside E:\ai\architecture-manager.
+  3. Do NOT touch <workspace-root>\tool, <workspace-root>\agent, <workspace-root>\share or any platform directory. This task
+     writes only inside <workspace-root>\architecture-manager.
   4. Do NOT delete or rewrite published versions anywhere. Do NOT run git push.
   5. `src/renderer/styles/components.css` already contains zero raw hex — do not introduce any.
 
@@ -440,7 +440,7 @@ STEP 6 — VERIFY: npm run lint; npm run conform (lint + preload check + runtime
 You are restyling an existing zero-build static web front end into a Codex-style dark IDE shell.
 Progressive enhancement only — do NOT rewrite app.js, do NOT add a build step.
 
-TARGET: E:\ai\ai软件开发\科研研究系统\web\  (index.html 172 lines, styles.css 573 lines,
+TARGET: <workspace-root>\ai软件开发\科研研究系统\web\  (index.html 172 lines, styles.css 573 lines,
         app.js 2600 lines, a single IIFE). Served by app/server.py as static files.
         The whole web/ directory is packed verbatim into ResearchWorkbench.exe via
         ResearchWorkbench.spec datas — any change requires a repackage.
@@ -454,7 +454,7 @@ SCOPE — CHANGE ONLY: styles.css tokens and layout, index.html skeleton, and ad
 HARD CONSTRAINTS:
   1. No new dependency, no bundler, no CDN, no webfont, no framework. Plain CSS + vanilla JS.
   2. Do NOT convert the IIFE into modules. Do NOT change createElement-style rendering.
-  3. Do NOT touch E:\ai\tool, E:\ai\agent, E:\ai\share or any platform directory.
+  3. Do NOT touch <workspace-root>\tool, <workspace-root>\agent, <workspace-root>\share or any platform directory.
   4. Do NOT commit or push to the research-workbench git repo without explicit approval.
 
 STEP 0 — AUDIT (report, then STOP): list every hard-coded colour in styles.css
@@ -515,7 +515,7 @@ STEP 6 — VERIFY: python -m pytest tests -q (backend must stay green, 362 unit 
 
 ```text
 Feasibility spike only. Everything you write is throwaway and must live under a temp
-directory; do not modify E:\ai\architecture-manager or the research workbench.
+directory; do not modify <workspace-root>\architecture-manager or the research workbench.
 
 QUESTION: can a Codex-style shell stack run under this app's CSP and packaging constraints?
 CSP: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;
@@ -558,8 +558,8 @@ throwaway.
 | 一次 run 的产物：`run-lock.json`(≈23 KB)、`state.json`、`events.jsonl`、`plan.json`、`evidence/`、`commits/`、`transactions/`、`team/`、`reports/`、`prepare-request.json`、`.writer.lock` | 样本 `qoder/runtime/runs/wfat-20261127-173536-6c5464/` |
 | 管理台审计 `events.jsonl` 默认根**不在仓内**：`%LOCALAPPDATA%\ArchitectureManager\audit\events.jsonl`（`src/core/paths.mjs:45-47`） | — |
 | 门禁命令：`conform` = `python -B -m conformance.conform --config "$PCONF_CONFIG" --out floor.json [--only <softwareId>]`；`repo-lint` = `python -B <release>/scripts/repo_lint.py --tool-root … --agent-root … --report … --markdown … [--bridge …] [--select workflow:repo-lint@x]`；`architecture-ops` = `switch_defaults / switch_current / version_impact / doctor / invocation_matrix`（`switch_current` 做双向 SHA256SUMS 覆盖检查） | `tool/platform-conformance/versions/1.6.3/manifest.json:14,38`、`tool/repo-lint/versions/0.8.1/README.md:40-47`、`tool/architecture-ops/versions/1.5.2/README.md:24-26,38-43` |
-| 写权限：`workbuddy/runtime/tmp/4.0.0-p12/policy.json`（`schema: ai-shared-env-policy/v1`）= `readOnlyEnvironments` 1 条 + `writeRoots` 3 条（`workbuddy\runtime\tmp`、`workbuddy\runtime\runs`、`E:\ai\ai软件开发`）+ note「除列出的写区外，任何写入均拒绝」 | — |
-| 委托端：qoder-cn 有**配置级硬指针** `"bridge": "E:\\ai\\qoder\\bridge.json"`（`qoder-cn/bridge/qoder-cn-config.json:11`）；trae / codebuddy 只有客户端安装目录，**无 bridge/config/MCP 配置，未找到任何 `delegate` 字段** | — |
+| 写权限：`workbuddy/runtime/tmp/4.0.0-p12/policy.json`（`schema: ai-shared-env-policy/v1`）= `readOnlyEnvironments` 1 条 + `writeRoots` 3 条（`workbuddy\runtime\tmp`、`workbuddy\runtime\runs`、`<workspace-root>\ai软件开发`）+ note「除列出的写区外，任何写入均拒绝」 | — |
+| 委托端：qoder-cn 有**配置级硬指针** `"bridge": "<workspace-root>\\qoder\\bridge.json"`（`qoder-cn/bridge/qoder-cn-config.json:11`）；trae / codebuddy 只有客户端安装目录，**无 bridge/config/MCP 配置，未找到任何 `delegate` 字段** | — |
 
 ### 3.2 分工矩阵（逐 harness）
 
@@ -713,7 +713,7 @@ throwaway.
 
 ### 5.1 未核实（需下一轮确认）
 
-1. **Trae 的 MCP 配置**——第一阶段据 `科研研究系统/docs/A6-MCP-真实宿主联调-20261205.md` 记 Trae 挂 `Trae CN\User\mcp.json`；本轮实勘在 `trae/` 下**未找到** `mcp.json`。两者需对账（可能在用户目录而非 `E:\ai\trae\`）。
+1. **Trae 的 MCP 配置**——第一阶段据 `科研研究系统/docs/A6-MCP-真实宿主联调-20261205.md` 记 Trae 挂 `Trae CN\User\mcp.json`；本轮实勘在 `trae/` 下**未找到** `mcp.json`。两者需对账（可能在用户目录而非 `<workspace-root>\trae\`）。
 2. **`tool/wf-kernel/current.json` 只有 `{"version":"1.0.5"}`**——无 `schema`、无 `hashManifest`，与其他指针不同构；是否有意为之未核实（若规则导出要引用内核版本，需确认校验口径）。
 3. **`dsh/deepseek-harness-src/` 自带 AGENTS.md / CLAUDE.md 的归属**——第三方 harness 源码，规则导出必须避开；其路径边界未逐文件确认。
 4. **管理台 `test/accessibility.test.mjs` 的 axe 覆盖范围**——opt-in（`MANAGER_A11Y=1`），深色 token 下是否已有基线违规未跑。

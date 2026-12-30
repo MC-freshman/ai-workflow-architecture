@@ -1,6 +1,6 @@
 schema: ai-workflow-definition/v2
 id: repo-lint
-version: 0.11.0
+version: 0.13.0
 mode: pipeline
 maxParallel: 1
 stages:

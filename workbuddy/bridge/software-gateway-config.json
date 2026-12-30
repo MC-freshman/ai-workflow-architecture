@@ -17,28 +17,28 @@
  "x-bodies-note": "burp-suite is deliberately absent from bodies: its recipe (kind mcp-http) declares no launch entrypoint - it is a licensed GUI body verified in place and never started by this platform. A call against it therefore answers SOFTWARE_NOT_INSTALLED naming bodies.burp-suite, which is the honest reading, not a platform claim about the licence.",
  "x-cross-platform": "The lock table under lockRoot is platform-internal (C-8). A second platform on this host keeps its own table, so two platforms calling one singleton recipe would not see each other's locks. This is registered, not worked around.",
  "credentialProvider": [
-  "workbuddy/runtime/manager-environments/4c30aa9c-387b-4cb2-bf2d-edd1de6c3293/host/Scripts/python.exe",
+  "workbuddy/runtime/manager-environments/afa9721d-6ec4-4ee4-bbb2-2b2d0d1d191f/host/Scripts/python.exe",
   "-B",
   "workbuddy/bridge/manager-providers/platform_provider.py",
   "credential",
   "workbuddy/runtime/software/provider-state"
  ],
  "sessionLaunch": [
-  "workbuddy/runtime/manager-environments/4c30aa9c-387b-4cb2-bf2d-edd1de6c3293/host/Scripts/python.exe",
+  "workbuddy/runtime/manager-environments/afa9721d-6ec4-4ee4-bbb2-2b2d0d1d191f/host/Scripts/python.exe",
   "-B",
   "workbuddy/bridge/manager-providers/platform_provider.py",
   "launch",
   "workbuddy/runtime/software/provider-state"
  ],
  "sessionLiveness": [
-  "workbuddy/runtime/manager-environments/4c30aa9c-387b-4cb2-bf2d-edd1de6c3293/host/Scripts/python.exe",
+  "workbuddy/runtime/manager-environments/afa9721d-6ec4-4ee4-bbb2-2b2d0d1d191f/host/Scripts/python.exe",
   "-B",
   "workbuddy/bridge/manager-providers/platform_provider.py",
   "liveness",
   "workbuddy/runtime/software/provider-state"
  ],
  "sessionTerminate": [
-  "workbuddy/runtime/manager-environments/4c30aa9c-387b-4cb2-bf2d-edd1de6c3293/host/Scripts/python.exe",
+  "workbuddy/runtime/manager-environments/afa9721d-6ec4-4ee4-bbb2-2b2d0d1d191f/host/Scripts/python.exe",
   "-B",
   "workbuddy/bridge/manager-providers/platform_provider.py",
   "terminate",
@@ -62,7 +62,15 @@
    ],
    "credentials": [
     "none"
-   ]
+   ],
+   "process": [
+    "none",
+    "self"
+   ],
+   "sideEffects": [
+    "none"
+   ],
+   "consent": "auto"
   },
   "administrator": {
    "filesystem": [
@@ -76,7 +84,16 @@
    "credentials": [
     "none"
    ],
-   "consentPolicy": "per-call-user-confirmation"
+   "process": [
+    "none",
+    "self"
+   ],
+   "sideEffects": [
+    "none",
+    "local-write",
+    "external"
+   ],
+   "consent": "confirm-call"
   }
  },
  "platformId": "workbuddy",
@@ -93,5 +110,13 @@
   "TMP",
   "PROGRAMDATA"
  ],
- "x-environment-allow-note": "2026-11-30 P10：给配方子进程最小可用 Windows 环境（pkg_resources 需要 SYSTEMROOT 等）"
+ "x-environment-allow-note": "2026-11-30 P10：给配方子进程最小可用 Windows 环境（pkg_resources 需要 SYSTEMROOT 等）",
+ "consentAssertionKeysEnv": {
+  "local-prod-1": "AI_SOFTWARE_CONSENT_HMAC_KEY"
+ },
+ "consentAssertionSigning": {
+  "keyId": "local-prod-1",
+  "secretEnv": "AI_SOFTWARE_CONSENT_HMAC_KEY",
+  "ttlSeconds": 120
+ }
 }

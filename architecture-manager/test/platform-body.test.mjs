@@ -12,6 +12,8 @@ import {buildOnboardingClientPlan,applyOnboardingClient,probeOnboardingClient} f
 function setup(t) {
   const f=intakeFixture(t);seedRuntimeReleases(f.root,{flat:true});
   for(const path of ['README.md','AGENTS.md','AI_ARCHITECTURE_SYSTEM_PROMPT.md','HANDOFF.md','versions/平台接入清单.md','versions/更新日志.md']){fs.mkdirSync(join(f.root,path,'..'),{recursive:true});fs.writeFileSync(join(f.root,path),'# Fixture governance\nCompletion requires real evidence.\n');}
+  fs.mkdirSync(join(f.root,'config'),{recursive:true});
+  fs.writeFileSync(join(f.root,'config/client-map.json'),JSON.stringify({schema:'ai-client-map/v1',platforms:['local-client','new-client','gui-client','resume-client'],clients:['local-client','new-client','gui-client','resume-client'].map(id=>({client:id,platform:id,dispatch:'cli',status:'active',displayName:id}))},null,2)+'\n');
   f.git('add','--','.');f.git('commit','-m','runtime and governance baseline');return {...f,python:execFileSync('python',['-c','import sys;print(sys.executable)'],{encoding:'utf8',windowsHide:true}).trim()};
 }
 test('a real externally supplied protocol client is installed, restored and challenged while the facade remains distinct',async t=>{

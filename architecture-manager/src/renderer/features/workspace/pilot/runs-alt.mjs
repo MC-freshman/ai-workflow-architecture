@@ -5,7 +5,7 @@
 // See docs/module-replacement.md for the detach/replace/recombine procedure.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { allPlatformIds, PLATFORM_IDS } from '../../../../core/platforms.mjs';
+import { allPlatformIds } from '../../../../core/platforms.mjs';
 import { summarizeRunLockAlt } from './runs-alt-core.mjs';
 
 export { summarizeRunLockAlt };
@@ -34,7 +34,7 @@ export function listPlatformRunsAlt(workspaceRoot, platformId) {
 }
 
 export function listRunLedgerAlt(workspaceRoot) {
-  const ids = workspaceRoot ? allPlatformIds(workspaceRoot) : [...PLATFORM_IDS];
+  const ids = workspaceRoot ? allPlatformIds(workspaceRoot) : [];
   const platforms = ids.map((id) => listPlatformRunsAlt(workspaceRoot, id));
   return {
     workspaceRoot,

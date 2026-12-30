@@ -2,7 +2,7 @@
   "schema": "ai-architecture-freeze/v1",
   "baseline": "3.7.0",
   "generatedAt": "2026-11-30T12:21:15+08:00",
-  "workspace": "E:\\ai",
+  "workspace": "<workspace-root>",
   "git": {
     "head": "a6351caf530eb0acbac07b87929b269946b9271a",
     "short": "a6351caf",

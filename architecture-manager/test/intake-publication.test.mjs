@@ -12,9 +12,10 @@ import {seedRelease} from './support/resources.mjs';
 import {buildSoftwareImportPlan} from '../src/domains/software/software-intake.mjs';
 import {listIntakeJournals,readIntakeJournal,buildIntakeRevertPlan} from '../src/domains/intake/journals.mjs';
 import {applyPlan,verifyPlanTarget} from '../src/transactions/router.mjs';
+import {writeClientMap} from './support/client-map-fixture.mjs';
 const json=value=>JSON.stringify(value,null,2)+'\n';
 async function fixture(t) {
-  const base=mkdtempSync(join(tmpdir(),'manager-publication-'));t.after(()=>rmSync(base,{recursive:true,force:true}));const root=join(base,'workspace'),platformId='local-client';mkdirSync(join(root,platformId),{recursive:true});mkdirSync(join(root,'agent'));
+  const base=mkdtempSync(join(tmpdir(),'manager-publication-'));t.after(()=>rmSync(base,{recursive:true,force:true}));const root=join(base,'workspace'),platformId='local-client';mkdirSync(join(root,platformId),{recursive:true});mkdirSync(join(root,'agent'));writeClientMap(root,[platformId]);
   writeFileSync(join(root,platformId,'bridge.json'),json({schema:'ai-platform-bridge/v1',platform:platformId,shared:{readOnly:true}}));writeFileSync(join(root,'agent/registry.json'),json({schema:'ai-agent-registry/v2',version:1,agents:[]}));
   const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','pipe']});git('init');git('config','user.name','Import Fixture');git('config','user.email','fixture@example.invalid');git('config','core.autocrlf','false');git('add','--','agent/registry.json',platformId+'/bridge.json');git('commit','-m','rollback baseline');
   const source=join(base,'outside.md');writeFileSync(source,'# 原文专家\n原文保留。\n');const intake=await scanExternalBody({workspaceRoot:root,platformId,type:'agent',sourcePath:source});

@@ -1,7 +1,7 @@
 {
   "schema": "ai-software/v1",
   "id": "architecture-manager-mcp",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "displayName": "Architecture Manager MCP (v3 persistent plans)",
   "upstreamVersion": "0.9.0",
   "kind": "mcp-stdio",
@@ -489,7 +489,7 @@
     {
       "name": "arch_release_gate_draft",
       "nativeName": "arch.release.gate.draft",
-      "inputSchemaRef": "schemas/confirm.input.json",
+      "inputSchemaRef": "schemas/empty.input.json",
       "outputSchemaRef": "schemas/result.output.json",
       "sideEffects": "none",
       "permissionRequests": {

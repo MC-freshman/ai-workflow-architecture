@@ -75,7 +75,7 @@
     {
       "id": "architecture-manager-mcp",
       "path": "architecture-manager-mcp",
-      "sha256": "3a9f432dadda",
+      "sha256": "320cd69af0c4",
       "state": "active",
       "kind": "mcp-stdio",
       "invocable": false,
@@ -95,7 +95,7 @@
     {
       "id": "xmind-mcp",
       "path": "xmind-mcp",
-      "sha256": "0df3787b6463",
+      "sha256": "e33bc950e041",
       "state": "active",
       "kind": "mcp-stdio",
       "invocable": false,

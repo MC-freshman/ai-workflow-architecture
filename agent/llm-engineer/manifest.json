@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -48,5 +47,15 @@
   "x-runtimeRequirements": {},
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "domain-core-llm-engineer",
+    "domain-source-catalog",
+    "llm-engineer-task-01",
+    "llm-engineer-task-02",
+    "llm-engineer-task-03",
+    "llm-engineer-task-04",
+    "llm-engineer-task-05",
+    "llm-engineer-task-06"
+  ]
 }

@@ -5,7 +5,7 @@
 // authorization act) and never runs without a plan.
 import { existsSync, mkdirSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { isFormalPlatform, PLATFORM_IDS } from '../../core/platforms.mjs';
+import { isRegisteredPlatform } from '../../core/platforms.mjs';
 import { sha256 } from '../../core/hash.mjs';
 import { targetPath } from '../../core/paths.mjs';
 import { atomicWrite, makeId, output, requirePlan, saveCheckpoint, writeAudit } from '../../transactions/kernel.mjs';
@@ -43,7 +43,7 @@ function platformConfigFor(root, platformId) {
     bridge: join(root, platformId, 'bridge.json'),
     capabilities: join(root, platformId, 'bridge', 'capabilities.json'),
     scannerRelease: 'repo-lint/<PIN — must pair with the repo-lint run version (D-52)>',
-    pendingKeys: ['runner pin', 'contracts pin', 'scannerRelease', 'executionBackend?', 'peer keys?', 'software keys?'],
+    pendingKeys: ['runner pin', 'contracts pin', 'scannerRelease', 'executionBackend?', 'peer keys?', 'software keys?', 'probeWorkflow?'],
     notes: 'skeleton only; replace every <PIN> and declare only what this platform actually verified'
   }, null, 2)}\n`;
 }
@@ -54,8 +54,7 @@ function capabilitiesFor(platformId) {
     platform: platformId,
     declared: {},
     declaredAbsent: [
-      { facet: 'scriptEnvironment', reason: 'not yet built or verified', closePath: 'declare executionBackend + sealed environment, then self-certify' },
-      { facet: 'peerDispatch', reason: 'not yet verified', closePath: 'declare peerDispatcherModule + peerContentRoot together, then self-certify' }
+      { facet: 'scriptEnvironment', reason: 'not yet built or verified', closePath: 'declare executionBackend + sealed environment, then self-certify' }
     ],
     notes: 'honest floor: everything starts absent until this platform proves it (BP-2)'
   }, null, 2)}\n`;
@@ -87,7 +86,7 @@ function maintenanceTemplateFor(platformId) {
 export function buildPlatformScaffoldPlan({ workspaceRoot, platformId, displayName = '', confirmed = false, now = new Date().toISOString() }) {
   if (confirmed !== true) throw new Error('PLATFORM_SCAFFOLD_CONFIRMATION_REQUIRED');
   if (!PLATFORM_ID.test(String(platformId || ''))) throw new Error('INVALID_PLATFORM_ID');
-  if (isFormalPlatform(platformId) || PLATFORM_IDS.includes(platformId)) throw new Error('PLATFORM_ID_RESERVED');
+  if (isRegisteredPlatform(platformId, resolve(workspaceRoot))) throw new Error('PLATFORM_ID_RESERVED');
   const root = resolve(workspaceRoot);
   const platformRoot = targetPath(root, platformId);
   if (existsSync(platformRoot)) throw new Error('PLATFORM_DIRECTORY_EXISTS');

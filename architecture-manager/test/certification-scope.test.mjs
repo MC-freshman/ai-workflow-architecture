@@ -7,7 +7,8 @@ import {patchCertificationSelection} from '../src/core/certification-scope.mjs';
 import {seedRelease} from './support/resources.mjs';
 test('the legacy selection export delegates to validated resource and evidence rules',t=>{
   const f=certificationFixture(t),base=f.baseline(),proof={matrixPath:base.actual,matrixSha256:f.hash(base.actual),conformPath:base.conform,conformSha256:f.hash(base.conform)};
-  assert.match(patchCertificationSelection(proof,f.root,f.id,f.config),/workflow:expert-task/);
+  assert.equal(patchCertificationSelection(proof,f.root,f.id,f.config),null);
+  assert.match(patchCertificationSelection(proof,f.root,f.id,f.config,{representative:'workflow:expert-task'}),/workflow:expert-task/);
   writeFileSync(base.actual,'{}');assert.equal(patchCertificationSelection(proof,f.root,f.id,f.config),null);
 });
 test('the legacy export refuses a changed engine generation rather than falling back to one cell',t=>{

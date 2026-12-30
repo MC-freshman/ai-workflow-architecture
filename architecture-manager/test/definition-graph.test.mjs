@@ -16,11 +16,25 @@ function write(relative, content) {
   return target;
 }
 
-write('tool/team-group/current.json', JSON.stringify({ schema: 'ai-workflow-pointer/v1', id: 'team-group', version: '1.2.0' }));
-write('tool/team-sw-dev/current.json', JSON.stringify({ schema: 'ai-workflow-pointer/v1', id: 'team-sw-dev', version: '1.0.0' }));
-write('tool/expert-task/current.json', JSON.stringify({ schema: 'ai-workflow-pointer/v1', id: 'expert-task', version: '1.2.0' }));
-write('agent/research-analyst/current.json', JSON.stringify({ schema: 'ai-agent-pointer/v1', id: 'research-analyst', version: '1.2.0' }));
-write('agent/software-engineer/current.json', JSON.stringify({ schema: 'ai-agent-pointer/v1', id: 'software-engineer', version: '1.4.0' }));
+write('tool/team-group/registry.json', JSON.stringify({
+  schema: 'ai-team-registry/v1',
+  version: 1,
+  teams: [
+    { id: 'team-broken', path: 'team-broken', sha256: '000000000000', state: 'active', enabled: true },
+    { id: 'team-minimal', path: 'team-minimal', sha256: '000000000000', state: 'active', enabled: true },
+    { id: 'team-sw-dev', path: 'team-sw-dev', sha256: '000000000000', state: 'active', enabled: true }
+  ]
+}));
+write('tool/registry.json', JSON.stringify({
+  schema: 'ai-tool-registry/v2',
+  version: 1,
+  workflows: [
+    { id: 'expert-task', path: 'expert-task', sha256: '000000000000', state: 'active', enabled: true },
+    { id: 'team-sw-dev', path: 'team-sw-dev', sha256: '000000000000', state: 'active', enabled: true }
+  ]
+}));
+write('agent/research-analyst/manifest.json', JSON.stringify({ schema: 'ai-agent/v2', id: 'research-analyst', version: '1.2.0' }));
+write('agent/software-engineer/manifest.json', JSON.stringify({ schema: 'ai-agent/v2', id: 'software-engineer', version: '1.4.0' }));
 
 const swDev = `schema: ai-team/v1
 id: sw-dev
@@ -58,9 +72,9 @@ budget:
   maxRepair: 10
   warnAtPercent: 80
 `;
-write('tool/team-group/versions/1.2.0/teams/sw-dev.yaml', swDev);
+write('tool/team-sw-dev/team.yaml', swDev);
 
-write('tool/team-group/versions/1.2.0/teams/minimal.yaml', `schema: ai-team/v1
+write('tool/team-minimal/team.yaml', `schema: ai-team/v1
 id: minimal
 version: 0.1.0
 roles: []
@@ -70,9 +84,9 @@ stages:
   ONLY: { worker: nobody }
 `);
 
-write('tool/team-group/versions/1.2.0/teams/broken.yaml', 'schema: ai-team/v1\nroles:\n  - name: x\n   agent: y\n');
+write('tool/team-broken/team.yaml', 'schema: ai-team/v1\nroles:\n  - name: x\n   agent: y\n');
 
-write('tool/team-sw-dev/versions/1.0.0/workflow.yaml', JSON.stringify({
+write('tool/team-sw-dev/workflow.yaml', JSON.stringify({
   schema: 'ai-workflow-definition/v3',
   id: 'team-sw-dev',
   version: '1.0.0',
@@ -80,7 +94,7 @@ write('tool/team-sw-dev/versions/1.0.0/workflow.yaml', JSON.stringify({
   gateDefinitions: { 'gate-review': { type: 'output-schema' } }
 }));
 
-write('tool/expert-task/versions/1.2.0/workflow.yaml', JSON.stringify({
+write('tool/expert-task/workflow.yaml', JSON.stringify({
   schema: 'ai-workflow-definition/v2',
   id: 'expert-task',
   version: '1.2.0',
@@ -91,21 +105,22 @@ write('tool/expert-task/versions/1.2.0/workflow.yaml', JSON.stringify({
   gateDefinitions: { 'report-complete': { type: 'output-schema' }, 'work-integrity': { type: 'process' } }
 }));
 
-test('list counts teams and workflows from shared-repo pointers', () => {
+test('list counts teams and workflows from flat shared-repo registries', () => {
   const list = listDefinitions({ workspaceRoot: root });
   assert.equal(list.schema, 'ai-definition-list/v1');
-  assert.equal(list.teamGroupVersion, '1.2.0');
+  assert.equal(list.teamGroupVersion, null);
   assert.deepEqual(list.teams.map((team) => team.id), ['broken', 'minimal', 'sw-dev']);
   assert.equal(list.teams.find((team) => team.id === 'sw-dev').displayName, '写软件团（5 人）');
   assert.deepEqual(list.workflows.map((workflow) => workflow.id), ['expert-task', 'team-sw-dev']);
+  assert.equal(list.workflows.find((w) => w.id === 'expert-task').version, '1.2.0');
   assert.deepEqual(list.counts, { teams: 3, workflows: 2 });
 });
 
-test('team projection: 5 top-level + group members, derived orchestrator, gates, budget, agent pointer', () => {
+test('team projection: 5 top-level + group members, derived orchestrator, gates, budget, agent manifest label', () => {
   const graph = inspectDefinition({ workspaceRoot: root, kind: 'team', id: 'sw-dev' });
   assert.equal(graph.schema, 'ai-definition-graph/v1');
   assert.equal(graph.kind, 'team');
-  assert.equal(graph.agentVersionScope, 'current-pointer');
+  assert.equal(graph.agentVersionScope, 'manifest-label');
   assert.deepEqual(graph.topLevelStages, ['INTAKE', 'SYNTHESIS', 'REVIEW']);
   assert.equal(graph.stages.length, 5);
   assert.deepEqual(graph.groups, [{ id: 'G1', members: ['RESEARCH', 'SPEC'], executor: 'orchestrator' }]);
@@ -145,7 +160,17 @@ test('workflow projection: no roles/groups, workers and gateDefinitions surfaced
 
 test('guards: bad yaml, unknown schema, path escape, missing definition, missing input', () => {
   assert.throws(() => inspectDefinition({ workspaceRoot: root, kind: 'team', id: 'broken' }), (error) => error.code === 'DEFINITION_PARSE_FAILED');
-  write('tool/team-group/versions/1.2.0/teams/alien.yaml', 'schema: something-else/v9\nid: alien\n');
+  write('tool/team-alien/team.yaml', 'schema: something-else/v9\nid: alien\n');
+  write('tool/team-group/registry.json', JSON.stringify({
+    schema: 'ai-team-registry/v1',
+    version: 1,
+    teams: [
+      { id: 'team-alien', path: 'team-alien', sha256: '000000000000', state: 'active', enabled: true },
+      { id: 'team-broken', path: 'team-broken', sha256: '000000000000', state: 'active', enabled: true },
+      { id: 'team-minimal', path: 'team-minimal', sha256: '000000000000', state: 'active', enabled: true },
+      { id: 'team-sw-dev', path: 'team-sw-dev', sha256: '000000000000', state: 'active', enabled: true }
+    ]
+  }));
   assert.throws(() => inspectDefinition({ workspaceRoot: root, kind: 'team', id: 'alien' }), (error) => error.code === 'DEFINITION_UNKNOWN_SCHEMA');
   assert.throws(() => inspectDefinition({ workspaceRoot: root, kind: 'team', id: '../sw-dev' }), (error) => error.code === 'DEFINITION_PATH_ESCAPE');
   assert.throws(() => inspectDefinition({ workspaceRoot: root, kind: 'team', id: 'absent' }), (error) => error.code === 'DEFINITION_NOT_FOUND');

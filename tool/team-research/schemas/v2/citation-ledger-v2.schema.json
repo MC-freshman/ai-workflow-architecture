@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-research/2.0/citation-ledger-v2.schema.json",
+  "title": "Two-tier citation verification ledger (ai-citation-ledger/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "entries"],
+  "properties": {
+    "schema": {
+      "const": "ai-citation-ledger/v2"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "citationKey",
+          "title",
+          "existenceVerified",
+          "doi",
+          "arxivId",
+          "url",
+          "supportVerified",
+          "sourceQuote",
+          "sourceLocation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{1,31}$"
+          },
+          "citationKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "existenceVerified": {
+            "type": "boolean"
+          },
+          "doi": {
+            "oneOf": [
+              { "type": "null" },
+              { "type": "string", "minLength": 4 }
+            ]
+          },
+          "arxivId": {
+            "oneOf": [
+              { "type": "null" },
+              { "type": "string", "minLength": 4 }
+            ]
+          },
+          "url": {
+            "oneOf": [
+              { "type": "null" },
+              { "type": "string", "minLength": 8 }
+            ]
+          },
+          "supportVerified": {
+            "type": "boolean"
+          },
+          "sourceQuote": {
+            "oneOf": [
+              { "type": "null" },
+              { "type": "string", "minLength": 8 }
+            ]
+          },
+          "sourceLocation": {
+            "oneOf": [
+              { "type": "null" },
+              { "type": "string", "minLength": 1 }
+            ]
+          },
+          "supportsClaim": {
+            "type": "string",
+            "minLength": 4
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "existenceVerified": { "const": true } },
+              "required": ["existenceVerified"]
+            },
+            "then": {
+              "anyOf": [
+                { "required": ["doi"], "properties": { "doi": { "type": "string", "minLength": 4 } } },
+                { "required": ["arxivId"], "properties": { "arxivId": { "type": "string", "minLength": 4 } } },
+                { "required": ["url"], "properties": { "url": { "type": "string", "minLength": 8 } } }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": { "existenceVerified": { "const": false } },
+              "required": ["existenceVerified"]
+            },
+            "then": {
+              "properties": { "supportVerified": { "const": false } }
+            }
+          },
+          {
+            "if": {
+              "properties": { "supportVerified": { "const": true } },
+              "required": ["supportVerified"]
+            },
+            "then": {
+              "properties": {
+                "existenceVerified": { "const": true },
+                "sourceQuote": { "type": "string", "minLength": 8 },
+                "sourceLocation": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

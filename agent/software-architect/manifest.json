@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -50,5 +49,31 @@
   "x-runtimeRequirements": {},
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "domain-core-software-architect",
+    "domain-source-catalog",
+    "matt-adr-format",
+    "matt-context-format",
+    "matt-domain",
+    "matt-domain-modeling",
+    "matt-glossary-format",
+    "matt-grilling",
+    "matt-issue-tracker-github",
+    "matt-issue-tracker-gitlab",
+    "matt-issue-tracker-local",
+    "matt-logic",
+    "matt-prototype",
+    "matt-research",
+    "matt-setup-matt-pocock-skills",
+    "matt-triage-labels",
+    "matt-ui",
+    "matt-wayfinder",
+    "software-architect-task-01",
+    "software-architect-task-02",
+    "software-architect-task-03",
+    "software-architect-task-04",
+    "software-architect-task-05",
+    "software-architect-task-06"
+  ]
 }

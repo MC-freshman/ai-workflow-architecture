@@ -33,9 +33,10 @@ def _is_bytecode_artifact(relative):
 
 
 class Rejected(ValueError):
-    def __init__(self, code, message):
+    def __init__(self, code, message, retryable=None):
         super().__init__(message)
         self.code = code
+        self.retryable = retryable
 
 
 def load_module(path, name):
@@ -322,10 +323,25 @@ class Store:
         return self.read("state.json")
 
 
-def event_for(c, lock, state, previous, transaction_id, kind, evidence=None):
-    # The contract keeps the v1.1 document shape closed over the types it was written with, so a
-    # type that only exists from 1.3 onwards is stamped with the event generation that allows it.
-    generation = "ai-run-event/v1.2" if kind in {"attempt-failed", "software-called"} else "ai-run-event/v1.1"
+NEW_V13_EVENTS = frozenset({
+    "interrupt-raised",
+    "interrupt-resumed",
+    "superstep-started",
+    "superstep-completed",
+    "children-scheduled",
+    "children-settled",
+})
+
+
+def event_for(c, lock, state, previous, transaction_id, kind, evidence=None, generation=None):
+    # v1.5 locks stamp every event from sequence 1 with ai-run-event/v1.3 (#146 §一.3).
+    if generation is None:
+        if lock.get("schemaVersion") == "ai-run-lock/v1.5" or kind in NEW_V13_EVENTS:
+            generation = "ai-run-event/v1.3"
+        elif kind in {"attempt-failed", "software-called"}:
+            generation = "ai-run-event/v1.2"
+        else:
+            generation = "ai-run-event/v1.1"
     event = {"schemaVersion": generation, "runId": lock["runId"], "lockSha256": c.hash(lock), "sequence": 1 if previous is None else previous["lastEventSequence"] + 1, "transactionId": transaction_id, "previousRevision": None if previous is None else previous["stateRevision"], "newRevision": 0 if previous is None else previous["stateRevision"] + 1, "previousEventSha256": None if previous is None else previous["lastEventSha256"], "type": kind, "status": state["status"], "at": now(), "evidence": evidence or []}
     event["eventSha256"] = c.hash(event)
     state.update(stateRevision=event["newRevision"], lastEventSequence=event["sequence"], lastEventSha256=event["eventSha256"], updatedAt=event["at"])

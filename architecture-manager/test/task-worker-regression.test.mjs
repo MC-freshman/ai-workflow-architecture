@@ -9,8 +9,9 @@ import {spawn} from 'node:child_process';
 import {runDomainTask,cancelDomainTask} from '../src/infrastructure/tasks.mjs';
 import {withProcessScope,runScopedProcess} from '../src/infrastructure/process-scope.mjs';
 import {taskClient,progressMatches,cancelTaskProgress} from '../src/renderer/shared/task-client.mjs';
+import {writeClientMap} from './support/client-map-fixture.mjs';
 
-function fixture(t) {const root=mkdtempSync(join(tmpdir(),'manager-task-worker-'));t.after(()=>{assert.ok(relative(tmpdir(),root).startsWith('manager-task-worker-'));rmSync(root,{recursive:true,force:true});});return root;}
+function fixture(t) {const root=mkdtempSync(join(tmpdir(),'manager-task-worker-'));t.after(()=>{assert.ok(relative(tmpdir(),root).startsWith('manager-task-worker-'));rmSync(root,{recursive:true,force:true});});writeClientMap(root,['codex']);return root;}
 test('worker queries remain asynchronous and progress belongs to one job/workspace session',async t=>{
   const root=fixture(t);mkdirSync(join(root,'versions'));writeFileSync(join(root,'versions/readme.md'),'# source');
   const events=[],jobId=randomUUID(),workspaceSession='session-one';

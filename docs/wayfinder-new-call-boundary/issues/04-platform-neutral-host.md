@@ -13,7 +13,7 @@ Blocked by: 01, 02
 
 现状矛盾：
 
-- 平台入口壳把解释器硬编码为 workbuddy 的管理器环境（`E:\ai\workbuddy\runtime\manager-environments\4c30aa9c-…\host\Scripts\python.exe`）。
+- 平台入口壳把解释器硬编码为 workbuddy 的管理器环境（`<workspace-root>\workbuddy\runtime\manager-environments\4c30aa9c-…\host\Scripts\python.exe`）。
 - 各端 config 其实各自声明了 `interpreters['.py']` 或 `bridge.json` 的 `runner.python`（codex、qoder 等）；实测只有 workbuddy 自己与硬编码一致，另五端不一致。
 - `kernel.py 1.0.5` 还硬编码了 `RUNNER = …\wf-runner\versions\0.13.4` 和 `WORK = …\workbuddy\runtime\tmp\4.0.0-kernel`。
 - `ENDS` 表在导入期读取六端 config；任一 config 缺失就拖垮所有子命令（含 `guard` / `memory-check`），因此“按端懒读、只读本次调用端”本身也是本票的一部分。

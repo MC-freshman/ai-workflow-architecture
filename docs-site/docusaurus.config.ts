@@ -1,6 +1,6 @@
 // @ts-check
-// E:\ai 架构文档站 —— Docusaurus 3.10 配置
-// 事实来源永远是 E:\ai 原文与三仓注册表；本文件只管呈现与路由。
+// <workspace-root> 架构文档站 —— Docusaurus 3.10 配置
+// 事实来源永远是 <workspace-root> 原文与三仓注册表；本文件只管呈现与路由。
 import { themes as prismThemes } from 'prism-react-renderer';
 // 中文正文里 `**粗体**，` 这种收尾按 CommonMark 的 flanking 规则不成立，会让星号原样露出
 import remarkCjkFriendly from 'remark-cjk-friendly';
@@ -120,7 +120,7 @@ const FOOTER_LINKS = [
   .filter((col) => col.items.length);
 
 const config = {
-  title: 'E:\\ai 架构文档站',
+  title: '<workspace-root> 架构文档站',
   tagline: '三仓骨架 · 七条基本原则 · 平台各自出证 —— 治理文本与注册表读数的静态站点',
   url: 'https://example.invalid',
   baseUrl: BASE_URL,
@@ -218,7 +218,9 @@ const config = {
     [
       '@docusaurus/plugin-client-redirects',
       {
-        redirects: (readJson('data/redirects.json')?.redirects || []).map((r) => ({ from: r.from, to: r.to })),
+        redirects: (readJson('data/redirects.json')?.redirects || [])
+          .filter((r) => routeOk(r.to))
+          .map((r) => ({ from: r.from, to: r.to })),
       },
     ],
   ],
@@ -229,14 +231,14 @@ const config = {
       image: 'img/social.svg',
       navbar: {
         title: '架构文档站',
-        logo: { alt: 'E:\\ai', src: 'img/logo.svg' },
+        logo: { alt: '<workspace-root>', src: 'img/logo.svg' },
         items: NAVBAR_ITEMS,
         hideOnScroll: true,
       },
       footer: {
         style: 'dark',
-        logo: { src: 'img/logo.svg', alt: 'E:\\ai' },
-        copyright: `构建档位：${PROFILE} · 内容事实来源为 E:\\ai 原文与三仓注册表 · 本页由 docs-site 构建脚本生成，HTML 不是可编辑源`,
+        logo: { src: 'img/logo.svg', alt: '<workspace-root>' },
+        copyright: `构建档位：${PROFILE} · 内容事实来源为 <workspace-root> 原文与三仓注册表 · 本页由 docs-site 构建脚本生成，HTML 不是可编辑源`,
         links: FOOTER_LINKS,
       },
       prism: {

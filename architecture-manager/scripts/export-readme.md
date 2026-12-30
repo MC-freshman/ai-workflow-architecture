@@ -10,7 +10,7 @@
 
 | 你想做什么 | 从技能菜单选择 | 选中后输入的示例 |
 | --- | --- | --- |
-| 已经知道要跑哪套流程 | **工作流** `/wf` | `expert-task 核对 tool/expert-task/SHA256SUMS，逐项报告缺失文件和哈希差异。` |
+| 已经知道要跑哪套流程 | **工作流** `/wf` | `game-scope-check 对一个单机命令行 TODO 工具做最小范围核查，执行 EXECUTE 与 SELFCHECK。` |
 | 知道该找谁，让专家决定步骤 | **专家** `/wfa` | `data-analyst 只读统计 config/client-map.json，按平台列出客户端并检查重复项。` |
 | 需要分工、汇总和复核 | **团队** `/wfat` | `team-research 比对给定的两份材料，委派专家核实差异，给出来源和结论。` |
 
@@ -44,7 +44,7 @@ npm start
 
 | 共享目录 | 解决的问题 | 示例 |
 | --- | --- | --- |
-| [tool/](tool/) | 任务分几步，每步需要什么输入、脚本和检查 | [expert-task](tool/expert-task/) 执行接收、工作、审计和报告 |
+| [tool/](tool/) | 任务分几步，每步需要什么输入、脚本和检查 | [game-scope-check](tool/game-scope-check/) 执行范围核查与自检 |
 | [agent/](agent/) | 谁负责，允许调用哪些流程和技能 | [data-analyst](agent/data-analyst/) 的 [依赖锁](agent/data-analyst/tool-lock.json) 指定主流程与技能 |
 | [software/](software/) | 需要外部软件时，怎样准备、校验和调用 | 配方描述接口和前提，实际程序和许可证留在所属平台 |
 
@@ -91,7 +91,7 @@ npm start
 
 - **共享资源已扁平化（2026-12-13/14）**：资源直接位于 `tool/<id>/`、`agent/<id>/`、`software/<id>/`；`versions/<版本>/` 与 `current.json` 指针对资源已全部退出。三仓各自的 `registry.json` 是唯一解析表，条目带 `id` / `path` / `sha256` / `state`，`sha256` 取资源根 `SHA256SUMS` 的哈希。
 - **资源身份 = `id` + `sha256`**：已发布字节不可原地覆盖；改版 = 新字节 + 新内容哈希 + 重封 `SHA256SUMS`（release = commit + tag）。任务在准备阶段把选中的资源与依赖闭包锁进 `run-lock.json`，续跑时版本不一致会被拒绝。
-- **当前资源根清单（2026-12-20）**：`wf-kernel` 1.3.0、`wf-runner` 0.16.1、`runtime-contracts` 1.8.0、`repo-lint` 0.11.0、`team-group` 1.2.1、`expert-task` 1.2.0；环境环 `environment-bridge` / `environment-renderer` / `environment-probe` 均为 0.1.0；管理台源码 `architecture-manager/package.json` 为 0.9.2。公开 Releases 中的安装包为历史发行（最新为 0.9.1），与当前源码的功能范围可能不同；当前源码从 `architecture-manager/` 运行。
+- **当前资源根清单（2026-12-20）**：`wf-kernel` 1.3.0、`wf-runner` 0.16.1、`runtime-contracts` 1.8.0、`repo-lint` 0.11.0、`team-group` 1.2.1；环境环 `environment-bridge` / `environment-renderer` / `environment-probe` 均为 0.1.0；管理台源码 `architecture-manager/package.json` 为 0.9.2。公开 Releases 中的安装包为历史发行（最新为 0.9.1），与当前源码的功能范围可能不同；当前源码从 `architecture-manager/` 运行。
 - **校验导出树**：在支持 `sha256sum` 的环境运行 `sha256sum -c REPOSITORY-SHA256SUMS`；它覆盖本仓除自身以外的导出文件。
 
 ### 仓库目录

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai-skill-receipt/v1",
+  "title": "Child Run Skill Receipt (v1 with optional catalogLoaded)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "stage", "appliedSkills", "skippedSkills"],
+  "properties": {
+    "schema": { "const": "ai-skill-receipt/v1" },
+    "stage": { "type": "string", "minLength": 1 },
+    "appliedSkills": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[^@\\s]+$" }
+    },
+    "skippedSkills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skillId", "reason"],
+        "properties": {
+          "skillId": { "type": "string", "pattern": "^[^@\\s]+$" },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "catalogLoaded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "sha256", "purpose", "evidenceQuote"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[^@\\s]+$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "purpose": { "type": "string", "minLength": 1 },
+          "evidenceQuote": { "type": "string", "minLength": 20 }
+        }
+      }
+    }
+  }
+}

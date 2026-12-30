@@ -20,7 +20,6 @@
     "network": "deny",
     "process": "allowlisted-only"
   },
-  "packs": {},
   "windowProfile": 128000,
   "x-contextBudget": {
     "schema": "ai-context-budget-policy/v1",
@@ -56,5 +55,15 @@
   },
   "integrity": {
     "sha256Manifest": "SHA256SUMS"
-  }
+  },
+  "skills": [
+    "domain-core-visualization-engineer",
+    "domain-source-catalog",
+    "visualization-engineer-task-01",
+    "visualization-engineer-task-02",
+    "visualization-engineer-task-03",
+    "visualization-engineer-task-04",
+    "visualization-engineer-task-05",
+    "visualization-engineer-task-06"
+  ]
 }

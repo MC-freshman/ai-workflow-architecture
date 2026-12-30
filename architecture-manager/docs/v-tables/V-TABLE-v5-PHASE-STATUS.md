@@ -25,7 +25,7 @@
 | 2 V9 | DONE | `PHASE2/ACCEPTANCE.md`、`qoder-candidate-evidence.json` | 未执行生产 prune/delete |
 | 3 V5 | **DONE** | `PHASE3/v5-final/live-lint.json`、`PHASE3/v5-final/v5-gate.json`、`PHASE3/mcp-current-final.json`、`PHASE4/conform-v5/conform.json` | 0.8.0 是证据版本；共享 current 仍 0.7.0，V5-A2 平台采纳波未启动 |
 | 5 V3 | **DONE-PILOT** | `PHASE5/v3-pilot.json`、`test/module-replacement-pilot-runtime.test.mjs` 2/2 | 74/74 contract-tested；3 个显式 pilot adapter；生产 real-replacement=0；全量 74 仍 `INFEASIBLE-WITHIN-BUDGET` |
-| 4 V7 | **DONE-REAL-STAGE** | `PHASE4/v7-trace.json`、`PHASE4/traces-v7-final/spans.jsonl`、`E:\ai\doubao\runtime\runs\v7-trace-1794752053609` | 真实 `runs:start` 执行一个 script stage（exit 0、271681 ms），stage 后 stop；最终 trace 3 spans 同 traceId、`ok=true`；不代表整条 workflow 完成 |
+| 4 V7 | **DONE-REAL-STAGE** | `PHASE4/v7-trace.json`、`PHASE4/traces-v7-final/spans.jsonl`、`<workspace-root>\doubao\runtime\runs\v7-trace-1794752053609` | 真实 `runs:start` 执行一个 script stage（exit 0、271681 ms），stage 后 stop；最终 trace 3 spans 同 traceId、`ok=true`；不代表整条 workflow 完成 |
 | 6 D-175/D-176 | DONE（按声明范围） | `PHASE6/d175-final.json`、`d176-final.json`、`ACCEPTANCE.md` | 仅关闭重复额外副本/非 registered 残留；备份本体保留 |
 
 ## V 表结论

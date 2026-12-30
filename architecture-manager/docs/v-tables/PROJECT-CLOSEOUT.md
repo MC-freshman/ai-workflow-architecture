@@ -72,8 +72,8 @@ V9 最终只读读数：
 - `execution-v2/CLOSURE/PHASE4/push5-result.json`：`07fbd9d1..0f89eaca`
 - `execution-v2/CLOSURE/PHASE6/v9-final-audit.json`：最终只读盘点
 - `execution-v2/CLOSURE/PHASE5/v3-pilot.json`：V3 三个 pilot adapter 的真实激活/健康/读等价/git 提交回退
-- `E:\ai\doubao\runtime\runs\v7-20261115134430`：V7 首次生产 `runs:start` 真实执行首 stage（exit 0）
-- `E:\ai\doubao\runtime\runs\v7-trace-1794752053609`：V7 最终生产 trace run（exit 0、271681 ms、已 stop）
+- `<workspace-root>\doubao\runtime\runs\v7-20261115134430`：V7 首次生产 `runs:start` 真实执行首 stage（exit 0）
+- `<workspace-root>\doubao\runtime\runs\v7-trace-1794752053609`：V7 最终生产 trace run（exit 0、271681 ms、已 stop）
 - `execution-v2/CLOSURE/PHASE4/v7-trace.json` / `traces-v7-final/spans.jsonl`：3 spans 同 traceId、`ok=true`
 - `execution-v2/CLOSURE/PHASE4/v7-final-summary.json`：V7 最终执行、trace、回归与重排的机器可读汇总
 - `execution-v2/CLOSURE/PHASE4/npm-test-v7-final.tap`：618 tests / 613 pass / 0 fail / 5 skipped
@@ -121,10 +121,10 @@ V9 最终只读读数：
 
 ```powershell
 $env:PATH = 'C:\Program Files\nodejs;C:\Program Files\Git\cmd;C:\Windows\System32\WindowsPowerShell\v1.0;' + $env:PATH
-git -C 'E:\ai' rev-parse HEAD
-git -C 'E:\ai' rev-parse origin/main
-git -C 'E:\ai' status --short
-node 'E:\ai\architecture-manager\scripts\release-gate.mjs' --out 'E:\ai\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\CLOSURE\PHASE4\release-gate-closeout.json' --evidence 'E:\ai\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\CLOSURE\PHASE4\conform-v5b\conform.json'
+git -C '<workspace-root>' rev-parse HEAD
+git -C '<workspace-root>' rev-parse origin/main
+git -C '<workspace-root>' status --short
+node '<workspace-root>\architecture-manager\scripts\release-gate.mjs' --out '<workspace-root>\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\CLOSURE\PHASE4\release-gate-closeout.json' --evidence '<workspace-root>\qoder-cn\runtime\maintenance\20261113-v-round\execution-v2\CLOSURE\PHASE4\conform-v5b\conform.json'
 ```
 
 预期：HEAD 与远端相同；`release-gate` 的 `ok=true`；`uncommitted` 数量增加本文件与其余本地文档变更，但不含临时文件。

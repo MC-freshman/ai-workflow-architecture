@@ -15,7 +15,7 @@
 | registry 现状 | 6 条：burp-suite(`mcp-http`) / dirsearch / mysql-cli / nmap / veracrypt / wireshark-cli；条目键固定 `{id, current, enabled, kind, invocable, transports}` | `software/registry.json` |
 | **硬判据** | `software_lint.py:304` 用 `root/ident/versions` 定位版本目录；`:290` 要求 `pointer.id == registry.id`；`:95` 要求 `manifest.id == registry.id`；`:306` 要求 `available == versions/` 枚举 | `tool/repo-lint/versions/0.7.0/scripts/software_lint.py` |
 | **推论（不可回避）** | registry id 必须是 `vmware-workstation`（manifest 已写死），则资源目录必须同名 ⇒ **`software/VMware/` 须改名为 `software/vmware-workstation/`**；否则 `pointer-listing-stale` + `release-missing` + `manifest-id` 三处红 | 同上 |
-| 已发布只读 | `versions/1.0.0/` 内所有字节**一个都不改**；`README.md:46-52` 的旧启动路径与 `E:\ai\qoder-cn\workspaces` 示例因此保留，登记为待 1.0.1 修正项 | 红线；`recipes/windows.json` 用 `${detectedPath}` / `${platformRuntime}` 占位，配方本体不含硬编码平台路径 |
+| 已发布只读 | `versions/1.0.0/` 内所有字节**一个都不改**；`README.md:46-52` 的旧启动路径与 `<workspace-root>\qoder-cn\workspaces` 示例因此保留，登记为待 1.0.1 修正项 | 红线；`recipes/windows.json` 用 `${detectedPath}` / `${platformRuntime}` 占位，配方本体不含硬编码平台路径 |
 | 门禁影响面 | `conform-proof.mjs:23` 的 `sourceSnapshot` 只扫 `architecture-manager/{src,scripts,test}` + 3 个根文件 ⇒ **改 software 仓不使 `f6151a48…` 失效** | 实读源码 |
 | 文档站影响面 | `docs-manifest.json` 白名单**不含** `software/registry.json`、`software/README.md`、`versions/更新日志.md` ⇒ 本轮改动不触发 C3/C9/C11，无需重算源锁 | 实读 manifest |
 | 治理漂移 | `check-governance-drift.mjs` 12 项不含软件资源数 ⇒ 加 1 条不使其 FAIL | 实读脚本 |
@@ -70,8 +70,8 @@
 
 ## 4. 风险登记（非阻断，只登记不当场修）
 
-1. **已发布 README 路径失效**：改名后 `README.md:46` 的 `node E:\ai\software\VMware\versions\1.0.0\src\server.mjs` 与 MCP 客户端示例路径不再成立；已发布只读 ⇒ 本轮不改，登记为 **1.0.1 修正项**，收口记录给出正确路径。若用户已有客户端按旧路径配置，需按新路径更新。
-2. **README 示例含平台专有常量**：`:52` 的 `E:\ai\qoder-cn\workspaces` 属示例文本，非配方字段；`recipes/windows.json` 用占位符，配方本体合规（BP-2）。登记为 1.0.1 一并改为 `${platformRuntime}/workspaces`。
+1. **已发布 README 路径失效**：改名后 `README.md:46` 的 `node <workspace-root>\software\VMware\versions\1.0.0\src\server.mjs` 与 MCP 客户端示例路径不再成立；已发布只读 ⇒ 本轮不改，登记为 **1.0.1 修正项**，收口记录给出正确路径。若用户已有客户端按旧路径配置，需按新路径更新。
+2. **README 示例含平台专有常量**：`:52` 的 `<workspace-root>\qoder-cn\workspaces` 属示例文本，非配方字段；`recipes/windows.json` 用占位符，配方本体合规（BP-2）。登记为 1.0.1 一并改为 `${platformRuntime}/workspaces`。
 3. **登记 ≠ 可派发**：按 D-60，registry 绿行只证明「配方解析 + 快照冻结 + 本体登记」，不证明平台能起该 MCP；平台侧 `nativeMcpServers` 注册须各平台会话按 intake 流程自证。
 4. **`unionSha256` 会变**：新增一个软件资源会改变共享侧能力并集摘要，属预期结果；本轮只做 `--only` 单格，不重跑全矩阵（BP-3）。
 5. **工作树既有 3 项**：`qoder/bridge/client-adapter.json` 的 M、`software/PacketTracer 8.0/` 的 `??` 非本轮引入、不动；因此「白名单内 status 空」按**本轮路径集合**界定，全仓 `git status` 仍非空须如实写明。
@@ -95,4 +95,4 @@ P1–P5 按各自**预先写明**的判据跑完即＝本轮完成；同一轮�
 
 **影响面复核**：`conform-proof.mjs:23` 的 `sourceSnapshot` 不含 software 仓 ⇒ 现行权威 digest `f6151a48…` 未失效；`docs-manifest.json` 白名单不含本轮改动的 3 份治理文本 ⇒ 不触发 C3/C9/C11，未重算源锁（BP-3 最小量）。
 
-**执行期新登记（非阻断，按 BP-5 只登记）**：① 已发布 `1.0.0/README.md:46` 的启动示例仍指旧目录 `software/VMware/...`，`:52` 示例含平台专有路径 `E:\ai\qoder-cn\workspaces`；因已发布只读，二者均**未改**，登记为 1.0.1 修正项，用户若已按旧路径配置 MCP 客户端需更新为新路径 `software/vmware-workstation/versions/1.0.0/src/server.mjs`。② 平台侧 `nativeMcpServers` 派发注册未做，登记 ≠ 可派发（D-60）。③ 工作树起点即有 `M qoder/bridge/client-adapter.json` 与 `?? software/PacketTracer 8.0/`，均非本轮引入、未动；全仓 `git status` 仍非空须如实写明。
+**执行期新登记（非阻断，按 BP-5 只登记）**：① 已发布 `1.0.0/README.md:46` 的启动示例仍指旧目录 `software/VMware/...`，`:52` 示例含平台专有路径 `<workspace-root>\qoder-cn\workspaces`；因已发布只读，二者均**未改**，登记为 1.0.1 修正项，用户若已按旧路径配置 MCP 客户端需更新为新路径 `software/vmware-workstation/versions/1.0.0/src/server.mjs`。② 平台侧 `nativeMcpServers` 派发注册未做，登记 ≠ 可派发（D-60）。③ 工作树起点即有 `M qoder/bridge/client-adapter.json` 与 `?? software/PacketTracer 8.0/`，均非本轮引入、未动；全仓 `git status` 仍非空须如实写明。

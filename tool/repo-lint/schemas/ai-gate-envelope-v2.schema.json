@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/repo-lint/1.0/ai-gate-envelope-v2.schema.json",
+  "title": "G-gate immutable output envelope (v2, #147)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "gateId",
+    "verdict",
+    "inputSha256",
+    "failures"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-gate-envelope/v2"
+    },
+    "gateId": {
+      "enum": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8",
+        "G9",
+        "G10"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "blocking",
+        "non-blocking",
+        "fail",
+        "decided",
+        "escalated"
+      ]
+    },
+    "inputSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "evidenceRef",
+          "blocking"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "evidenceRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "size"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "pass",
+              "non-blocking"
+            ]
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "failures": {
+            "not": {
+              "contains": {
+                "required": [
+                  "blocking"
+                ],
+                "properties": {
+                  "blocking": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "blocking",
+              "fail"
+            ]
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "failures": {
+            "contains": {
+              "required": [
+                "blocking"
+              ],
+              "properties": {
+                "blocking": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gateId": {
+            "const": "G3"
+          }
+        },
+        "required": [
+          "gateId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "pass",
+              "blocking"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gateId": {
+            "enum": [
+              "G2",
+              "G5",
+              "G6",
+              "G7"
+            ]
+          }
+        },
+        "required": [
+          "gateId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "blocking",
+              "non-blocking"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gateId": {
+            "const": "G1"
+          }
+        },
+        "required": [
+          "gateId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "decided",
+              "escalated"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gateId": {
+            "enum": [
+              "G4",
+              "G8",
+              "G10"
+            ]
+          }
+        },
+        "required": [
+          "gateId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "pass",
+              "blocking",
+              "fail"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

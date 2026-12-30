@@ -12,9 +12,9 @@ const MANIFESTS = fs.readdirSync('src/app/module-manifests')
   .map((name) => JSON.parse(fs.readFileSync('src/app/module-manifests/' + name, 'utf8')));
 const POLICY = JSON.parse(fs.readFileSync('src/app/module-runtime-coupling-allowlist.json', 'utf8'));
 
-test('V2: dependency DAG has exactly 87 edges and no cycle', () => {
+test('V2: dependency DAG has exactly 88 edges and no cycle', () => {
   const edges = MANIFESTS.flatMap((manifest) => manifest.dependsOn.map((target) => ({from: manifest.id, to: target})));
-  assert.equal(edges.length, 87);
+  assert.equal(edges.length, 88);
   assert.deepEqual(findDependencyCycles({modules: MANIFESTS}), []);
   for (const edge of edges) {
     assert.ok(edge.from !== edge.to, 'self dependency ' + edge.from);

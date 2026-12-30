@@ -31,8 +31,8 @@ Blocked by: —
 | 代 | 文件 | 协议 | 宿主 / 路径 |
 | --- | --- | --- | --- |
 | G1 | 管理台模板 `architecture-manager/src/runtime/entry-skills/{wf,wfa,wfat}/SKILL.md`；`workbuddy/skills/*`；`.workbuddy/skills/*` | 直接调 `wf-runner` 的 `cli.py --config … --request …` | 模板用 `{{PYTHON_EXE}}` / `{{CONFIG_PATH}}` 占位；workbuddy 用 `workbuddy-config.json` 的 `interpreters['.py']` |
-| G2 | `codex/bridge/skills/*`、`dsh/bridge/skills/*`、`.zcode/skills/*`、`doubao/skills/*`、`qoder/plugins/ai-workflow-hub/skills/*`、`qoder-cn/plugins/ai-workflow-hub/skills/*`（6 组 ×3 = 18 份） | `wf-kernel` 的 `select/run/pipeline/status` | 全部把解释器硬编码为 `E:\ai\workbuddy\runtime\manager-environments\4c30aa9c-…\host\Scripts\python.exe` |
-| G3 | `.zcode/skills/workflow-hub/SKILL.md` | 旧协议，文本钉 `wf-runner 0.6.0` / `repo-lint 0.2.1` | `E:\ai\zcode\runtime\py-env\Scripts\python.exe` |
+| G2 | `codex/bridge/skills/*`、`dsh/bridge/skills/*`、`.zcode/skills/*`、`doubao/skills/*`、`qoder/plugins/ai-workflow-hub/skills/*`、`qoder-cn/plugins/ai-workflow-hub/skills/*`（6 组 ×3 = 18 份） | `wf-kernel` 的 `select/run/pipeline/status` | 全部把解释器硬编码为 `<workspace-root>\workbuddy\runtime\manager-environments\4c30aa9c-…\host\Scripts\python.exe` |
+| G3 | `.zcode/skills/workflow-hub/SKILL.md` | 旧协议，文本钉 `wf-runner 0.6.0` / `repo-lint 0.2.1` | `<workspace-root>\zcode\runtime\py-env\Scripts\python.exe` |
 
 - 管理台模板与平台副本的硬分叉：模板 `entry-skills/wf/SKILL.md:9` 写“`{{PYTHON_EXE}} -B` 执行 `<config.runner>\cli.py --config {{CONFIG_PATH}} --request <请求文件>`”；G2 副本（如 `codex/bridge/skills/wf/SKILL.md:15-16`）写“解释器 = workbuddy host 的 python.exe；内核 = 按 `wf-kernel/current.json` 解析 `kernel.py`”。
 - 六端 config 各有自己的解释器：codex `231fdee7…`、dsh `b6b90a56…`、workbuddy `4c30aa9c…`、zcode `1247c7a9…`、qoder `5966c276…`、doubao `4b7648ce…`；**只有 workbuddy 与 G2 硬编码一致，另五端不一致**。

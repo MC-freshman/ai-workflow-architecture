@@ -1,4 +1,4 @@
-"""异类任务：对 E:\\ai软件开发\\过滤广告 做只读清单一致性检查，并把结论写进项目状态。
+"""异类任务：对 <workspace-root>软件开发\\过滤广告 做只读清单一致性检查，并把结论写进项目状态。
 
 断言（全部机器可判）：
   ① manifest.json 可解析且 version 非空
@@ -11,10 +11,10 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(r"E:\ai软件开发\过滤广告")
+ROOT = Path(r"<workspace-root>软件开发\过滤广告")
 EXT = ROOT / "extension"
-STATE = Path(r"E:\ai\test_tmp")  # 占位，实际用 project_state 的固定根
-KERNEL = Path(r"E:\ai\测试集\4.0.0\kernel")
+STATE = Path(r"<workspace-root>\test_tmp")  # 占位，实际用 project_state 的固定根
+KERNEL = Path(r"<workspace-root>\测试集\4.0.0\kernel")
 sys.path.insert(0, str(KERNEL))
 import project_state as ps  # noqa: E402
 

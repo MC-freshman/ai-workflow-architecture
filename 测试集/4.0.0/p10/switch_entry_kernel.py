@@ -5,26 +5,26 @@ import shutil
 from pathlib import Path
 
 enc = "utf-8"
-STAGE = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\SKILL.md")
+STAGE = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\SKILL.md")
 text = STAGE.read_text(encoding=enc)
-OLD = "E:\\ai\\测试集\\4.0.0\\kernel\\kernel.py"
-NEW = "E:\\ai\\tool\\wf-kernel\\versions\\1.0.0\\kernel.py"
+OLD = "<workspace-root>\\测试集\\4.0.0\\kernel\\kernel.py"
+NEW = "<workspace-root>\\tool\\wf-kernel\\versions\\1.0.0\\kernel.py"
 if OLD not in text:
     raise SystemExit("staging template does not reference the test-set kernel path")
 text = text.replace(OLD, NEW)
 STAGE.write_text(text, encoding=enc, newline="\n")
 
-BK = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\orig-2")
+BK = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\orig-2")
 TARGETS = [
-    Path(r"E:\ai\codex\bridge\skills\wfat\SKILL.md"),
-    Path(r"E:\ai\dsh\bridge\skills\wfat\SKILL.md"),
-    Path(r"E:\ai\.zcode\skills\wfat\SKILL.md"),
-    Path(r"E:\ai\qoder\plugins\ai-workflow-hub\skills\wfat\SKILL.md"),
-    Path(r"E:\ai\doubao\skills\wfat\SKILL.md"),
+    Path(r"<workspace-root>\codex\bridge\skills\wfat\SKILL.md"),
+    Path(r"<workspace-root>\dsh\bridge\skills\wfat\SKILL.md"),
+    Path(r"<workspace-root>\.zcode\skills\wfat\SKILL.md"),
+    Path(r"<workspace-root>\qoder\plugins\ai-workflow-hub\skills\wfat\SKILL.md"),
+    Path(r"<workspace-root>\doubao\skills\wfat\SKILL.md"),
 ]
 rows = []
 for target in TARGETS:
-    rel = BK / target.relative_to(Path(r"E:\ai"))
+    rel = BK / target.relative_to(Path(r"<workspace-root>"))
     rel.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(target, rel)
     shutil.copy(STAGE, target)

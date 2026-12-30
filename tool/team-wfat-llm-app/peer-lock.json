@@ -1,0 +1,10 @@
+{
+  "schema": "ai-peer-lock/v2",
+  "peers": [
+    "llm-engineer",
+    "qa-engineer",
+    "research-analyst",
+    "software-architect",
+    "software-engineer"
+  ]
+}

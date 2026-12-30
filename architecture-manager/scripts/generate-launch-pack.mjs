@@ -93,7 +93,11 @@ for (let i = 0; i < ids.length; i += 1) {
   if (!ROLES.has(entry.role)) fail('REGISTRY_ROLE', `${entry.id}: ${entry.role}`);
   if (!KINDS.has(kindOf(entry))) fail('REGISTRY_KIND', `${entry.id}: ${entry.kind}`);
   if (Array.from(entry.oneLine || '').length > 40) fail('REGISTRY_ONELINE', `${entry.id} longer than 40 chars`);
-  if (entry.archivePath && !String(entry.archivePath).startsWith(`${entry.path}#`)) fail('REGISTRY_ARCHIVE', `${entry.id}: archivePath must be path#member`);
+  if (entry.archivePath) {
+    if (!String(entry.archivePath).startsWith(`${entry.path}#`)) fail('REGISTRY_ARCHIVE', `${entry.id}: archivePath must be path#member`);
+    if (entry.archiveSha256 !== undefined && !/^[0-9a-f]{64}$/.test(String(entry.archiveSha256))) fail('REGISTRY_ARCHIVE_SHA256', `${entry.id}: archiveSha256 must be 64 lowercase hex chars`);
+    if (entry.archiveBytes !== undefined && (!Number.isInteger(entry.archiveBytes) || entry.archiveBytes <= 0)) fail('REGISTRY_ARCHIVE_BYTES', `${entry.id}: archiveBytes must be a positive integer`);
+  }
   if (kindOf(entry) === 'directory') {
     // Directory entries register a landing, not bytes: trailing slash, null stamps, real dir.
     if (!String(entry.path || '').endsWith('/')) fail('REGISTRY_DIRECTORY_PATH', `${entry.id}: path must end with /`);

@@ -1,4 +1,7 @@
 {
+  "schema": "ai-software-gateway-config/v1",
+  "platformId": "codex",
+  "platform": "windows",
   "softwareRoot": "software",
   "lockRoot": "codex/runtime/software/locks",
   "evidenceRoot": "codex/runtime/software/evidence",
@@ -54,7 +57,15 @@
       ],
       "credentials": [
         "none"
-      ]
+      ],
+      "process": [
+        "none",
+        "self"
+      ],
+      "sideEffects": [
+        "none"
+      ],
+      "consent": "auto"
     },
     "administrator": {
       "filesystem": [
@@ -68,7 +79,24 @@
       "credentials": [
         "none"
       ],
-      "consentPolicy": "per-call-user-confirmation"
+      "process": [
+        "none",
+        "self"
+      ],
+      "sideEffects": [
+        "none",
+        "local-write",
+        "external"
+      ],
+      "consent": "confirm-call"
     }
+  },
+  "consentAssertionKeysEnv": {
+    "local-prod-1": "AI_SOFTWARE_CONSENT_HMAC_KEY"
+  },
+  "consentAssertionSigning": {
+    "keyId": "local-prod-1",
+    "secretEnv": "AI_SOFTWARE_CONSENT_HMAC_KEY",
+    "ttlSeconds": 120
   }
 }

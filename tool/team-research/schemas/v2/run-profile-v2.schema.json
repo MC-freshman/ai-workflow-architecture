@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-research/2.0/run-profile-v2.schema.json",
+  "title": "Research studio run profile with entry gate (ai-research-run-profile/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "track",
+    "constraintProfile",
+    "entryGate",
+    "dualUseRiskTriggers",
+    "optionalRoles",
+    "optionalSkills",
+    "skippedOptionalRoles"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-research-run-profile/v2"
+    },
+    "track": {
+      "enum": ["lit-review", "hypothesis-design", "compute-experiment"],
+      "default": "lit-review"
+    },
+    "constraintProfile": {
+      "enum": ["standard", "frontier"],
+      "default": "standard"
+    },
+    "entryGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gapConfirmed",
+        "objectiveConfirmed",
+        "gapEvidenceRef",
+        "objectiveStatement",
+        "confirmedBy"
+      ],
+      "properties": {
+        "gapConfirmed": {
+          "type": "boolean",
+          "default": false
+        },
+        "objectiveConfirmed": {
+          "type": "boolean",
+          "default": false
+        },
+        "gapEvidenceRef": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "objectiveStatement": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 4 }
+          ]
+        },
+        "confirmedBy": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "gapConfirmed": { "const": true },
+              "objectiveConfirmed": { "const": true }
+            },
+            "required": ["gapConfirmed", "objectiveConfirmed"]
+          },
+          "then": {
+            "required": ["confirmedBy"],
+            "properties": {
+              "confirmedBy": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "dualUseRiskTriggers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "biosecurity",
+          "chemical",
+          "weapons",
+          "cyber-abuse",
+          "surveillance",
+          "social-manipulation",
+          "personal-data",
+          "other"
+        ]
+      },
+      "default": []
+    },
+    "optionalRoles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tournament", "vizRealityCheck", "paperScaffold", "protoDesign"],
+      "properties": {
+        "tournament": { "type": "boolean", "default": true },
+        "vizRealityCheck": { "type": "boolean", "default": true },
+        "paperScaffold": { "type": "boolean", "default": true },
+        "protoDesign": { "type": "boolean", "default": true }
+      }
+    },
+    "optionalSkills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "disabled"],
+      "properties": {
+        "mode": {
+          "enum": ["default-required", "opt-out"],
+          "default": "default-required"
+        },
+        "disabled": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["skillId", "reason"],
+            "properties": {
+              "skillId": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 4
+              }
+            }
+          }
+        }
+      }
+    },
+    "skippedOptionalRoles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "reason"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 4
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "optionalSkills": {
+            "properties": { "mode": { "const": "default-required" } },
+            "required": ["mode"]
+          }
+        },
+        "required": ["optionalSkills"]
+      },
+      "then": {
+        "properties": {
+          "optionalSkills": {
+            "properties": { "disabled": { "maxItems": 0 } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "optionalSkills": {
+            "properties": { "mode": { "const": "opt-out" } },
+            "required": ["mode"]
+          }
+        },
+        "required": ["optionalSkills"]
+      },
+      "then": {
+        "properties": {
+          "optionalSkills": {
+            "properties": { "disabled": { "minItems": 1 } }
+          }
+        }
+      }
+    }
+  ]
+}

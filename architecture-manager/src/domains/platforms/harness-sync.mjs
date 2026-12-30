@@ -1,77 +1,14 @@
 import { execFile, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
+import { loadClientMap } from '../../core/client-map.mjs';
 import { targetPath } from '../../core/paths.mjs';
 
 const adapterId = 'harness-adapters';
-const mapRel = 'config/client-map.json';
 const hash = /^[0-9a-f]{64}$/;
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 const validHash = value => typeof value === 'string' && hash.test(value);
 const invalid = () => { throw Error('INVALID_REQUEST'); };
-
-function validateClientMap(workspaceRoot) {
-  if (typeof workspaceRoot !== 'string' || !isAbsolute(workspaceRoot)) invalid();
-  let raw;
-  try {
-    raw = readFileSync(resolve(workspaceRoot, mapRel), 'utf8');
-  } catch {
-    throw Error('CLIENT_MAP_INVALID: config/client-map.json is missing or unreadable');
-  }
-  let doc;
-  try {
-    doc = JSON.parse(raw);
-  } catch {
-    throw Error('CLIENT_MAP_INVALID: config/client-map.json is not valid JSON');
-  }
-  const fail = (message) => { throw Error(`CLIENT_MAP_INVALID: config/client-map.json: ${message}`); };
-  if (!object(doc)) fail('root must be an object');
-  if (Object.keys(doc).sort().join(',') !== 'clients,platforms,schema') fail('unknown or missing top-level field');
-  if (doc.schema !== 'ai-client-map/v1') fail('schema must be ai-client-map/v1');
-  if (!Array.isArray(doc.platforms) || doc.platforms.length === 0) fail('platforms must be a non-empty array');
-  if (doc.platforms.some((id) => typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(id))) {
-    fail('platforms contains an invalid id');
-  }
-  if (new Set(doc.platforms).size !== doc.platforms.length) fail('platforms contains a duplicate');
-  if (!Array.isArray(doc.clients) || doc.clients.length === 0) fail('clients must be a non-empty array');
-  const dispatches = new Set(['runnable', 'delegated', 'cli', 'control-only']);
-  const statuses = new Set(['active', 'unverified']);
-  const allowed = new Set(['client', 'platform', 'dispatch', 'status', 'displayName']);
-  const seen = new Set();
-  doc.clients.forEach((row, index) => {
-    if (!object(row)) fail(`clients[${index}] must be an object`);
-    if (Object.keys(row).some((key) => !allowed.has(key))) fail(`clients[${index}] has unknown field`);
-    for (const key of ['client', 'platform', 'dispatch', 'status']) {
-      if (typeof row[key] !== 'string' || !row[key]) fail(`clients[${index}].${key} must be a non-empty string`);
-    }
-    if (row.displayName !== undefined && (typeof row.displayName !== 'string' || !row.displayName)) {
-      fail(`clients[${index}].displayName must be a non-empty string`);
-    }
-    if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(row.client)) fail(`clients[${index}].client has an invalid id`);
-    if (seen.has(row.client)) fail(`duplicate client ${row.client}`);
-    seen.add(row.client);
-    if (!doc.platforms.includes(row.platform)) fail(`client ${row.client} references unknown platform ${row.platform}`);
-    if (!dispatches.has(row.dispatch)) fail(`client ${row.client} has invalid dispatch ${row.dispatch}`);
-    if (!statuses.has(row.status)) fail(`client ${row.client} has invalid status ${row.status}`);
-    if (row.dispatch === 'runnable' && row.platform !== row.client) {
-      fail(`runnable client ${row.client} must use platform ${row.client}`);
-    }
-    if (row.dispatch === 'delegated' && row.platform === row.client) {
-      fail(`delegated client ${row.client} must use another platform`);
-    }
-  });
-  return {
-    schema: doc.schema,
-    platforms: [...doc.platforms],
-    clients: doc.clients.map((row) => ({
-      client: row.client,
-      platform: row.platform,
-      dispatch: row.dispatch,
-      status: row.status,
-      ...(row.displayName !== undefined ? { displayName: row.displayName } : {})
-    }))
-  };
-}
 
 function operableShells(clientMap) {
   return clientMap.clients
@@ -131,7 +68,7 @@ function requirePlan(envelope, shellId) {
 export function onboardingHarnessPlan(workspaceRoot, shellId) {
   if (typeof shellId !== 'string' || !shellId) return null;
   if (typeof workspaceRoot !== 'string' || !isAbsolute(workspaceRoot)) return null;
-  const shells = operableShells(validateClientMap(workspaceRoot));
+  const shells = operableShells(loadClientMap(workspaceRoot));
   if (!shells.includes(shellId)) return null;
   const { argv, options } = launch(workspaceRoot, 'bridge', ['upgrade-check', '--shell', shellId]);
   const child = spawnSync('python', argv, { ...options, timeout: 45000 });
@@ -142,7 +79,7 @@ export function onboardingHarnessPlan(workspaceRoot, shellId) {
 export async function readHarnessSync(input) {
   if (!object(input) || typeof input.workspaceRoot !== 'string' || !isAbsolute(input.workspaceRoot)) invalid();
   const { workspaceRoot } = input;
-  const clientMap = validateClientMap(workspaceRoot);
+  const clientMap = loadClientMap(workspaceRoot);
   const shells = operableShells(clientMap);
   const response = await call(workspaceRoot, ['validate'], { validation: true });
   const { descriptors, receipts, ...validation } = response;
@@ -204,7 +141,7 @@ export async function applyHarnessSync(input, displayedPreview = null) {
     preview = JSON.stringify(displayedPreview);
     if (Buffer.byteLength(preview) > 4 * 1024 * 1024) invalid();
   }
-  const clientMap = validateClientMap(workspaceRoot);
+  const clientMap = loadClientMap(workspaceRoot);
   if (!operableShells(clientMap).includes(shellId)) invalid();
   const args = ['upgrade-apply', '--shell', shellId];
   if (action === 'rollback') args.push('--rollback');

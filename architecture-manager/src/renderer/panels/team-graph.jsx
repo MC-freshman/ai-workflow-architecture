@@ -78,7 +78,7 @@ export function TeamGraphPanel({ api, workspace, reportInspectorSelection }) {
       <div className="panel-title">
         <span>构成图（只读 · 定义态）</span>
         {view ? <span className="pill">{view.subtitle}</span> : null}
-        {view?.agentVersionScope ? <span className="pill" title="定义态显示共享指针版本；执行态显示 run-lock 钉版">agent 版本 = {view.agentVersionScope}</span> : null}
+        {view?.agentVersionScope ? <span className="pill" title="定义态显示 manifest 标签版本；执行态显示 run-lock 钉版">agent 版本 = {view.agentVersionScope}</span> : null}
       </div>
       <div className="panel-tools" style={{ flexWrap: 'wrap', gap: 8 }}>
         <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="定义类型">

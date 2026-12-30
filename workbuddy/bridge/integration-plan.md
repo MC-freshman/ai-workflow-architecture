@@ -39,11 +39,11 @@
 
 | 项 | 内容 |
 |---|---|
-| 动作 | 用系统 Python 3.9.13（`D:\Various_programming_languages\pycharm\python3.9\python.exe`，与 doubao 验证基线同构）建 venv：`<仓根>/workbuddy\runtime\py-env`；按 `<仓根>/tool\wf-runner\versions\0.6.0\requirements.lock` 逐版本安装 8 个依赖库；另装 matplotlib（renderer profile 需要，版本对齐 doubao 的 3.9.4 / numpy 1.26.x） |
+| 动作 | 用系统 Python 3.9.13（`<local-tool-body-path>`，与 doubao 验证基线同构）建 venv：`<仓根>/workbuddy\runtime\py-env`；按 `<仓根>/tool\wf-runner\versions\0.6.0\requirements.lock` 逐版本安装 8 个依赖库；另装 matplotlib（renderer profile 需要，版本对齐 doubao 的 3.9.4 / numpy 1.26.x） |
 | 命令 | `python -m venv <仓根>/workbuddy\runtime\py-env` → `py-env\Scripts\pip install -r <requirements.lock 转换的包清单> matplotlib==3.9.4 numpy==1.26.x` |
 | 产出 | `runtime\py-env\`、`bridge\environment.json`（逐包钉版清单，格式对齐 `doubao\bridge\environment.json`） |
 | 判据 | `py-env\Scripts\python.exe -c "import <8 库逐一 import>"` 全部成功；matplotlib Agg 出图成功 |
-| 备选 | 若 requirements.lock 与 3.9.13 不匹配，改用 managed Python 3.13.12（`<local-user-path> environment.json 记录实际版本 |
+| 备选 | 若 requirements.lock 与 3.9.13 不匹配，改用 managed Python 3.13.12（`<local-user-path>`）重建，并在 environment.json 记录实际版本 |
 | 回滚 | 删除 `runtime\py-env\` 即可，无外部副作用 |
 
 ### S2 落盘引擎配置 workbuddy-config.json
@@ -93,7 +93,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 动作 | ① Skill 源文件已存档于 `<仓根>/workbuddy\skills\wf\SKILL.md`、`<仓根>/workbuddy\skills\wfa\SKILL.md`（本方案批次完成）；② 执行轮经用户确认后**复制**到用户级发现位置 `<local-user-path> |
+| 动作 | ① Skill 源文件已存档于 `<仓根>/workbuddy\skills\wf\SKILL.md`、`<仓根>/workbuddy\skills\wfa\SKILL.md`（本方案批次完成）；② 执行轮经用户确认后**复制**到用户级发现位置 `<local-user-path>`、`...\wfa\`（复制-校验-启用，不搬移源文件） |
 | 判据 | 新 WorkBuddy 会话内 `/wf` `/wfa` 可被识别；空跑一次参数解析；文本与 zcode 命令逐条语义对齐（仅平台路径/解释器/PowerShell 差异） |
 | 红线 | Skill 文本不含任何版本号硬编码；数模例外条款写入（见 skill 文件第 2 条） |
 | 回滚 | 删除用户级两目录即卸载；源文件不受影响 |
@@ -139,7 +139,7 @@
   "capabilities": "<仓根>/workbuddy\\bridge\\capabilities.json",
   "runsRoot": "<仓根>/workbuddy\\runtime\\runs",
   "platformRoot": "<仓根>/workbuddy",
-  "inputRoots": ["E:\\ai"],
+  "inputRoots": ["<workspace-root>"],
   "notes": "workbuddy 平台显式钉版（2026-09-16 方案定稿，S2 落盘）：runner wf-runner 0.6.0、contracts repo-lint 0.2.1（契约 platform 枚举已含 workbuddy）。引擎选版与共享指针（wf-runner current 0.5.2）是两套机制，本平台钉版不改动任何共享默认。tool/agent 业务版本不在此文件钉——解析顺序为显式版本 → 共享 current，保证用户一句话换代跟随（invocation-manual.md §4）。未设置 scriptEnvironment / peerDispatcherModule 的后果见 capabilities.declaredAbsent。"
 }
 ```

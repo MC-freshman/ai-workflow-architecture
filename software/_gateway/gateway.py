@@ -35,7 +35,74 @@ ADAPTER_SCHEMA = 'ai-software-call/v1'
 INVENTORY_SCHEMA = 'ai-software-inventory/v1'
 INSTANCE_SCHEMA = 'ai-software-instance/v1'
 BUSY = 'SOFTWARE_BUSY'
-GATEWAY_VERSION = '1.0.5'
+GATEWAY_VERSION = '1.1.1'
+CONSENT_ASSERTION_SCHEME = 'hmac-sha256/v1'
+EXPIRES_AT_RE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
+HEX64_RE = re.compile(r'^[0-9a-f]{64}$')
+
+
+def _canonical_json_bytes(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')
+
+
+def _verify_gateway_consent_assertion(message, config, software_id, capability_name):
+    """Fail-closed HMAC-SHA256 consentAssertion verification matching software/_connector 1.2.0 (S-15b)."""
+    assertion = message.get('consentAssertion')
+    named_base = {'softwareId': software_id, 'capability': capability_name}
+    if not isinstance(assertion, dict):
+        raise Reply('CONSENT_REQUIRED', 'this capability requires a signed consentAssertion', dict(named_base, reason='missing-assertion'))
+    if assertion.get('scheme') != CONSENT_ASSERTION_SCHEME:
+        raise Reply('CONSENT_REQUIRED', 'unsupported consentAssertion scheme', dict(named_base, reason='bad-scheme'))
+    key_id = assertion.get('keyId')
+    expires_at = assertion.get('expiresAt')
+    got_req_sha = assertion.get('requestSha256')
+    got_mac = assertion.get('mac')
+    if not isinstance(key_id, str) or not key_id:
+        raise Reply('CONSENT_REQUIRED', 'consentAssertion keyId is missing or invalid', dict(named_base, reason='missing-key-id'))
+    if not isinstance(expires_at, str) or not EXPIRES_AT_RE.match(expires_at):
+        raise Reply('CONSENT_REQUIRED', 'consentAssertion expiresAt must be YYYY-MM-DDTHH:MM:SSZ', dict(named_base, reason='bad-expires-at'))
+    now_utc = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    if expires_at < now_utc:
+        raise Reply('CONSENT_REQUIRED', 'consentAssertion has expired', dict(named_base, reason='expired'))
+    if not isinstance(got_req_sha, str) or not HEX64_RE.match(got_req_sha) or not isinstance(got_mac, str) or not HEX64_RE.match(got_mac):
+        raise Reply('CONSENT_REQUIRED', 'consentAssertion digest/mac must be 64-hex lowercase', dict(named_base, reason='bad-hex'))
+    secret = None
+    keys_env = (config or {}).get('consentAssertionKeysEnv')
+    env_declared = isinstance(keys_env, dict) and key_id in keys_env
+    if env_declared:
+        env_name = keys_env.get(key_id)
+        if isinstance(env_name, str) and env_name:
+            val = os.environ.get(env_name)
+            if isinstance(val, str) and val:
+                secret = val
+    elif isinstance((config or {}).get('consentAssertionKeys'), dict):
+        val = config['consentAssertionKeys'].get(key_id)
+        if isinstance(val, str) and val:
+            secret = val
+    if not secret:
+        raise Reply('CONSENT_REQUIRED', 'consentAssertion keyId is not configured', dict(named_base, reason='unknown-key-id'))
+    profile_name = message.get('profile')
+    payload = {
+        'softwareId': message.get('softwareId') or software_id,
+        'softwareVersion': message.get('softwareVersion'),
+        'capability': capability_name,
+        'arguments': message.get('arguments') if message.get('arguments') is not None else {},
+        'idempotencyKey': message.get('idempotencyKey'),
+        'profile': profile_name,
+        'runId': message.get('runId'),
+        'holder': message.get('holder'),
+    }
+    req_sha = hashlib.sha256(_canonical_json_bytes(payload)).hexdigest()
+    signing_input = '\n'.join([
+        CONSENT_ASSERTION_SCHEME, 'call', key_id,
+        str(payload['softwareId']), str(capability_name), str(profile_name),
+        req_sha, expires_at,
+    ]).encode('utf-8')
+    if not hmac.compare_digest(got_req_sha, req_sha):
+        raise Reply('CONSENT_REQUIRED', 'consentAssertion requestSha256 mismatch', dict(named_base, reason='request-sha256-mismatch'))
+    expected_mac = hmac.new(secret.encode('utf-8'), signing_input, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(got_mac, expected_mac):
+        raise Reply('CONSENT_REQUIRED', 'consentAssertion mac verification failed', dict(named_base, reason='mac-mismatch'))
 DEFAULT_ENV_ALLOW = {
     'PATH', 'SYSTEMROOT', 'SYSTEMDRIVE', 'WINDIR', 'COMSPEC', 'PATHEXT', 'OS',
     'TEMP', 'TMP', 'USERPROFILE', 'HOME', 'LOCALAPPDATA', 'APPDATA', 'PROGRAMDATA',
@@ -713,10 +780,8 @@ class Gateway:
             raise Reply('SOFTWARE_DRIFT', 'the live capability list differs from the frozen snapshot',
                         {'softwareId': software_id, 'added': [n for n in live if n not in frozen],
                          'removed': [n for n in frozen if n not in live]})
-        if capability.get('consent') in ('confirm-stage', 'confirm-call') and not message.get('consented'):
-            raise Reply('CONSENT_REQUIRED', 'this capability needs confirmation for this call',
-                        {'softwareId': software_id, 'capability': capability['name'],
-                         'consent': capability['consent']})
+        if capability.get('consent') in ('confirm-stage', 'confirm-call'):
+            _verify_gateway_consent_assertion(message, self.config, software_id, capability['name'])
         return self.dispatch(message, manifest, capability, directory)
 
     def dispatch(self, message, manifest, capability, directory):

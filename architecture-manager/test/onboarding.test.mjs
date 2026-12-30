@@ -6,9 +6,11 @@ import { join } from 'node:path';
 import { allPlatformIds } from '../src/core/platforms.mjs';
 import { applyPlan, verifyPlanTarget } from '../src/transactions/router.mjs';
 import { buildOnboardingCard, buildPlatformScaffoldPlan, governanceOnboardingDraft, runOnboardingPipeline } from '../src/domains/onboarding/onboarding.mjs';
+import { writeClientMap } from './support/client-map-fixture.mjs';
 
 function makeWorkspace() {
   const root = mkdtempSync(join(tmpdir(), 'am-onboard-'));
+  writeClientMap(root, ['zcode']);
   const auditRoot = mkdtempSync(join(tmpdir(), 'am-onboard-audit-'));
   return { root, auditRoot };
 }
@@ -26,8 +28,10 @@ test('scaffold plan creates a platform directory only with explicit confirmation
   assert.ok(Array.isArray(config.pendingKeys));
   const capabilities = JSON.parse(readFileSync(join(fixture.root, 'newp', 'bridge', 'capabilities.json'), 'utf8'));
   assert.ok(capabilities.declaredAbsent.length > 0, 'honest floor starts absent');
-  assert.ok(allPlatformIds(fixture.root).includes('newp'), 'discovered without code change');
+  assert.ok(!allPlatformIds(fixture.root).includes('newp'), 'unregistered platform stays absent until declared in client-map');
   assert.throws(() => buildPlatformScaffoldPlan({ workspaceRoot: fixture.root, platformId: 'newp', confirmed: true }), /PLATFORM_DIRECTORY_EXISTS/);
+  writeClientMap(fixture.root, ['zcode', 'newp']);
+  assert.ok(allPlatformIds(fixture.root).includes('newp'), 'included once declared in client-map.json');
   rmSync(fixture.root, { recursive: true, force: true });
   rmSync(fixture.auditRoot, { recursive: true, force: true });
 });

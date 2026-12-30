@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(r"E:\ai")
+ROOT = Path(r"<workspace-root>")
 TARGETS = {
     "zcode": ("zcode-config.json", "0.13.1", "0.7.0"),
     "qoder": ("qoder-config.json", "0.13.1", "0.7.0"),

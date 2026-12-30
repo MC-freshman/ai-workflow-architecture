@@ -6,6 +6,7 @@
   "files": [
     "src/core/certification-scope.mjs",
     "src/core/child-env.mjs",
+    "src/core/client-map.mjs",
     "src/core/hash.mjs",
     "src/core/json.mjs",
     "src/core/jsonc.mjs",
@@ -22,19 +23,18 @@
     "src/core/versions.mjs"
   ],
   "exports": [
-    "PLATFORM_IDS",
+    "CLIENT_MAP_REL",
     "acquireNativeProbeLock",
     "allPlatformIds",
     "cancelAllOnboardingJobs",
     "childEnv",
     "compareStableVersions",
     "defaultAuditRoot",
-    "discoverPlatformIds",
     "freeLocalPort",
     "inside",
-    "isFormalPlatform",
     "isRegisteredPlatform",
     "latestStableVersion",
+    "loadClientMap",
     "localViewPath",
     "matrixProgressDecoder",
     "parseJson",
@@ -44,6 +44,7 @@
     "portableGateway",
     "readJson",
     "requestOnboardingCancellation",
+    "resolveClientPlatform",
     "runOwnedProcess",
     "runtimeFile",
     "safeRelative",
@@ -54,7 +55,8 @@
     "startOnboardingJob",
     "targetPath",
     "taskLifecycle",
-    "validPlatformId"
+    "validPlatformId",
+    "validateClientMap"
   ],
   "engines": {
     "node": ">=24"

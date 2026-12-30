@@ -14,12 +14,13 @@ import {anchorAlignment} from '../src/domains/certification/anchor.mjs';
 // that also owns the audit trail. This test drives exactly that path for both anchor kinds.
 const auditRoot=t=>{const base=mkdtempSync(join(tmpdir(),'anchor-dispatch-audit-'));t.after(()=>rmSync(base,{recursive:true,force:true}));return join(base,'audit');};
 
-function copyDirectory(from,to){for(const entry of readdirSync(from,{withFileTypes:true})){const source=join(from,entry.name),target=join(to,entry.name);if(entry.isDirectory()){mkdirSync(target,{recursive:true});copyDirectory(source,target);}else if(entry.isFile())writeFileSync(target,readFileSync(source));}}
+function copyDirectory(from,to){mkdirSync(to,{recursive:true});for(const entry of readdirSync(from,{withFileTypes:true})){const source=join(from,entry.name),target=join(to,entry.name);if(entry.isDirectory()){mkdirSync(target,{recursive:true});copyDirectory(source,target);}else if(entry.isFile())writeFileSync(target,readFileSync(source));}}
 
 function patchVersion(dir,version){
   const manifestPath=join(dir,'manifest.json');
   const manifest=JSON.parse(readFileSync(manifestPath,'utf8'));
   manifest.version=version;
+  manifest.dependencies={...(manifest.dependencies || {}),workflows:{'repo-lint':'0.11.0'},skills:{},packs:{}};
   writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+'\n');
   const workflowPath=join(dir,'workflow.yaml');
   const wf=JSON.parse(readFileSync(workflowPath,'utf8'));

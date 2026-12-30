@@ -1,9 +1,9 @@
 {
   "schema": "qoder-cn-clientization-q5-summary/v1",
   "date": "2026-11-27",
-  "retirementManifest": "E:\\ai\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q5-RETIREMENT-MANIFEST.json",
-  "backupRegistration": "E:\\ai\\inbox\\backup\\qoder-cn\\retirement-20261127",
-  "backupManifest": "E:\\ai\\inbox\\backup\\qoder-cn\\retirement-20261127\\MANIFEST.json",
+  "retirementManifest": "<workspace-root>\\qoder\\runtime\\maintenance\\qoder-cn-clientization-Q-20261127\\baseline\\Q5-RETIREMENT-MANIFEST.json",
+  "backupRegistration": "<workspace-root>\\inbox\\backup\\qoder-cn\\retirement-20261127",
+  "backupManifest": "<workspace-root>\\inbox\\backup\\qoder-cn\\retirement-20261127\\MANIFEST.json",
   "restoreCommandVerified": true,
   "restoreDrill": {
     "pass": true,
@@ -26,7 +26,7 @@
     "migrated": 0
   },
   "nativeAgents": {"count": 40, "currentMatchesQ1": true},
-  "runtimeMarker": "E:\\ai\\qoder-cn\\runtime\\RETIRED-20261127.md",
+  "runtimeMarker": "<workspace-root>\\qoder-cn\\runtime\\RETIRED-20261127.md",
   "managerEvidence": ["automatic.json", "state.json", "history/", "capabilities/"],
   "credentialMaterialInBackup": false
 }

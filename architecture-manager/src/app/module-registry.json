@@ -1,6 +1,6 @@
 {
   "schema": "ai-manager-module/v1",
-  "generatedAt": "2026-12-17T11:40:53.160Z",
+  "generatedAt": "2026-12-29T05:32:32.551Z",
   "generatedFrom": {
     "operations": "src/app/operations.json",
     "domains": "src/domains/",
@@ -8,7 +8,7 @@
     "views": "src/app/view-definitions.json"
   },
   "summary": {
-    "moduleCount": 85,
+    "moduleCount": 86,
     "domainCount": 12,
     "panelCount": 28,
     "viewCount": 13,
@@ -824,7 +824,6 @@
       ],
       "exports": [
         "FORMAL_TOP_LEVEL_DIRECTORIES",
-        "PLATFORM_IDS",
         "SHARED_REPOSITORIES",
         "assertWithinRoot",
         "buildRegistryPlan",
@@ -1285,6 +1284,33 @@
       "replacement": null
     },
     {
+      "id": "gate-derive-docs",
+      "kind": "gate",
+      "entry": "scripts/derive-docs.mjs",
+      "files": [
+        "scripts/derive-docs.mjs"
+      ],
+      "exports": [
+        "TARGET_DOCS",
+        "computeFacts",
+        "renderBlock",
+        "runDeriveDocs"
+      ],
+      "replaceable": true,
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "impactScope": "门禁 digest",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M18",
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "gate-electron-artifact-check",
       "kind": "gate",
       "entry": "scripts/electron-artifact-check.mjs",
@@ -1725,6 +1751,7 @@
       "files": [
         "src/core/certification-scope.mjs",
         "src/core/child-env.mjs",
+        "src/core/client-map.mjs",
         "src/core/hash.mjs",
         "src/core/json.mjs",
         "src/core/jsonc.mjs",
@@ -1741,19 +1768,18 @@
         "src/core/versions.mjs"
       ],
       "exports": [
-        "PLATFORM_IDS",
+        "CLIENT_MAP_REL",
         "acquireNativeProbeLock",
         "allPlatformIds",
         "cancelAllOnboardingJobs",
         "childEnv",
         "compareStableVersions",
         "defaultAuditRoot",
-        "discoverPlatformIds",
         "freeLocalPort",
         "inside",
-        "isFormalPlatform",
         "isRegisteredPlatform",
         "latestStableVersion",
+        "loadClientMap",
         "localViewPath",
         "matrixProgressDecoder",
         "parseJson",
@@ -1763,6 +1789,7 @@
         "portableGateway",
         "readJson",
         "requestOnboardingCancellation",
+        "resolveClientPlatform",
         "runOwnedProcess",
         "runtimeFile",
         "safeRelative",
@@ -1773,7 +1800,8 @@
         "startOnboardingJob",
         "targetPath",
         "taskLifecycle",
-        "validPlatformId"
+        "validPlatformId",
+        "validateClientMap"
       ],
       "replaceable": true,
       "replacementContract": "哈希/路径输出逐字节一致",
@@ -2600,7 +2628,6 @@
         "src/runtime/native_mcp.py",
         "src/runtime/native_workbuddy.py",
         "src/runtime/owned_guest.py",
-        "src/runtime/peer_dispatcher.py",
         "src/runtime/platform_provider.py",
         "src/runtime/provision.py",
         "src/runtime/resource_env.py",

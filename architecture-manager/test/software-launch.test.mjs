@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildSoftwareConnectorLaunchPlan, applySoftwareLaunch } from '../src/domains/software/software-launch.mjs';
 import { resolveRecipeVersion } from '../src/domains/software/software-publish.mjs';
+import { writeClientMap } from './support/client-map-fixture.mjs';
 
 const CONNECTOR = `import json, sys
 request = json.loads(sys.stdin.read())
@@ -18,8 +19,9 @@ else:
 
 function makeFixture() {
   const root = mkdtempSync(join(tmpdir(), 'am-launch-'));
+  writeClientMap(root, ['zcode']);
   const auditRoot = mkdtempSync(join(tmpdir(), 'am-launch-audit-'));
-  const connectorPath = join(root, 'software', '_connector', 'versions', '1.0.7', 'connector.py');
+  const connectorPath = join(root, 'software', '_connector', 'connector.py');
   mkdirSync(join(connectorPath, '..'), { recursive: true });
   writeFileSync(connectorPath, CONNECTOR);
   const gatewayConfigPath = join(root, 'zcode', 'bridge', 'zcode-config.json');
@@ -46,7 +48,7 @@ test('builder resolves the connector, gateway config and interpreter from the pl
   const fixture = makeFixture();
   const plan = planFor(fixture, 'good-cli');
   assert.equal(plan.kind, 'software-launch');
-  assert.equal(plan.target.connectorPath.replaceAll('\\', '/'), join(fixture.root, 'software/_connector/versions/1.0.7/connector.py').replaceAll('\\', '/'));
+  assert.equal(plan.target.connectorPath.replaceAll('\\', '/'), join(fixture.root, 'software/_connector/connector.py').replaceAll('\\', '/'));
   assert.equal(plan.target.interpreter, 'python');
   assert.equal(plan.target.allowGuiLaunch, false);
   assert.equal(plan.target.bodyPath, 'C:/tools/good.exe');

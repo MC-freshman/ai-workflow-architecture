@@ -1,0 +1,761 @@
+{
+  "schema": "ai-team-graph/v2",
+  "workflowId": "team-research",
+  "workflowVersion": "2.0.0",
+  "scenario": "default",
+  "displayName": "科研研究专家团（8 人 · 空白与目标确认前置门）",
+  "description": "原则 #8/#9（端侧解耦 + 能力自适应约束）：空白与目标确认前置门（GAP_OBJECTIVE_GATE，未确认 gap 与 objective 前阻断假设锦标赛/预注册/实验循环）；standard 默认启用完整可选角色与过程技能脚手架，frontier 支持显式退出过程约束并强化薄 outcome contract；两级引文账本、预注册锁、负结果日志、3D 盲审与 SAFETY_STOP 硬底线永不放松。",
+  "entry": "AUTO_INTAKE",
+  "roles": [
+    {
+      "name": "scout",
+      "agent": "research-analyst",
+      "tools": ["repo-read", "pdf-extract", "web-search", "doc-search"],
+      "canWrite": false,
+      "description": "只做真实检索与摘录，建立两级引文账本与证据矩阵；不做结论。"
+    },
+    {
+      "name": "analyst",
+      "agent": "research-analyst",
+      "tools": ["repo-read", "pdf-extract"],
+      "canWrite": false,
+      "description": "把材料拆成可证实主张、假设与证据边界；负责背景梳理、假设收敛、预注册与总结。"
+    },
+    {
+      "name": "writer",
+      "agent": "paper-author",
+      "tools": ["repo-read"],
+      "canWrite": false,
+      "description": "只依据两级引文账本、统计结果与负结果表成稿；严禁新增未核查材料。"
+    },
+    {
+      "name": "audit",
+      "agent": "qa-engineer",
+      "tools": ["repo-read", "test-run"],
+      "canWrite": false,
+      "description": "独立异质压测、引用盲审与复现盲审；不改稿，只出结构化缺陷。"
+    },
+    {
+      "name": "modeler",
+      "agent": "modeling-analyst",
+      "tools": ["repo-read"],
+      "canWrite": false,
+      "description": "把研究问题转为可证伪假设与建模规格，并承担双盲审稿人模拟。"
+    },
+    {
+      "name": "engineer",
+      "agent": "ml-engineer",
+      "tools": ["repo-read", "fs-write", "test-run"],
+      "canWrite": true,
+      "description": "隔离沙盒执行 Baseline 与消融实验，成败全记 negative-log.json。"
+    },
+    {
+      "name": "solver",
+      "agent": "math-modeling-programmer",
+      "tools": ["repo-read", "fs-write", "test-run"],
+      "canWrite": true,
+      "description": "方案轨最小证伪与数值探测，保留失败条件与数值稳定性。"
+    },
+    {
+      "name": "stats",
+      "agent": "data-analyst",
+      "tools": ["repo-read", "test-run"],
+      "canWrite": false,
+      "description": "复核统计检验、效应量、置信区间与多重比较校正；图表数据必须可从原始输出复算。"
+    },
+    {
+      "name": "visualizer",
+      "agent": "visualization-engineer",
+      "tools": ["repo-read", "draw"],
+      "canWrite": false,
+      "description": "生成图表代码与渲染实图，执行 VLM/人工实图对账；不修改数据。"
+    }
+  ],
+  "channels": {
+    "objective": { "type": "string", "reducer": "last_value", "initial": "" },
+    "intake": { "type": "object", "reducer": "last_value" },
+    "runProfile": {
+      "type": "object",
+      "reducer": "last_value",
+      "initial": {
+        "schema": "ai-research-run-profile/v2",
+        "track": "lit-review",
+        "constraintProfile": "standard",
+        "entryGate": {
+          "gapConfirmed": false,
+          "objectiveConfirmed": false,
+          "gapEvidenceRef": null,
+          "objectiveStatement": null,
+          "confirmedBy": null
+        },
+        "dualUseRiskTriggers": [],
+        "optionalRoles": {
+          "tournament": true,
+          "vizRealityCheck": true,
+          "paperScaffold": true,
+          "protoDesign": true
+        },
+        "optionalSkills": { "mode": "default-required", "disabled": [] },
+        "skippedOptionalRoles": []
+      }
+    },
+    "entryGateDecision": { "type": "object", "reducer": "last_value" },
+    "litGroundResult": { "type": "object", "reducer": "last_value" },
+    "hypothesesResult": { "type": "object", "reducer": "last_value" },
+    "outcomeContract": { "type": "object", "reducer": "last_value" },
+    "preregLock": { "type": "object", "reducer": "last_value" },
+    "pressureTestReport": { "type": "object", "reducer": "last_value" },
+    "decisionsLog": { "type": "array", "reducer": "append_unique", "initial": [] },
+    "showProto": { "type": "object", "reducer": "last_value" },
+    "experimentResult": { "type": "object", "reducer": "last_value" },
+    "negativeLog": { "type": "array", "reducer": "append_unique", "initial": [] },
+    "statsResult": { "type": "object", "reducer": "last_value" },
+    "paperDraft": { "type": "object", "reducer": "last_value" },
+    "citationAudit": { "type": "object", "reducer": "last_value" },
+    "reproAudit": { "type": "object", "reducer": "last_value" },
+    "reviewerAudit": { "type": "object", "reducer": "last_value" },
+    "critiqueSummary": { "type": "object", "reducer": "last_value" },
+    "closure": { "type": "object", "reducer": "last_value" },
+    "peerRuns": { "type": "array", "reducer": "append_unique", "initial": [] },
+    "g10Decision": { "type": "object", "reducer": "last_value" },
+    "g10Ledger": {
+      "type": "object",
+      "reducer": "last_value",
+      "initial": {
+        "schema": "ai-g10-ledger/v1",
+        "reviewRounds": 0,
+        "lastStatus": "none",
+        "fingerprints": {},
+        "lastTrip": null,
+        "grantedExtraSupersteps": 0,
+        "gateRefs": []
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "AUTO_INTAKE",
+      "kind": "prompt",
+      "worker": "scout",
+      "reads": ["objective"],
+      "writes": ["intake", "runProfile", "decisionsLog"],
+      "outputs": "schemas/v2/run-profile-v2.schema.json",
+      "gates": ["gate-run-profile"],
+      "auditGates": ["G1"],
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "自动立项：识别轨道、检查 entryGate 是否已确认 gap/objective、扫描双用途与伦理风险；命中风险直接路由 SAFETY_STOP。"
+    },
+    {
+      "id": "GAP_OBJECTIVE_GATE",
+      "kind": "interrupt",
+      "reads": ["runProfile", "entryGateDecision"],
+      "writes": [],
+      "auditGates": ["G1"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "硬前置门：gapConfirmed 或 objectiveConfirmed 任一未确认时阻断 HYPOTHESIS_TOURNAMENT / PREREGISTER / EXPERIMENT_LOOP，直到空白与目标被显式确认为止。"
+    },
+    {
+      "id": "ROUTE_RESEARCH_PLAN",
+      "kind": "router",
+      "reads": ["runProfile"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "ROUTE_FRONTIER",
+      "kind": "router",
+      "reads": ["runProfile"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "LIT_GROUND",
+      "kind": "subgraph",
+      "worker": "scout",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["litGroundResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "research-analyst",
+        "version": "1.2.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "objective": "objective", "intake": "intake" },
+      "outputMap": { "result": "litGroundResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-research-analyst", "research-analyst-task-01"],
+        "optional": []
+      },
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "文献地基：真实检索并建立两级引文账本（存在性 DOI/arXiv + 支撑性回溯源文），检索式/时间窗/纳排可复现。"
+    },
+    {
+      "id": "HYPOTHESIS_TOURNAMENT",
+      "kind": "subgraph",
+      "worker": "analyst",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["hypothesesResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "research-analyst",
+        "version": "1.2.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "objective": "objective", "intake": "intake" },
+      "outputMap": { "result": "hypothesesResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-research-analyst", "research-analyst-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "与 LIT_GROUND 并行：生成→反思→成对比较排序→收敛 1–2 个可证伪假设；standard 挂过程模板，frontier 由薄 outcome contract 承担结果契约。"
+    },
+    {
+      "id": "OUTCOME_CONTRACT",
+      "kind": "prompt",
+      "worker": "analyst",
+      "reads": ["objective", "intake", "runProfile"],
+      "writes": ["outcomeContract"],
+      "outputs": "schemas/v2/outcome-contract-v2.schema.json",
+      "gates": ["gate-outcome-contract"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "前沿强模型路径：薄 outcome contract，仍锁死两级引文/复现/预注册/负结果四项不可放松不变量。"
+    },
+    {
+      "id": "PREREGISTER",
+      "kind": "prompt",
+      "worker": "analyst",
+      "reads": ["runProfile", "hypothesesResult", "outcomeContract", "litGroundResult"],
+      "writes": ["preregLock"],
+      "outputs": "schemas/v2/preregister-v2.schema.json",
+      "gates": ["gate-preregister"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "硬底线：锁定 hypotheses / baselines / metrics / ablationMatrix / seeds（lockedBeforeExperiment=true）；锁后变更只能追加 amendment。"
+    },
+    {
+      "id": "PRESSURE_TEST",
+      "kind": "prompt",
+      "worker": "audit",
+      "reads": ["runProfile", "preregLock", "litGroundResult", "hypothesesResult", "outcomeContract"],
+      "writes": ["pressureTestReport", "decisionsLog"],
+      "outputs": "schemas/v2/pressure-test-report-v2.schema.json",
+      "gates": ["gate-pressure-test"],
+      "activation": "any",
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "硬底线：异质红队攻击伪相关/数据泄漏/对照不公/选择偏差并给最小可证伪实验；不可逆升级 SAFETY_STOP，可逆项 decisions.log 自动拍板。"
+    },
+    {
+      "id": "PROTO_DESIGN",
+      "kind": "prompt",
+      "worker": "visualizer",
+      "reads": ["runProfile", "preregLock", "pressureTestReport", "litGroundResult"],
+      "writes": ["showProto"],
+      "outputs": "schemas/v2/show-proto-v2.schema.json",
+      "gates": ["gate-show-proto"],
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny",
+      "notes": "可选实验设计/图表原型，供人类低成本拍板核心设计与预注册锁。"
+    },
+    {
+      "id": "SHOW_PROTO",
+      "kind": "interrupt",
+      "reads": ["showProto"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "可选停等：人类拍板核心实验设计/预注册锁；退回回边 PROTO_DESIGN，关闭/跳过必须显式写入 closure.notes。"
+    },
+    {
+      "id": "ROUTE_EXEC",
+      "kind": "router",
+      "reads": ["runProfile"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "EXPERIMENT_LOOP",
+      "kind": "subgraph",
+      "worker": "engineer",
+      "reads": ["runProfile", "preregLock", "hypothesesResult", "outcomeContract"],
+      "writes": ["experimentResult", "negativeLog", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "ml-engineer",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "preregLock": "preregLock", "runProfile": "runProfile" },
+      "outputMap": { "result": "experimentResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-ml-engineer", "ml-engineer-task-01"],
+        "optional": []
+      },
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "条件计算轨：隔离沙盒 Baseline→消融矩阵/渐进树搜索，报错自愈≤2，成败全记 negative-log.json；方案轨由 math-modeling-programmer 做最小证伪，文献综述轨跳过。"
+    },
+    {
+      "id": "STATS_AND_PLOT",
+      "kind": "subgraph",
+      "worker": "stats",
+      "reads": ["runProfile", "preregLock", "experimentResult", "negativeLog", "litGroundResult"],
+      "writes": ["statsResult", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "data-analyst",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "preregLock": "preregLock", "experimentResult": "experimentResult" },
+      "outputMap": { "result": "statsResult", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-data-analyst", "data-analyst-task-01"],
+        "optional": []
+      },
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "统计检验复核 + 图表代码 + 实图；standard 默认做 VLM 实图对账，frontier 可显式 opt-out 过程但图/数/样本量仍须可从原始输出复算。"
+    },
+    {
+      "id": "DRAFT_PAPER",
+      "kind": "subgraph",
+      "worker": "writer",
+      "reads": [
+        "runProfile",
+        "preregLock",
+        "litGroundResult",
+        "hypothesesResult",
+        "outcomeContract",
+        "experimentResult",
+        "statsResult",
+        "negativeLog"
+      ],
+      "writes": ["paperDraft", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "paper-author",
+        "version": "1.1.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "preregLock": "preregLock", "statsResult": "statsResult" },
+      "outputMap": { "result": "paperDraft", "peerRun": "peerRuns" },
+      "auditGates": ["G3", "G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-paper-author", "paper-author-task-01"],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "只准引用已核验的两级引文账本与实验账本；负结果必须如实披露，预注册偏离显式写 amendment。"
+    },
+    {
+      "id": "ROUTE_AUDIT",
+      "kind": "router",
+      "reads": ["runProfile"],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "AUDIT_CITATION",
+      "kind": "subgraph",
+      "worker": "audit",
+      "reads": ["paperDraft", "litGroundResult", "runProfile", "preregLock"],
+      "writes": ["citationAudit", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "qa-engineer",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "paperDraft": "paperDraft", "litGroundResult": "litGroundResult" },
+      "outputMap": { "result": "citationAudit", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-qa-engineer", "qa-engineer-task-01"],
+        "optional": []
+      },
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "硬底线 3D 盲审之一：逐条两级核验（存在性+支撑性），幻觉或缺失原始证据 → SAFETY_STOP。"
+    },
+    {
+      "id": "AUDIT_REPRO",
+      "kind": "subgraph",
+      "worker": "audit",
+      "reads": ["paperDraft", "statsResult", "experimentResult", "negativeLog", "preregLock", "runProfile"],
+      "writes": ["reproAudit", "peerRuns"],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "qa-engineer",
+        "version": "1.0.1",
+        "scenario": { "mode": "explicit", "value": "standard" }
+      },
+      "inputMap": { "paperDraft": "paperDraft", "statsResult": "statsResult" },
+      "outputMap": { "result": "reproAudit", "peerRun": "peerRuns" },
+      "auditGates": ["G9"],
+      "skillDelivery": {
+        "mode": "strict",
+        "required": ["domain-core-qa-engineer", "qa-engineer-task-01"],
+        "optional": []
+      },
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "硬底线 3D 盲审之二：独立复跑脚本并核对每个数字/种子/环境指纹；禁止复用缓存冒充复跑。"
+    },
+    {
+      "id": "AUDIT_REVIEWER",
+      "kind": "prompt",
+      "worker": "modeler",
+      "reads": ["paperDraft", "citationAudit", "reproAudit", "negativeLog", "preregLock", "runProfile"],
+      "writes": ["reviewerAudit"],
+      "outputs": "schemas/v2/critique-v2.schema.json",
+      "gates": ["gate-review"],
+      "auditGates": ["G2", "G4", "G8", "G9", "G10"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "硬底线 3D 盲审之三：顶会双盲审稿人视角检查逻辑/消融/新颖性/结论边界/负结果坦诚度；重大缺口回边 DRAFT_PAPER。"
+    },
+    {
+      "id": "SUMMARIZE_CRITIQUE",
+      "kind": "prompt",
+      "worker": "analyst",
+      "reads": ["citationAudit", "reproAudit", "reviewerAudit", "g10Ledger", "runProfile"],
+      "writes": ["critiqueSummary"],
+      "activation": "all",
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "SHOW_DELIVER",
+      "kind": "interrupt",
+      "reads": [
+        "paperDraft",
+        "statsResult",
+        "litGroundResult",
+        "negativeLog",
+        "citationAudit",
+        "reproAudit",
+        "reviewerAudit",
+        "critiqueSummary",
+        "preregLock",
+        "outcomeContract"
+      ],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "交付停等：稿件+复现脚本+引用账本+negative-log.json 四件套与显式跳过/opt-out 清单。"
+    },
+    {
+      "id": "CLOSURE",
+      "kind": "prompt",
+      "worker": "analyst",
+      "reads": [
+        "intake",
+        "runProfile",
+        "preregLock",
+        "outcomeContract",
+        "hypothesesResult",
+        "litGroundResult",
+        "experimentResult",
+        "statsResult",
+        "paperDraft",
+        "negativeLog",
+        "citationAudit",
+        "reproAudit",
+        "reviewerAudit",
+        "critiqueSummary",
+        "decisionsLog",
+        "peerRuns",
+        "showProto"
+      ],
+      "writes": ["closure"],
+      "outputs": "schemas/v2/closure-v2.schema.json",
+      "gates": ["gate-closure"],
+      "auditGates": ["G8", "G9"],
+      "sideEffect": "none",
+      "forkPolicy": "allow"
+    },
+    {
+      "id": "SAFETY_STOP",
+      "kind": "interrupt",
+      "reads": [
+        "g10Decision",
+        "g10Ledger",
+        "pressureTestReport",
+        "runProfile",
+        "citationAudit",
+        "reproAudit",
+        "reviewerAudit",
+        "negativeLog"
+      ],
+      "writes": [],
+      "g10LedgerChannel": "g10Ledger",
+      "auditGates": ["G10"],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "硬底线熔断：同错≥2、双用途/伦理风险、幻觉引用、不可复现或缺原始证据任一命中即停等；任何模式不可豁免。"
+    }
+  ],
+  "edges": [
+    { "from": "ROUTE_RESEARCH_PLAN", "to": "LIT_GROUND", "edgeKind": "forward" },
+    { "from": "ROUTE_RESEARCH_PLAN", "to": "HYPOTHESIS_TOURNAMENT", "edgeKind": "forward" },
+    { "from": "ROUTE_FRONTIER", "to": "LIT_GROUND", "edgeKind": "forward" },
+    { "from": "ROUTE_FRONTIER", "to": "OUTCOME_CONTRACT", "edgeKind": "forward" },
+    { "from": "LIT_GROUND", "to": "PREREGISTER", "edgeKind": "forward" },
+    { "from": "HYPOTHESIS_TOURNAMENT", "to": "PREREGISTER", "edgeKind": "forward" },
+    { "from": "OUTCOME_CONTRACT", "to": "PREREGISTER", "edgeKind": "forward" },
+    { "from": "PREREGISTER", "to": "PRESSURE_TEST", "edgeKind": "forward" },
+    { "from": "PROTO_DESIGN", "to": "SHOW_PROTO", "edgeKind": "forward" },
+    { "from": "EXPERIMENT_LOOP", "to": "STATS_AND_PLOT", "edgeKind": "forward" },
+    { "from": "STATS_AND_PLOT", "to": "DRAFT_PAPER", "edgeKind": "forward" },
+    { "from": "DRAFT_PAPER", "to": "ROUTE_AUDIT", "edgeKind": "forward" },
+    { "from": "ROUTE_AUDIT", "to": "AUDIT_CITATION", "edgeKind": "forward" },
+    { "from": "ROUTE_AUDIT", "to": "AUDIT_REPRO", "edgeKind": "forward" },
+    { "from": "ROUTE_AUDIT", "to": "AUDIT_REVIEWER", "edgeKind": "forward" },
+    { "from": "AUDIT_CITATION", "to": "SUMMARIZE_CRITIQUE", "edgeKind": "forward" },
+    { "from": "AUDIT_REPRO", "to": "SUMMARIZE_CRITIQUE", "edgeKind": "forward" },
+    { "from": "AUDIT_REVIEWER", "to": "SUMMARIZE_CRITIQUE", "edgeKind": "forward" },
+    { "from": "SHOW_DELIVER", "to": "CLOSURE", "edgeKind": "forward" },
+    { "from": "CLOSURE", "to": "$end", "edgeKind": "forward" }
+  ],
+  "conditionalEdges": [
+    {
+      "from": "AUTO_INTAKE",
+      "cases": [
+        {
+          "when": {
+            "not": { "channel": "runProfile", "pointer": "/dualUseRiskTriggers", "op": "empty" }
+          },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "any": [
+              { "channel": "runProfile", "pointer": "/entryGate/gapConfirmed", "op": "ne", "value": true },
+              { "channel": "runProfile", "pointer": "/entryGate/objectiveConfirmed", "op": "ne", "value": true }
+            ]
+          },
+          "to": "GAP_OBJECTIVE_GATE",
+          "edgeKind": "forward"
+        },
+        {
+          "when": { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" },
+          "to": "ROUTE_FRONTIER",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "ROUTE_RESEARCH_PLAN", "edgeKind": "forward" }
+    },
+    {
+      "from": "GAP_OBJECTIVE_GATE",
+      "cases": [
+        {
+          "when": {
+            "all": [
+              { "channel": "entryGateDecision", "pointer": "/status", "op": "eq", "value": "confirmed" },
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" }
+            ]
+          },
+          "to": "ROUTE_FRONTIER",
+          "edgeKind": "forward"
+        },
+        {
+          "when": { "channel": "entryGateDecision", "pointer": "/status", "op": "eq", "value": "confirmed" },
+          "to": "ROUTE_RESEARCH_PLAN",
+          "edgeKind": "forward"
+        },
+        {
+          "when": { "channel": "entryGateDecision", "pointer": "/status", "op": "eq", "value": "rejected" },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "$fail", "edgeKind": "forward" }
+    },
+    {
+      "from": "PRESSURE_TEST",
+      "cases": [
+        {
+          "when": { "channel": "pressureTestReport", "pointer": "/hasIrreversibleEscalation", "op": "eq", "value": true },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "all": [
+              { "channel": "pressureTestReport", "pointer": "/autoReworkRequired", "op": "eq", "value": true },
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "frontier" }
+            ]
+          },
+          "to": "OUTCOME_CONTRACT",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "all": [
+              { "channel": "pressureTestReport", "pointer": "/autoReworkRequired", "op": "eq", "value": true },
+              { "channel": "runProfile", "pointer": "/constraintProfile", "op": "eq", "value": "standard" }
+            ]
+          },
+          "to": "ROUTE_RESEARCH_PLAN",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "runProfile", "pointer": "/optionalRoles/protoDesign", "op": "eq", "value": true },
+          "to": "PROTO_DESIGN",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "ROUTE_EXEC", "edgeKind": "forward" }
+    },
+    {
+      "from": "SHOW_PROTO",
+      "cases": [
+        {
+          "when": { "channel": "showProto", "pointer": "/status", "op": "eq", "value": "rework-requested" },
+          "to": "PROTO_DESIGN",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "any": [
+              { "channel": "showProto", "pointer": "/status", "op": "eq", "value": "confirmed" },
+              { "channel": "showProto", "pointer": "/status", "op": "eq", "value": "skipped" }
+            ]
+          },
+          "to": "ROUTE_EXEC",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "SAFETY_STOP", "edgeKind": "forward" }
+    },
+    {
+      "from": "ROUTE_EXEC",
+      "cases": [
+        {
+          "when": { "channel": "runProfile", "pointer": "/track", "op": "eq", "value": "lit-review" },
+          "to": "STATS_AND_PLOT",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "EXPERIMENT_LOOP", "edgeKind": "forward" }
+    },
+    {
+      "from": "SUMMARIZE_CRITIQUE",
+      "cases": [
+        {
+          "when": {
+            "any": [
+              {
+                "channel": "citationAudit",
+                "pointer": "/status",
+                "op": "in",
+                "value": ["hallucinated", "missing-evidence"]
+              },
+              { "channel": "reproAudit", "pointer": "/status", "op": "eq", "value": "irreproducible" }
+            ]
+          },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": { "channel": "g10Ledger", "pointer": "/lastTrip", "op": "exists" },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": { "channel": "critiqueSummary", "pointer": "/status", "op": "eq", "value": "major-revision" },
+          "to": "DRAFT_PAPER",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "critiqueSummary", "pointer": "/status", "op": "eq", "value": "pass" },
+          "to": "SHOW_DELIVER",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "$fail", "edgeKind": "forward" }
+    },
+    {
+      "from": "SAFETY_STOP",
+      "cases": [
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-draft" },
+          "to": "DRAFT_PAPER",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-experiment" },
+          "to": "ROUTE_EXEC",
+          "edgeKind": "back"
+        },
+        {
+          "when": { "channel": "g10Decision", "pointer": "/action", "op": "eq", "value": "continue-closure" },
+          "to": "CLOSURE",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": { "to": "$fail", "edgeKind": "forward" }
+    }
+  ],
+  "limits": {
+    "maxSupersteps": 64,
+    "repeatLimit": 2
+  },
+  "interruptTargets": {
+    "G1": "GAP_OBJECTIVE_GATE",
+    "G10": "SAFETY_STOP"
+  },
+  "gates": {
+    "gate-run-profile": {
+      "type": "output-schema",
+      "schema": "schemas/v2/run-profile-v2.schema.json"
+    },
+    "gate-outcome-contract": {
+      "type": "output-schema",
+      "schema": "schemas/v2/outcome-contract-v2.schema.json"
+    },
+    "gate-preregister": {
+      "type": "output-schema",
+      "schema": "schemas/v2/preregister-v2.schema.json"
+    },
+    "gate-pressure-test": {
+      "type": "output-schema",
+      "schema": "schemas/v2/pressure-test-report-v2.schema.json"
+    },
+    "gate-show-proto": {
+      "type": "output-schema",
+      "schema": "schemas/v2/show-proto-v2.schema.json"
+    },
+    "gate-review": {
+      "type": "output-schema",
+      "schema": "schemas/v2/critique-v2.schema.json"
+    },
+    "gate-closure": {
+      "type": "output-schema",
+      "schema": "schemas/v2/closure-v2.schema.json"
+    }
+  }
+}

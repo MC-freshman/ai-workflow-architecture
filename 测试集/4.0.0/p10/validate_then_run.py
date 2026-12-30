@@ -7,20 +7,20 @@ from pathlib import Path
 import jsonschema
 
 enc = "utf-8-sig"
-r = subprocess.run([sys.executable, "-B", r"E:\ai\测试集\4.0.0\p10\build_e2e_teams.py"],
+r = subprocess.run([sys.executable, "-B", r"<workspace-root>\测试集\4.0.0\p10\build_e2e_teams.py"],
                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
-OUT = Path(r"E:\ai\workbuddy\runtime\tmp\4.0.0-s6\e2e-teams")
+OUT = Path(r"<workspace-root>\workbuddy\runtime\tmp\4.0.0-s6\e2e-teams")
 TEAMS = ["team-research", "team-wfat-architecture-review", "team-wfat-data-science",
          "team-wfat-game-production", "team-wfat-llm-app", "team-wfat-security-audit",
          "team-wfat-tech-research"]
-KERNEL = r"E:\ai\tool\wf-kernel\versions\1.0.1\kernel.py"
+KERNEL = r"<workspace-root>\tool\wf-kernel\versions\1.0.1\kernel.py"
 PY = sys.executable
 SENT_RUN = "SENTINEL-OLD-RUN-0000000000000000000000"
 SENT_GRAPH = "0" * 64
 bad = []
 for team in TEAMS:
-    vdir = Path(r"E:\ai\tool") / team / "versions" / \
-        json.loads((Path(r"E:\ai\tool") / team / "current.json").read_text(encoding=enc))["version"]
+    vdir = Path(r"<workspace-root>\tool") / team / "versions" / \
+        json.loads((Path(r"<workspace-root>\tool") / team / "current.json").read_text(encoding=enc))["version"]
     wf = json.loads((vdir / "workflow.json").read_text(encoding=enc))
     for st in wf["stages"]:
         rel = st.get("outputs") or ""

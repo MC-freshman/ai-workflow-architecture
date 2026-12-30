@@ -46,7 +46,7 @@
         "version": "1.0.0",
         "source": {
           "kind": "dependency-lock",
-          "path": "E:/ai/codex/fixtures/lock.json",
+          "path": "<workspace-root>/codex/fixtures/lock.json",
           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
       }
@@ -491,6 +491,65 @@
       "environmentSealed"
     ],
     "value": false,
+    "expect": "schema:"
+  },
+  {
+    "id": "N43",
+    "description": "v1.1 state may not carry interrupted status",
+    "path": [
+      "states",
+      0,
+      "status"
+    ],
+    "value": "interrupted",
+    "expect": "schema:"
+  },
+  {
+    "id": "N44",
+    "description": "v1.1 event may not carry interrupt-raised type",
+    "path": [
+      "events",
+      1,
+      "type"
+    ],
+    "value": "interrupt-raised",
+    "expect": "schema:"
+  },
+  {
+    "id": "N45",
+    "description": "v1.1 protocol may not carry resume operation",
+    "path": [
+      "messages",
+      0,
+      "operation"
+    ],
+    "value": "resume",
+    "expect": "schema:"
+  },
+  {
+    "id": "N46",
+    "description": "v1.2 lock may not carry formal graphHashKind",
+    "path": [
+      "lock",
+      "execution",
+      "graphHashKind"
+    ],
+    "value": "ai-expanded-graph/v1",
+    "expect": "schema:"
+  },
+  {
+    "id": "N47",
+    "description": "v1.2 lock may not carry formal embeddedParent",
+    "path": [
+      "lock",
+      "selection",
+      "embeddedParent"
+    ],
+    "value": {
+      "kind": "workflow",
+      "id": "team-sw-dev",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
     "expect": "schema:"
   }
 ]

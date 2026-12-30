@@ -4,8 +4,8 @@
     "src/domains/platforms/default-command.mjs"
   ],
   "manager": {
-    "count": 422,
-    "sha256": "c72ff9dc9963645193ba1b6e461042b57a1f8dcf91a3759ff13467916d79d995",
+    "count": 421,
+    "sha256": "6521550cefeb1b5afd715e67142b0f2bc4654563d33431433c3fbb1026b71fff",
     "entries": [
       "src/domains/audit/audit.mjs#readAuditEvents",
       "src/domains/audit/cockpit.mjs#readGateCockpit",
@@ -362,7 +362,6 @@
       "src/domains/resources/integrity.mjs#releaseFiles",
       "src/domains/resources/integrity.mjs#verifyFrozenDirectory",
       "src/domains/resources/inventory.mjs#FORMAL_TOP_LEVEL_DIRECTORIES",
-      "src/domains/resources/inventory.mjs#PLATFORM_IDS",
       "src/domains/resources/inventory.mjs#SHARED_REPOSITORIES",
       "src/domains/resources/inventory.mjs#assertWithinRoot",
       "src/domains/resources/inventory.mjs#inspectPlatformDirectory",

@@ -8,9 +8,11 @@ import { buildOnboardingConfigPlan, applyOnboardingConfig, verifyOnboardingConfi
 import { sha256 } from '../src/core/hash.mjs';
 import { allPlatformIds } from '../src/core/platforms.mjs';
 import { inspectPlatformConnection } from '../src/domains/platforms/platform-check.mjs';
+import { writeClientMap } from './support/client-map-fixture.mjs';
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'manager-config-'));
+  writeClientMap(root, ['codex']);
   const auditRoot = join(root, 'audit');
   const put = (name, value) => { mkdirSync(dirname(join(root, name)), { recursive: true }); writeFileSync(join(root, name), value); };
   seedRuntimeReleases(root, {flat:true});
@@ -25,6 +27,8 @@ test('a non-base platform is configured, discovered and checked without source e
     assert.doesNotMatch(JSON.stringify(plan), /<PIN>/);
     applyOnboardingConfig(plan, { auditRoot: f.auditRoot });
     assert.equal(verifyOnboardingConfig(plan).ok, true);
+    assert.ok(!allPlatformIds(f.root).includes('another-client'));
+    writeClientMap(f.root, ['codex', 'another-client']);
     assert.ok(allPlatformIds(f.root).includes('another-client'));
     assert.equal(inspectPlatformConnection({ workspaceRoot: f.root, platformId: 'another-client' }).stage, 'configured');
     const capabilities = JSON.parse(readFileSync(join(f.root, 'another-client/bridge/capabilities.json')));

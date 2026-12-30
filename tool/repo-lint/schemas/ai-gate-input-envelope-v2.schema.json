@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/repo-lint/1.0/ai-gate-input-envelope-v2.schema.json",
+  "title": "G-gate immutable input envelope (v2, #147)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "gateId",
+    "nodeId",
+    "inputSha256",
+    "items"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-gate-input-envelope/v2"
+    },
+    "gateId": {
+      "enum": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8",
+        "G9",
+        "G10"
+      ]
+    },
+    "nodeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "items": {
+      "type": [
+        "array",
+        "object"
+      ]
+    }
+  }
+}

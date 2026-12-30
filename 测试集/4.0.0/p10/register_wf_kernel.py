@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 enc = "utf-8-sig"
-reg_path = Path(r"E:\ai\tool\registry.json")
+reg_path = Path(r"<workspace-root>\tool\registry.json")
 reg = json.loads(reg_path.read_text(encoding=enc))
 print("registry keys:", list(reg.keys()))
 container = None
@@ -26,7 +26,7 @@ reg_path.write_text(json.dumps(reg, ensure_ascii=False, indent=1) + "\n",
                     encoding="utf-8", newline="\n")
 print("registered under:", container)
 
-r = subprocess.run([sys.executable, "-B", r"E:\ai\tool\wf-kernel\versions\1.0.0\kernel.py",
+r = subprocess.run([sys.executable, "-B", r"<workspace-root>\tool\wf-kernel\versions\1.0.0\kernel.py",
                     "select", "--end", "workbuddy"], capture_output=True, text=True,
                    encoding="utf-8", errors="replace", timeout=120)
 ok = '"accepted": true' in (r.stdout or "")

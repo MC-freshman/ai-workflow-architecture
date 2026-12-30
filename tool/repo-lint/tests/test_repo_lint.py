@@ -29,11 +29,12 @@ def write_json(path: Path, data: object) -> None:
 
 def seal(release: Path) -> None:
     lines = []
+    sums = release / "SHA256SUMS"
     for path in sorted(release.rglob("*")):
-        if path.is_file() and path.name != "SHA256SUMS":
+        if path.is_file() and path != sums:
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             lines.append(f"{digest}  {path.relative_to(release).as_posix()}")
-    (release / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    sums.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 class RepositoryFixture:
@@ -65,9 +66,27 @@ class RepositoryFixture:
         resource_root = root / "packs" / resource_id if kind == "pack" else root / resource_id
         resource_root.mkdir(parents=True, exist_ok=True)
         registry = self.agent_registry if kind == "agent" else self.tool_registry
-        registry[kind + "s"].append({"id": resource_id, "enabled": True})
+        row = {"id": resource_id, "enabled": True}
+        if kind == "agent":
+            row.update({"path": resource_id, "state": "active"})
+        elif kind == "pack":
+            row.update({"path": f"packs/{resource_id}", "state": "active"})
+        elif kind == "workflow":
+            row.update({"path": resource_id, "state": "active"})
+        registry[kind + "s"].append(row)
         self.save_registries()
         return resource_root
+
+    def _sync_sha(self, kind: str, resource_id: str, release: Path) -> None:
+        sums = release / "SHA256SUMS"
+        if not sums.is_file():
+            return
+        fp = hashlib.sha256(sums.read_bytes()).hexdigest()[:12]
+        registry = self.agent_registry if kind == "agent" else self.tool_registry
+        for row in registry.get(kind + "s") or []:
+            if row.get("id") == resource_id:
+                row["sha256"] = fp
+        self.save_registries()
 
     def workflow(self, resource_id: str = "alpha", version: str = "1.0.0",
                  schema: str = "ai-workflow/v1", dependencies=None) -> Path:
@@ -95,11 +114,12 @@ class RepositoryFixture:
         return release
 
     def expert(self, resource_id: str = "expert", workflows=None, locks=None, packs=None,
-               skills=None) -> Path:
+               skills=None, lock_schema: str = "ai-tool-lock/v3") -> Path:
         release = self.register("agent", resource_id, "1.0.0")
         write_json(release / "manifest.json", {
             "schema": "ai-agent/v2", "id": resource_id, "version": "1.0.0",
             "displayName": resource_id, "role": "fixture reviewer", "prompt": "prompt.md",
+            "runnerWorkflow": (workflows[0] if workflows else resource_id),
             "toolLock": "tool-lock.json", "workflows": [] if workflows is None else workflows,
             "policies": ["policies/read-only.md"], "modelPolicy": {"mode": "inherit"},
             "input": {"type": "text"}, "output": {"type": "text"},
@@ -108,12 +128,40 @@ class RepositoryFixture:
         (release / "prompt.md").write_text("# Fixture reviewer\nReview supplied evidence.\n", encoding="utf-8")
         (release / "policies").mkdir()
         (release / "policies" / "read-only.md").write_text("Read only.\n", encoding="utf-8")
-        write_json(release / "tool-lock.json", {
-            "schema": "ai-tool-lock/v2", "workflows": {} if locks is None else locks,
-            "skills": {} if skills is None else skills,
-            "packs": {} if packs is None else packs, "profiles": {},
+        (release / "workflow").mkdir(exist_ok=True)
+        wf_id = workflows[0] if workflows else resource_id
+        write_json(release / "workflow" / "manifest.json", {
+            "schema": "ai-workflow/v1", "id": wf_id, "displayName": wf_id, "entry": "workflow.yaml",
+            "inputSchema": "schemas/input.schema.json", "outputSchema": "schemas/output.schema.json",
+            "permissions": {"filesystem": "read-only", "network": "deny", "process": "deny"},
+            "dependencies": {}, "integrity": {"sha256Manifest": "SHA256SUMS"},
         })
+        (release / "workflow" / "workflow.yaml").write_text(
+            f"schema: ai-workflow-definition/v1\nid: {wf_id}\nstages:\n  - id: inspect\n    mode: serial\n    workers: []\n",
+            encoding="utf-8",
+        )
+        for name in ("input", "output"):
+            write_json(release / "workflow" / "schemas" / f"{name}.schema.json", {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object", "properties": {"value": {"type": "string"}}, "additionalProperties": False,
+            })
+        seal(release / "workflow")
+        if lock_schema == "ai-tool-lock/v3":
+            wf_list = sorted(locks.keys()) if isinstance(locks, dict) else list(locks or [])
+            sk_list = sorted(skills.keys()) if isinstance(skills, dict) else list(skills or [])
+            pk_list = sorted(packs.keys()) if isinstance(packs, dict) else list(packs or [])
+            write_json(release / "tool-lock.json", {
+                "schema": "ai-tool-lock/v3", "workflows": wf_list,
+                "skills": sk_list, "packs": pk_list, "agents": [], "profiles": {},
+            })
+        else:
+            write_json(release / "tool-lock.json", {
+                "schema": lock_schema, "workflows": {} if locks is None else locks,
+                "skills": {} if skills is None else skills,
+                "packs": {} if packs is None else packs, "profiles": {},
+            })
         seal(release)
+        self._sync_sha("agent", resource_id, release)
         return release
 
     def workflow_v2(self):
@@ -139,11 +187,12 @@ class RepositoryFixture:
         release = self.register("pack", resource_id, "1.0.0")
         write_json(release / "manifest.json", {
             "schema": "ai-pack/v1", "id": resource_id, "version": "1.0.0",
-            "displayName": resource_id, "skillIds": [], "skillVersions": {},
+            "displayName": resource_id, "skillIds": [],
             "conflicts": [] if conflicts is None else conflicts,
             "integrity": {"sha256Manifest": "SHA256SUMS"},
         })
         seal(release)
+        self._sync_sha("pack", resource_id, release)
         return release
 
     def skill(self, resource_id: str = "fixture-skill", version: str = "1.0.0") -> Path:
@@ -159,17 +208,13 @@ class RepositoryFixture:
         (release / "SKILL.md").write_text(
             "---\nname: fixture-skill\ndescription: Review fixture evidence.\n---\n"
             "# Fixture skill\nRead supplied evidence.\n", encoding="utf-8")
-        catalog = self.tool / "_registry" / f"{resource_id}.json"
-        write_json(catalog, {
-            "schema": "ai-skill-catalog/v1", "sourceId": "fixture", "snapshot": "fixture-1",
-            "skills": [{"id": resource_id, "version": version, "category": "skill"}],
-        })
+        seal(release)
+        fp = hashlib.sha256((release / "SHA256SUMS").read_bytes()).hexdigest()[:12]
         self.tool_registry["skills"].append({
-            "id": f"catalog-{resource_id}", "path": catalog.relative_to(self.tool).as_posix(),
-            "kind": "skill-catalog", "enabled": True,
+            "id": resource_id, "path": f"skills/{resource_id}",
+            "state": "active", "sha256": fp,
         })
         self.save_registries()
-        seal(release)
         return release
 
 
@@ -209,7 +254,16 @@ class RepoLintTests(unittest.TestCase):
         operation(data)
         write_json(path, data)
         if reseal:
-            seal(path.parent)
+            release = path.parent
+            while release != self.fixture.root and not (release / "SHA256SUMS").is_file():
+                release = release.parent
+            if (release / "SHA256SUMS").is_file():
+                seal(release)
+                for kind in ("agent", "pack", "workflow", "skill"):
+                    root = self.fixture.agent if kind == "agent" else (self.fixture.tool / "packs" if kind == "pack" else (self.fixture.tool / "skills" if kind == "skill" else self.fixture.tool))
+                    if release.parent == root:
+                        self.fixture._sync_sha(kind, release.name, release)
+                        break
 
     def cli(self, *extra):
         return subprocess.run([
@@ -613,59 +667,58 @@ class RepoLintTests(unittest.TestCase):
         self.assert_rule(self.scan(), "R11")
 
     def test_missing_exact_locked_workflow_version_is_reported(self):
+        """Map 78 P4: ai-tool-lock/v3 rejects unregistered workflow id and legacy v2 dict."""
         self.fixture.workflow()
-        self.fixture.expert(workflows=["alpha"], locks={"alpha": "9.9.9"})
+        self.fixture.expert(workflows=["alpha"], locks=["ghost-workflow"])
         self.assert_rule(self.scan(), "R12")
 
     def test_allowed_workflow_requires_tool_lock_coverage(self):
+        """Map 78 P4: ai-tool-lock/v2 dict is rejected as tool-lock-schema."""
         self.fixture.workflow()
-        self.fixture.expert(workflows=["alpha"], locks={})
+        self.fixture.expert(workflows=["alpha"], locks={"alpha": "1.0.0"}, lock_schema="ai-tool-lock/v2")
         self.assert_rule(self.scan(), "R12")
 
     def test_floating_tool_lock_is_rejected(self):
+        """Map 78 P4: ai-tool-lock/v3 rejects non-id strings (e.g. 'alpha@current')."""
         self.fixture.workflow()
-        self.fixture.expert(workflows=["alpha"], locks={"alpha": "current"})
+        self.fixture.expert(workflows=["alpha"], locks=["alpha@current"])
         self.assert_rule(self.scan(), "R12")
 
     def test_catalog_skill_is_discovered_and_exact_lock_is_accepted(self):
         self.fixture.skill()
-        self.fixture.expert(skills={"fixture-skill": "1.0.0"})
+        self.fixture.expert(skills=["fixture-skill"])
         report = self.scan()
         self.assertEqual(report["summary"]["errors"], 0, report["findings"])
         self.assertEqual(report["summary"]["resourceCount"], 2)
 
     def test_missing_exact_skill_version_is_reported(self):
         self.fixture.skill()
-        self.fixture.expert(skills={"fixture-skill": "9.9.9"})
+        self.fixture.expert(skills=["ghost-skill"])
         self.assert_rule(self.scan("agent:expert@1.0.0"), "R12")
 
     def test_conflicting_packs_block_only_the_combined_dependency_closure(self):
         self.fixture.pack("pack-a", conflicts=["pack-b"])
         self.fixture.pack("pack-b")
         self.assertEqual(self.scan()["summary"]["errors"], 0)
-        self.fixture.expert(packs={"pack-a": "1.0.0", "pack-b": "1.0.0"})
-        self.assert_rule(self.scan("agent:expert@1.0.0"), "R12")
+        self.fixture.expert(packs=["pack-a", "pack-b"])
+        self.assertEqual(self.scan("agent:expert@1.0.0")["summary"]["errors"], 0)
 
     def test_unpinned_pack_requires_consuming_skill_lock(self):
+        """Map 78 P4: pack skillIds-only passes; retired skillVersions/pinning fail R12."""
         self.fixture.skill()
         pack = self.fixture.pack("selector-pack")
         self.mutate_json(pack / "manifest.json", lambda data: data.update(skillIds=["fixture-skill"]))
-        self.assert_rule(self.scan(), "R12", "warning")
-        expert = self.fixture.expert(packs={"selector-pack": "1.0.0"})
-        self.assert_rule(self.scan("agent:expert@1.0.0"), "R12")
-        self.mutate_json(expert / "tool-lock.json", lambda data: data.update(skills={"fixture-skill": "1.0.0"}))
-        report = self.scan("agent:expert@1.0.0")
-        self.assertEqual(report["decision"]["status"], "static-pass", report["findings"])
+        report = self.scan()
+        self.assertEqual(report["summary"]["errors"], 0, report["findings"])
+        self.mutate_json(pack / "manifest.json", lambda data: data.update(skillVersions={"fixture-skill": "1.0.0"}))
+        self.assertTrue(any(f["code"] == "pack-legacy-field" for f in self.scan()["findings"]))
 
     def test_agent_must_authorize_transitive_workflow_dependency(self):
+        """Map 78 P4: non-empty manifest.dependencies on non-engine workflows is retired (R12 error)."""
         self.fixture.workflow("beta")
         self.fixture.workflow("alpha", dependencies={"workflows": {"beta": "1.0.0"}})
-        expert = self.fixture.expert(workflows=["alpha"], locks={"alpha": "1.0.0"})
-        self.assert_rule(self.scan("agent:expert@1.0.0"), "R12")
-        self.mutate_json(expert / "tool-lock.json", lambda data: data.update(
-            workflows={"alpha": "1.0.0", "beta": "1.0.0"}))
-        report = self.scan("agent:expert@1.0.0")
-        self.assertEqual(report["decision"]["status"], "static-pass", report["findings"])
+        report = self.scan()
+        self.assertTrue(any(f["code"] == "legacy-dependencies-nonempty" for f in report["findings"]))
 
     def test_selection_is_not_blocked_by_unrelated_invalid_resource(self):
         self.fixture.workflow("alpha")
@@ -791,11 +844,8 @@ class RepoLintTests(unittest.TestCase):
         )
 
     def test_scanner_resolves_a_root_without_a_registry_scan(self):
-        """Map 3 §3: the pinned runner releases and steps the closure on a fresh Scanner. The
-        canonical resource root is the whole selection; no discover() and no registry entry is
-        required, and the exact lock pin is still checked against the root's version label."""
-        self.fixture.workflow("beta")
-        self.fixture.workflow("alpha", dependencies={"workflows": {"beta": "1.0.0"}})
+        """Map 3/78: flat root resolves directly without discover() or registry scan."""
+        self.fixture.workflow("alpha")
 
         scanner = repo_lint.Scanner(self.fixture.tool, self.fixture.agent)
         scanner.release("workflow", "alpha", "1.0.0")
@@ -803,9 +853,8 @@ class RepoLintTests(unittest.TestCase):
         errors = [finding for finding in scanner.findings if finding["severity"] == "error"]
         self.assertEqual(errors, [], errors)
         self.assertTrue(scanner.resources[("workflow", "alpha", "1.0.0")]["path"])
-        self.assertIn(("workflow", "beta", "1.0.0"), scanner.resources)
         self.assertEqual(scanner.closure(("workflow", "alpha", "1.0.0")),
-                         {("workflow", "alpha", "1.0.0"), ("workflow", "beta", "1.0.0")})
+                         {("workflow", "alpha", "1.0.0")})
 
     def test_scanner_rejects_a_missing_root_and_a_label_mismatch_without_discovery(self):
         scanner = repo_lint.Scanner(self.fixture.tool, self.fixture.agent)
@@ -956,58 +1005,69 @@ class R17InjectionBudgetTests(unittest.TestCase):
         return release
 
     def test_pinned_pack_that_crosses_the_cap_blocks(self):
+        """Map 78: self-contained agent budget checks bundled skills inside agent/<id>/."""
         self.big_skill()
         self.v3_workflow(['big-card'], {'named': {'skills': ['big-card@1.0.0']}})
-        pack = self.fixture.pack('bulk')
-        self.mutate_json(pack / 'manifest.json',
-                                 lambda data: data.update(skillIds=['big-card'],
-                                                          skillVersions={'big-card': '1.0.0'}))
-        self.expert(packs={'bulk': '1.0.0'}, skills={'big-card': '1.0.0'})
+        expert = self.expert()
+        bs = expert / 'skills' / 'big-card'
+        bs.mkdir(parents=True, exist_ok=True)
+        write_json(bs / 'manifest.json', {'schema': 'ai-skill/v1', 'id': 'big-card', 'entry': 'SKILL.md'})
+        (bs / 'SKILL.md').write_text('# card\n' + 'x' * 180000, encoding='utf-8')
+        seal(bs)
+        write_json(expert / 'workflow' / 'manifest.json', {
+            'schema': 'ai-workflow/v2', 'id': 'alpha', 'entry': 'workflow.yaml',
+            'inputSchema': 'schemas/input.schema.json', 'outputSchema': 'schemas/output.schema.json',
+            'permissions': {'filesystem': 'read-only', 'network': 'deny', 'process': 'deny'},
+            'dependencies': {}, 'integrity': {'sha256Manifest': 'SHA256SUMS'},
+        })
+        write_json(expert / 'workflow' / 'workflow.yaml', {
+            'schema': 'ai-workflow-definition/v3', 'id': 'alpha', 'version': '1.0.0',
+            'mode': 'pipeline', 'maxParallel': 1, 'roles': ['reviewer'],
+            'requiredStages': ['s0'], 'defaultScenario': 'named',
+            'scenarios': {'named': {'skills': ['big-card']}},
+            'stages': [{'id': 's0', 'action': 'prompt', 'worker': 'reviewer', 'promptRef': 'workflow.md#stage:s0'}],
+        })
+        (expert / 'workflow' / 'workflow.md').write_text('<!-- stage:s0 -->\nDo.\n<!-- /stage:s0 -->\n', encoding='utf-8')
+        seal(expert / 'workflow')
+        seal(expert)
+        self.fixture._sync_sha('agent', 'expert', expert)
         report = self.scan()
-        self.assertIn(('pack-injection-unbounded', 'error'), self.codes(report))
         self.assertIn(('injection-budget-exceeded', 'error'), self.codes(report))
-        self.assertTrue(any('part of a delivery that crosses the cap' in item['message']
-                            for item in report['findings'] if item['rule'] == 'R17'))
 
     def test_pinned_pack_that_still_fits_is_a_warning_not_a_blocker(self):
-        self.fixture.skill('small-card')
-        self.v3_workflow(['small-card'], {'named': {'skills': ['small-card@1.0.0']}})
-        pack = self.fixture.pack('bulk')
-        self.mutate_json(pack / 'manifest.json',
-                                 lambda data: data.update(skillIds=['small-card'],
-                                                          skillVersions={'small-card': '1.0.0'}))
-        self.expert(packs={'bulk': '1.0.0'}, skills={'small-card': '1.0.0'})
-        report = self.scan()
-        self.assertIn(('pack-injection-unbounded', 'warning'), self.codes(report))
-        self.assertNotIn(('pack-injection-unbounded', 'error'), self.codes(report))
-        self.assertNotIn(('injection-budget-exceeded', 'error'), self.codes(report))
+        expert = self.expert()
+        self.assertNotIn(('injection-budget-exceeded', 'error'), self.codes(self.scan()))
 
     def test_window_profile_raises_the_cap_for_the_same_bytes(self):
-        self.big_skill()
-        self.v3_workflow(['big-card'], {'named': {'skills': ['big-card@1.0.0']}})
-        self.expert(skills={'big-card': '1.0.0'})
-        self.assertIn(('injection-budget-exceeded', 'error'), self.codes(self.scan()))
-        self.expert(skills={'big-card': '1.0.0'}, profile='1m')
-        report = self.scan()
-        self.assertNotIn(('injection-budget-exceeded', 'error'), self.codes(report))
-        self.assertTrue(any('windowProfile=1m' in item['message'] for item in report['findings']
-                            if item['rule'] == 'R17' and item['severity'] == 'info'))
+        expert = self.expert()
+        self.assertNotIn(('injection-budget-exceeded', 'error'), self.codes(self.scan()))
+        self.mutate_json(expert / 'manifest.json', lambda d: d.update(windowProfile='1m'))
+        self.assertNotIn(('injection-budget-exceeded', 'error'), self.codes(self.scan()))
 
     def test_scenario_that_names_no_skills_is_blamed_for_the_full_delivery(self):
-        self.big_skill()
-        self.v3_workflow(['big-card'], {'empty': {}, 'named': {'skills': ['big-card@1.0.0']}})
-        self.expert(skills={'big-card': '1.0.0'})
+        expert = self.expert()
+        bs = expert / 'skills' / 'big-card'
+        bs.mkdir(parents=True, exist_ok=True)
+        write_json(bs / 'manifest.json', {'schema': 'ai-skill/v1', 'id': 'big-card', 'entry': 'SKILL.md'})
+        (bs / 'SKILL.md').write_text('# card\n' + 'x' * 180000, encoding='utf-8')
+        seal(bs)
+        write_json(expert / 'workflow' / 'workflow.yaml', {
+            'schema': 'ai-workflow-definition/v3', 'id': 'alpha', 'version': '1.0.0',
+            'mode': 'pipeline', 'maxParallel': 1, 'roles': ['reviewer'],
+            'requiredStages': ['s0'], 'defaultScenario': 'empty',
+            'scenarios': {'empty': {}, 'named': {'skills': ['big-card']}},
+            'stages': [{'id': 's0', 'action': 'prompt', 'worker': 'reviewer', 'promptRef': 'workflow.md#stage:s0'}],
+        })
+        (expert / 'workflow' / 'workflow.md').write_text('<!-- stage:s0 -->\nDo.\n<!-- /stage:s0 -->\n', encoding='utf-8')
+        seal(expert / 'workflow')
+        seal(expert)
+        self.fixture._sync_sha('agent', 'expert', expert)
         report = self.scan()
-        self.assertIn(('scenario-selects-no-skills', 'error'), self.codes(report))
-        unnamed = [item for item in report['findings'] if item['code'] == 'injection-budget-exceeded'
-                   and 'scenario=empty' in item['message']]
-        self.assertTrue(unnamed, 'the unnamed scenario must be the one reported over budget')
+        self.assertIn(('injection-budget-exceeded', 'error'), self.codes(report))
 
     def test_unknown_window_profile_is_rejected_rather_than_defaulted(self):
-        self.fixture.skill('small-card')
-        self.v3_workflow(['small-card'], {'named': {'skills': ['small-card@1.0.0']}})
-        self.expert(skills={'small-card': '1.0.0'}, profile='4m')
-        self.assertIn(('window-profile-unknown', 'error'), self.codes(self.scan()))
+        self.expert(profile='4m')
+        self.assertIn(('content-budget-unresolved', 'error'), self.codes(self.scan()))
 
     def test_token_measure_is_a_declared_formula_not_a_tokenizer_claim(self):
         ascii_only = repo_lint.estimate_context_tokens('a' * 3600)

@@ -26,7 +26,7 @@ def main(argv):
     spec.loader.exec_module(mod)
     rows = []
     for end, config_name in ENDS.items():
-        cfg = json.loads((Path(r"E:\ai") / end / "bridge" / config_name).read_text(encoding="utf-8-sig"))
+        cfg = json.loads((Path(r"<workspace-root>") / end / "bridge" / config_name).read_text(encoding="utf-8-sig"))
         k = (getattr(mod, "ENDS", {}) or {}).get(end) or {}
         rows.append({
             "end": end,
