@@ -14,7 +14,7 @@
   },
   "install": {
     "location": "${platformRuntime}/software/wireshark-cli",
-    "detectedPath": "<local-tool-body-path>",
+    "detectedPath": "D:\\ctf-competition\\B\\Misc\\Traffic\\wireshark",
     "stepsRef": null,
     "notes": "便携版目录，CLI 工具依赖同目录 Qt/GLib DLL，必须保持目录完整；Wireshark.exe GUI 不在编排范围内；实时抓包（-i 网卡）需要 Npcap/USBPcap 驱动，本配方仅做离线文件分析，不需要驱动"
   },

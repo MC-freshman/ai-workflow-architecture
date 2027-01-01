@@ -16,7 +16,7 @@
  },
  "install": {
   "location": "${platformRuntime}/software/burp-suite",
-  "detectedPath": "<local-tool-body-path> V2024.5.1\\BurpSuite V2024.5.1",
+  "detectedPath": "D:\\ctf-competition\\B\\Web\\BurpSuite V2024.5.1\\BurpSuite V2024.5.1",
   "stepsRef": null,
   "notes": "便携版目录保持完整（BurpSuite 核心 jar + jre + extensions）；Linux 版在同级 Linux\\ 子目录"
  },

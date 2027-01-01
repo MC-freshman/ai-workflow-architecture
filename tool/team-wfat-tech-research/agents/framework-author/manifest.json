@@ -43,7 +43,7 @@
     "缺陷台账",
     "预算"
   ],
-  "x-domainBoundary": "管 <workspace-root> 本体，不替应用做架构",
+  "x-domainBoundary": "管 E:/ai 本体，不替应用做架构",
   "x-runtimeRequirements": {},
   "integrity": {
     "sha256Manifest": "SHA256SUMS"

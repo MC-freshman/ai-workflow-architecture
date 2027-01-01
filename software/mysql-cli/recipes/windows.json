@@ -14,7 +14,7 @@
   },
   "install": {
     "location": "${platformRuntime}/software/mysql-cli",
-    "detectedPath": "<local-tool-body-path>",
+    "detectedPath": "D:\\ctf-competition\\B\\Web\\mysql\\bin",
     "stepsRef": null,
     "notes": "只编排客户端 mysql.exe / mysqldump.exe / mysqladmin.exe；mysqld.exe 服务端、初始化与权限管理不纳入（由数据库环境自行提供）。便携版 bin 目录依赖同发行版 DLL/字符集文件，保持目录完整"
   },

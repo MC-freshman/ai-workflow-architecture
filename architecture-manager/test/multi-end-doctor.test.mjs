@@ -78,7 +78,10 @@ test('translateMultiEndError covers every required failure class with structured
     ['REVISION_CONFLICT expected rev 3 got 2', 'REVISION_CONFLICT', 'error'],
     ['MISSING_INPUT: workspaceRoot 必填', 'MISSING_INPUT', 'warn'],
     ['UNSUPPORTED_HOST: projector.py 不存在', 'UNSUPPORTED_HOST', 'error'],
-    ['HARNESS_RESPONSE_INVALID: projector validate 没有输出', 'HARNESS_RESPONSE_INVALID', 'error']
+    ['HARNESS_RESPONSE_INVALID: projector validate 没有输出', 'HARNESS_RESPONSE_INVALID', 'error'],
+    ['LOCAL_TAMPER: workbuddy:repo:.workbuddy/skills', 'LOCAL_TAMPER', 'error'],
+    ['SHELL_ABSENT: codex, workbuddy', 'SHELL_ABSENT', 'warn'],
+    ['AI_ROOT_MISMATCH', 'AI_ROOT_MISMATCH', 'warn']
   ];
   const kinds = new Set(['auto', 'manual', 'command']);
   for (const [raw, code, severity] of cases) {
@@ -380,4 +383,37 @@ test('D-07 probe failures are counted separately from tamper and stale states', 
   assert.equal(healthy.summary.tamperCount, 1);
   assert.equal(healthy.summary.staleCount, 1);
   assert.equal(healthy.summary.probeFailCount, 0);
+});
+
+test('D-08 projector ok=false without error classifies LOCAL_TAMPER / SHELL_ABSENT rows and AI_ROOT mismatch', () => {
+  const absent = diagnoseMultiEnd({
+    workspaceRoot: root,
+    harnessLoader: () => ({
+      ok: false,
+      rows: [{ shellId: 'codex', root: 'repo', path: '.codex/skills', role: 'primary', present: false }],
+      shadows: []
+    })
+  });
+  assert.ok(absent.translatedIssues.some((issue) => issue.code === 'SHELL_ABSENT' && issue.source === 'projector.validate'));
+  assert.ok(!absent.translatedIssues.some((issue) => issue.source === 'projector.validate' && issue.code === 'UNKNOWN'));
+
+  const tampered = diagnoseMultiEnd({
+    workspaceRoot: root,
+    harnessLoader: () => ({
+      ok: false,
+      rows: [{ shellId: 'codex', root: 'repo', path: '.codex/skills', role: 'primary', present: true, status: 'local-tamper' }],
+      shadows: []
+    })
+  });
+  assert.ok(tampered.translatedIssues.some((issue) => issue.code === 'LOCAL_TAMPER' && issue.source === 'projector.validate'));
+
+  const previous = process.env.AI_ROOT;
+  process.env.AI_ROOT = path.join(root, 'different-ambient-root');
+  try {
+    const mismatched = diagnoseMultiEnd({ workspaceRoot: root, harnessLoader: () => healthyHarness() });
+    assert.ok(mismatched.translatedIssues.some((issue) => issue.code === 'AI_ROOT_MISMATCH' && issue.source === 'env.AI_ROOT'));
+  } finally {
+    if (previous === undefined) delete process.env.AI_ROOT;
+    else process.env.AI_ROOT = previous;
+  }
 });

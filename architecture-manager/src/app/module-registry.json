@@ -1,6 +1,6 @@
 {
   "schema": "ai-manager-module/v1",
-  "generatedAt": "2027-01-01T07:10:43.420Z",
+  "generatedAt": "2027-01-01T10:34:56.097Z",
   "generatedFrom": {
     "operations": "src/app/operations.json",
     "domains": "src/domains/",
@@ -8,7 +8,7 @@
     "views": "src/app/view-definitions.json"
   },
   "summary": {
-    "moduleCount": 89,
+    "moduleCount": 90,
     "domainCount": 12,
     "panelCount": 30,
     "viewCount": 13,
@@ -1214,6 +1214,27 @@
         "computeBinding",
         "managerExportSurface",
         "novelServiceSurface"
+      ],
+      "replaceable": true,
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "impactScope": "门禁 digest",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M18",
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-check-portability",
+      "kind": "gate",
+      "entry": "scripts/check-portability.mjs",
+      "files": [
+        "scripts/check-portability.mjs"
       ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",

@@ -21,7 +21,7 @@
     "asked": [
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Misc/Traffic/wireshark/tshark.exe",
        "--version"
       ],
       "exitCode": 0,
@@ -31,7 +31,7 @@
      },
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Misc/Traffic/wireshark/tshark.exe",
        "-h"
       ],
       "exitCode": 0,
@@ -46,7 +46,7 @@
     "asked": [
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Misc/Traffic/wireshark/editcap.exe",
        "--version"
       ],
       "exitCode": 0,
@@ -56,7 +56,7 @@
      },
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Misc/Traffic/wireshark/editcap.exe",
        "-h"
       ],
       "exitCode": 0,
@@ -71,7 +71,7 @@
     "asked": [
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Misc/Traffic/wireshark/mergecap.exe",
        "--version"
       ],
       "exitCode": 0,
@@ -81,7 +81,7 @@
      },
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Misc/Traffic/wireshark/mergecap.exe",
        "-h"
       ],
       "exitCode": 0,

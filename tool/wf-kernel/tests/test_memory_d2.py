@@ -45,12 +45,12 @@ def _init_memory_root(tmp_path):
     global_b = b'# Global\n'
     note_b = (
         b'---\nkind: rule\nstatus: confirmed\n'
-        b'evidence_ref: <workspace-root>\\versions\\legacy.md\n'
+        b'evidence_ref: /workspace/versions/legacy.md\n'
         b'updated_at: 2026-12-02T18:22:45+0800\n---\n# Legacy\n'
     )
     wiki_b = (
         b'---\nkind: fact\nstatus: confirmed\n'
-        b'evidence_ref: <workspace-root>\\share\\memory\\global.md\n'
+        b'evidence_ref: /workspace/share/memory/global.md\n'
         b'updated_at: 2026-12-02\n---\n# Arch\n\n'
         b'- [Legacy](../notes/architecture/share-state.md)\n'
     )
@@ -60,7 +60,7 @@ def _init_memory_root(tmp_path):
     idx = {
         'schema': 'ai-shared-memory/v1',
         'updatedAt': '2026-12-02T18:23:22+0800',
-        'root': '<workspace-root>\\share\\memory',
+        'root': '/workspace/share/memory',
         'rules': {
             'writeKinds': ['rule', 'plan', 'trap', 'fact'],
             'evidenceRefRequired': True,
@@ -249,7 +249,7 @@ def test_t18_approve_success_card_wiki_index_ok_and_memory_check_ok(tmp_path, mo
     assert not idx_bytes.startswith(b'\xef\xbb\xbf') and b'\r' not in idx_bytes and idx_bytes.endswith(b'\n')
     idx = json.loads(idx_bytes.decode('utf-8'))
     assert list(idx.keys()) == ['schema', 'updatedAt', 'root', 'rules', 'pages']
-    assert idx['root'] == '<workspace-root>\\share\\memory'
+    assert idx['root'] == '/workspace/share/memory'
     assert [p['path'] for p in idx['pages']] == [
         'global.md', 'wiki/architecture.md', 'notes/architecture/share-state.md', 'notes/architecture/avoid-bad-state.md'
     ]

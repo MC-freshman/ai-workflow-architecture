@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { basename, delimiter as pathDelimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { loadClientMap, validateClientMap } from '../../core/client-map.mjs';
 import { buildActivationCard } from './multi-end-doctor.mjs';
 
@@ -754,7 +754,7 @@ function resealSha256sumsText(root) {
 }
 
 function pythonEnv(root, home) {
-  return {
+  const env = {
     ...process.env,
     AI_ROOT: root,
     PYTHONUTF8: '1',
@@ -762,6 +762,17 @@ function pythonEnv(root, home) {
     HOME: home,
     USERPROFILE: home
   };
+  if (process.platform === 'win32') {
+    for (const key of Object.keys(env)) {
+      if (key.toUpperCase() === 'PATH' && typeof env[key] === 'string') {
+        env[key] = env[key]
+          .split(pathDelimiter)
+          .filter((entry) => entry && !/(^|\/)microsoft\/windowsapps(\/|$)/i.test(entry.replace(/\\/g, '/')))
+          .join(pathDelimiter);
+      }
+    }
+  }
+  return env;
 }
 
 function runJsonPython(root, home, scriptRel, args, { input, timeout } = {}) {

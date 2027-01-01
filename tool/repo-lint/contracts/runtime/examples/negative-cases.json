@@ -46,7 +46,7 @@
         "version": "1.0.0",
         "source": {
           "kind": "dependency-lock",
-          "path": "<workspace-root>/codex/fixtures/lock.json",
+          "path": "C:/contract-fixture/codex/fixtures/lock.json",
           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
       }

@@ -61,7 +61,7 @@ nmap.exe -oJ - [-s{S|T|A|U|W|M}] [-p ports] [--top-ports N]
 | ncat.exe | netcat | a3071223a56a18c9 |
 | nping.exe | 包探测 | cf13938876c5379d |
 
-本体检测路径：`<local-tool-body-path>
+本体检测路径：`D:\ctf-competition\B\Misc\NC\Nmap`（便携版，无需安装）。
 完整哈希见 `recipes/windows.json`。
 
 ## 合规提醒

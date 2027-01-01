@@ -102,3 +102,18 @@ test('harness-adapters drift gate: mapped operable shells + AM control-only, val
   if (!doc.ok) failures.push('validator ok=false');
   assert.deepEqual(failures, [], 'entry shell drift gate');
 });
+
+test('bundled starter-shell passes deterministic generator --check (ok=true, problems=[])', () => {
+  const script = join(REPO_ROOT, 'architecture-manager', 'scripts', 'generate-starter-shell.mjs');
+  const result = spawnSync(process.execPath, [script, '--root', REPO_ROOT, '--check'], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    shell: false
+  });
+  assert.equal(result.error, undefined, `starter-shell check spawn failed: ${result.error}`);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const doc = JSON.parse(result.stdout);
+  assert.equal(doc.schema, 'ai-starter-shell-check/v1');
+  assert.equal(doc.ok, true);
+  assert.deepEqual(doc.problems, []);
+});

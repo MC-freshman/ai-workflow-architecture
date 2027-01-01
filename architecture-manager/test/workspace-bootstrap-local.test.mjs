@@ -7,7 +7,7 @@ import {
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, delimiter as pathDelimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   applyLocalBootstrapPlan, buildLocalBootstrapPlan, detectLocalBootstrapState, verifyStarterShell
@@ -906,4 +906,123 @@ test('QA-BOOT-08: subprocess error messages redact absolute home/root paths', (t
   assert.equal(result.steps.smoke.error.message.includes(f.home), false, result.steps.smoke.error.message);
   assert.equal(result.steps.smoke.error.message.includes(f.root), false, result.steps.smoke.error.message);
   assert.match(result.error.message, /~/);
+});
+
+test('WindowsApps Store python aliases are rejected and a real PATH Python is selected', { skip: process.platform !== 'win32' }, (t) => {
+  const f = fixture(t, { homeDirs: ['.codebuddy'] });
+  const windowsApps = join(f.temp, 'fake-bin', 'Microsoft', 'WindowsApps');
+  mkdirSync(windowsApps, { recursive: true });
+  const fakeAlias = join(windowsApps, 'python.exe');
+  writeFileSync(fakeAlias, '');
+  writeFileSync(join(windowsApps, 'python3.exe'), '');
+  const realDir = dirname(PYTHON);
+  const env = {
+    ...f.env,
+    PATH: [windowsApps, realDir].join(pathDelimiter),
+    PYTHON: fakeAlias
+  };
+  const doc = detectLocalBootstrapState({ workspaceRoot: f.root, homeDir: f.home, env });
+  assert.equal(doc.python.found, true, JSON.stringify(doc.python));
+  assert.equal(doc.python.executable.toLowerCase(), PYTHON.toLowerCase());
+  assert.equal(/microsoft[\\/]windowsapps/i.test(doc.python.executable), false);
+  for (const candidate of doc.python.candidates) {
+    assert.equal(/microsoft[\\/]windowsapps/i.test(candidate.executable), false, candidate.executable);
+  }
+  const plan = buildLocalBootstrapPlan({
+    workspaceRoot: f.root, homeDir: f.home, env,
+    pythonExecutable: doc.python.executable, selectedClients: ['codebuddy']
+  });
+  assert.equal(plan.pythonExecutable.toLowerCase(), PYTHON.toLowerCase());
+});
+
+function readyWorkspaceFixture(t, { tamperWorkbuddy = false } = {}) {
+  const f = fixture(t, { homeDirs: ['.codebuddy'] });
+  const hostsDir = join(f.root, 'tool', 'harness-adapters', 'hosts');
+  for (const id of ['workbuddy', 'codebuddy', 'codex', 'antigravity']) {
+    writeFileSync(join(hostsDir, `${id}.json`), readFileSync(join(WORKSPACE_ROOT, 'tool', 'harness-adapters', 'hosts', `${id}.json`)));
+  }
+  mkdirSync(join(f.root, 'config'), { recursive: true });
+  writeFileSync(join(f.root, 'config', 'client-map.json'), JSON.stringify({
+    schema: 'ai-client-map/v1',
+    platforms: ['workbuddy', 'codex'],
+    clients: [
+      { client: 'workbuddy', platform: 'workbuddy', dispatch: 'runnable', status: 'active', displayName: 'WorkBuddy' },
+      { client: 'codebuddy', platform: 'workbuddy', dispatch: 'delegated', status: 'active', displayName: 'CodeBuddy' },
+      { client: 'codex', platform: 'codex', dispatch: 'runnable', status: 'active', displayName: 'Codex' },
+      { client: 'antigravity', platform: 'codex', dispatch: 'delegated', status: 'active', displayName: 'Antigravity' }
+    ]
+  }, null, 2));
+  for (const platformId of ['workbuddy', 'codex']) {
+    mkdirSync(join(f.root, platformId, 'bridge'), { recursive: true });
+    writeFileSync(join(f.root, platformId, 'bridge.json'), JSON.stringify({
+      schema: 'ai-platform-bridge/v1.1',
+      platform: platformId,
+      runtimeRoot: `${platformId}/runtime`,
+      runner: { enabled: true, config: `${platformId}/bridge/runner-config.json` }
+    }, null, 2));
+    writeFileSync(join(f.root, platformId, 'bridge', 'runner-config.json'), JSON.stringify({
+      platform: platformId,
+      platformRoot: platformId,
+      runner: 'tool/wf-runner',
+      contracts: 'tool/runtime-contracts',
+      scannerRelease: 'tool/repo-lint',
+      runsRoot: `${platformId}/runtime/runs`
+    }, null, 2));
+  }
+  if (tamperWorkbuddy) {
+    mkdirSync(join(f.root, '.workbuddy', 'skills', 'wf'), { recursive: true });
+    writeFileSync(join(f.root, '.workbuddy', 'skills', 'wf', 'SKILL.md'), 'local sibling tamper\n');
+  }
+  return f;
+}
+
+test('workspaceMode=ready claims codebuddy while sibling repo shells stay absent (pendingSiblingShells)', (t) => {
+  const f = readyWorkspaceFixture(t);
+  const plan = buildLocalBootstrapPlan({
+    workspaceRoot: f.root, homeDir: f.home, env: f.env,
+    pythonExecutable: PYTHON, selectedClients: ['codebuddy']
+  });
+  assert.equal(plan.workspaceMode, 'ready');
+  const result = applyLocalBootstrapPlan(plan, { confirmed: true, homeDir: f.home });
+  assert.equal(result.ok, true, JSON.stringify(result.error));
+  assert.equal(result.writePerformed, true);
+  assert.equal(result.rolledBack, false);
+  assert.equal(result.steps.validate.ok, true);
+  for (const sibling of ['antigravity', 'codex', 'workbuddy']) {
+    assert.ok(result.pendingSiblingShells.includes(sibling), `expected pending sibling ${sibling}: ${JSON.stringify(result.pendingSiblingShells)}`);
+    assert.equal(result.steps.validate.pendingSiblingShells.includes(sibling), true, sibling);
+  }
+  assert.equal(result.pendingSiblingShells.includes('local'), false);
+  assert.equal(result.pendingSiblingShells.includes('codebuddy'), false);
+  assert.equal(existsSync(join(f.root, '.codebuddy', 'skills', 'wf', 'SKILL.md')), true);
+  assert.equal(existsSync(join(f.root, '.workbuddy')), false);
+  const bridgeSteps = result.steps.bridge.shells.map((item) => [item.shellId, item.ok]);
+  assert.deepEqual(bridgeSteps, [['local', true], ['codebuddy', true]]);
+  const map = JSON.parse(readFileSync(join(f.root, 'config', 'client-map.json'), 'utf8'));
+  assert.ok(map.clients.some((row) => row.client === 'local' && row.platform === 'local'));
+  assert.ok(map.clients.some((row) => row.client === 'codebuddy' && row.platform === 'local'));
+});
+
+test('workspaceMode=ready still fails closed and rolls back when a sibling shell is local-tamper', (t) => {
+  const f = readyWorkspaceFixture(t, { tamperWorkbuddy: true });
+  const beforeMap = readFileSync(join(f.root, 'config', 'client-map.json'));
+  const beforeSums = readFileSync(join(f.root, 'tool', 'harness-adapters', 'SHA256SUMS'));
+  const plan = buildLocalBootstrapPlan({
+    workspaceRoot: f.root, homeDir: f.home, env: f.env,
+    pythonExecutable: PYTHON, selectedClients: ['codebuddy']
+  });
+  assert.equal(plan.workspaceMode, 'ready');
+  const result = applyLocalBootstrapPlan(plan, { confirmed: true, homeDir: f.home });
+  assert.equal(result.ok, false);
+  assert.equal(result.rolledBack, true);
+  assert.equal(result.writePerformed, false);
+  assert.equal(result.error.code, 'BOOTSTRAP_VALIDATE_FAILED');
+  assert.match(result.error.message, /local-tamper/);
+  assert.equal(result.steps.validate.ok, false);
+  assert.equal(result.steps.smoke.ok, false);
+  assert.equal(existsSync(join(f.root, '.codebuddy', 'skills', 'wf', 'SKILL.md')), false);
+  assert.equal(existsSync(join(f.root, 'local')), false);
+  assert.equal(readFileSync(join(f.root, 'config', 'client-map.json')).equals(beforeMap), true);
+  assert.equal(readFileSync(join(f.root, 'tool', 'harness-adapters', 'SHA256SUMS')).equals(beforeSums), true);
+  assert.equal(readFileSync(join(f.root, '.workbuddy', 'skills', 'wf', 'SKILL.md'), 'utf8'), 'local sibling tamper\n');
 });

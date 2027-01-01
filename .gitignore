@@ -244,6 +244,10 @@ software/PacketTracer 8.0/
 # Public export metadata
 !/LICENSE
 !/README.md
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/CODE_OF_CONDUCT.md
+!/CHANGELOG.md
 !/PUBLICATION-BOUNDARY.md
 !/REPOSITORY-SHA256SUMS
 !/EXPORT-MANIFEST.json

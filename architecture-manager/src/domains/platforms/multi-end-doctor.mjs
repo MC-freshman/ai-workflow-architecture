@@ -4,8 +4,24 @@
 // only and never claims a fresh full-hash verification.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { delimiter, isAbsolute, join, resolve } from 'node:path';
 import { loadClientMap } from '../../core/client-map.mjs';
+
+function isWindowsStorePath(value) {
+  return /(^|\/)microsoft\/windowsapps(\/|$)/i.test(String(value || '').replace(/\\/g, '/'));
+}
+
+function pythonChildEnv(workspaceRoot) {
+  const env = { ...process.env, AI_ROOT: workspaceRoot, PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' };
+  if (process.platform === 'win32') {
+    for (const key of Object.keys(env)) {
+      if (key.toUpperCase() === 'PATH' && typeof env[key] === 'string') {
+        env[key] = env[key].split(delimiter).filter((entry) => entry && !isWindowsStorePath(entry)).join(delimiter);
+      }
+    }
+  }
+  return env;
+}
 
 const CELL_KEYS = [
   'clientPresent',
@@ -103,6 +119,20 @@ export function translateMultiEndError(codeOrMessage) {
       raw
     };
   }
+  if (/LOCAL_TAMPER/.test(raw)) {
+    return {
+      code: 'LOCAL_TAMPER',
+      title: '本地壳文件被改动（LOCAL_TAMPER）',
+      severity: 'error',
+      cause: 'projector validate 发现权威落点字节与当前适配源投影不一致，且不是可识别的旧版（local-tamper）。',
+      impact: 'fail-closed：不会自动覆盖本地改动，也不会把该壳写成 in-sync 或可调用。',
+      actions: [
+        { label: '核对本地改动', kind: 'manual', detail: '检查被标记 local-tamper 的落点文件，确认是否需要保留本地修改。' },
+        { label: '显式批准覆盖', kind: 'manual', detail: '仅在确认要丢弃本地改动时，经用户当次授权运行适配源同步并接受 --overwrite-tamper。' }
+      ],
+      raw
+    };
+  }
   if (/VERSION_CONFLICT|local-tamper/i.test(raw)) {
     return {
       code: 'VERSION_CONFLICT',
@@ -117,7 +147,7 @@ export function translateMultiEndError(codeOrMessage) {
       raw
     };
   }
-  if (/stale-upstream/i.test(raw)) {
+  if (/stale[-_]upstream/i.test(raw)) {
     return {
       code: 'STALE_UPSTREAM',
       title: '本地壳落后于适配源（stale-upstream）',
@@ -127,6 +157,33 @@ export function translateMultiEndError(codeOrMessage) {
       actions: [
         { label: '预览并同步壳', kind: 'auto', detail: '先用 readHarnessSync 生成只读计划，再经用户确认调用 applyHarnessSync。' },
         { label: '验证入口技能已刷新', kind: 'manual', detail: '应用后重新读取状态，确认 in-sync 并保留回执哈希。' }
+      ],
+      raw
+    };
+  }
+  if (/SHELL_ABSENT/.test(raw)) {
+    return {
+      code: 'SHELL_ABSENT',
+      title: '工作区缺少已登记的客户端壳落点（SHELL_ABSENT）',
+      severity: 'warn',
+      cause: 'projector validate 发现仓库内主目标壳目录或入口文件缺失（常见于公开克隆只包含配置、未包含被忽略的客户端入口目录）。',
+      impact: '这些壳当前不可派发；在同步/认领前不能把它们写成 in-sync，也不影响已显式认领的本端壳。',
+      actions: [
+        { label: '在本端认领入口', kind: 'command', detail: '在目标客户端运行 node architecture-manager/src/cli.mjs bootstrap-local --clients <id> --apply --root <工作区>。' },
+        { label: '确认缺失是否预期', kind: 'manual', detail: '若该壳不应在本端使用，可忽略此告警并避免把它计为已验证。' }
+      ],
+      raw
+    };
+  }
+  if (/AI_ROOT_MISMATCH/.test(raw)) {
+    return {
+      code: 'AI_ROOT_MISMATCH',
+      title: '环境变量 AI_ROOT 与目标工作区不一致（AI_ROOT_MISMATCH）',
+      severity: 'warn',
+      cause: '调用者进程的 AI_ROOT 指向另一个目录，可能让未显式覆盖环境的子进程读取到其它工作区。',
+      impact: '本次体检子进程已显式传入 --root 作为 AI_ROOT；其它脚本仍可能受环境变量影响。',
+      actions: [
+        { label: '校对 AI_ROOT', kind: 'manual', detail: '清除 AI_ROOT，或将其指向本次 --root 指定的目标工作区后重试。' }
       ],
       raw
     };
@@ -323,7 +380,7 @@ export function buildActivationCard({
     bind,
     project: { id: projectId, statePath: `share/projects/${projectId}/state.json` },
     cli: {
-      dispatch: `PYTHONUTF8=1 python -B tool/wf-kernel/kernel.py dispatch --project ${projectId} --ident repo-lint --mode workflow --end ${end} --client ${clientId} --objective "${clientTag} 真激活验收"`,
+      dispatch: `PYTHONUTF8=1 python -B tool/wf-kernel/kernel.py dispatch --project ${projectId} --ident data-analyst --mode agent --end ${end} --client ${clientId} --objective "${clientTag} 真激活验收"`,
       summary: `PYTHONUTF8=1 python -B tool/environment-bridge/bridge.py summary --project ${projectId}`
     },
     checklist: RECEIPT_CHECKLIST.map((item) => ({ ...item, checked: false })),
@@ -426,7 +483,7 @@ function runProjectorValidate(workspaceRoot) {
   if (!existsSync(script)) throw Error('UNSUPPORTED_HOST: projector.py 不存在');
   const result = spawnSync('python', ['-B', script, 'validate'], {
     cwd: workspaceRoot,
-    env: { ...process.env, AI_ROOT: workspaceRoot, PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' },
+    env: pythonChildEnv(workspaceRoot),
     encoding: 'utf8',
     timeout: 30000,
     maxBuffer: 4 * 1024 * 1024,
@@ -504,9 +561,41 @@ export function diagnoseMultiEnd({ workspaceRoot, harnessLoader, fast = true } =
   const validation = probe.doc;
   const translatedIssues = [];
   if (probe.error) translatedIssues.push({ ...probe.error, source: 'projector.validate' });
+  const ambientAiRoot = typeof process.env.AI_ROOT === 'string' && process.env.AI_ROOT.trim() ? process.env.AI_ROOT.trim() : null;
+  if (ambientAiRoot) {
+    const ambientResolved = resolve(ambientAiRoot);
+    const sameRoot = process.platform === 'win32'
+      ? ambientResolved.toLowerCase() === root.toLowerCase()
+      : ambientResolved === root;
+    if (!sameRoot) translatedIssues.push({ ...translateMultiEndError('AI_ROOT_MISMATCH'), source: 'env.AI_ROOT' });
+  }
   if (validation && validation.ok === false) {
-    const raw = validation.error?.code || validation.error?.message || 'projector validate ok=false';
-    translatedIssues.push({ ...translateMultiEndError(raw), source: 'projector.validate' });
+    const err = validation.error;
+    if (err && (err.code || err.message)) {
+      const raw = err.code || err.message || 'projector validate ok=false';
+      translatedIssues.push({ ...translateMultiEndError(raw), source: 'projector.validate' });
+    } else {
+      const rows = Array.isArray(validation.rows) ? validation.rows.filter((row) => row && typeof row === 'object') : [];
+      const loc = (row) => `${row.shellId || '?'}${row.root ? `:${row.root}` : ''}${row.path ? `:${row.path}` : ''}`;
+      const tampered = rows.filter((row) => row.status === 'local-tamper');
+      const stale = rows.filter((row) => row.status === 'stale-upstream');
+      const absent = rows.filter((row) => row.root === 'repo' && row.present !== true && row.role !== 'control-only');
+      let classified = false;
+      if (tampered.length) {
+        translatedIssues.push({ ...translateMultiEndError(`LOCAL_TAMPER: ${tampered.map(loc).join(', ')}`), source: 'projector.validate' });
+        classified = true;
+      }
+      if (stale.length) {
+        translatedIssues.push({ ...translateMultiEndError(`stale-upstream: ${stale.map(loc).join(', ')}`), source: 'projector.validate' });
+        classified = true;
+      }
+      if (absent.length) {
+        const shells = [...new Set(absent.map((row) => row.shellId || '?'))].sort();
+        translatedIssues.push({ ...translateMultiEndError(`SHELL_ABSENT: ${shells.join(', ')}`), source: 'projector.validate' });
+        classified = true;
+      }
+      if (!classified) translatedIssues.push({ ...translateMultiEndError('projector validate ok=false'), source: 'projector.validate' });
+    }
   }
 
   const platformMeta = {};

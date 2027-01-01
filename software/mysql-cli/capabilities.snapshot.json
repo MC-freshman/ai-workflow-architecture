@@ -97,7 +97,7 @@
     "argvAnswered": [
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Web/mysql/bin/mysql.exe",
        "--version"
       ],
       "exitCode": 0,
@@ -107,7 +107,7 @@
      },
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Web/mysql/bin/mysql.exe",
        "--help"
       ],
       "exitCode": 0,
@@ -125,7 +125,7 @@
     "argvAnswered": [
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Web/mysql/bin/mysqldump.exe",
        "--version"
       ],
       "exitCode": 0,
@@ -135,7 +135,7 @@
      },
      {
       "argv": [
-       "<local-tool-body-path>",
+       "D:/ctf-competition/B/Web/mysql/bin/mysqldump.exe",
        "--help"
       ],
       "exitCode": 0,

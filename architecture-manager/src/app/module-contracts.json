@@ -1,12 +1,12 @@
 {
   "schema": "ai-manager-module-contracts/v1",
-  "generatedAt": "2027-01-01T07:11:44.339Z",
+  "generatedAt": "2027-01-01T10:58:38.113Z",
   "summary": {
-    "moduleCount": 89,
-    "replaceableCount": 85,
+    "moduleCount": 90,
+    "replaceableCount": 86,
     "protectedCount": 4,
     "composeModes": {
-      "startup": 43,
+      "startup": 44,
       "ui-lazy": 43,
       "external-adapter": 3
     },
@@ -1330,6 +1330,36 @@
         "write": []
       },
       "entry": "scripts/check-mcp-binding.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-check-portability",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-check-portability"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/check-portability.mjs",
       "remoteLoad": false,
       "enabled": true,
       "replacement": null

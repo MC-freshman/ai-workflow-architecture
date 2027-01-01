@@ -233,6 +233,10 @@ function bootstrapLocal(args) {
   const resetMissingPlatforms = args.includes('--reset-missing');
   const retireBlockingShadows = args.includes('--retire-shadows');
   const detected = detectLocalBootstrapState({ workspaceRoot: root, ...(homeDir ? { homeDir } : {}) });
+  if (!detected.starter || detected.starter.ok !== true) {
+    const problems = (detected.starter?.problems || []).join('; ') || 'unknown starter-shell problem';
+    throw Error(`STARTER_SHELL_DRIFT: ${problems}；请运行 node scripts/generate-starter-shell.mjs 重新生成 starter-shell`);
+  }
   const pythonFlag = flagOf(args, '--python', '');
   const pythonExecutable = pythonFlag || (detected.python.found ? detected.python.executable : '');
   if (!pythonExecutable) throw Error(`PYTHON_NOT_FOUND: ${detected.python.reason || '未找到本机 Python，可用 --python 指定'}`);
@@ -271,6 +275,7 @@ function bootstrapLocal(args) {
       `bootstrap-local ${result.ok ? '已初始化' : '未完成'} · 平台 ${result.platformId} · 客户端 ${result.clientsClaimed.join(', ')}`,
       `writePerformed=${result.writePerformed} · rolledBack=${result.rolledBack} · backup=${result.backupDir || '—'}`,
       `steps: platform=${result.steps.platform.ok} clientMap=${result.steps.clientMap.ok} descriptors=${result.steps.descriptors.ok} reseal=${result.steps.reseal.ok} skills=${result.steps.skills.ok} validate=${result.steps.validate.ok} bridge=${result.steps.bridge.ok} smoke=${result.steps.smoke.ok}`,
+      `pendingSiblingShells: ${(result.pendingSiblingShells || []).join(', ') || 'none'}`,
       `smoke select: ${result.smokeSelect?.accepted === true ? `accepted agent=${result.smokeSelect.agent} closure=${result.smokeSelect.closureCount} singleSource=${result.smokeSelect.singleSource}` : 'failed'}`,
       `activation: ${result.activationCards.map((card) => `${card.client}(${card.activationStatus}/verified=${card.verified})`).join(', ') || '—'}`
     ];

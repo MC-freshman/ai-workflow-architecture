@@ -14,7 +14,7 @@
   },
   "install": {
     "location": "${platformRuntime}/software/nmap",
-    "detectedPath": "<local-tool-body-path>",
+    "detectedPath": "D:\\ctf-competition\\B\\Misc\\NC\\Nmap",
     "stepsRef": null,
     "notes": "便携版无需安装，复制目录即可；Npcap 驱动需单独安装（https://npcap.com）用于原始套接字扫描（-sS/-O/-sU），无驱动时 -sS 退化为 -sT（TCP connect）"
   },

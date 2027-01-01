@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parents[3]
 CONNECTOR_DIR = REPO / 'software' / '_connector'
 CONNECTOR_PATH = CONNECTOR_DIR / 'connector.py'
 SW_REGISTRY = REPO / 'software' / 'registry.json'
-NMAP_EXE = Path(r'<local-tool-body-path>')
+NMAP_EXE = Path(r'D:\ctf-competition\B\Misc\NC\Nmap\nmap.exe')
 
 
 def _load_connector():

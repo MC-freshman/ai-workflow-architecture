@@ -592,10 +592,60 @@ function versionRank(version) {
 }
 
 function effectEnv(env) {
-  return { ...process.env, ...(env && typeof env === 'object' ? env : {}) };
+  const merged = {};
+  const assign = (source) => {
+    if (!source || typeof source !== 'object') return;
+    for (const [key, value] of Object.entries(source)) {
+      if (process.platform === 'win32' && key.toUpperCase() === 'PATH') {
+        for (const existing of Object.keys(merged)) {
+          if (existing.toUpperCase() === 'PATH') delete merged[existing];
+        }
+        merged.PATH = value;
+      } else {
+        merged[key] = value;
+      }
+    }
+  };
+  assign(process.env);
+  assign(env);
+  return merged;
+}
+
+function isWindowsStorePythonAlias(exePath) {
+  if (typeof exePath !== 'string' || !exePath) return false;
+  const matches = (value) => {
+    const normalized = String(value).replace(/\\/g, '/').toLowerCase();
+    return /(^|\/)microsoft\/windowsapps(\/|$)/.test(normalized);
+  };
+  if (matches(exePath)) return true;
+  try {
+    return matches(realpathSync(exePath));
+  } catch {
+    return false;
+  }
+}
+
+function stripWindowsAppsPathValue(pathValue) {
+  if (typeof pathValue !== 'string' || !pathValue) return pathValue;
+  return pathValue
+    .split(pathDelimiter)
+    .filter((entry) => entry && !isWindowsStorePythonAlias(entry))
+    .join(pathDelimiter);
+}
+
+function cleanWindowsPathEnv(env) {
+  const merged = effectEnv(env);
+  if (process.platform !== 'win32') return merged;
+  for (const key of Object.keys(merged)) {
+    if (key.toUpperCase() === 'PATH' && typeof merged[key] === 'string') {
+      merged[key] = stripWindowsAppsPathValue(merged[key]);
+    }
+  }
+  return merged;
 }
 
 function probePythonCandidate(command, prefixArgs, env) {
+  if (isWindowsStorePythonAlias(command)) return null;
   let result;
   try {
     result = spawnSync(command, [...prefixArgs, '-B', '-c', PYTHON_PROBE_SOURCE], {
@@ -616,6 +666,14 @@ function probePythonCandidate(command, prefixArgs, env) {
     try {
       const doc = JSON.parse(lines[i]);
       if (!doc || typeof doc.executable !== 'string' || !doc.executable) continue;
+      if (isWindowsStorePythonAlias(doc.executable)) continue;
+      let info;
+      try {
+        info = statSync(doc.executable);
+      } catch {
+        continue;
+      }
+      if (!info.isFile()) continue;
       const version = normalizeVersion(doc.version);
       if (!version) continue;
       const rank = versionRank(version);
@@ -634,7 +692,7 @@ function probePythonCandidate(command, prefixArgs, env) {
 }
 
 function probePython({ env = {} } = {}) {
-  const merged = effectEnv(env);
+  const merged = cleanWindowsPathEnv(env);
   const runs = [];
   for (const key of Object.keys(env || {})) {
     if (key.toUpperCase() === 'PYTHON' || key.toUpperCase() === 'PYTHON3') {
@@ -644,6 +702,19 @@ function probePython({ env = {} } = {}) {
   }
   if (process.platform === 'win32') {
     runs.push(['py', ['-3']], ['python', []], ['python3', []]);
+    for (const dir of pathEntries(merged)) {
+      if (isWindowsStorePythonAlias(dir)) continue;
+      for (const name of ['python.exe', 'python3.exe', 'python', 'python3']) {
+        const candidate = join(dir, name);
+        try {
+          if (existsSync(candidate) && statSync(candidate).isFile() && !isWindowsStorePythonAlias(candidate)) {
+            runs.push([candidate, []]);
+          }
+        } catch {
+          // ignore unreadable PATH candidate
+        }
+      }
+    }
   } else {
     runs.push(['python3', []], ['python', []]);
   }
@@ -655,7 +726,10 @@ function probePython({ env = {} } = {}) {
     seen.add(key);
     const found = probePythonCandidate(command, prefixArgs, merged);
     if (!found) continue;
-    if (candidates.some((item) => item.executable === found.executable)) continue;
+    const duplicate = candidates.some((item) => (process.platform === 'win32'
+      ? item.executable.toLowerCase() === found.executable.toLowerCase()
+      : item.executable === found.executable));
+    if (duplicate) continue;
     candidates.push(found);
   }
   const chosen = candidates.find((item) => item.preferred)
@@ -903,14 +977,24 @@ export function detectLocalBootstrapState(options = {}) {
   let starter;
   try {
     const verified = verifyStarterShell(starterRoot);
+    const problems = [];
+    if (existsSync(join(root, 'tool', 'harness-adapters', 'SHA256SUMS'))) {
+      try {
+        const identity = workspaceAdapterIdentity(root);
+        if (verified.manifest.adapterSourceSha256 !== identity.sourceSha256) problems.push('adapter-source-drift');
+        if (verified.manifest.adapterRendererSha256 !== identity.rendererSha256) problems.push('adapter-renderer-drift');
+      } catch (error) {
+        problems.push(`adapter-identity-error:${String(error?.code || error?.message || error)}`);
+      }
+    }
     starter = {
-      ok: true,
+      ok: problems.length === 0,
       manifestSha256: verified.manifestSha256,
       adapterSourceSha256: verified.manifest.adapterSourceSha256,
       adapterRendererSha256: verified.manifest.adapterRendererSha256,
       platformId: verified.manifest.platformId,
       files: Object.keys(verified.files).length,
-      problems: []
+      problems
     };
   } catch (error) {
     starter = { ok: false, manifestSha256: null, platformId: null, files: 0, problems: [String(error?.message || error)] };
@@ -1309,6 +1393,9 @@ export function buildLocalBootstrapPlan(options = {}) {
   }
   const expandedPython = expandHome(rawPythonExecutable.trim(), home);
   if (!expandedPython || !isAbsolute(expandedPython)) throw fail('INVALID_REQUEST', 'pythonExecutable 必须是绝对路径');
+  if (isWindowsStorePythonAlias(expandedPython)) {
+    throw fail('PYTHON_EXECUTABLE_INVALID', `Python 可执行文件是 Microsoft Store 别名（WindowsApps），请改用真实 Python 安装：${redactHome(expandedPython, home)}`);
+  }
   if (!existsSync(expandedPython) || !statSync(expandedPython).isFile()) {
     throw fail('PYTHON_EXECUTABLE_INVALID', `Python 可执行文件不存在：${redactHome(expandedPython, home)}`);
   }
@@ -1745,7 +1832,7 @@ function runBridgeApply(root, home, pythonBin, shellId, previewEnvelope, { retir
   return { ok: true, envelope, status: typeof envelope.machine?.status === 'string' ? envelope.machine.status : 'in-sync' };
 }
 
-function validateWithPython(root, home, pythonBin, state) {
+function validateWithPython(root, home, pythonBin, state, { workspaceMode = 'unknown' } = {}) {
   const run = runJsonPython(root, home, pythonBin, 'tool/harness-adapters/projector.py', ['validate'], { timeout: CHECK_TIMEOUT_MS });
   if (run.spawnError) return { ok: false, error: { code: 'PROJECTOR_SPAWN_FAILED', message: redactPaths(run.spawnError, root, home) } };
   const doc = run.doc;
@@ -1766,27 +1853,85 @@ function validateWithPython(root, home, pythonBin, state) {
   if (run.status !== 0 && run.status !== 1) {
     return { ok: false, error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: `projector validate 异常退出（退出码 ${run.status}）` } };
   }
-  if (doc.ok !== true) {
-    const bad = (Array.isArray(doc.rows) ? doc.rows : [])
-      .filter((row) => row && row.shellId !== 'architecture-manager'
-        && (row.present ? row.status !== 'in-sync' : row.root === 'repo'))
-      .map((row) => `${row.shellId || '?'}:${row.status || 'missing'}`);
-    if (bad.length) {
-      return { ok: false, error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: `projector validate 未通过：${bad.join(', ')}` } };
+  const rows = Array.isArray(doc.rows) ? doc.rows : [];
+  const targetShellIds = [state.platformId, ...state.selectedClientIds];
+  const targetSet = new Set(targetShellIds);
+  const pendingSiblingShells = [];
+  if (workspaceMode === 'ready') {
+    const tampered = rows.filter((row) => row && row.status === 'local-tamper');
+    if (tampered.length) {
+      return {
+        ok: false,
+        error: {
+          code: 'BOOTSTRAP_VALIDATE_FAILED',
+          message: `projector validate 检测到 local-tamper：${tampered.map((row) => `${row.shellId}:${row.root || ''}:${row.path || ''}`).join(', ')}`
+        }
+      };
+    }
+    const absentSiblings = new Set();
+    const presentBadSiblings = [];
+    let amAbsent = false;
+    for (const row of rows) {
+      if (!row || targetSet.has(row.shellId)) continue;
+      if (row.shellId === 'architecture-manager') {
+        if (row.present !== true) amAbsent = true;
+        else if (row.status !== 'in-sync') presentBadSiblings.push(`architecture-manager:${row.status || 'missing'}`);
+        continue;
+      }
+      if (row.present !== true) {
+        absentSiblings.add(row.shellId);
+        continue;
+      }
+      if (row.status !== 'in-sync') presentBadSiblings.push(`${row.shellId}:${row.status || 'missing'}`);
+    }
+    if (presentBadSiblings.length) {
+      return {
+        ok: false,
+        error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: `projector validate 未通过：${presentBadSiblings.join(', ')}` }
+      };
+    }
+    for (const shellId of targetShellIds) {
+      const shellRows = rows.filter((row) => row && row.shellId === shellId);
+      if (!shellRows.length) {
+        return { ok: false, error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: `projector validate 未返回 ${shellId} 的壳行` } };
+      }
+      if (shellRows.some((row) => row.present !== true || row.status !== 'in-sync')) {
+        return {
+          ok: false,
+          error: {
+            code: 'BOOTSTRAP_VALIDATE_FAILED',
+            message: `${shellId} 壳行未全部存在且 in-sync：${shellRows.map((row) => `${row.root || ''}:${row.path || ''}:${row.present === true ? (row.status || 'missing') : 'missing'}`).join(', ')}`
+          }
+        };
+      }
+    }
+    if (doc.ok !== true && absentSiblings.size === 0 && !amAbsent) {
+      return { ok: false, error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: 'projector validate ok=false' } };
+    }
+    pendingSiblingShells.push(...[...absentSiblings].filter((id) => id !== 'architecture-manager').sort());
+  } else {
+    if (doc.ok !== true) {
+      const bad = rows
+        .filter((row) => row && row.shellId !== 'architecture-manager'
+          && (row.present ? row.status !== 'in-sync' : row.root === 'repo'))
+        .map((row) => `${row.shellId || '?'}:${row.status || 'missing'}`);
+      if (bad.length) {
+        return { ok: false, error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: `projector validate 未通过：${bad.join(', ')}` } };
+      }
     }
   }
   if (doc.budget && doc.budget.pass === false) {
     return { ok: false, error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: '上下文预算硬上限未通过' } };
   }
-  for (const shellId of [state.platformId, ...state.selectedClientIds]) {
+  for (const shellId of targetShellIds) {
     const descriptor = doc.descriptors && doc.descriptors[shellId];
     const expectedDispatch = shellId === state.platformId ? 'runnable' : 'delegated';
     if (!descriptor || descriptor.shellId !== shellId || descriptor.platform !== state.platformId
       || descriptor.dispatch !== expectedDispatch || descriptor.activation?.status !== 'unverified') {
       return { ok: false, error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: `validate 未返回 ${shellId} 的未验证描述符` } };
     }
-    const rows = (Array.isArray(doc.rows) ? doc.rows : []).filter((row) => row.shellId === shellId);
-    if (!rows.length || rows.some((row) => row.present && row.status !== 'in-sync')) {
+    const shellRows = rows.filter((row) => row && row.shellId === shellId);
+    if (!shellRows.length || shellRows.some((row) => row.present !== true || row.status !== 'in-sync')) {
       return { ok: false, error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: `${shellId} 壳行未全部 in-sync` } };
     }
   }
@@ -1794,7 +1939,8 @@ function validateWithPython(root, home, pythonBin, state) {
     ok: true,
     sourceSha256: doc.sourceSha256 || null,
     rendererSha256: doc.rendererSha256 || null,
-    rowCount: Array.isArray(doc.rows) ? doc.rows.length : 0
+    rowCount: rows.length,
+    pendingSiblingShells
   };
 }
 
@@ -1876,8 +2022,8 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
   assertBootstrapBasePathsSafe(root, platformId);
   if (typeof plan.pythonExecutable !== 'string' || !plan.pythonExecutable) throw fail('PLAN_PAYLOAD_MISMATCH', '计划缺少 Python 路径');
   const pythonBin = expandHome(plan.pythonExecutable, home);
-  if (!pythonBin || !isAbsolute(pythonBin) || !existsSync(pythonBin) || !statSync(pythonBin).isFile()) {
-    throw fail('PLAN_PAYLOAD_MISMATCH', '计划中的 Python 可执行文件已不可用，请重新预览');
+  if (!pythonBin || !isAbsolute(pythonBin) || isWindowsStorePythonAlias(pythonBin) || !existsSync(pythonBin) || !statSync(pythonBin).isFile()) {
+    throw fail('PLAN_PAYLOAD_MISMATCH', '计划中的 Python 可执行文件已不可用或为 WindowsApps 别名，请重新预览');
   }
   const starterRoot = options.starterShellRoot || DEFAULT_STARTER_ROOT;
   const starter = verifyStarterShell(starterRoot);
@@ -1972,6 +2118,7 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
     smoke: { ok: false }
   };
   const shellIds = [platformId, ...selectedClientIds];
+  let pendingSiblingShells = [];
   const preReceiptDirs = {};
   const preShellDirs = {};
   let bridgeTracked = false;
@@ -2058,6 +2205,7 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
       retireBlockingShadows: plan.retireBlockingShadows,
       retiredShadows: plan.retireBlockingShadows ? plan.blockingShadows.map((item) => item.displayPath) : [],
       backedUpShadows,
+      pendingSiblingShells,
       steps,
       smokeSelect: steps.smoke.ok ? {
         accepted: steps.smoke.accepted,
@@ -2228,7 +2376,7 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
     const validation = validateWithPython(root, home, pythonBin, {
       platformId,
       selectedClientIds
-    });
+    }, { workspaceMode: plan.workspaceMode });
     if (!validation.ok) {
       steps.validate = { ok: false, error: validation.error };
       return failResult('BOOTSTRAP_VALIDATE_FAILED', validation.error?.message || 'projector validate 未通过');
@@ -2238,11 +2386,13 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
       steps.validate = { ok: false, error: { code: 'BOOTSTRAP_VALIDATE_FAILED', message: 'validate 源哈希与渲染身份不一致' } };
       return failResult('BOOTSTRAP_VALIDATE_FAILED', 'validate 源哈希与渲染身份不一致');
     }
+    pendingSiblingShells = Array.isArray(validation.pendingSiblingShells) ? validation.pendingSiblingShells : [];
     steps.validate = {
       ok: true,
       sourceSha256: validation.sourceSha256,
       rendererSha256: validation.rendererSha256,
-      rowCount: validation.rowCount
+      rowCount: validation.rowCount,
+      pendingSiblingShells
     };
 
     // Step 7: apply every shell through the environment bridge

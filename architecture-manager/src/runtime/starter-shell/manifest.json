@@ -4,7 +4,7 @@
   "displayName": "Local Default",
   "generatedBy": "architecture-manager/scripts/generate-starter-shell.mjs",
   "adapterSourceSha256": "5f60d6b0592e61523dec0f1c4f970fb530a966db635280e21b8d081f300e3266",
-  "adapterRendererSha256": "e025157ab684a2c00723fa44c08c5de8f84b41b0aae2f3f897ef70900bcc4663",
+  "adapterRendererSha256": "358b2f94fd7a59a9be29eabb6210c16ca70cc33f5e7874c7b1098237bf5f9848",
   "files": {
     "README.md": "31023757773f6a2ff3a9c928b0d82d91ba75090f36821c0a34ac19290a2d21e9",
     "config/client-map.json": "9112c039ffc12c42a2e46fd7d2d84e93d598695c911ab9923c643c8e6d3745b9",
@@ -12,8 +12,8 @@
     "local/bridge.json": "31574938111a69f449ba1038b859003b36f79a0a96f99c68bbb469c4c7939886",
     "local/bridge/capabilities.json": "008bc22b4c4bba348da739cdc97a8490f6a1ffc0282e0164f3196317d2b6b422",
     "local/bridge/runner-config.json": "1ac07f9862c0f25e3da4338b1139a3ebab2d7bcf910e48c3da7720158f680dad",
-    "skills/wf/SKILL.md": "a15441bfafae64135ef84d06041a07a87b2b581183cdaebb351656286c9b7829",
-    "skills/wfa/SKILL.md": "35c5b75096706e8b3db82769f7a2dffa88c9fcf0e93085aee7a9a94a32c16345",
-    "skills/wfat/SKILL.md": "1d1d1dede7e6cdb038ce9d9c2197638d611d795805dd41fee91f031b8fef5da6"
+    "skills/wf/SKILL.md": "3344610984aa737854c123cfb0a6cea64e3ee387344c109aaf5bee423c86ad7b",
+    "skills/wfa/SKILL.md": "0e306cd932cf9dd49ca0af79f1f08d8f929f35ff28666b3fcb0a87b7e4d982fc",
+    "skills/wfat/SKILL.md": "16343d11edef37096c71e978f1f11cc91139e8de273813f5a500f900ba718635"
   }
 }

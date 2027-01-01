@@ -4,7 +4,7 @@
 
 > **2027-01-01 新增**：首启「一键初始化默认本地平台」（内置 `src/runtime/starter-shell/` 标准壳，默认 `unverified`、不强制 WSL 或软件绑定）、客户端「注册 + 领壳」零 Token 向导（含 **`codebuddy`** / **`antigravity`** 等预设与自动发现）、多端体检矩阵与架构全景 / T3 编排拓扑可视化。
 
-[使用与更新手册](docs/环境环-使用与更新手册.md)　·　[第一次接入](#第一次接入)　·　[接入验收](#接入验收)　·　[架构管理台](architecture-manager/)　·　[客户端映射](config/client-map.json)
+[使用与更新手册](docs/环境环-使用与更新手册.md)　·　[第一次接入](#第一次接入)　·　[接入验收](#接入验收)　·　[架构管理台](architecture-manager/)　·　[客户端映射](config/client-map.json)　·　[贡献指南](CONTRIBUTING.md)　·　[安全策略](SECURITY.md)　·　[变更日志](CHANGELOG.md)
 
 ![三个入口经环境桥和统一内核交给运行器，按需读取三仓，分别记录共享进度和平台证据](docs/architecture-call-path.svg)
 

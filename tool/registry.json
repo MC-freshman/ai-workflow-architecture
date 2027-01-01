@@ -3034,7 +3034,7 @@
     {
       "id": "repo-lint",
       "path": "repo-lint",
-      "sha256": "579409816518",
+      "sha256": "491a9f1ba13a",
       "state": "active",
       "kind": "governance-workflow",
       "invocable": true,
@@ -3058,7 +3058,7 @@
     {
       "id": "runtime-contracts",
       "path": "runtime-contracts",
-      "sha256": "561a93180da3",
+      "sha256": "29459c742d8f",
       "state": "active",
       "kind": "contracts",
       "invocable": false,
@@ -3109,7 +3109,7 @@
     {
       "id": "wf-kernel",
       "path": "wf-kernel",
-      "sha256": "da00f258a840",
+      "sha256": "f4f19f09eb15",
       "state": "active",
       "kind": "tool",
       "enabled": true
@@ -3117,7 +3117,7 @@
     {
       "id": "harness-adapters",
       "path": "harness-adapters",
-      "sha256": "afbd20f2d346",
+      "sha256": "358b2f94fd7a",
       "state": "active",
       "kind": "tool",
       "enabled": true

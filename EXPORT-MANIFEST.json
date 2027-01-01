@@ -1,8 +1,8 @@
 {
   "schema": "ai-public-export-manifest/v2",
-  "generatedAt": "2027-01-01T09:10:54.368Z",
-  "sourceHead": "2a427a207cc05c7d071808eaf5137496c4b2e537",
-  "previousPublicHead": "daa7560402d329fe8dcd311e8ab47945ba982077",
+  "generatedAt": "2027-01-01T12:17:23.907Z",
+  "sourceHead": "44f4a9946943d8eb817ba6048f85b478c17376b1",
+  "previousPublicHead": "efa949396ff08572a9d4aac5bffa943beeb04216",
   "privateHistoryImported": false,
   "removedPrefixes": [
     "inbox/**",
@@ -121,9 +121,6 @@
     "inbox/archive/versions-cold-20261224/项目未完成项盘点-20261127.md"
   ],
   "redactedFiles": [
-    "agent/framework-author/manifest.json",
-    "agent/framework-author/skills/domain-core-framework-author/SKILL.md",
-    "agent/software-architect/SOURCE.json",
     "architecture-manager/README.md",
     "architecture-manager/docs/alignment-0.8.9.md",
     "architecture-manager/docs/audit-0.7.1.md",
@@ -150,6 +147,7 @@
     "architecture-manager/docs/v-tables/V-TABLE-v5.md",
     "architecture-manager/docs/v-tables/V-TABLE-v7-CHECK.json",
     "architecture-manager/docs/统一实施P17记录-20261004.md",
+    "architecture-manager/scripts/check-portability.mjs",
     "architecture-manager/test/bridge-compatibility.test.mjs",
     "architecture-manager/test/child-env.test.mjs",
     "architecture-manager/test/declared.test.mjs",
@@ -173,6 +171,8 @@
     "docs-site/scripts/sync-docs.mjs",
     "docs-site/src/css/custom.css",
     "docs-site/src/pages/index.tsx",
+    "docs-site/static/img/logo.svg",
+    "docs-site/static/img/social.svg",
     "docs/architecture-overview-4.0.0.md",
     "docs/map103-实施P表-20261224.md",
     "docs/map2-实施P表-20261212.md",
@@ -247,37 +247,7 @@
     "qoder/plugins/ai-workflow-hub/.qoder-plugin/plugin.json",
     "qoder/workspaces/architecture-native/mcp.json",
     "software/README.md",
-    "software/_connector/tests/test_pilot_allowlist.py",
-    "software/burp-suite/recipes/windows.json",
-    "software/dirsearch/README.md",
-    "software/dirsearch/SOURCE.json",
-    "software/dirsearch/capabilities.snapshot.json",
-    "software/dirsearch/recipes/windows.json",
-    "software/mysql-cli/README.md",
-    "software/mysql-cli/capabilities.snapshot.json",
-    "software/mysql-cli/recipes/windows.json",
-    "software/nmap/README.md",
-    "software/nmap/recipes/windows.json",
-    "software/veracrypt/README.md",
-    "software/wireshark-cli/README.md",
-    "software/wireshark-cli/SOURCE.json",
-    "software/wireshark-cli/capabilities.snapshot.json",
-    "software/wireshark-cli/recipes/windows.json",
-    "software/xmind-mcp/README.md",
     "tool/_registry/MODEL_SKILL_IMPORT_REPORT.md",
-    "tool/repo-lint/contracts/runtime/examples/negative-cases.json",
-    "tool/repo-lint/scripts/entry_skill_check.py",
-    "tool/runtime-contracts/contracts/runtime/examples/negative-cases.json",
-    "tool/skills/domain-core-framework-author/SKILL.md",
-    "tool/team-sw-dev/agents/software-architect/SOURCE.json",
-    "tool/team-wfat-architecture-review/agents/framework-author/manifest.json",
-    "tool/team-wfat-architecture-review/agents/framework-author/skills/domain-core-framework-author/SKILL.md",
-    "tool/team-wfat-architecture-review/agents/software-architect/SOURCE.json",
-    "tool/team-wfat-llm-app/agents/software-architect/SOURCE.json",
-    "tool/team-wfat-security-audit/agents/software-architect/SOURCE.json",
-    "tool/team-wfat-tech-research/agents/framework-author/manifest.json",
-    "tool/team-wfat-tech-research/agents/framework-author/skills/domain-core-framework-author/SKILL.md",
-    "tool/wf-kernel/tests/test_memory_d2.py",
     "versions/P-project-state-共享项目状态方案-20261202.md",
     "versions/P-share-memory-共享记忆库方案-20261202.md",
     "versions/VMware-MCP配方正式登记-P表-20261107.md",
@@ -400,6 +370,219 @@
   ],
   "frozenRedactedFiles": [],
   "retainedFrozenPathReferences": [],
+  "sealedPathCollisions": [
+    {
+      "path": "agent/framework-author/manifest.json",
+      "sealedBy": "agent/framework-author/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "agent/framework-author/skills/domain-core-framework-author/SKILL.md",
+      "sealedBy": "agent/framework-author/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "agent/software-architect/SOURCE.json",
+      "sealedBy": "agent/software-architect/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "software/_connector/tests/test_pilot_allowlist.py",
+      "sealedBy": "software/_connector/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/burp-suite/recipes/windows.json",
+      "sealedBy": "software/burp-suite/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/dirsearch/README.md",
+      "sealedBy": "software/dirsearch/SHA256SUMS",
+      "patterns": [
+        "various-programming-languages"
+      ]
+    },
+    {
+      "path": "software/dirsearch/SOURCE.json",
+      "sealedBy": "software/dirsearch/SHA256SUMS",
+      "patterns": [
+        "various-programming-languages"
+      ]
+    },
+    {
+      "path": "software/dirsearch/capabilities.snapshot.json",
+      "sealedBy": "software/dirsearch/SHA256SUMS",
+      "patterns": [
+        "various-programming-languages"
+      ]
+    },
+    {
+      "path": "software/dirsearch/recipes/windows.json",
+      "sealedBy": "software/dirsearch/SHA256SUMS",
+      "patterns": [
+        "various-programming-languages"
+      ]
+    },
+    {
+      "path": "software/mysql-cli/README.md",
+      "sealedBy": "software/mysql-cli/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/mysql-cli/capabilities.snapshot.json",
+      "sealedBy": "software/mysql-cli/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/mysql-cli/recipes/windows.json",
+      "sealedBy": "software/mysql-cli/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/nmap/README.md",
+      "sealedBy": "software/nmap/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/nmap/recipes/windows.json",
+      "sealedBy": "software/nmap/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/veracrypt/README.md",
+      "sealedBy": "software/veracrypt/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/wireshark-cli/README.md",
+      "sealedBy": "software/wireshark-cli/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/wireshark-cli/SOURCE.json",
+      "sealedBy": "software/wireshark-cli/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/wireshark-cli/capabilities.snapshot.json",
+      "sealedBy": "software/wireshark-cli/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/wireshark-cli/recipes/windows.json",
+      "sealedBy": "software/wireshark-cli/SHA256SUMS",
+      "patterns": [
+        "ctf-competition"
+      ]
+    },
+    {
+      "path": "software/xmind-mcp/README.md",
+      "sealedBy": "software/xmind-mcp/SHA256SUMS",
+      "patterns": [
+        "users-wk"
+      ]
+    },
+    {
+      "path": "tool/repo-lint/scripts/entry_skill_check.py",
+      "sealedBy": "tool/repo-lint/SHA256SUMS",
+      "patterns": [
+        "users-wk"
+      ]
+    },
+    {
+      "path": "tool/skills/domain-core-framework-author/SKILL.md",
+      "sealedBy": "tool/skills/domain-core-framework-author/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "tool/team-sw-dev/agents/software-architect/SOURCE.json",
+      "sealedBy": "tool/team-sw-dev/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "tool/team-wfat-architecture-review/agents/framework-author/manifest.json",
+      "sealedBy": "tool/team-wfat-architecture-review/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "tool/team-wfat-architecture-review/agents/framework-author/skills/domain-core-framework-author/SKILL.md",
+      "sealedBy": "tool/team-wfat-architecture-review/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "tool/team-wfat-architecture-review/agents/software-architect/SOURCE.json",
+      "sealedBy": "tool/team-wfat-architecture-review/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "tool/team-wfat-llm-app/agents/software-architect/SOURCE.json",
+      "sealedBy": "tool/team-wfat-llm-app/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "tool/team-wfat-security-audit/agents/software-architect/SOURCE.json",
+      "sealedBy": "tool/team-wfat-security-audit/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "tool/team-wfat-tech-research/agents/framework-author/manifest.json",
+      "sealedBy": "tool/team-wfat-tech-research/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    },
+    {
+      "path": "tool/team-wfat-tech-research/agents/framework-author/skills/domain-core-framework-author/SKILL.md",
+      "sealedBy": "tool/team-wfat-tech-research/SHA256SUMS",
+      "patterns": [
+        "workspace-root"
+      ]
+    }
+  ],
+  "brokenActiveSeals": [],
   "preservedPublicReleaseDirectories": 2383,
   "nonCanonicalHistoricalPublicReleases": 0
 }

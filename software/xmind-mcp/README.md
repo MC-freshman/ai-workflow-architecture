@@ -33,7 +33,7 @@
 
 ## 2. 接入 WorkBuddy / 任意 MCP 客户端
 
-`~/.workbuddy/mcp.json`（Windows 实际路径 `<local-user-path>
+`~/.workbuddy/mcp.json`（Windows 实际路径 `C:\Users\wk\.workbuddy\mcp.json`）里加：
 
 ```json
 {
@@ -50,7 +50,7 @@
 ```
 
 写入后需在客户端的自定义连接器页面点「信任 / Trust」才会生效。
-默认导出/下载目录是 `<local-user-path> `software/` 共享仓）；
+默认导出/下载目录是 `C:\Users\wk\Documents\xmind-mcp`（运行产物不写进 `software/` 共享仓）；
 联网默认从环境继承 `HTTPS_PROXY` / `HTTP_PROXY`（代理端口每次会变，**不要写死在配置里**）；
 若需单独指定可用 `XMIND_PROXY` 或 `XMIND_WORKDIR`。
 

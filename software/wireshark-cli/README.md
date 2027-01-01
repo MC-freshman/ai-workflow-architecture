@@ -57,7 +57,7 @@ inputFiles 为可重复位置参数（至少 2 个），按时间戳合并。
 | capinfos.exe | 捕获元信息 | b18878847f6b7942 |
 | text2pcap.exe | hex 转 pcap | 673b3e0c16afcd46 |
 
-本体检测路径：`<local-tool-body-path> 依赖同目录 DLL，须保持目录完整）。完整哈希见 `recipes/windows.json`。
+本体检测路径：`D:\ctf-competition\B\Misc\Traffic\wireshark`（便携版，CLI 依赖同目录 DLL，须保持目录完整）。完整哈希见 `recipes/windows.json`。
 
 ## 数据处理与敏感信息
 - 输入：pcap/pcapng 捕获文件（工作区路径）
