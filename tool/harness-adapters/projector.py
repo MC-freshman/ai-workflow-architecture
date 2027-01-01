@@ -708,14 +708,19 @@ def _targets(desc):
 
 
 def _receipt_path(shell_id):
-    # Codex home 可由用户级 Junction 指向仓内 codex-home。仅允许这一层别名。
+    # Codex home 可由用户级 Junction 指向本仓 codex-home；若指向外部目录（如另一工作区），
+    # 回执落在本仓 codex-home 内，绝不跟随 Junction 读写外部目录。
     relative = "." + shell_id + "/harness-adapters/receipt.json"
     _require(_namespace_safe("user-home", relative), "invalid receipt root")
     target = Path.home() / relative
     parent = target.parent.parent
     base = parent.resolve()
-    alias = _target_path(_primary_target(_descriptor("codex"))).parent if shell_id == "codex" else None
-    _require(base == Path.home().resolve() / parent.name or base == alias, "invalid receipt root")
+    if shell_id == "codex":
+        alias = _target_path(_primary_target(_descriptor("codex"))).parent.resolve()
+        if base != Path.home().resolve() / parent.name and base != alias:
+            return _within(alias, "harness-adapters/receipt.json")
+    else:
+        _require(base == Path.home().resolve() / parent.name, "invalid receipt root")
     return _within(base, target.relative_to(parent).as_posix())
 
 

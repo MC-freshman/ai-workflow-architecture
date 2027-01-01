@@ -1,8 +1,8 @@
 {
   "schema": "ai-public-export-manifest/v2",
-  "generatedAt": "2027-01-01T14:34:22.578Z",
-  "sourceHead": "2986fe1b6c50aefa079551a0f947e6b6a093db41",
-  "previousPublicHead": "7e28e8fd310799109238a9c5a534c33fb0f77560",
+  "generatedAt": "2027-01-01T17:11:16.960Z",
+  "sourceHead": "0388612ec15d5c9fa45b3accfd1e0c42fc372a2e",
+  "previousPublicHead": "89a52b2a5a3e224f19363067add4087dab2826b8",
   "privateHistoryImported": false,
   "removedPrefixes": [
     "inbox/**",
@@ -151,6 +151,7 @@
     "architecture-manager/docs/v-tables/V-TABLE-v7-CHECK.json",
     "architecture-manager/docs/统一实施P17记录-20261004.md",
     "architecture-manager/scripts/check-portability.mjs",
+    "architecture-manager/scripts/public-templates/CHANGELOG.md",
     "architecture-manager/test/bridge-compatibility.test.mjs",
     "architecture-manager/test/child-env.test.mjs",
     "architecture-manager/test/declared.test.mjs",

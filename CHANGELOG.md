@@ -2,6 +2,14 @@
 
 All notable changes to the public **榫卯（Sunmao）** snapshot are documented in this file.
 
+## 1.0.1 / 2027-01-02 (Junction & Receipt Portability Hotfix)
+
+### Fixed
+- Fixed `BOOTSTRAP_VALIDATE_FAILED: VERSION_CONFLICT: invalid receipt root` during one-click local bootstrap (`projector.py validate`) on machines where `~/.codex` is a Junction/symlink pointing to another workspace (e.g. an existing `E:\ai` checkout).
+- `codex` receipts now resolve to `~/.codex/harness-adapters/receipt.json` only when `~/.codex` is a plain directory or an alias to the current workspace's `codex-home`; when `~/.codex` is a foreign Junction, receipts stay inside the current workspace's `codex-home` (`<workspace>/codex/chatgpt/userdata/codex-home/harness-adapters/receipt.json`) so bootstrap and bridge never read from or write into another workspace.
+- Aligned `workspace-bootstrap-local.mjs` transaction receipt capture and bridge cleanup with `projector.py` so rollback never restores or deletes through a foreign `~/.codex` Junction.
+- Resealed `tool/harness-adapters` `SHA256SUMS` (`rendererSha256`), synchronized `tool/registry.json` and refreshed `starter-shell` plus entry skills; added foreign-Junction regression tests (full bootstrap + late-failure rollback).
+
 ## 1.0.0 / 2027-01-01 (榫卯 Sunmao First Desktop Release)
 
 ### Added

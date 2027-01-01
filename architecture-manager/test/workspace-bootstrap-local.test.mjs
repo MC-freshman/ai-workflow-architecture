@@ -788,6 +788,70 @@ test('QA-BOOT-01: home shadows are backed up byte-exact before retire-shadows de
   assert.equal(readFileSync(join(backupAbs, ...fileRow.backupPath.split('/')), 'utf8'), marker);
 });
 
+function codexJunctionFixture(t) {
+  const f = fixture(t);
+  mkdirSync(join(f.root, 'codex', 'bridge'), { recursive: true });
+  writeFileSync(join(f.root, 'codex', 'bridge.json'), '{"platform":"codex"}\n');
+  writeFileSync(join(f.root, 'codex', 'bridge', 'runner-config.json'), '{}\n');
+  copyInto(f.root, 'config/client-map.json');
+  cpSync(join(WORKSPACE_ROOT, 'tool', 'harness-adapters', 'hosts'),
+    join(f.root, 'tool', 'harness-adapters', 'hosts'), { recursive: true });
+
+  const foreignHome = join(f.temp, 'foreign-codex-home');
+  mkdirSync(join(foreignHome, 'harness-adapters'), { recursive: true });
+  writeFileSync(join(foreignHome, 'harness-adapters', 'receipt.json'), '{"foreign":"do-not-touch"}\n');
+  mkdirSync(join(foreignHome, 'skills', 'wf'), { recursive: true });
+  writeFileSync(join(foreignHome, 'skills', 'wf', 'SKILL.md'), 'foreign-skill-marker');
+  try {
+    symlinkSync(foreignHome, join(f.home, '.codex'), 'junction');
+  } catch (error) {
+    t.skip(`junction unavailable: ${error.message}`);
+    return null;
+  }
+  return { ...f, foreignHome, foreignBefore: treeDigest(foreignHome) };
+}
+
+test('codex foreign home junction: ready workspace bootstrap local+codebuddy passes and never touches junction target', (t) => {
+  const f = codexJunctionFixture(t);
+  if (!f) return;
+  for (const name of ['wf', 'wfa', 'wfat']) {
+    mkdirSync(join(f.home, '.codebuddy', 'skills', name), { recursive: true });
+    writeFileSync(join(f.home, '.codebuddy', 'skills', name, 'SKILL.md'), `borrowed-${name}-marker`);
+  }
+  const plan = buildLocalBootstrapPlan({
+    workspaceRoot: f.root, homeDir: f.home, env: f.env,
+    pythonExecutable: PYTHON, selectedClients: ['codebuddy'], retireBlockingShadows: true
+  });
+  assert.equal(plan.workspaceMode, 'ready');
+  const result = applyLocalBootstrapPlan(plan, { confirmed: true, homeDir: f.home, retireBlockingShadows: true });
+  assert.equal(result.ok, true, JSON.stringify(result.error));
+  assert.equal(result.steps.validate.ok, true);
+  assert.equal(result.steps.bridge.ok, true);
+  assert.equal(result.steps.smoke.ok, true);
+  assert.ok(result.pendingSiblingShells.includes('codex'), JSON.stringify(result.pendingSiblingShells));
+  assert.equal(existsSync(join(f.root, '.codebuddy', 'skills', 'wf', 'SKILL.md')), true);
+  assert.deepEqual(treeDigest(f.foreignHome), f.foreignBefore);
+  assert.equal(lstatSync(join(f.home, '.codex')).isSymbolicLink(), true);
+});
+
+test('codex foreign home junction: late bootstrap failure rollback never restores/deletes through junction', (t) => {
+  const f = codexJunctionFixture(t);
+  if (!f) return;
+  const plan = buildLocalBootstrapPlan({
+    workspaceRoot: f.root, homeDir: f.home, env: f.env,
+    pythonExecutable: PYTHON, selectedClients: ['codebuddy']
+  });
+  assert.equal(plan.workspaceMode, 'ready');
+  rmSync(join(f.root, 'agent', 'data-analyst'), { recursive: true, force: true });
+  const result = applyLocalBootstrapPlan(plan, { confirmed: true, homeDir: f.home });
+  assert.equal(result.ok, false);
+  assert.equal(result.rolledBack, true);
+  assert.equal(result.steps.bridge.ok, true);
+  assert.equal(result.steps.smoke.ok, false);
+  assert.deepEqual(treeDigest(f.foreignHome), f.foreignBefore);
+  assert.equal(lstatSync(join(f.home, '.codex')).isSymbolicLink(), true);
+});
+
 test('QA-BOOT-02: workspace-root junction escapes are rejected without writing outside', (t) => {
   const f = fixture(t);
   const outside = join(f.temp, 'outside-config');

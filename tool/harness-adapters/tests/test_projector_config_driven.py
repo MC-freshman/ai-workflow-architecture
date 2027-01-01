@@ -178,6 +178,61 @@ class ConfigDrivenTests(unittest.TestCase):
         self.assertEqual(restored["status"], "stale-upstream")
         self.assertEqual(snapshot(self.base / ".agents"), after_install)
 
+    def _make_dir_link(self, link, target):
+        if os.name == "nt":
+            import subprocess
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                           check=True, capture_output=True)
+        else:
+            os.symlink(str(target), str(link), target_is_directory=True)
+
+        def drop_link():
+            if os.path.lexists(link):
+                if os.name == "nt":
+                    os.rmdir(link)
+                else:
+                    os.unlink(link)
+        self.addCleanup(drop_link)
+        return drop_link
+
+    def test_codex_foreign_home_junction_receipts_stay_in_repo(self):
+        foreign_home = self.root / "foreign-codex-home"
+        save(foreign_home / "harness-adapters/receipt.json", b'{"foreign":"must-not-be-read-or-written"}')
+        foreign_before = snapshot(foreign_home)
+
+        link = self.home / ".codex"
+        drop_link = self._make_dir_link(link, foreign_home)
+        repo_receipt = (self.base / "codex/chatgpt/userdata/codex-home/harness-adapters/receipt.json").resolve()
+
+        self.assertEqual(adapter._receipt_path("codex"), repo_receipt)
+        view = adapter.validate()
+        self.assertIsInstance(view["ok"], bool)
+
+        # Non-codex foreign junction remains fail-closed.
+        other_link = self.home / ".zcode"
+        drop_other = self._make_dir_link(other_link, foreign_home)
+        try:
+            with self.assertRaises(adapter.ProjectorError) as ctx:
+                adapter._receipt_path("zcode")
+            self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
+        finally:
+            drop_other()
+            drop_link_cleanup = other_link
+            self.assertFalse(os.path.lexists(drop_link_cleanup))
+
+        # Applying codex in this workspace never touches the foreign junction target.
+        self.install("codex", adapter.plan("codex"))
+        self.assertTrue(repo_receipt.is_file())
+        self.assertEqual(snapshot(foreign_home), foreign_before)
+        self.assertTrue(os.path.lexists(link))
+
+        # Junction pointing at this repo's own codex-home is still a valid alias.
+        drop_link()
+        own_home = self.base / "codex/chatgpt/userdata/codex-home"
+        self._make_dir_link(link, own_home)
+        self.assertEqual(adapter._receipt_path("codex"), repo_receipt)
+        self.assertEqual(snapshot(foreign_home), foreign_before)
+
     def test_user_home_skill_primary_installs_in_fake_home(self):
         self.add_client("mytool", "codex", "user-home", ".mytool/skills")
         view = adapter.plan("mytool")
@@ -339,10 +394,10 @@ class ConfigDrivenTests(unittest.TestCase):
             adapter._check_cross_shell({"agents": first, "bee": shadowed})
         self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
 
-    def test_existing_seven_descriptors_still_validate(self):
+    def test_existing_mapped_descriptors_still_validate(self):
         descriptors = adapter._descriptors()
         self.assertEqual([d["shellId"] for d in descriptors],
-                         ["workbuddy", "codebuddy", "trae", "qoder", "qoder-cn", "codex", "zcode"])
+                         ["workbuddy", "codebuddy", "trae", "qoder", "qoder-cn", "codex", "zcode", "antigravity"])
         for desc in descriptors:
             self.assertIs(adapter._validate_descriptor(desc, desc["shellId"]), desc)
         zcode = adapter._descriptor("zcode")
@@ -351,10 +406,10 @@ class ConfigDrivenTests(unittest.TestCase):
         self.assertTrue(retire[0]["blocking"])
         doc = adapter.validate()
         self.assertEqual(set(doc["descriptors"]),
-                         {"workbuddy", "codebuddy", "trae", "qoder", "qoder-cn", "codex", "zcode",
+                         {"workbuddy", "codebuddy", "trae", "qoder", "qoder-cn", "codex", "zcode", "antigravity",
                           "architecture-manager"})
         self.assertEqual({r["shellId"] for r in doc["rows"]}, set(doc["descriptors"]))
-        self.assertEqual(len([r for r in doc["rows"] if r["role"] == "primary"]), 7)
+        self.assertEqual(len([r for r in doc["rows"] if r["role"] == "primary"]), 8)
         self.assertEqual(len([r for r in doc["rows"] if r["role"] == "control-only"]), 1)
         self.assertNotIn("error", doc)
 

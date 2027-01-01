@@ -1680,6 +1680,54 @@ function restorePath(abs, snap) {
   }
 }
 
+function realpathOrResolve(abs) {
+  try { return realpathSync(abs); } catch { return resolve(abs); }
+}
+
+function sameFsPath(a, b) {
+  const ra = resolve(a);
+  const rb = resolve(b);
+  return process.platform === 'win32' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb;
+}
+
+function codexRepoHomeAbs(root) {
+  let rel = 'codex/chatgpt/userdata/codex-home/skills';
+  const hostAbs = join(root, 'tool', 'harness-adapters', 'hosts', 'codex.json');
+  if (existsSync(hostAbs)) {
+    try {
+      const doc = JSON.parse(readFileSync(hostAbs, 'utf8'));
+      const primary = Array.isArray(doc?.targets) ? doc.targets.find((item) => item?.role === 'primary') : null;
+      if (primary && typeof primary.path === 'string' && primary.path && !relativePathReason(primary.path)) {
+        rel = primary.path;
+      }
+    } catch {
+      // fall back to default codex-home path
+    }
+  }
+  return resolve(root, ...rel.split('/'), '..');
+}
+
+function receiptLocation(root, home, shellId) {
+  const shellDir = join(home, `.${shellId}`);
+  const receiptDir = join(shellDir, 'harness-adapters');
+  const fallback = { receiptAbs: join(receiptDir, 'receipt.json'), receiptDir, shellDir, homeScoped: true };
+  if (shellId !== 'codex') return fallback;
+  const homeDot = join(home, '.codex');
+  try { lstatSync(homeDot); } catch { return fallback; }
+  const base = realpathOrResolve(homeDot);
+  const expectedBase = join(realpathOrResolve(home), '.codex');
+  const repoHome = codexRepoHomeAbs(root);
+  const alias = realpathOrResolve(repoHome);
+  if (sameFsPath(base, expectedBase) || sameFsPath(base, alias)) return fallback;
+  const repoReceiptDir = join(repoHome, 'harness-adapters');
+  return {
+    receiptAbs: join(repoReceiptDir, 'receipt.json'),
+    receiptDir: repoReceiptDir,
+    shellDir: repoHome,
+    homeScoped: false
+  };
+}
+
 function createTransaction(root) {
   const records = new Map();
   const order = [];
@@ -2127,6 +2175,8 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
   };
   const shellIds = [platformId, ...selectedClientIds];
   let pendingSiblingShells = [];
+  const trackedReceiptDirs = {};
+  const trackedShellDirs = {};
   const preReceiptDirs = {};
   const preShellDirs = {};
   let bridgeTracked = false;
@@ -2134,10 +2184,10 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
     if (!bridgeTracked) return;
     for (const shellId of shellIds) {
       try {
-        const receiptDir = join(home, `.${shellId}`, 'harness-adapters');
+        const receiptDir = trackedReceiptDirs[shellId];
         if (preReceiptDirs[shellId] === false && existsSync(receiptDir) && readdirSync(receiptDir).length === 0) rmdirSync(receiptDir);
-        const shellDir = join(home, `.${shellId}`);
-        if (preShellDirs[shellId] === false && existsSync(shellDir) && readdirSync(shellDir).length === 0) rmdirSync(shellDir);
+        const shellDir = trackedShellDirs[shellId];
+        if (shellDir && preShellDirs[shellId] === false && existsSync(shellDir) && readdirSync(shellDir).length === 0) rmdirSync(shellDir);
       } catch {
         // best effort
       }
@@ -2412,9 +2462,12 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
         for (const shadow of profile?.shadows || []) {
           if (shadow.root === 'user-home') tx.capture(join(home, ...shadow.path.split('/')));
         }
-        tx.capture(join(home, `.${shellId}`, 'harness-adapters', 'receipt.json'));
-        preReceiptDirs[shellId] = existsSync(join(home, `.${shellId}`, 'harness-adapters'));
-        preShellDirs[shellId] = existsSync(join(home, `.${shellId}`));
+        const loc = receiptLocation(root, home, shellId);
+        tx.capture(loc.receiptAbs);
+        trackedReceiptDirs[shellId] = loc.receiptDir;
+        trackedShellDirs[shellId] = loc.homeScoped ? loc.shellDir : null;
+        preReceiptDirs[shellId] = existsSync(loc.receiptDir);
+        preShellDirs[shellId] = loc.homeScoped ? existsSync(loc.shellDir) : true;
       }
       for (const shellId of shellIds) {
         const check = runBridgeCheck(root, home, pythonBin, shellId);
