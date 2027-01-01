@@ -23,7 +23,7 @@ const read = (flag, fallback) => {
 };
 const outFile = read('--out', null);
 const timeoutMs = Number(read('--timeout', '180000'));
-const artifact = path.resolve(read('--artifact', path.join(managerRoot, 'release', 'win-unpacked', 'Architecture Manager.exe')));
+const artifact = path.resolve(read('--artifact', path.join(managerRoot, 'release', 'win-unpacked', 'Sunmao.exe')));
 const workspace = path.resolve(read('--workspace', path.resolve(managerRoot, '..')));
 const expectedVersion = read('--expect-version', JSON.parse(fs.readFileSync(path.join(managerRoot, 'package.json'), 'utf8')).version);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

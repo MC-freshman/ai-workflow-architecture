@@ -136,7 +136,7 @@ function buildStarterFiles(repoRoot) {
       enabled: true,
       config: 'local/bridge/runner-config.json'
     },
-    runtimeComponentVersion: '0.9.2'
+    runtimeComponentVersion: '1.0.0'
   };
   const runnerConfig = {
     platform: 'local',

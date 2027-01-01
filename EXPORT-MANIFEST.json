@@ -1,8 +1,8 @@
 {
   "schema": "ai-public-export-manifest/v2",
-  "generatedAt": "2027-01-01T12:35:31.339Z",
-  "sourceHead": "64f14acb097d2605f2e51e5928884500d21d3f6f",
-  "previousPublicHead": "293b9e20cc65363fb0c7e565a74c5100a9e58ef0",
+  "generatedAt": "2027-01-01T14:34:22.578Z",
+  "sourceHead": "2986fe1b6c50aefa079551a0f947e6b6a093db41",
+  "previousPublicHead": "7e28e8fd310799109238a9c5a534c33fb0f77560",
   "privateHistoryImported": false,
   "removedPrefixes": [
     "inbox/**",
@@ -587,6 +587,6 @@
   ],
   "brokenActiveSeals": [],
   "preservedPublicReleaseDirectories": 0,
-  "droppedLegacyVersionDirectories": 2383,
+  "droppedLegacyVersionDirectories": 0,
   "nonCanonicalHistoricalPublicReleases": 0
 }

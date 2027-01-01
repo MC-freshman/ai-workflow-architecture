@@ -2,10 +2,12 @@
 
 All notable changes to the public **榫卯（Sunmao）** snapshot are documented in this file.
 
-## Unreleased / 2027-01-01 (Portability & Bootstrap Snapshot)
+## 1.0.0 / 2027-01-01 (榫卯 Sunmao First Desktop Release)
 
 ### Added
-- First-launch local platform bootstrap (`workspace-bootstrap-local.mjs`, `cli.mjs bootstrap-detect` / `bootstrap-local` with `--home <dir>`) and bundled deterministic `src/runtime/starter-shell/` template.
+- Windows desktop software release (`Sunmao-1.0.0-setup-x64.exe` and `Sunmao-1.0.0-portable-x64.exe` with `SHA256SUMS-1.0.0.txt`), `productName: Sunmao`, `appId: local.sunmao.manager`, window title `榫卯（Sunmao）— 架构管理台`.
+- Rebuilt flattened `seed/` (14,230 files / 66.5 MiB / 0 legacy `versions/`, `workspaceRoot: null`, all 9 core tool packages included).
+- First-launch local platform bootstrap (`workspace-bootstrap-local.mjs`, `cli.mjs bootstrap-detect` / `bootstrap-local` with `--home <dir>`) and bundled deterministic `src/runtime/starter-shell/` template (`runtimeComponentVersion: 1.0.0`).
 - Zero-token one-click client onboarding (`client-onboarding.mjs`, `cli.mjs client-presets` / `onboard-client`) with `codebuddy`, `antigravity`, and additional presets, byte-exact home-shadow backup before `--retire-shadows`, and full step rollback.
 - Multi-end doctor (`multi-end-doctor.mjs`, `cli.mjs doctor`), architecture panoramic topology & T3 orchestration DAG (`architecture-topology.mjs`, `cli.mjs t3-graph`), and matrix/topology UI panels.
 - Dynamic local platform loading in `wf-kernel` with bridge junction-escape containment and structured `CLIENT_MAP_INVALID` errors.

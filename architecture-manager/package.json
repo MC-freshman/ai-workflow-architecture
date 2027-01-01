@@ -1,6 +1,6 @@
 {
   "name": "architecture-manager",
-  "version": "0.9.2",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "main": "src/main.mjs",
@@ -38,8 +38,8 @@
     "vite": "^8.3.1"
   },
   "build": {
-    "appId": "local.codex.architecturemanager",
-    "productName": "Architecture Manager",
+    "appId": "local.sunmao.manager",
+    "productName": "Sunmao",
     "directories": {
       "output": "release"
     },
@@ -68,10 +68,10 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
-      "artifactName": "Architecture-Manager-${version}-setup-${arch}.${ext}"
+      "artifactName": "Sunmao-${version}-setup-${arch}.${ext}"
     },
     "portable": {
-      "artifactName": "Architecture-Manager-${version}-portable-${arch}.${ext}"
+      "artifactName": "Sunmao-${version}-portable-${arch}.${ext}"
     }
   },
   "allowScripts": {

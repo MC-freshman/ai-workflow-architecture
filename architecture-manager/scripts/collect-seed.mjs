@@ -43,9 +43,13 @@ function addFile(absPath) {
   plan.push({ src: absPath, rel });
 }
 
+const SKIP_DIRS = new Set(['__pycache__', '.pytest_cache', '.git', 'node_modules', 'versions']);
+const SKIP_FILE_SUFFIXES = ['.pyc', '.pyo'];
+
 function addTree(absDir) {
   for (const entry of readdirSync(absDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (entry.name === '__pycache__') continue;
+    if (SKIP_DIRS.has(entry.name)) continue;
+    if (SKIP_FILE_SUFFIXES.some((suffix) => entry.name.endsWith(suffix))) continue;
     const child = join(absDir, entry.name);
     if (entry.isDirectory()) addTree(child);
     else if (entry.isFile()) addFile(child);
@@ -113,17 +117,18 @@ if (existsSync(skillsDir)) addTree(skillsDir);
 const manifest = {
   schema: 'ai-seed-manifest/v1',
   generatedAt: new Date().toISOString(),
-  workspaceRoot,
+  // The builder's workspace root is machine-local and must not leak into the
+  // shipped manifest; assessSeed/applySeed take the target root from the caller.
+  workspaceRoot: null,
   totals: { files: plan.length, bytes: totalBytes },
   repos: repoSummaries,
   files: filesIndex
 };
 
-// No bulk rm here: the sandbox bulk-delete guard blocks recursive removals
-// (2026-10-10 precedent), so collection overwrites in place. Stale files from
-// an older pointer face stay behind but never enter seed-manifest.json, and
-// applySeed copies strictly by manifest — they are dead weight only. A fully
-// clean rebuild is a manual `Remove-Item -Recurse seed` in the user terminal.
+// Collection overwrites in place (the sandbox bulk-delete guard blocks
+// recursive removals). A stale tree from an older pointer face is cleaned by a
+// manual `Remove-Item -Recurse seed` before regenerating; applySeed copies
+// strictly by manifest, so stale on-disk files never enter an apply.
 for (const item of plan) {
   const dest = join(outRoot, item.rel);
   mkdirSync(dirname(dest), { recursive: true });

@@ -193,8 +193,8 @@ const draft = {
     remoteConsistent,
     docsSiteOk,
     pendingTerminalRelease: !(
-      fs.existsSync(path.join(managerRoot, 'release', `Architecture-Manager-${managerVersion}-setup-x64.exe`)) &&
-      fs.existsSync(path.join(managerRoot, 'release', `Architecture-Manager-${managerVersion}-portable-x64.exe`))
+      fs.existsSync(path.join(managerRoot, 'release', `Sunmao-${managerVersion}-setup-x64.exe`)) &&
+      fs.existsSync(path.join(managerRoot, 'release', `Sunmao-${managerVersion}-portable-x64.exe`))
     )
   }),
   supplyChain,
