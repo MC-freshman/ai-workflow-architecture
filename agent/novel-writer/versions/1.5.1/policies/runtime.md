@@ -1,2 +1,0 @@
-- project-scoped
-- no-credentials

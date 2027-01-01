@@ -184,7 +184,7 @@ const CLIENT_PROFILES = Object.freeze([
 ]);
 const PROFILE_BY_ID = new Map(CLIENT_PROFILES.map((item) => [item.id, item]));
 
-const PYTHON_PROBE_SOURCE = 'import json,sys;print(json.dumps({"executable":sys.executable,"version":list(sys.version_info[:3])}))';
+const PYTHON_PROBE_SOURCE = 'import importlib.util,json,sys;mods=["jsonschema","packaging"];miss=[m for m in mods if importlib.util.find_spec(m) is None];print(json.dumps({"executable":sys.executable,"version":list(sys.version_info[:3]),"missingDeps":miss}))';
 
 function fail(code, detail) {
   return Object.assign(new Error(detail ? `${code}: ${detail}` : code), { code });
@@ -676,13 +676,16 @@ function probePythonCandidate(command, prefixArgs, env) {
       if (!info.isFile()) continue;
       const version = normalizeVersion(doc.version);
       if (!version) continue;
+      const missingDeps = Array.isArray(doc.missingDeps) ? doc.missingDeps.filter((item) => typeof item === 'string' && item) : [];
       const rank = versionRank(version);
       return {
         executable: doc.executable,
         version,
         versionString: version.join('.'),
         supported: rank.supported,
-        preferred: rank.preferred
+        preferred: rank.preferred,
+        depsOk: missingDeps.length === 0,
+        missingDeps
       };
     } catch {
       // try previous line
@@ -732,7 +735,9 @@ function probePython({ env = {} } = {}) {
     if (duplicate) continue;
     candidates.push(found);
   }
-  const chosen = candidates.find((item) => item.preferred)
+  const chosen = candidates.find((item) => item.depsOk && item.preferred)
+    || candidates.find((item) => item.depsOk && item.supported)
+    || candidates.find((item) => item.preferred)
     || candidates.find((item) => item.supported)
     || candidates[0]
     || null;
@@ -748,6 +753,9 @@ function probePython({ env = {} } = {}) {
       reason: '未在本机 PATH 或 PYTHON/PYTHON3 中找到 Python'
     };
   }
+  const missingNote = Array.isArray(chosen.missingDeps) && chosen.missingDeps.length
+    ? `缺少依赖：${chosen.missingDeps.join(', ')}`
+    : null;
   return {
     found: true,
     executable: chosen.executable,
@@ -756,9 +764,9 @@ function probePython({ env = {} } = {}) {
     supported: chosen.supported,
     preferred: chosen.preferred,
     candidates,
-    reason: chosen.supported
-      ? null
-      : `Python ${chosen.versionString} 低于最低要求 3.9（建议 3.10+）`
+    reason: !chosen.supported
+      ? `Python ${chosen.versionString} 低于最低要求 3.9（建议 3.10+）`
+      : missingNote
   };
 }
 

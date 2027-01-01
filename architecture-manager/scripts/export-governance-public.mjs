@@ -19,7 +19,10 @@ const previousHead=previous ? execFileSync('git',['-C',previous,'rev-parse','HEA
 const list=root=>execFileSync('git',['-C',root,'ls-tree','-r','--name-only','-z','HEAD'],{encoding:'utf8',maxBuffer:64*1024*1024}).split('\0').filter(Boolean);
 const frozen=rel=>rel.match(/^((?:tool|agent|software)\/.+?\/versions\/[^/]+)\//)?.[1];
 const priorPaths=previous ? list(previous) : [];
-const priorReleases=new Set(priorPaths.map(frozen).filter(Boolean));
+const paths=list(source),removed=[];
+const hasSourceVersions=paths.some(rel=>Boolean(frozen(rel)));
+const priorReleases=hasSourceVersions ? new Set(priorPaths.map(frozen).filter(Boolean)) : new Set();
+const legacyVersionDirs=new Set(priorPaths.map(frozen).filter(Boolean));
 const temporary=join(dirname(staging),'private-export-'+randomUUID());
 mkdirSync(temporary);
 const tar=join(dirname(staging),'private-export-'+randomUUID()+'.tar');
@@ -37,7 +40,6 @@ with tarfile.open(sys.argv[1]) as archive:
 `;
 execFileSync(process.env.PUBLIC_EXPORT_PYTHON || 'python',['-B','-c',extraction,tar,temporary],{maxBuffer:64*1024*1024});
 unlinkSync(tar);
-const paths=list(source),removed=[];
 const banned=rel=>/^(?:inbox|(?:codex|qoder|zcode|dsh|doubao|workbuddy)\/runtime)(?:\/|$)/.test(rel) || /(?:^|\/)(?:node_modules|\.git|release|dist|__pycache__)(?:\/|$)/.test(rel) || /\.(?:exe|dll|msi|pyd|so|zip|7z|rar|bundle|pyc)$/i.test(rel) || /(?:^|\/)\.env(?:\.|$)/.test(rel) && !/\.env\.(?:example|sample|template)$/.test(rel);
 const copy=(root,rel)=>{const target=join(staging,rel);mkdirSync(dirname(target),{recursive:true});copyFileSync(join(root,rel),target);};
 for(const rel of paths) {
@@ -45,7 +47,9 @@ for(const rel of paths) {
   if(priorReleases.has(frozen(rel))) continue;
   copy(temporary,rel);
 }
-for(const rel of priorPaths) if(priorReleases.has(frozen(rel)) && !banned(rel)) copy(previous,rel);
+if(hasSourceVersions) {
+  for(const rel of priorPaths) if(priorReleases.has(frozen(rel)) && !banned(rel)) copy(previous,rel);
+}
 if(previous && existsSync(join(previous,'LICENSE'))) copy(previous,'LICENSE');
 const walk=(dir,prefix='')=>readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{const rel=prefix ? prefix+'/'+entry.name : entry.name;return entry.isDirectory() ? walk(join(dir,entry.name),rel) : [rel];}).sort();
 const digest=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -133,15 +137,16 @@ writeFileSync(join(staging,'PUBLIC-RELEASE-PROVENANCE.json'),JSON.stringify({sch
 writeFileSync(join(staging,'README.md'),readFileSync(new URL('./export-readme.md',import.meta.url)));
 const ossTemplates=['CONTRIBUTING.md','SECURITY.md','CODE_OF_CONDUCT.md','CHANGELOG.md'];
 for(const name of ossTemplates) writeFileSync(join(staging,name),readFileSync(new URL(`./public-templates/${name}`,import.meta.url)));
-writeFileSync(join(staging,'PUBLICATION-BOUNDARY.md'),`# Publication boundary\n\nThis is a file export from private governance HEAD \`${head}\`. Private Git ancestors are not imported.\n\nIncluded: governance text, tool/agent/software registries and immutable resources, reviewed platform bridge text, docs-site sources, architecture-manager source and the historical Apache-2.0 reference snapshot.\n\nExcluded: inbox contents, all platform runtime directories, credentials, installed software directories and bytes, environments, caches and generated build output. Installers are separate GitHub Release assets. Non-frozen governance text uses local-path placeholders. Canonical frozen releases retain historical installation references in provenance text; these are not live bindings. Existing public frozen release bytes remain intact; earlier public redactions and canonical/private differences are listed in PUBLIC-RELEASE-PROVENANCE.json. Do not treat those old derivative seals as a new canonical release.\n\nOriginal third-party LICENSE/NOTICE files and source licenses retain precedence. The reference snapshot keeps Apache-2.0. The former standalone architecture-manager repository carried no separate license; consolidation does not add a new grant for that subtree.\n\nRegenerate from the private source using \`architecture-manager/scripts/export-governance-public.mjs <private-root> <empty-staging> <previous-public-checkout>\`. Review and make an ordinary public commit; never push private history or force-push.\n`);
+writeFileSync(join(staging,'PUBLICATION-BOUNDARY.md'),`# Publication boundary\n\nThis is a file export from private governance HEAD \`${head}\`. Private Git ancestors are not imported.\n\nIncluded: governance text, tool/agent/software registries and immutable resources, reviewed platform bridge text, docs-site sources, architecture-manager source and the historical Apache-2.0 reference snapshot.\n\nExcluded: inbox contents, all platform runtime directories, credentials, installed software directories and bytes, environments, caches and generated build output. Since the 2026-12-13/14 flattening, \`tool/\`, \`agent/\`, and \`software/\` use flat resource roots without nested \`versions/\` subdirectories; legacy pre-flatten public \`versions/\` subtrees remain preserved in earlier public Git history (\`293b9e20\` and earlier) rather than copied inside flat sealed roots (which would fail \`runtime_core.py\` \`SHA256SUMS\` checks). Installers are separate GitHub Release assets. Non-frozen governance text uses local-path placeholders.\n\nOriginal third-party LICENSE/NOTICE files and source licenses retain precedence. The reference snapshot keeps Apache-2.0. The former standalone architecture-manager repository carried no separate license; consolidation does not add a new grant for that subtree.\n\nRegenerate from the private source using \`architecture-manager/scripts/export-governance-public.mjs --strict-seals <private-root> <empty-staging> <previous-public-checkout>\`. Review and make an ordinary public commit; never push private history or force-push.\n`);
 writeFileSync(join(staging,'GITHUB-REPOSITORIES.md'),readFileSync(join(temporary,'versions/GitHub仓库收敛说明-20261009.md')));
 const gitignore=join(staging,'.gitignore');
 writeFileSync(gitignore,readFileSync(gitignore,'utf8')+'\n# Public export metadata\n'+['LICENSE','README.md','CONTRIBUTING.md','SECURITY.md','CODE_OF_CONDUCT.md','CHANGELOG.md','PUBLICATION-BOUNDARY.md','REPOSITORY-SHA256SUMS','EXPORT-MANIFEST.json','PUBLIC-RELEASE-PROVENANCE.json','GITHUB-REPOSITORIES.md'].map(p=>'!/'+p).join('\n')+'\n');
-const manifest={schema:'ai-public-export-manifest/v2',generatedAt:new Date().toISOString(),sourceHead:head,previousPublicHead:previousHead,privateHistoryImported:false,removedPrefixes:['inbox/**','*/runtime/**'],removedFiles:removed,redactedFiles:redacted,frozenRedactedFiles:frozenRedacted,retainedFrozenPathReferences,sealedPathCollisions,brokenActiveSeals,preservedPublicReleaseDirectories:priorReleases.size,nonCanonicalHistoricalPublicReleases:provenance.length};
+const droppedLegacyVersionDirectories=hasSourceVersions ? 0 : legacyVersionDirs.size;
+const manifest={schema:'ai-public-export-manifest/v2',generatedAt:new Date().toISOString(),sourceHead:head,previousPublicHead:previousHead,privateHistoryImported:false,removedPrefixes:['inbox/**','*/runtime/**',...(hasSourceVersions ? [] : ['tool/*/versions/**','agent/*/versions/**','software/*/versions/**'])],removedFiles:removed,redactedFiles:redacted,frozenRedactedFiles:frozenRedacted,retainedFrozenPathReferences,sealedPathCollisions,brokenActiveSeals,preservedPublicReleaseDirectories:priorReleases.size,droppedLegacyVersionDirectories,nonCanonicalHistoricalPublicReleases:provenance.length};
 writeFileSync(join(staging,'EXPORT-MANIFEST.json'),JSON.stringify(manifest,null,2)+'\n');
 const all=walk(staging).filter(rel=>rel!=='REPOSITORY-SHA256SUMS');
 writeFileSync(join(staging,'REPOSITORY-SHA256SUMS'),all.map(rel=>digest(join(staging,rel))+'  '+rel).join('\n')+'\n');
-const summary={staging,sourceHead:head,fileCount:all.length+1,preservedPublicReleaseDirectories:priorReleases.size,historicalDerivatives:provenance.length,redacted:redacted.length,sealedPathCollisions:sealedPathCollisions.length,brokenActiveSeals:brokenActiveSeals.length};
+const summary={staging,sourceHead:head,fileCount:all.length+1,preservedPublicReleaseDirectories:priorReleases.size,droppedLegacyVersionDirectories,historicalDerivatives:provenance.length,redacted:redacted.length,sealedPathCollisions:sealedPathCollisions.length,brokenActiveSeals:brokenActiveSeals.length};
 if(strictSeals && brokenActiveSeals.length) {
   console.error(JSON.stringify({...summary,error:'BROKEN_ACTIVE_SEALS'}));
   process.exitCode=1;

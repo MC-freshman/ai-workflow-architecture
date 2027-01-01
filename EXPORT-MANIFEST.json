@@ -1,12 +1,15 @@
 {
   "schema": "ai-public-export-manifest/v2",
-  "generatedAt": "2027-01-01T12:17:23.907Z",
-  "sourceHead": "44f4a9946943d8eb817ba6048f85b478c17376b1",
-  "previousPublicHead": "efa949396ff08572a9d4aac5bffa943beeb04216",
+  "generatedAt": "2027-01-01T12:35:31.339Z",
+  "sourceHead": "64f14acb097d2605f2e51e5928884500d21d3f6f",
+  "previousPublicHead": "293b9e20cc65363fb0c7e565a74c5100a9e58ef0",
   "privateHistoryImported": false,
   "removedPrefixes": [
     "inbox/**",
-    "*/runtime/**"
+    "*/runtime/**",
+    "tool/*/versions/**",
+    "agent/*/versions/**",
+    "software/*/versions/**"
   ],
   "removedFiles": [
     "inbox/archive/20260923-optimization/MANIFEST.json",
@@ -583,6 +586,7 @@
     }
   ],
   "brokenActiveSeals": [],
-  "preservedPublicReleaseDirectories": 2383,
+  "preservedPublicReleaseDirectories": 0,
+  "droppedLegacyVersionDirectories": 2383,
   "nonCanonicalHistoricalPublicReleases": 0
 }
