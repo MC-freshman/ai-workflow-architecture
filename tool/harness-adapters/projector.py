@@ -29,6 +29,16 @@ CLIENT_MAP_REL = "config/client-map.json"
 _DISPATCH_VALUES = ("runnable", "delegated", "cli", "control-only")
 _STATUS_VALUES = ("active", "unverified")
 _CLIENT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+RESERVED_REPO_DIRS = frozenset((
+    "tool", "agent", "software", "config", "share", "architecture-manager",
+    "inbox", "docs", "versions", "runtime", ".git", ".ssh", ".gnupg", ".aws",
+    ".kube", ".docker", ".npm", ".cargo", ".rustup",
+))
+SENSITIVE_HOME_PREFIXES = (
+    ".ssh", ".gnupg", ".aws", ".kube", ".docker", ".config/gcloud", ".npm",
+    ".cargo", ".rustup", ".git",
+)
+_DOT_NAMESPACE_RE = re.compile(r"^\.[a-z0-9][a-z0-9_-]{0,31}/")
 AM_CONTROL = {
     "shellId": "architecture-manager",
     "platform": "architecture-manager",
@@ -271,6 +281,48 @@ def _loc(obj):
     return obj["root"], _relative(obj.get("path"))
 
 
+def _namespace_safe(root, path):
+    lower = path.lower()
+    parts = lower.split("/")
+    if root == "repo" and parts and parts[0] in RESERVED_REPO_DIRS:
+        return False
+    if root == "user-home":
+        for prefix in SENSITIVE_HOME_PREFIXES:
+            if lower == prefix or lower.startswith(prefix + "/"):
+                return False
+    return True
+
+
+def _safe_dot_namespace(path):
+    if not isinstance(path, str) or not _DOT_NAMESPACE_RE.match(path):
+        return False
+    parts = path.lower().split("/")
+    if "runtime" in parts or parts[0] in RESERVED_REPO_DIRS:
+        return False
+    return _namespace_safe("user-home", path)
+
+
+def _safe_skill_primary(root, path, expected_id):
+    if root not in ("repo", "user-home"):
+        return False
+    lower = path.lower()
+    if "runtime" in lower.split("/") or "/runtime/" in "/" + lower + "/":
+        return False
+    if not _namespace_safe(root, path):
+        return False
+    if expected_id == "codex" and path.startswith("codex/"):
+        return True
+    if path.startswith(expected_id + "/") or path.startswith("." + expected_id + "/"):
+        return True
+    return _safe_dot_namespace(path)
+
+
+def _shadow_location_safe(root, name, allowed_prefixes):
+    if "runtime" in name.lower().split("/") or not _namespace_safe(root, name):
+        return False
+    return any(name.startswith(prefix) for prefix in allowed_prefixes) or _safe_dot_namespace(name)
+
+
 def _validate_descriptor(desc, expected_id, doc=None):
     doc = doc or _client_map()
     order = _shell_order(doc)
@@ -293,8 +345,12 @@ def _validate_descriptor(desc, expected_id, doc=None):
              (["primary", "registry"] if plugin else ["primary"]), "invalid target roles")
     root, path = _loc(_primary_target(desc))
     namespace = "codex/" if expected_id == "codex" else "." + expected_id + "/"
-    _require(root == ("user-home" if plugin else "repo") and path.startswith(namespace)
-             and "/runtime/" not in "/" + path + "/", "primary outside shell namespace")
+    if plugin:
+        _require(root == "user-home" and path.startswith(namespace)
+                 and "/runtime/" not in "/" + path.lower() + "/"
+                 and _namespace_safe(root, path), "primary outside shell namespace")
+    else:
+        _require(_safe_skill_primary(root, path, expected_id), "primary outside shell namespace")
     projection = desc.get("projection") or {}
     artifacts = projection.get("artifacts", [])
     expected = {("skills/" if plugin else "") + name + "/SKILL.md" for name in ENTRIES}
@@ -323,18 +379,21 @@ def _validate_descriptor(desc, expected_id, doc=None):
                  "invalid shadow location")
         location = _loc(item)
         shadows.add(location)
-        _, name = location
-        _require("runtime" not in name.split("/")
-                 and any(name.startswith(prefix) for prefix in allowed_shadow_prefixes),
+        root_name, name = location
+        _require(_shadow_location_safe(root_name, name, allowed_shadow_prefixes),
                  "shadow outside allowed namespace")
     for check in desc.get("preflight", []):
-        if check.get("id") == "retire-shadows":
-            _require(expected_id == "zcode" and check.get("blocking") is True
-                     and bool(check.get("paths"))
-                     and all(_loc(t) in shadows and t["root"] == "user-home"
-                             and t["path"] in {".zcode/commands/wf.md", ".zcode/commands/wfa.md",
-                                              ".zcode/skills/workflow-hub"} for t in check.get("paths", [])),
+        if isinstance(check, dict) and check.get("id") == "retire-shadows":
+            paths = check.get("paths")
+            _require(check.get("blocking") is True and isinstance(paths, list) and bool(paths),
                      "invalid shadow retirement scope")
+            for item in paths:
+                _require(isinstance(item, dict) and item.get("root") == "user-home",
+                         "invalid shadow retirement scope")
+                location = _loc(item)
+                _require(location in shadows and location[0] == "user-home"
+                         and _shadow_location_safe(location[0], location[1], allowed_shadow_prefixes),
+                         "invalid shadow retirement scope")
     _require((desc.get("reload") or {}).get("hint") and (desc.get("activation") or {}).get("signal"),
              "missing reload or activation information")
     return desc
@@ -349,8 +408,9 @@ def _managed_locations(desc):
 def _overlaps(first, second):
     root_a, path_a = first
     root_b, path_b = second
-    return root_a == root_b and (path_a == path_b or path_a.startswith(path_b + "/")
-                                 or path_b.startswith(path_a + "/"))
+    a = path_a.lower()
+    b = path_b.lower()
+    return root_a == root_b and (a == b or a.startswith(b + "/") or b.startswith(a + "/"))
 
 
 def _check_cross_shell(found):
@@ -649,7 +709,9 @@ def _targets(desc):
 
 def _receipt_path(shell_id):
     # Codex home 可由用户级 Junction 指向仓内 codex-home。仅允许这一层别名。
-    target = Path.home() / ("." + shell_id + "/harness-adapters/receipt.json")
+    relative = "." + shell_id + "/harness-adapters/receipt.json"
+    _require(_namespace_safe("user-home", relative), "invalid receipt root")
+    target = Path.home() / relative
     parent = target.parent.parent
     base = parent.resolve()
     alias = _target_path(_primary_target(_descriptor("codex"))).parent if shell_id == "codex" else None

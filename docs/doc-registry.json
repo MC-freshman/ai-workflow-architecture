@@ -70,8 +70,8 @@
       "oneLine": "四表边界、自包含更新命令、第三方零改动与临时接入规范。",
       "status": "current",
       "role": "spec",
-      "sha256": "08872f4b132eda2568e410ba60beb3fd0c8c74b486f9a6820d8bb811d010f861",
-      "bytes": 15810
+      "sha256": "f7b149cf479cf4374a9786916d74ddf24e32a8b85ea5d98b673158290160bbf0",
+      "bytes": 15811
     },
     {
       "id": "audit-and-fix-plan-20261220",
@@ -90,8 +90,8 @@
       "oneLine": "客户端→运行平台、dispatch、状态的唯一映射源。",
       "status": "current",
       "role": "spec",
-      "sha256": "60d82fd13f85d18433dbd38f8db1ba87a256d45b5429e00d78505f63d4307af7",
-      "bytes": 1534
+      "sha256": "8a372f2d7287df2876ff7218d4f4a8de0adec466678d7645c34e55d6b14a769d",
+      "bytes": 1697
     },
     {
       "id": "dir-codebuddy",
@@ -183,8 +183,8 @@
       "oneLine": "人读总入口：架构介绍、一级目录、平台入口与现行状态。",
       "status": "current",
       "role": "manual",
-      "sha256": "882191b1c01b273f948f167a9d3356b464d3cc11bc37a02bf46d631465f0be8b",
-      "bytes": 65796
+      "sha256": "e96b5287f3c8fc5325394d0197e64cbc6f02176f94abfc2e4c6febfe508c935b",
+      "bytes": 65797
     },
     {
       "id": "spec-invocation-adapters",

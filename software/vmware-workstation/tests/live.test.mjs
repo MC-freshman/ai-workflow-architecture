@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { McpClient } from './mcp-client.mjs';
 
 const LIVE = process.env.VMWARE_LIVE === '1';
-const KALI = process.env.VMWARE_TEST_VMX || '<local-tool-body-path>';
+const KALI = process.env.VMWARE_TEST_VMX || 'D:\\VMwareVMware\\kali\\kali.vmx';
 
 test('live read-only smoke against the installed Workstation', { skip: !LIVE }, async (t) => {
   const client = new McpClient();

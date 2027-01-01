@@ -200,7 +200,7 @@ def test_cli_fails_closed_on_duplicate_gid_without_partial_dir(tmp_path: Path):
 
 def test_all_nine_live_teams_byte_identical_and_d1_d7_pass():
     reg = json.loads((RELEASE / "registry.json").read_text(encoding="utf-8"))
-    assert len(reg["teams"]) == 9
+    assert len(reg["teams"]) == 12
     for row in reg["teams"]:
         troot = TOOL_ROOT / row["path"]
         team_def = yaml.safe_load((troot / "team.yaml").read_text(encoding="utf-8-sig"))

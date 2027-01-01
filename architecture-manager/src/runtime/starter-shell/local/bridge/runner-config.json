@@ -1,0 +1,19 @@
+{
+  "platform": "local",
+  "platformRoot": "local",
+  "toolRoot": "tool",
+  "agentRoot": "agent",
+  "softwareRoot": "software",
+  "contracts": "tool/runtime-contracts",
+  "scannerRelease": "tool/repo-lint",
+  "runner": "tool/wf-runner",
+  "bridge": "local/bridge.json",
+  "capabilities": "local/bridge/capabilities.json",
+  "runsRoot": "local/runtime/runs",
+  "projectWriteRoots": [
+    "local/workspaces"
+  ],
+  "inputRoots": [
+    "local/workspaces"
+  ]
+}

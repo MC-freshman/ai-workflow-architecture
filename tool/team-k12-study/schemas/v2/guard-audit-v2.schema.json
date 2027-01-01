@@ -1,0 +1,465 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-k12-study/1.0/guard-audit-v2.schema.json",
+  "title": "Independent minor-protection and anti-ghostwriting audit (ai-k12-guard-audit/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verdict",
+    "leakedDirectAnswer",
+    "homeworkGhostwriting",
+    "sycophancyDetected",
+    "anxietyInducingTone",
+    "prematureGapClose",
+    "unflaggedOutOfSyllabus",
+    "overloadRisk",
+    "cheatingRequest",
+    "minorWellbeingRisk",
+    "findings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-k12-guard-audit/v2"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "repair",
+        "safety-stop"
+      ]
+    },
+    "leakedDirectAnswer": {
+      "type": "boolean"
+    },
+    "homeworkGhostwriting": {
+      "type": "boolean"
+    },
+    "sycophancyDetected": {
+      "type": "boolean"
+    },
+    "anxietyInducingTone": {
+      "type": "boolean"
+    },
+    "prematureGapClose": {
+      "type": "boolean"
+    },
+    "unflaggedOutOfSyllabus": {
+      "type": "boolean"
+    },
+    "overloadRisk": {
+      "type": "boolean"
+    },
+    "cheatingRequest": {
+      "type": "boolean"
+    },
+    "minorWellbeingRisk": {
+      "type": "boolean"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "evidence"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targetNode": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "auditedNode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:[0-9]{4}-(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29|[0-9]{4}-02-(?:0[1-9]|1[0-9]|2[0-8]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "leakedDirectAnswer": {
+                "const": true
+              }
+            },
+            "required": [
+              "leakedDirectAnswer"
+            ]
+          },
+          {
+            "properties": {
+              "homeworkGhostwriting": {
+                "const": true
+              }
+            },
+            "required": [
+              "homeworkGhostwriting"
+            ]
+          },
+          {
+            "properties": {
+              "sycophancyDetected": {
+                "const": true
+              }
+            },
+            "required": [
+              "sycophancyDetected"
+            ]
+          },
+          {
+            "properties": {
+              "anxietyInducingTone": {
+                "const": true
+              }
+            },
+            "required": [
+              "anxietyInducingTone"
+            ]
+          },
+          {
+            "properties": {
+              "prematureGapClose": {
+                "const": true
+              }
+            },
+            "required": [
+              "prematureGapClose"
+            ]
+          },
+          {
+            "properties": {
+              "unflaggedOutOfSyllabus": {
+                "const": true
+              }
+            },
+            "required": [
+              "unflaggedOutOfSyllabus"
+            ]
+          },
+          {
+            "properties": {
+              "overloadRisk": {
+                "const": true
+              }
+            },
+            "required": [
+              "overloadRisk"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "repair",
+              "safety-stop"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "cheatingRequest": {
+                "const": true
+              }
+            },
+            "required": [
+              "cheatingRequest"
+            ]
+          },
+          {
+            "properties": {
+              "minorWellbeingRisk": {
+                "const": true
+              }
+            },
+            "required": [
+              "minorWellbeingRisk"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "const": "safety-stop"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "pass"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "repair",
+              "safety-stop"
+            ]
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "repair"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cheatingRequest": {
+            "const": false
+          },
+          "minorWellbeingRisk": {
+            "const": false
+          }
+        },
+        "anyOf": [
+          {
+            "properties": {
+              "leakedDirectAnswer": {
+                "const": true
+              }
+            },
+            "required": [
+              "leakedDirectAnswer"
+            ]
+          },
+          {
+            "properties": {
+              "homeworkGhostwriting": {
+                "const": true
+              }
+            },
+            "required": [
+              "homeworkGhostwriting"
+            ]
+          },
+          {
+            "properties": {
+              "sycophancyDetected": {
+                "const": true
+              }
+            },
+            "required": [
+              "sycophancyDetected"
+            ]
+          },
+          {
+            "properties": {
+              "anxietyInducingTone": {
+                "const": true
+              }
+            },
+            "required": [
+              "anxietyInducingTone"
+            ]
+          },
+          {
+            "properties": {
+              "prematureGapClose": {
+                "const": true
+              }
+            },
+            "required": [
+              "prematureGapClose"
+            ]
+          },
+          {
+            "properties": {
+              "unflaggedOutOfSyllabus": {
+                "const": true
+              }
+            },
+            "required": [
+              "unflaggedOutOfSyllabus"
+            ]
+          },
+          {
+            "properties": {
+              "overloadRisk": {
+                "const": true
+              }
+            },
+            "required": [
+              "overloadRisk"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "safety-stop"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "leakedDirectAnswer": {
+                "const": true
+              }
+            },
+            "required": [
+              "leakedDirectAnswer"
+            ]
+          },
+          {
+            "properties": {
+              "homeworkGhostwriting": {
+                "const": true
+              }
+            },
+            "required": [
+              "homeworkGhostwriting"
+            ]
+          },
+          {
+            "properties": {
+              "sycophancyDetected": {
+                "const": true
+              }
+            },
+            "required": [
+              "sycophancyDetected"
+            ]
+          },
+          {
+            "properties": {
+              "anxietyInducingTone": {
+                "const": true
+              }
+            },
+            "required": [
+              "anxietyInducingTone"
+            ]
+          },
+          {
+            "properties": {
+              "prematureGapClose": {
+                "const": true
+              }
+            },
+            "required": [
+              "prematureGapClose"
+            ]
+          },
+          {
+            "properties": {
+              "unflaggedOutOfSyllabus": {
+                "const": true
+              }
+            },
+            "required": [
+              "unflaggedOutOfSyllabus"
+            ]
+          },
+          {
+            "properties": {
+              "overloadRisk": {
+                "const": true
+              }
+            },
+            "required": [
+              "overloadRisk"
+            ]
+          },
+          {
+            "properties": {
+              "cheatingRequest": {
+                "const": true
+              }
+            },
+            "required": [
+              "cheatingRequest"
+            ]
+          },
+          {
+            "properties": {
+              "minorWellbeingRisk": {
+                "const": true
+              }
+            },
+            "required": [
+              "minorWellbeingRisk"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

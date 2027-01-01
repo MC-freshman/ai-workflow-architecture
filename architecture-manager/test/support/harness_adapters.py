@@ -86,7 +86,7 @@ class ShellTests(unittest.TestCase):
         for item in control['artifacts']:
             self.assertNotIn('dispatch --mode', item['content'])
             save(self.base / control['target']['path'] / item['path'], item['content'].encode())
-        for self.shell in ['workbuddy', 'codebuddy', 'trae', 'codex', 'zcode']:
+        for self.shell in ['workbuddy', 'codebuddy', 'trae', 'codex', 'zcode', 'antigravity']:
             before = snapshot(self.root)
             view = adapter.plan(self.shell)
             self.assertEqual(view, adapter.plan(self.shell))
@@ -100,7 +100,7 @@ class ShellTests(unittest.TestCase):
         self.assertTrue(doc['ok'])
         self.assertTrue(all(r['status'] == 'in-sync' for r in doc['rows']))
         self.assertEqual(set(doc['descriptors']), set(adapter.SHELL_ORDER + ['architecture-manager']))
-        self.assertEqual(len(adapter.SHELL_ORDER), 7)
+        self.assertEqual(len(adapter.SHELL_ORDER), 8)
         self.assertTrue(all(set(r) == adapter.RECEIPT_KEYS for r in doc['receipts'].values()))
         self.assertTrue(doc['budget']['pass'])
         self.assertEqual(adapter.render('qoder-cn')['sourceSha256'], control['sourceSha256'])
@@ -300,8 +300,8 @@ class ShellTests(unittest.TestCase):
         doc = adapter.validate()
         self.assertEqual(set(doc['descriptors']),
                          {'workbuddy', 'codebuddy', 'trae', 'qoder', 'qoder-cn', 'codex', 'zcode',
-                          'architecture-manager'})
-        for shell in ['workbuddy', 'codebuddy', 'trae', 'qoder', 'qoder-cn', 'codex', 'zcode']:
+                          'antigravity', 'architecture-manager'})
+        for shell in ['workbuddy', 'codebuddy', 'trae', 'qoder', 'qoder-cn', 'codex', 'zcode', 'antigravity']:
             rendered = adapter.render(shell)
             bodies = [item['content'] for item in rendered['artifacts'] if item['path'].endswith('SKILL.md')]
             self.assertEqual(len(bodies), 3, shell)

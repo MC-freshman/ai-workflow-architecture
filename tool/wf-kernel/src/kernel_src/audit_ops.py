@@ -23,7 +23,7 @@ def recall_for_objective(objective, end):
 
 def _invoke_audit_view(view, args):
     end = args.end
-    if end not in platform_paths._CONFIG_FILES:
+    if platform_paths._config_name_for(end) is None:
         out = {
             'schemaVersion': 'ai-run-trace-view/v1' if view == 'trace' else 'ai-run-metrics-view/v1',
             'ok': False,

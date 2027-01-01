@@ -1,6 +1,6 @@
 {
   "schema": "ai-manager-module/v1",
-  "generatedAt": "2026-12-29T05:32:32.551Z",
+  "generatedAt": "2027-01-01T07:10:43.420Z",
   "generatedFrom": {
     "operations": "src/app/operations.json",
     "domains": "src/domains/",
@@ -8,11 +8,11 @@
     "views": "src/app/view-definitions.json"
   },
   "summary": {
-    "moduleCount": 86,
+    "moduleCount": 89,
     "domainCount": 12,
-    "panelCount": 28,
+    "panelCount": 30,
     "viewCount": 13,
-    "channelCount": 127
+    "channelCount": 140
   },
   "modules": [
     {
@@ -618,7 +618,10 @@
         "plan:software-recipe",
         "plan:software-revert",
         "plan:workspace-clone",
-        "plans:parse"
+        "plans:parse",
+        "plans:t3-graph",
+        "plans:t3-parse",
+        "plans:t3-sources"
       ],
       "dependsOn": [
         "mech-core"
@@ -645,6 +648,7 @@
         "src/domains/platforms/adoption-completion.mjs",
         "src/domains/platforms/bridge-compatibility.mjs",
         "src/domains/platforms/capability-evidence.mjs",
+        "src/domains/platforms/client-onboarding.mjs",
         "src/domains/platforms/default-command.mjs",
         "src/domains/platforms/global-update.mjs",
         "src/domains/platforms/harness-sync.mjs",
@@ -652,6 +656,7 @@
         "src/domains/platforms/integration.mjs",
         "src/domains/platforms/machine-local.mjs",
         "src/domains/platforms/management-runtime.mjs",
+        "src/domains/platforms/multi-end-doctor.mjs",
         "src/domains/platforms/native-ai-probe.mjs",
         "src/domains/platforms/native-artifacts.mjs",
         "src/domains/platforms/native-attempt.mjs",
@@ -668,9 +673,11 @@
         "src/domains/platforms/resource-proof.mjs",
         "src/domains/platforms/runtime-binding.mjs",
         "src/domains/platforms/runtime-discovery.mjs",
-        "src/domains/platforms/version-combo.mjs"
+        "src/domains/platforms/version-combo.mjs",
+        "src/domains/platforms/workspace-bootstrap-local.mjs"
       ],
       "exports": [
+        "CLIENT_ONBOARDING_PRESETS",
         "COMPLETION_TOLERATED_STEP_STATUSES",
         "DEFAULT_CHECK_SCOPE",
         "ONBOARDING_STEPS",
@@ -680,8 +687,10 @@
         "applyGlobalUpdate",
         "applyGlobalUpdateRestore",
         "applyHarnessSync",
+        "applyLocalBootstrapPlan",
         "applyMachineLocal",
         "applyNativeClient",
+        "applyNewClientOnboardingPlan",
         "applyPlatformResourceDefault",
         "archiveAutomaticJournal",
         "assertNativeClientBinding",
@@ -689,18 +698,25 @@
         "automaticJournalPath",
         "bridgeCompatibility",
         "bridgeFiles",
+        "buildActivationCard",
+        "buildBatchHarnessPlan",
         "buildGlobalUpdatePlan",
         "buildGlobalUpdateRestorePlan",
         "buildIntegrationPlan",
+        "buildLocalBootstrapPlan",
         "buildMachineLocalPlan",
         "buildMatrixArgs",
         "buildNativeClientPlan",
+        "buildNewClientOnboardingPlan",
         "buildPlatformResourceDefaultPlan",
         "cancelGlobalUpdate",
         "classifyNativeAiFailure",
         "clearProvenLegacyGaps",
         "collectNativeModelIds",
         "collectResourceRequirements",
+        "detectClientOnboarding",
+        "detectLocalBootstrapState",
+        "diagnoseMultiEnd",
         "discoverManagementNode",
         "discoverNativeBodies",
         "discoverOnboardingRuntime",
@@ -759,6 +775,7 @@
         "sharedUpdateTarget",
         "specDiffersOnlyInDownloadSource",
         "suggestPlatformBridge",
+        "translateMultiEndError",
         "validateNativeAiEvents",
         "validateNativeReceipt",
         "verifyGlobalUpdate",
@@ -766,6 +783,7 @@
         "verifyNativeClient",
         "verifyPlatformResourceDefault",
         "verifyResumeVersionConsistency",
+        "verifyStarterShell",
         "workspaceMcpEdition",
         "writeSessionProbeConfig"
       ],
@@ -781,12 +799,20 @@
         "native-mcp:previewNativeCredential",
         "native-mcp:previewNativeCredentialProvider",
         "native-mcp:readMcpConfiguration",
+        "platform:activation-card",
+        "platform:bootstrap-apply",
+        "platform:bootstrap-detect",
+        "platform:bootstrap-preview",
         "platform:check",
         "platform:check-preview",
+        "platform:client-onboard-apply",
+        "platform:client-onboard-detect",
+        "platform:client-onboard-preview",
         "platform:connection",
         "platform:harness-sync-apply",
         "platform:harness-sync-read",
         "platform:inspect",
+        "platform:multi-end-doctor",
         "platform:refresh",
         "platform:resource-versions",
         "platform:suggest-bridge"
@@ -813,6 +839,7 @@
       "kind": "domain",
       "entry": "src/domains/resources/",
       "files": [
+        "src/domains/resources/architecture-topology.mjs",
         "src/domains/resources/catalog.mjs",
         "src/domains/resources/contracts.mjs",
         "src/domains/resources/definition-graph.mjs",
@@ -833,10 +860,15 @@
         "inspectRegistration",
         "listDefinitions",
         "listModuleShelf",
+        "listT3GraphSources",
         "parseDefinition",
+        "parseT3OrchestrationGraph",
         "promptBlock",
+        "readArchitectureTopology",
         "readCatalogEntry",
+        "readResourceDependencyGraph",
         "readSkillContent",
+        "readT3OrchestrationGraph",
         "refreshPlatformInventory",
         "releaseFiles",
         "scanWorkspace",
@@ -850,6 +882,8 @@
         "catalog:select",
         "definitions:graph",
         "definitions:list",
+        "resources:arch-topology",
+        "resources:dep-graph",
         "resources:module-shelf",
         "skill:read"
       ],
@@ -1442,6 +1476,27 @@
       "replacement": null
     },
     {
+      "id": "gate-generate-starter-shell",
+      "kind": "gate",
+      "entry": "scripts/generate-starter-shell.mjs",
+      "files": [
+        "scripts/generate-starter-shell.mjs"
+      ],
+      "replaceable": true,
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "impactScope": "门禁 digest",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M18",
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "gate-release-gate",
       "kind": "gate",
       "entry": "scripts/release-gate.mjs",
@@ -1587,8 +1642,11 @@
         "applyAnchorAlignment",
         "applyAnchorMaterialisation",
         "applyHarnessSync",
+        "applyLocalBootstrapPlan",
+        "applyNewClientOnboardingPlan",
         "applyPlan",
         "applyWorkspaceClone",
+        "buildActivationCard",
         "buildAgentSkillBodyPlan",
         "buildAnchorAlignmentPlan",
         "buildAnchorMaterialisationPlan",
@@ -1605,10 +1663,12 @@
         "buildGlobalUpdateRestorePlan",
         "buildIntakeRevertPlan",
         "buildIntegrationPlan",
+        "buildLocalBootstrapPlan",
         "buildMcpBodyPlan",
         "buildNativeClientPlan",
         "buildNativeCredentialPlan",
         "buildNativeCredentialProviderPlan",
+        "buildNewClientOnboardingPlan",
         "buildOnboardingAttestationPlan",
         "buildOnboardingBackendPlan",
         "buildOnboardingCard",
@@ -1645,7 +1705,10 @@
         "createCompositionRoot",
         "createModuleDispatcher",
         "createPilotAdapters",
+        "detectClientOnboarding",
+        "detectLocalBootstrapState",
         "detectRuntime",
+        "diagnoseMultiEnd",
         "diffDocument",
         "diffRuns",
         "discoverNativeMcp",
@@ -1676,10 +1739,12 @@
         "listRuntimeBodies",
         "listSoftwareIntakes",
         "listSoftwareRecoveries",
+        "listT3GraphSources",
         "loadRuntimeComposition",
         "markOnboardingRecorded",
         "nativeClientStatus",
         "parseImplementationTables",
+        "parseT3OrchestrationGraph",
         "prepareAutomaticOnboardingPlan",
         "previewPlatformCheck",
         "probeNativeClient",
@@ -1688,6 +1753,7 @@
         "probeOnboardingClient",
         "productionAdapters",
         "readAnchorReport",
+        "readArchitectureTopology",
         "readAuditEvents",
         "readBodyEditor",
         "readCatalogEntry",
@@ -1703,9 +1769,11 @@
         "readOnboardingState",
         "readPlatformResourceVersions",
         "readRegistryBaseline",
+        "readResourceDependencyGraph",
         "readRunArtifact",
         "readSkillContent",
         "readSoftwareBodyActions",
+        "readT3OrchestrationGraph",
         "readToolBodyEditor",
         "readTraceWaterfall",
         "runOnboardingPipeline",
@@ -1945,6 +2013,30 @@
       ],
       "exports": [
         "AnchorPanel"
+      ],
+      "replaceable": true,
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "impactScope": "全部 22 面板与 12 视图",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M01",
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-architecture-topology",
+      "kind": "panel",
+      "entry": "src/renderer/panels/architecture-topology.jsx",
+      "files": [
+        "src/renderer/panels/architecture-topology.jsx"
+      ],
+      "exports": [
+        "ArchitectureTopologyPanel"
       ],
       "replaceable": true,
       "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
@@ -2233,6 +2325,31 @@
       ],
       "exports": [
         "IntegrationPanel"
+      ],
+      "replaceable": true,
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "impactScope": "全部 22 面板与 12 视图",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M01",
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-multi-end-matrix",
+      "kind": "panel",
+      "entry": "src/renderer/panels/multi-end-matrix.jsx",
+      "files": [
+        "src/renderer/panels/multi-end-matrix.jsx"
+      ],
+      "exports": [
+        "MultiEndMatrixPanel",
+        "translateSyncFailure"
       ],
       "replaceable": true,
       "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
@@ -2718,6 +2835,7 @@
       "kind": "view",
       "entry": "src/app/view-definitions.json",
       "dependsOn": [
+        "panel-architecture-topology",
         "panel-stats",
         "panel-pulse",
         "panel-plancenter"
@@ -2847,13 +2965,14 @@
       "kind": "view",
       "entry": "src/app/view-definitions.json",
       "dependsOn": [
+        "panel-multi-end-matrix",
+        "panel-harness-sync",
         "panel-clone",
         "panel-global-update",
-        "panel-onboard",
-        "panel-anchor",
         "panel-platform",
+        "panel-onboard",
         "panel-integration",
-        "panel-harness-sync"
+        "panel-anchor"
       ],
       "replaceable": true,
       "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
@@ -2963,8 +3082,9 @@
       "id": "dashboard",
       "label": "仪表盘",
       "group": "总览",
-      "description": "工作区总览：平台、共享仓、文档、Git 与计划进度。",
+      "description": "工作区总览：架构全景、四表依赖、平台、共享仓、文档、Git 与计划进度。",
       "panels": [
+        "panel-architecture-topology",
         "panel-stats",
         "panel-pulse",
         "panel-plancenter"
@@ -2997,43 +3117,40 @@
       "id": "platform",
       "label": "平台与接入",
       "group": "平台",
-      "description": "平台接入、环境、provider、能力实测与版本对齐。",
+      "description": "平台接入、环境、provider、能力实测与版本对齐；多端就绪矩阵优先。",
       "panels": [
+        "panel-multi-end-matrix",
+        "panel-harness-sync",
         "panel-clone",
         "panel-global-update",
-        "panel-onboard",
-        "panel-anchor",
         "panel-platform",
+        "panel-onboard",
         "panel-integration",
-        "panel-harness-sync"
+        "panel-anchor"
       ],
       "order": 3,
       "sections": [
+        {
+          "label": "多端就绪矩阵与同步",
+          "panels": [
+            "panel-multi-end-matrix",
+            "panel-harness-sync"
+          ]
+        },
         {
           "label": "接入与一键更新",
           "panels": [
             "panel-clone",
             "panel-global-update",
-            "panel-onboard"
-          ]
-        },
-        {
-          "label": "版本锚定与平台",
-          "panels": [
-            "panel-anchor",
             "panel-platform"
           ]
         },
         {
-          "label": "客户端集成",
+          "label": "客户端与版本（高级 / 历史兼容）",
           "panels": [
-            "panel-integration"
-          ]
-        },
-        {
-          "label": "适配源同步",
-          "panels": [
-            "panel-harness-sync"
+            "panel-onboard",
+            "panel-integration",
+            "panel-anchor"
           ]
         }
       ]

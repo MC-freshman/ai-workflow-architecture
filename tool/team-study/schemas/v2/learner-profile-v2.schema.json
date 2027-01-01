@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-study/2.0/learner-profile-v2.schema.json",
+  "title": "Learner profile with 0-5 skill map, confirmed prior knowledge, delta-S and ledgers (ai-learner-profile/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "track",
+    "learnerLevel",
+    "currentRound",
+    "currentPhase",
+    "skillMap",
+    "confirmedPriorKnowledge",
+    "deltaS",
+    "gapLedger",
+    "conceptLedger",
+    "learningRecords",
+    "updatedAt"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-learner-profile/v2"
+    },
+    "track": {
+      "enum": ["university-course", "grad-exam", "tech-self-study", "certification"]
+    },
+    "learnerLevel": {
+      "enum": ["novice", "intermediate", "proficient"]
+    },
+    "currentRound": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "currentPhase": {
+      "type": "string",
+      "minLength": 1
+    },
+    "skillMap": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subskillId", "label", "level"],
+        "properties": {
+          "subskillId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,40}$"
+          },
+          "label": { "type": "string", "minLength": 1 },
+          "level": { "type": "integer", "minimum": 0, "maximum": 5 },
+          "isFocus": { "type": "boolean" },
+          "evidence": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "confirmedPriorKnowledge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "confirmation"],
+        "properties": {
+          "item": { "type": "string", "minLength": 1 },
+          "confirmation": {
+            "enum": ["learner-stated", "diagnostic-demonstrated"]
+          },
+          "depth": { "type": "string", "minLength": 1 },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "deltaS": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["s0", "s1", "gap"],
+      "properties": {
+        "s0": { "type": "string", "minLength": 1 },
+        "s1": { "type": "string", "minLength": 1 },
+        "gap": { "type": "string", "minLength": 1 }
+      }
+    },
+    "gapLedger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "gap", "status", "spacedDemoCount"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "gap": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["open", "resolved"] },
+          "spacedDemoCount": { "type": "integer", "minimum": 0 },
+          "detectedAt": { "type": "string", "minLength": 1 },
+          "lastDemonstratedAt": { "type": ["string", "null"] },
+          "note": { "type": "string" }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "status": { "const": "resolved" } },
+              "required": ["status"]
+            },
+            "then": {
+              "properties": { "spacedDemoCount": { "minimum": 2 } }
+            }
+          }
+        ]
+      }
+    },
+    "conceptLedger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["concept", "status"],
+        "properties": {
+          "concept": { "type": "string", "minLength": 1 },
+          "status": {
+            "enum": [
+              "pending",
+              "taught-unverified",
+              "brittle",
+              "retrieval-due",
+              "mastered"
+            ]
+          },
+          "firstTaught": { "type": "string", "minLength": 1 },
+          "lastTouched": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "learningRecords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "summary"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^LR-[0-9]{4}$" },
+          "title": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string", "minLength": 1 },
+          "evidence": { "type": "string", "minLength": 1 },
+          "implications": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

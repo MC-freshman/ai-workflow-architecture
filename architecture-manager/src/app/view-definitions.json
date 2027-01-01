@@ -2,17 +2,16 @@
   "schema": "ai-manager-views/v1",
   "note": "Single declaration source for navigation/views (P3, approved P-table 20261111). The module registry derives its views[] from this file; the renderer reads the registry. Panel ids reference module-registry modules. Do not hand-edit module-registry.json.",
   "views": [
-    { "id": "dashboard", "label": "仪表盘", "group": "总览", "description": "工作区总览：平台、共享仓、文档、Git 与计划进度。", "panels": ["panel-stats", "panel-pulse", "panel-plancenter"] },
+    { "id": "dashboard", "label": "仪表盘", "group": "总览", "description": "工作区总览：架构全景、四表依赖、平台、共享仓、文档、Git 与计划进度。", "panels": ["panel-architecture-topology", "panel-stats", "panel-pulse", "panel-plancenter"] },
     { "id": "resources", "label": "资源", "group": "资源与软件", "description": "三仓资源、版本切换、发布与目录管理。", "panels": ["panel-resources", "panel-releases", "panel-catalog"] },
     { "id": "intake", "label": "导入本体", "group": "资源与软件", "description": "把平台、专家、技能、工作流或软件本体导入并登记。", "panels": ["panel-body-intake-panel"] },
     {
-      "id": "platform", "label": "平台与接入", "group": "平台", "description": "平台接入、环境、provider、能力实测与版本对齐。",
-      "panels": ["panel-clone", "panel-global-update", "panel-onboard", "panel-anchor", "panel-platform", "panel-integration", "panel-harness-sync"],
+      "id": "platform", "label": "平台与接入", "group": "平台", "description": "平台接入、环境、provider、能力实测与版本对齐；多端就绪矩阵优先。",
+      "panels": ["panel-multi-end-matrix", "panel-harness-sync", "panel-clone", "panel-global-update", "panel-platform", "panel-onboard", "panel-integration", "panel-anchor"],
       "sections": [
-        { "label": "接入与一键更新", "panels": ["panel-clone", "panel-global-update", "panel-onboard"] },
-        { "label": "版本锚定与平台", "panels": ["panel-anchor", "panel-platform"] },
-        { "label": "客户端集成", "panels": ["panel-integration"] },
-        { "label": "适配源同步", "panels": ["panel-harness-sync"] }
+        { "label": "多端就绪矩阵与同步", "panels": ["panel-multi-end-matrix", "panel-harness-sync"] },
+        { "label": "接入与一键更新", "panels": ["panel-clone", "panel-global-update", "panel-platform"] },
+        { "label": "客户端与版本（高级 / 历史兼容）", "panels": ["panel-onboard", "panel-integration", "panel-anchor"] }
       ]
     },
     { "id": "runs", "label": "运行", "group": "运行与治理", "description": "只读查看各平台 run 台账与终态。", "panels": ["panel-runs", "panel-run-timeline", "panel-run-graph"] },

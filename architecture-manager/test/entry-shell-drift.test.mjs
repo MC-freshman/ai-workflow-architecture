@@ -65,7 +65,7 @@ function diagnosticsTable(rows, shadows) {
 
 test('harness-adapters drift gate: mapped operable shells + AM control-only, validator backed', (t) => {
   const expectedShells = mappedOperableShells();
-  assert.deepEqual(expectedShells, ['codebuddy', 'codex', 'qoder', 'qoder-cn', 'trae', 'workbuddy', 'zcode']);
+  assert.deepEqual(expectedShells, ['antigravity', 'codebuddy', 'codex', 'qoder', 'qoder-cn', 'trae', 'workbuddy', 'zcode']);
   const shells = descriptorShellIds();
   assert.deepEqual(shells, expectedShells, 'descriptor set must exactly match mapped operable shells');
 

@@ -1,18 +1,18 @@
 {
   "schema": "ai-manager-module-contracts/v1",
-  "generatedAt": "2026-12-24T11:36:22.286Z",
+  "generatedAt": "2027-01-01T07:11:44.339Z",
   "summary": {
-    "moduleCount": 86,
-    "replaceableCount": 82,
+    "moduleCount": 89,
+    "replaceableCount": 85,
     "protectedCount": 4,
     "composeModes": {
-      "startup": 42,
-      "ui-lazy": 41,
+      "startup": 43,
+      "ui-lazy": 43,
       "external-adapter": 3
     },
-    "panelCount": 28,
+    "panelCount": 30,
     "viewCount": 13,
-    "channelCount": 127
+    "channelCount": 140
   },
   "modules": [
     {
@@ -646,11 +646,17 @@
         "plan:software-recipe",
         "plan:software-revert",
         "plan:workspace-clone",
-        "plans:parse"
+        "plans:parse",
+        "plans:t3-graph",
+        "plans:t3-parse",
+        "plans:t3-sources"
       ],
       "permissions": {
         "read": [
-          "plans:parse"
+          "plans:parse",
+          "plans:t3-graph",
+          "plans:t3-parse",
+          "plans:t3-sources"
         ],
         "write": [
           "plan:anchor-generation",
@@ -761,12 +767,20 @@
         "native-mcp:previewNativeCredential",
         "native-mcp:previewNativeCredentialProvider",
         "native-mcp:readMcpConfiguration",
+        "platform:activation-card",
+        "platform:bootstrap-apply",
+        "platform:bootstrap-detect",
+        "platform:bootstrap-preview",
         "platform:check",
         "platform:check-preview",
+        "platform:client-onboard-apply",
+        "platform:client-onboard-detect",
+        "platform:client-onboard-preview",
         "platform:connection",
         "platform:harness-sync-apply",
         "platform:harness-sync-read",
         "platform:inspect",
+        "platform:multi-end-doctor",
         "platform:refresh",
         "platform:resource-versions",
         "platform:suggest-bridge"
@@ -777,10 +791,14 @@
           "integration:read",
           "integration:targets",
           "native-mcp:readMcpConfiguration",
+          "platform:activation-card",
+          "platform:bootstrap-detect",
           "platform:check-preview",
+          "platform:client-onboard-detect",
           "platform:connection",
           "platform:harness-sync-read",
           "platform:inspect",
+          "platform:multi-end-doctor",
           "platform:resource-versions",
           "platform:suggest-bridge"
         ],
@@ -792,7 +810,11 @@
           "native-mcp:previewMcpBody",
           "native-mcp:previewNativeCredential",
           "native-mcp:previewNativeCredentialProvider",
+          "platform:bootstrap-apply",
+          "platform:bootstrap-preview",
           "platform:check",
+          "platform:client-onboard-apply",
+          "platform:client-onboard-preview",
           "platform:harness-sync-apply",
           "platform:refresh"
         ]
@@ -861,6 +883,8 @@
         "catalog:select",
         "definitions:graph",
         "definitions:list",
+        "resources:arch-topology",
+        "resources:dep-graph",
         "resources:module-shelf",
         "skill:read"
       ],
@@ -869,6 +893,8 @@
           "catalog:read",
           "definitions:graph",
           "definitions:list",
+          "resources:arch-topology",
+          "resources:dep-graph",
           "resources:module-shelf",
           "skill:read"
         ],
@@ -1079,6 +1105,7 @@
       },
       "healthCheck": "test/module-registry.test.mjs",
       "dependsOn": [
+        "domain-platforms",
         "domain-resources"
       ],
       "runtimeCoupling": [],
@@ -1674,6 +1701,36 @@
       "replacement": null
     },
     {
+      "id": "gate-generate-starter-shell",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-generate-starter-shell"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/generate-starter-shell.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "gate-release-gate",
       "kind": "gate",
       "matrixRef": "M18",
@@ -2176,6 +2233,37 @@
       "replacement": null
     },
     {
+      "id": "panel-architecture-topology",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-architecture-topology",
+        "view-dashboard"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/architecture-topology.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "panel-audit",
       "kind": "panel",
       "matrixRef": "M01",
@@ -2546,6 +2634,37 @@
         "write": []
       },
       "entry": "src/renderer/panels/integration.jsx",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "panel-multi-end-matrix",
+      "kind": "panel",
+      "matrixRef": "M01",
+      "composeMode": "ui-lazy",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "ui-loader",
+      "replacementContract": "注册表驱动 + 契约测试（同 fixture 渲染一致）",
+      "replacementOptions": {
+        "selfWritten": "配置驱动注册表 + 按视图懒加载（P3）",
+        "softwareIntegration": "single-spa / 模块联邦：不可行（CSP connect-src none 禁远程加载）"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "panel-multi-end-matrix",
+        "view-platform"
+      ],
+      "closureSize": 2,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "src/renderer/panels/multi-end-matrix.jsx",
       "remoteLoad": false,
       "enabled": true,
       "replacement": null
@@ -3158,6 +3277,7 @@
       },
       "healthCheck": "test/module-registry.test.mjs",
       "dependsOn": [
+        "panel-architecture-topology",
         "panel-plancenter",
         "panel-pulse",
         "panel-stats"
@@ -3358,6 +3478,7 @@
         "panel-global-update",
         "panel-harness-sync",
         "panel-integration",
+        "panel-multi-end-matrix",
         "panel-onboard",
         "panel-platform"
       ],

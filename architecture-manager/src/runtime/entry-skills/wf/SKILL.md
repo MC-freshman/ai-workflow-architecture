@@ -10,7 +10,7 @@ adapterSourceId: harness-adapters
 platform: architecture-manager
 dispatch: control-only
 sourceSha256: 5f60d6b0592e61523dec0f1c4f970fb530a966db635280e21b8d081f300e3266
-rendererSha256: afbd20f2d3469cc81b2b81fdf954f6e4a5dd397bafee90bd78b95e66873c8983
+rendererSha256: 358b2f94fd7a59a9be29eabb6210c16ca70cc33f5e7874c7b1098237bf5f9848
 
 本入口仅用于管理台只读核对，不提供任务派发。
 

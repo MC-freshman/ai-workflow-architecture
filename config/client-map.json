@@ -71,6 +71,13 @@
       "dispatch": "runnable",
       "status": "unverified",
       "displayName": "DSH"
+    },
+    {
+      "client": "antigravity",
+      "platform": "codex",
+      "dispatch": "delegated",
+      "status": "active",
+      "displayName": "Antigravity"
     }
   ]
 }

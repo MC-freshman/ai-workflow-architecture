@@ -1,12 +1,12 @@
 {
   "schema": "ai-manager-module-replacement-status/v1",
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2027-01-01",
   "summary": {
-    "total": 86,
+    "total": 89,
     "contractDeclared": 0,
-    "contractTested": 82,
+    "contractTested": 85,
     "realReplacement": 0,
-    "productionSeam": 82,
+    "productionSeam": 85,
     "seamEvidence": "src/app/module-dispatcher.mjs + test/module-seam-v7.test.mjs",
     "protected": 4,
     "realReplacementIds": [],
@@ -351,6 +351,18 @@
     },
     {
       "id": "gate-generate-preload",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "gate-generate-starter-shell",
       "replaceable": true,
       "status": "contract-tested",
       "evidence": [
@@ -1040,6 +1052,30 @@
     },
     {
       "id": "gate-derive-docs",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-architecture-topology",
+      "replaceable": true,
+      "status": "contract-tested",
+      "evidence": [
+        "src/app/module-contracts.json#replacementContract",
+        "test/module-contracts.test.mjs",
+        "test/module-composition.test.mjs",
+        "test/module-replacement-matrix.test.mjs"
+      ],
+      "reason": "Contract routing verified by the V3 module matrix; no real replacement is claimed."
+    },
+    {
+      "id": "panel-multi-end-matrix",
       "replaceable": true,
       "status": "contract-tested",
       "evidence": [

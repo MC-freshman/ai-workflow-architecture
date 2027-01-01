@@ -23,7 +23,7 @@ Status: draft · 2026-12-14
 
 - 入口生成壳 **25 份**：12 tracked（architecture-manager 3、codex 3、dsh 3、qoder 3）+ 13 ignored（`.zcode` 4、`.workbuddy` 3、`workbuddy` 3、`doubao` 3）。
 - C/私有入口：qoder-cn 3 份旧壳（已替换为 `platform: qoder / client: qoder-cn` 的委托壳，用户级也已同步）；codex-home 2 份私有壳未动。
-- qoder-cn 实际工作路线是**用户级** `<local-user-path>`；插件缓存路线历史上未加载（D-162 未闭）。同一客户端存在“仓库插件 / 用户级技能 / 插件缓存”三个潜在落点。
+- qoder-cn 实际工作路线是**用户级** `<local-user-path> 未闭）。同一客户端存在“仓库插件 / 用户级技能 / 插件缓存”三个潜在落点。
 - 单一模板：`tool/environment-bridge/migrate_entry.py`；壳内带 `generated/rendererVersion/platform/sourceSha256`；客户端副本不自动同步。
 - 环境环本体：`bridge.py`（summary/call/notice）、`wf-kernel`、`wf-runner`、`share/projects`、`share/memory`、run-lock/evidence。适配层只调这些公开面，不复制内核逻辑。
 - 客户端的硬问题不是“壳代码”，而是**安装/激活**：用户级 vs 插件缓存 vs 客户端内置目录；qoder-cn 已验证“插件装了但没加载”，用户级技能才是可用路线。

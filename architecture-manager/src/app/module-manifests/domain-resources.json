@@ -4,6 +4,7 @@
   "kind": "domain",
   "entry": "src/domains/resources/",
   "files": [
+    "src/domains/resources/architecture-topology.mjs",
     "src/domains/resources/catalog.mjs",
     "src/domains/resources/contracts.mjs",
     "src/domains/resources/definition-graph.mjs",
@@ -24,10 +25,15 @@
     "inspectRegistration",
     "listDefinitions",
     "listModuleShelf",
+    "listT3GraphSources",
     "parseDefinition",
+    "parseT3OrchestrationGraph",
     "promptBlock",
+    "readArchitectureTopology",
     "readCatalogEntry",
+    "readResourceDependencyGraph",
     "readSkillContent",
+    "readT3OrchestrationGraph",
     "refreshPlatformInventory",
     "releaseFiles",
     "scanWorkspace",
@@ -44,6 +50,8 @@
       "catalog:read",
       "definitions:graph",
       "definitions:list",
+      "resources:arch-topology",
+      "resources:dep-graph",
       "resources:module-shelf",
       "skill:read"
     ],
@@ -67,6 +75,8 @@
       "catalog:read",
       "definitions:graph",
       "definitions:list",
+      "resources:arch-topology",
+      "resources:dep-graph",
       "resources:module-shelf",
       "skill:read"
     ],
@@ -78,6 +88,8 @@
       "catalog:select",
       "definitions:graph",
       "definitions:list",
+      "resources:arch-topology",
+      "resources:dep-graph",
       "resources:module-shelf",
       "skill:read"
     ]

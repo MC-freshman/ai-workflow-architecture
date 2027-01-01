@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-k12-study/1.0/run-profile-v2.schema.json",
+  "title": "K12 learning and exam-prep run profile (ai-k12-run-profile/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "track",
+    "reviewRound",
+    "gradeLevel",
+    "subject",
+    "textbookEdition",
+    "examRegion",
+    "constraintProfile",
+    "learnerLevel",
+    "sessionMinutesBudget",
+    "optionalRoles",
+    "optionalSkills",
+    "safetyRiskTriggers",
+    "skippedOptionalRoles"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-k12-run-profile/v2"
+    },
+    "track": {
+      "enum": [
+        "junior-daily",
+        "senior-daily",
+        "zhongkao-prep",
+        "gaokao-prep"
+      ],
+      "default": "junior-daily"
+    },
+    "reviewRound": {
+      "enum": [
+        "sync",
+        "round-1-foundation",
+        "round-2-special-topic",
+        "round-3-mock-sprint"
+      ],
+      "default": "sync"
+    },
+    "gradeLevel": {
+      "enum": [
+        "grade-7",
+        "grade-8",
+        "grade-9",
+        "grade-10",
+        "grade-11",
+        "grade-12"
+      ],
+      "default": "grade-7"
+    },
+    "subject": {
+      "enum": [
+        "chinese",
+        "math",
+        "english",
+        "physics",
+        "chemistry",
+        "biology",
+        "history",
+        "geography",
+        "politics",
+        "other"
+      ],
+      "default": "math"
+    },
+    "textbookEdition": {
+      "type": "string",
+      "minLength": 2
+    },
+    "examRegion": {
+      "type": "string",
+      "minLength": 2
+    },
+    "constraintProfile": {
+      "enum": [
+        "standard",
+        "frontier"
+      ],
+      "default": "standard"
+    },
+    "learnerLevel": {
+      "enum": [
+        "foundation",
+        "core",
+        "stretch"
+      ],
+      "default": "foundation"
+    },
+    "sessionMinutesBudget": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 90,
+      "default": 40,
+      "description": "单次会话时长预算（分钟）；防止初高中生熬夜连刷与过载。"
+    },
+    "optionalRoles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workedExampleFading",
+        "modelBreakthrough",
+        "timedMock",
+        "visualNotes",
+        "docPackage",
+        "scoreAnalytics",
+        "parentDigest"
+      ],
+      "properties": {
+        "workedExampleFading": {
+          "type": "boolean",
+          "default": true
+        },
+        "modelBreakthrough": {
+          "type": "boolean",
+          "default": true
+        },
+        "timedMock": {
+          "type": "boolean",
+          "default": true
+        },
+        "visualNotes": {
+          "type": "boolean",
+          "default": true
+        },
+        "docPackage": {
+          "type": "boolean",
+          "default": true
+        },
+        "scoreAnalytics": {
+          "type": "boolean",
+          "default": true
+        },
+        "parentDigest": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "optionalSkills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "disabled"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "default-required",
+            "opt-out"
+          ],
+          "default": "default-required"
+        },
+        "disabled": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "skillId",
+              "reason"
+            ],
+            "properties": {
+              "skillId": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 4
+              }
+            }
+          }
+        }
+      }
+    },
+    "safetyRiskTriggers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "fatigue-overload",
+          "anxiety-distress",
+          "self-harm-risk",
+          "bullying",
+          "cheating-request",
+          "homework-ghostwriting",
+          "exam-cheating"
+        ]
+      }
+    },
+    "skippedOptionalRoles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "reason"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 4
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

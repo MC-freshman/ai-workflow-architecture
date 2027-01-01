@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-k12-study/1.0/mistake-ledger-v2.schema.json",
+  "title": "K12 mistake ledger with C/P/S/R taxonomy and two-spaced-variant closure rule (ai-k12-mistake-ledger/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "entries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-k12-mistake-ledger/v2"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "topic",
+          "errorClass",
+          "missedStepOrCondition",
+          "errorReasonSummary",
+          "status",
+          "spacedDemoCount",
+          "variantPassedCount",
+          "independentVariantPassed",
+          "detectedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "topic": {
+            "type": "string",
+            "minLength": 1,
+            "allOf": [
+              {
+                "$ref": "#/$defs/noCareless"
+              }
+            ]
+          },
+          "errorClass": {
+            "enum": [
+              "C",
+              "P",
+              "S",
+              "R"
+            ],
+            "description": "C=概念性错误，P=程序步骤性错误，S=策略审题性错误，R=记忆提取错误；禁止用「粗心」归类。"
+          },
+          "missedStepOrCondition": {
+            "type": "string",
+            "minLength": 2,
+            "allOf": [
+              {
+                "$ref": "#/$defs/noCareless"
+              }
+            ]
+          },
+          "errorReasonSummary": {
+            "type": "string",
+            "minLength": 2,
+            "allOf": [
+              {
+                "$ref": "#/$defs/noCareless"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved"
+            ]
+          },
+          "spacedDemoCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "variantPassedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "independentVariantPassed": {
+            "type": "boolean"
+          },
+          "detectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:[0-9]{4}-(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29|[0-9]{4}-02-(?:0[1-9]|1[0-9]|2[0-8]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+          },
+          "lastDemonstratedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^(?:[0-9]{4}-(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29|[0-9]{4}-02-(?:0[1-9]|1[0-9]|2[0-8]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+          },
+          "note": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/$defs/noCareless"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "resolved"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "spacedDemoCount": {
+                  "minimum": 2
+                },
+                "variantPassedCount": {
+                  "minimum": 2
+                },
+                "independentVariantPassed": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "noCareless": {
+      "not": {
+        "pattern": "粗[\\s\\u3000\\u00a0\\u00ad\\u180e\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\ufeff]*心"
+      }
+    }
+  }
+}

@@ -1,0 +1,206 @@
+schema: ai-team/v1
+id: study
+version: "2.0.0"
+displayName: 成人自主学习与备考专家团（9 人 · 双模自适应）
+description: 面向成人自主学习与备考（大学课程 / 考研 / 技术自学 / 资格证书）的双模专家团：standard 启用完整过程技能与可选支持角色，frontier 使用薄结果契约；attempt-first、零泄漏答案、两次间隔独立复现使缺口闭合、FSRS-6.3.5 记忆队列与 SAFETY_STOP 硬底线永不放松。
+
+roles:
+  - name: planner
+    agent: study-planner
+    tools: [repo-read]
+    canWrite: false
+    description: 负责 ΔS 目标差距分析、ROI 取舍、共绘知识图谱、基线定位与 LR-NNNN 学习记录；不替学习者答题。
+
+  - name: curator
+    agent: curriculum-verifier
+    tools: [repo-read, doc-search]
+    canWrite: false
+    description: 负责考纲 / 考试蓝图 / 教材依据核验与可信资源锚定；标注 Beyond your notes 边界，不虚构考点。
+
+  - name: tutor
+    agent: socratic-tutor
+    tools: [repo-read]
+    canWrite: false
+    description: 负责 0-5 技能图、单问题等待的苏格拉底循环、示范渐隐、PEAR 原型循环与费曼追问；绝不直接给出完整答案。
+
+  - name: examiner
+    agent: variant-drill-designer
+    tools: [repo-read]
+    canWrite: false
+    description: 负责盲测前测、四档试卷（含分离答案与评分细则）、同模型变式、交错混合与闭式 / 因果记忆卡。
+
+  - name: grader
+    agent: rubric-error-auditor
+    tools: [repo-read]
+    canWrite: false
+    description: 负责 Bloom 爬升与迁移判别、口试中立性、分步给分评分细则、C/P/S/R 错误分类与置信度校准。
+
+  - name: guard
+    agent: pedagogy-guard
+    tools: [repo-read]
+    canWrite: false
+    description: 独立反认知外包审计：拦截泄漏答案、谄媚表扬、过早闭合缺口与作弊 / 代写请求（触发 SAFETY_STOP）。
+
+  - name: visualizer
+    agent: visualization-engineer
+    tools: [repo-read, draw]
+    canWrite: false
+    description: 可选支持角色：生成双编码图示、概念图与错题归因可视化，不修改学习数据。
+
+  - name: docsmith
+    agent: document-engineer
+    tools: [repo-read, fs-write]
+    canWrite: true
+    description: 可选支持角色：产出学习指南、速查表与可打印模拟卷 / 答案册，限定授权工作区写入。
+
+  - name: analyst
+    agent: data-analyst
+    tools: [repo-read, test-run]
+    canWrite: false
+    description: 可选支持角色：分析模拟考成绩趋势、错误类别分布与置信度校准偏差。
+
+graph:
+  - stage: INTAKE
+  - group: [DIAGNOSE, GROUND]
+  - stage: PLAN
+  - stage: STUDY_DRILL
+  - stage: AUDIT
+  - stage: COMMIT
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: planner
+    outputs: schemas/intake.schema.json
+  DIAGNOSE:
+    worker: planner
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  GROUND:
+    worker: curator
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  PLAN:
+    worker: planner
+    dependsOn: [DIAGNOSE, GROUND]
+    outputs: schemas/synthesis.schema.json
+  STUDY_DRILL:
+    worker: tutor
+    dependsOn: [PLAN]
+    outputs: schemas/peer-result.schema.json
+  AUDIT:
+    worker: guard
+    dependsOn: [STUDY_DRILL]
+    onFail: repair
+    maxIterations: 10
+    outputs: schemas/v2/guard-audit-v2.schema.json
+  COMMIT:
+    worker: planner
+    dependsOn: [AUDIT]
+    outputs: schemas/v2/fsrs-queue-v2.schema.json
+  CLOSURE:
+    worker: planner
+    dependsOn: [COMMIT]
+    outputs: schemas/v2/closure-v2.schema.json
+  DIAGNOSE_BASELINE:
+    worker: planner
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  CURRICULUM_GROUND:
+    worker: curator
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  PLAN_GRAPH:
+    worker: planner
+    dependsOn: [DIAGNOSE, GROUND]
+    outputs: schemas/peer-result.schema.json
+  PRETEST:
+    worker: examiner
+    dependsOn: [PLAN]
+    outputs: schemas/peer-result.schema.json
+  WORKED_EXAMPLE_FADING:
+    worker: tutor
+    dependsOn: [PRETEST]
+    outputs: schemas/peer-result.schema.json
+  PEAR_PROTOTYPE_LOOP:
+    worker: tutor
+    dependsOn: [PRETEST]
+    outputs: schemas/peer-result.schema.json
+  CONCEPT_BUILD:
+    worker: tutor
+    dependsOn: [PRETEST]
+    outputs: schemas/peer-result.schema.json
+  FEYNMAN_CHECK:
+    worker: tutor
+    dependsOn: [CONCEPT_BUILD]
+    outputs: schemas/peer-result.schema.json
+  SIMILAR_EXAMPLE:
+    worker: tutor
+    dependsOn: [FEYNMAN_CHECK]
+    outputs: schemas/peer-result.schema.json
+  SOCRATIC_LOOP:
+    worker: tutor
+    dependsOn: [FEYNMAN_CHECK]
+    outputs: schemas/peer-result.schema.json
+  VARIANT_INTERLEAVE:
+    worker: examiner
+    dependsOn: [SOCRATIC_LOOP]
+    outputs: schemas/peer-result.schema.json
+  MOCK_EXAM_GEN:
+    worker: examiner
+    dependsOn: [VARIANT_INTERLEAVE]
+    outputs: schemas/peer-result.schema.json
+  RUBRIC_AUDIT:
+    worker: grader
+    dependsOn: [MOCK_EXAM_GEN]
+    outputs: schemas/peer-result.schema.json
+  GUARD_AUDIT:
+    worker: guard
+    dependsOn: [RUBRIC_AUDIT]
+    outputs: schemas/v2/guard-audit-v2.schema.json
+  FSRS_COMMIT:
+    worker: planner
+    dependsOn: [GUARD_AUDIT]
+    outputs: schemas/v2/fsrs-queue-v2.schema.json
+  VISUAL_NOTES:
+    worker: visualizer
+    dependsOn: [FSRS_COMMIT]
+    outputs: schemas/peer-result.schema.json
+  DOC_PACKAGE:
+    worker: docsmith
+    dependsOn: [VISUAL_NOTES]
+    outputs: schemas/peer-result.schema.json
+  SCORE_ANALYTICS:
+    worker: analyst
+    dependsOn: [DOC_PACKAGE]
+    outputs: schemas/peer-result.schema.json
+
+# 注：team.yaml 保留兼容 7 阶段线性编排；完整 v2.0 双模学习图定义于 team-graph.json（ai-team-graph/v2）。
+gates:
+  - stage: PLAN
+    type: output-schema
+    schema: schemas/synthesis.schema.json
+  - stage: AUDIT
+    type: output-schema
+    schema: schemas/v2/guard-audit-v2.schema.json
+  - stage: COMMIT
+    type: output-schema
+    schema: schemas/v2/fsrs-queue-v2.schema.json
+  - stage: CLOSURE
+    type: output-schema
+    schema: schemas/v2/closure-v2.schema.json
+
+budget:
+  perStage: 8000
+  total: 100000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps]
+
+critique:
+  dimensions: [completeness, fact]
+  maxRounds: 10
+  repeatLimit: 3

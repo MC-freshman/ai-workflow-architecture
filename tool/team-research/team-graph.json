@@ -308,7 +308,7 @@
       },
       "sideEffect": "external",
       "forkPolicy": "deny",
-      "notes": "条件计算轨：隔离沙盒 Baseline→消融矩阵/渐进树搜索，报错自愈≤2，成败全记 negative-log.json；方案轨由 math-modeling-programmer 做最小证伪，文献综述轨跳过。"
+      "notes": "条件计算轨：隔离沙盒 Baseline→消融矩阵/渐进树搜索，报错自愈≤2，成败全记 negative-log.json；仅 compute-experiment 计算实验轨执行；lit-review 与 hypothesis-design 非测量轨跳过。"
     },
     {
       "id": "STATS_AND_PLOT",
@@ -655,7 +655,7 @@
       "from": "ROUTE_EXEC",
       "cases": [
         {
-          "when": { "channel": "runProfile", "pointer": "/track", "op": "eq", "value": "lit-review" },
+          "when": { "channel": "runProfile", "pointer": "/track", "op": "in", "value": ["lit-review", "hypothesis-design"] },
           "to": "STATS_AND_PLOT",
           "edgeKind": "forward"
         }

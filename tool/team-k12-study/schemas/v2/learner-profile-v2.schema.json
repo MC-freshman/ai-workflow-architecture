@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-k12-study/1.0/learner-profile-v2.schema.json",
+  "title": "K12 learner profile with 0-5 skill map, confirmed prior knowledge, delta-S and ledgers (ai-k12-learner-profile/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "track",
+    "gradeLevel",
+    "subject",
+    "reviewRound",
+    "learnerLevel",
+    "currentPhase",
+    "skillMap",
+    "confirmedPriorKnowledge",
+    "deltaS",
+    "gapLedger",
+    "conceptLedger",
+    "learningRecords",
+    "updatedAt"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-k12-learner-profile/v2"
+    },
+    "track": {
+      "enum": [
+        "junior-daily",
+        "senior-daily",
+        "zhongkao-prep",
+        "gaokao-prep"
+      ]
+    },
+    "gradeLevel": {
+      "enum": [
+        "grade-7",
+        "grade-8",
+        "grade-9",
+        "grade-10",
+        "grade-11",
+        "grade-12"
+      ]
+    },
+    "subject": {
+      "enum": [
+        "chinese",
+        "math",
+        "english",
+        "physics",
+        "chemistry",
+        "biology",
+        "history",
+        "geography",
+        "politics",
+        "other"
+      ]
+    },
+    "reviewRound": {
+      "enum": [
+        "sync",
+        "round-1-foundation",
+        "round-2-special-topic",
+        "round-3-mock-sprint"
+      ]
+    },
+    "learnerLevel": {
+      "enum": [
+        "foundation",
+        "core",
+        "stretch"
+      ]
+    },
+    "currentPhase": {
+      "type": "string",
+      "minLength": 1
+    },
+    "skillMap": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subskillId",
+          "label",
+          "level"
+        ],
+        "properties": {
+          "subskillId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,40}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "isFocus": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "confirmedPriorKnowledge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item",
+          "confirmation"
+        ],
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confirmation": {
+            "enum": [
+              "learner-stated",
+              "diagnostic-demonstrated"
+            ]
+          },
+          "depth": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "deltaS": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "s0",
+        "s1",
+        "gap"
+      ],
+      "properties": {
+        "s0": {
+          "type": "string",
+          "minLength": 1
+        },
+        "s1": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gap": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "gapLedger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "gap",
+          "status",
+          "spacedDemoCount",
+          "independentVariantPassed"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gap": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved"
+            ]
+          },
+          "spacedDemoCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "independentVariantPassed": {
+            "type": "boolean"
+          },
+          "detectedAt": {
+            "type": "string",
+            "minLength": 1,
+            "format": "date-time",
+            "pattern": "^(?:[0-9]{4}-(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29|[0-9]{4}-02-(?:0[1-9]|1[0-9]|2[0-8]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+          },
+          "lastDemonstratedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "pattern": "^(?:[0-9]{4}-(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29|[0-9]{4}-02-(?:0[1-9]|1[0-9]|2[0-8]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "resolved"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "spacedDemoCount": {
+                  "minimum": 2
+                },
+                "independentVariantPassed": {
+                  "const": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "conceptLedger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "concept",
+          "status"
+        ],
+        "properties": {
+          "concept": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "taught-unverified",
+              "brittle",
+              "retrieval-due",
+              "mastered"
+            ]
+          },
+          "firstTaught": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lastTouched": {
+            "type": "string",
+            "minLength": 1
+          },
+          "spacedDemoCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "independentVariantPassed": {
+            "type": "boolean"
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "[^\\s\\u00ad\\u180e\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\ufeff]"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "mastered"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "spacedDemoCount",
+                "independentVariantPassed",
+                "evidenceRefs"
+              ],
+              "properties": {
+                "spacedDemoCount": {
+                  "minimum": 2
+                },
+                "independentVariantPassed": {
+                  "const": true
+                },
+                "evidenceRefs": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "learningRecords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "summary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^LR-[0-9]{4}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "implications": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:[0-9]{4}-(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29|[0-9]{4}-02-(?:0[1-9]|1[0-9]|2[0-8]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+    }
+  }
+}

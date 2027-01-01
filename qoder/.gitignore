@@ -1,5 +1,5 @@
 # qoder 平台仓库 = 只跟踪本平台的接入资产与留证。
-# <workspace-root>\qoder 同时是 Qoder 客户端的安装位置（Qoder.exe / resources/ / locales/ / *.dll），
+# E:\ai\qoder 同时是 Qoder 客户端的安装位置（Qoder.exe / resources/ / locales/ / *.dll），
 # 那一部分默认全部排除，否则会把约 324MB 应用二进制纳入版本历史。
 
 /*

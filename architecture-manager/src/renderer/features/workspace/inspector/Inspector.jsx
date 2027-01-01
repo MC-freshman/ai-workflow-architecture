@@ -45,6 +45,52 @@ function Section({ title, children }) {
   );
 }
 
+const DOCTOR_CELLS = [
+  ['clientPresent', '平台存在'],
+  ['shellInSync', '壳同步'],
+  ['noShadow', '无影子'],
+  ['envHealthy', '环境健康'],
+  ['policyReady', '策略就绪'],
+  ['mcpReachable', 'MCP 可达'],
+  ['activationVerified', '激活验收']
+];
+
+const STATE_TONE = { ok: 'good', warn: 'warn', fail: 'bad', unverified: 'neutral', 'n/a': 'neutral' };
+const STATE_TEXT = { ok: '通过', warn: '告警', fail: '失败', unverified: '未验证', 'n/a': '不适用' };
+const DEP_KIND_TEXT = {
+  team: '团队',
+  'embedded-agent': '内嵌专家',
+  agent: '独立专家',
+  workflow: '工作流',
+  software: '软件配方',
+  'temporary-ref': '临时跨仓引用'
+};
+
+function copyToClipboard(text) {
+  const value = String(text ?? '');
+  try {
+    if (window.navigator?.clipboard?.writeText) {
+      return window.navigator.clipboard.writeText(value).then(() => true).catch(() => false);
+    }
+  } catch {
+    return Promise.resolve(false);
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', 'readonly');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = Boolean(document.execCommand?.('copy'));
+    area.remove();
+    return Promise.resolve(ok);
+  } catch {
+    return Promise.resolve(false);
+  }
+}
+
 function EmptyStateSlot() {
   // S1 P4：改用共享 EmptyState（terminal glyph + 30px headline + 15px muted 副标题），
   // 与命令面板空结果、全局搜索空结果同一套类名。
@@ -341,18 +387,329 @@ function ResourceDetails({ selection, resources, query }) {
   );
 }
 
+function ClientDoctorDetails({ selection, query }) {
+  const [copied, setCopied] = useState(null);
+  const doctor = selection.doctor || null;
+  const row = (doctor?.clients || []).find((item) => item.client === selection.client) || null;
+  const card = selection.activationCard || row?.activationCard || null;
+  if (!row) return <div className="inspector-hint">体检报告中没有这个客户端（{selection.client || '未声明'}）。</div>;
+  const cells = DOCTOR_CELLS.map(([key, label]) => ({ key, label, value: row.cells?.[key] || null }))
+    .filter((item) => item.value && matchesQuery(query, item.label, item.value.label, item.value.detail, item.value.remediation));
+  const issues = (doctor?.translatedIssues || []).filter((issue) => {
+    const source = String(issue.source || '');
+    return source.startsWith(`${row.client}.`) || source === `${row.platform}/bridge.json` || source === `platform:${row.platform}`;
+  });
+  const shadows = row.shadows || [];
+  const copy = async (key, text) => {
+    const ok = await copyToClipboard(text);
+    setCopied(ok ? key : `${key}:fail`);
+  };
+  return (
+    <>
+      <Section>
+        <div className="inspector-heading">{row.client} · {row.platform}</div>
+        <div className="inspector-badges">
+          <Badge tone={row.status === 'active' ? 'good' : 'neutral'}>{row.status === 'active' ? '活跃 active' : `状态 ${row.status || '未知'}`}</Badge>
+          <Badge tone="neutral">派发 {row.dispatch || '—'}</Badge>
+          <Badge tone={row.shellState === 'in-sync' ? 'good' : (row.shellState === 'local-tamper' || row.shellState === 'probe-failed' ? 'bad' : 'warn')}>壳 {row.shellState || 'unverified'}</Badge>
+          <Badge tone={row.operable ? 'good' : 'neutral'}>{row.operable ? '可操作壳体' : '非可操作'}</Badge>
+        </div>
+        <div className="inspector-facts">
+          <Fact label="身份" value={`client=${row.client} · platform=${row.platform} · dispatch=${row.dispatch}${row.displayName ? ` · ${row.displayName}` : ''}`} />
+          <Fact label="宿主描述符" value={row.descriptor?.present ? `存在（dispatch=${row.descriptor.dispatch || '—'} · activation=${row.descriptor.activationStatus || '未登记'}）` : '缺失'} />
+          <Fact label="绑定" value={card?.bind ? `--end ${card.bind.end} --client ${card.bind.client} ${card.bind.clientTag}` : '尚未生成'} />
+          <Fact
+            label="风险标记"
+            value={[
+              row.riskFlags?.overwriteTamper ? 'overwrite-tamper（需显式批准）' : null,
+              row.riskFlags?.retireShadows ? 'retire-shadows（需显式批准）' : null
+            ].filter(Boolean).join(' · ') || '无'}
+          />
+        </div>
+      </Section>
+      <Section title={`7 格健康（${cells.length}）`}>
+        {cells.length === 0 ? <div className="inspector-hint">没有匹配的检查格。</div> : (
+          <div className="inspector-list">
+            {cells.map((item) => (
+              <div className="inspector-item" key={item.key}>
+                <span className="inspector-item-name">{item.label} · {item.value.label}</span>
+                <div className="inspector-badges">
+                  <Badge tone={STATE_TONE[item.value.state] || 'neutral'}>{STATE_TEXT[item.value.state] || item.value.state || '未验证'}</Badge>
+                  {item.value.actionKind ? <Badge tone="neutral">动作 {item.value.actionKind}</Badge> : null}
+                  {selection.cell === item.key ? <Badge tone="neutral">当前选中</Badge> : null}
+                </div>
+                <span className="inspector-item-meta">{item.value.detail || '无细节'}</span>
+                {item.value.remediation ? <span className="inspector-item-meta">补救：{item.value.remediation}</span> : null}
+                {item.value.error ? (
+                  <span className="inspector-item-meta">错误 {item.value.error.code}：{String(item.value.error.message || '').slice(0, 200)}</span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
+      <Section title={`影子路径（${shadows.length}）`}>
+        {shadows.length === 0 ? <div className="inspector-hint">未发现活跃影子副本。</div> : (
+          <div className="inspector-list">
+            {shadows.map((shadow) => (
+              <div className="inspector-item" key={`${shadow.root}:${shadow.path}`}>
+                <span className="inspector-item-name">{shadow.path || '—'}</span>
+                <span className="inspector-item-meta">根：{shadow.root || '未记录'}（退役需显式批准 --retire-shadows；未确认归属前不要直接删除）</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
+      {issues.length > 0 ? (
+        <Section title={`翻译后的错误卡（${issues.length}）`}>
+          <div className="inspector-list">
+            {issues.map((issue, index) => (
+              <div className="inspector-item" key={`${issue.code}:${issue.source || index}`}>
+                <span className="inspector-item-name">{issue.code} · {issue.title}</span>
+                <span className="inspector-item-meta">来源 {issue.source || '—'} · 严重度 {issue.severity || '—'}</span>
+                <span className="inspector-item-meta">原因：{issue.cause}</span>
+                <span className="inspector-item-meta">影响：{issue.impact}</span>
+                {(issue.actions || []).map((action) => (
+                  <span className="inspector-item-meta" key={action.label}>处置（{action.kind}）：{action.label} —— {action.detail}</span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+      {card ? (
+        <Section title="激活卡预览（ai-activation-card/v1）">
+          <div className="inspector-badges">
+            <Badge tone={card.verified ? 'good' : 'warn'}>{card.verified ? '可生成命令（未执行）' : '未验证 / 需先适配'}</Badge>
+            <Badge tone="neutral">{card.kind || '—'}</Badge>
+            <button type="button" className="inspector-link" onClick={() => void copy('card', card.command || card.guidance || '')}>
+              {copied === 'card' ? '已复制' : (copied === 'card:fail' ? '复制失败' : '复制命令 / 指引')}
+            </button>
+          </div>
+          {card.command
+            ? <pre className="inspector-pre">{card.command}</pre>
+            : <div className="inspector-hint">{card.guidance || '尚未生成可派发命令。'}</div>}
+          <div className="inspector-facts">
+            <Fact label="项目" value={`${card.project?.id || '—'} · ${card.project?.statePath || '—'}`} />
+            <Fact label="诚实声明" value="本卡只给出命令与验收清单，不代表已派发或已验收；未实测前不写成 verified。" />
+          </div>
+          <details className="inspector-details">
+            <summary>六项交回清单与完整提示词</summary>
+            <ol className="inspector-checklist">
+              {(card.checklist || []).map((item) => <li key={item.id}>{item.label}</li>)}
+            </ol>
+            <pre className="inspector-pre">{card.prompt || ''}</pre>
+            <button type="button" className="inspector-link" onClick={() => void copy('prompt', card.prompt || '')}>
+              {copied === 'prompt' ? '已复制提示词' : '复制完整提示词'}
+            </button>
+          </details>
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+function ArchNodeDetails({ selection }) {
+  const node = selection.node || {};
+  const incoming = selection.neighbors?.incoming || [];
+  const outgoing = selection.neighbors?.outgoing || [];
+  const meta = selection.graphMeta || {};
+  const metrics = node.metrics || {};
+  const layerLabel = (meta.layers || []).find((layer) => layer.id === node.layer)?.label || node.layer || '未记录';
+  return (
+    <>
+      <Section>
+        <div className="inspector-heading">{node.label || node.id || '未命名节点'}</div>
+        <div className="inspector-badges">
+          <Badge tone={STATE_TONE[node.state] || 'neutral'}>{STATE_TEXT[node.state] || '未验证'}</Badge>
+          <Badge>{node.layer || '—'} · {node.kind || '—'}</Badge>
+          {meta.doctorOverlay ? <Badge tone="neutral">已叠加实时体检</Badge> : <Badge tone="warn">未叠加体检（unverified）</Badge>}
+        </div>
+        <div className="inspector-facts">
+          <Fact label="节点 id" value={node.id || '—'} />
+          <Fact label="层" value={layerLabel} />
+          <Fact label="角色/说明" value={node.detail || '—'} />
+          {Object.keys(metrics).length ? (
+            <Fact
+              label="真实读数"
+              value={Object.entries(metrics).map(([key, value]) => `${key}=${typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)}`).join(' · ')}
+            />
+          ) : null}
+          <Fact label="规模" value={`${meta.counts?.layers ?? '—'} 层 · ${meta.counts?.nodes ?? '—'} 节点 · ${meta.counts?.edges ?? '—'} 边`} />
+          <Fact label="生成于" value={meta.generatedAt || '—'} />
+        </div>
+      </Section>
+      <Section title={`上下游边（入 ${incoming.length} · 出 ${outgoing.length}）`}>
+        {incoming.length === 0 && outgoing.length === 0 ? <div className="inspector-hint">该节点没有已登记的边。</div> : (
+          <div className="inspector-list">
+            {incoming.map((item) => (
+              <div className="inspector-item" key={`in:${item.id}:${item.edgeKind}`}>
+                <span className="inspector-item-name">← {item.label || item.id}</span>
+                <span className="inspector-item-meta">{item.edgeKind || '—'} · {item.kind || '—'}{item.layer ? ` · ${item.layer}` : ''}</span>
+              </div>
+            ))}
+            {outgoing.map((item) => (
+              <div className="inspector-item" key={`out:${item.id}:${item.edgeKind}`}>
+                <span className="inspector-item-name">→ {item.label || item.id}</span>
+                <span className="inspector-item-meta">{item.edgeKind || '—'} · {item.kind || '—'}{item.layer ? ` · ${item.layer}` : ''}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
+      {(meta.caveats || []).length ? <div className="inspector-hint">{meta.caveats.join(' ')}</div> : null}
+    </>
+  );
+}
+
+function DepNodeDetails({ selection }) {
+  const node = selection.node || {};
+  const incoming = selection.neighbors?.incoming || [];
+  const outgoing = selection.neighbors?.outgoing || [];
+  const meta = selection.graphMeta || {};
+  const metrics = node.metrics || {};
+  return (
+    <>
+      <Section>
+        <div className="inspector-heading">{node.label || node.id || '未命名资源'}</div>
+        <div className="inspector-badges">
+          <Badge>{DEP_KIND_TEXT[node.kind] || node.kind || '资源'}</Badge>
+          <Badge tone={STATE_TONE[node.state] || 'neutral'}>{STATE_TEXT[node.state] || '未验证'}</Badge>
+          {node.kind === 'temporary-ref' ? <Badge tone="warn">临时锁（跨仓临时授权）</Badge> : null}
+        </div>
+        <div className="inspector-facts">
+          <Fact label="资源 id" value={node.id || '—'} />
+          <Fact label="路径" value={node.path || '—'} />
+          <Fact label="sha256" value={shortHash(node.sha, 16)} />
+          <Fact
+            label="版本/状态"
+            value={Object.keys(metrics).length
+              ? Object.entries(metrics).map(([key, value]) => `${key}=${typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)}`).join(' · ')
+              : (node.subtitle || '—')}
+          />
+          <Fact label="影响计数" value={`上游 ${incoming.length} · 下游 ${outgoing.length} · 依赖总数 ${incoming.length + outgoing.length}`} />
+          <Fact label="图规模" value={`团队 ${meta.counts?.teams ?? '—'} · 独立专家 ${meta.counts?.agents ?? '—'} · 软件 ${meta.counts?.software ?? '—'} · 临时锁 ${meta.counts?.temporaryRefs ?? '—'}`} />
+        </div>
+      </Section>
+      <Section title={`关联对象（出 ${outgoing.length} · 入 ${incoming.length}）`}>
+        {incoming.length === 0 && outgoing.length === 0 ? <div className="inspector-hint">该资源没有登记的关联边。</div> : (
+          <div className="inspector-list">
+            {outgoing.map((item) => (
+              <div className="inspector-item" key={`dep-out:${item.id}:${item.edgeKind}`}>
+                <span className="inspector-item-name">→ {item.label || item.id}</span>
+                <span className="inspector-item-meta">{DEP_KIND_TEXT[item.kind] || item.kind || '—'} · 经由 {item.edgeKind || '—'}</span>
+              </div>
+            ))}
+            {incoming.map((item) => (
+              <div className="inspector-item" key={`dep-in:${item.id}:${item.edgeKind}`}>
+                <span className="inspector-item-name">← {item.label || item.id}</span>
+                <span className="inspector-item-meta">{DEP_KIND_TEXT[item.kind] || item.kind || '—'} · 经由 {item.edgeKind || '—'}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
+      {(meta.warnings || []).length ? <div className="inspector-hint">读取告警 {meta.warnings.length} 条（详见四表依赖面板）。</div> : null}
+    </>
+  );
+}
+
+function T3NodeDetails({ selection }) {
+  const node = selection.node || {};
+  const neighbors = selection.neighbors || {};
+  const meta = selection.graphMeta || {};
+  const incoming = neighbors.incoming || [];
+  const outgoing = neighbors.outgoing || [];
+  const conflicts = node.conflicts || [];
+  return (
+    <>
+      <Section>
+        <div className="inspector-heading">{node.id || '未命名节点'}</div>
+        <div className="inspector-badges">
+          <Badge tone={node.cycle ? 'bad' : (node.blockedByCycle ? 'warn' : (node.ready ? 'good' : 'neutral'))}>
+            {node.cycle
+              ? '环内节点'
+              : (node.blockedByCycle
+                ? '受环阻塞'
+                : (meta.readinessEvaluated === false
+                  ? '未评估前置（缺少前置列）'
+                  : (node.ready ? 'ready（前置满足）' : '等待前置')))}
+          </Badge>
+          {node.invalidBinding
+            ? <Badge tone="warn">无效绑定</Badge>
+            : (node.bind
+              ? (meta.bindingsValidated ? <Badge tone="good">绑定已校验</Badge> : <Badge tone="neutral">绑定未校验</Badge>)
+              : <Badge>未声明绑定</Badge>)}
+          {conflicts.length ? <Badge tone="warn">写域冲突 {conflicts.length}</Badge> : null}
+        </div>
+        <div className="inspector-facts">
+          <Fact label="目标" value={node.goal || '未声明'} />
+          <Fact
+            label="绑定"
+            value={node.bind
+              ? `--end ${node.bind.end || '—'} --client ${node.bind.client || '—'}${node.invalidBinding ? ` · 无效：${node.invalidBinding}` : ''}`
+              : '未声明 --end/--client'}
+          />
+          <Fact label="写域" value={(node.writeScope || []).join(' · ') || '未声明'} />
+          <Fact label="前置" value={(node.dependsOn || []).join('、') || '无'} />
+          <Fact label="退出门" value={node.gate || '未声明'} />
+          <Fact
+            label="授权"
+            value={typeof node.authorization === 'string' ? node.authorization : (node.authorization ? JSON.stringify(node.authorization) : '未记录')}
+          />
+          <Fact label="状态" value={`${node.status || 'pending'} · 拓扑层 ${node.level ?? '—'}`} />
+          <Fact label="图" value={`${meta.title || '—'}（${meta.relativePath || meta.sourceName || '—'}）`} />
+        </div>
+      </Section>
+      {(node.unresolvedDependencies || []).length ? (
+        <Section title="悬空依赖">
+          <div className="inspector-hint">依赖了不存在的节点：{(node.unresolvedDependencies || []).join('、')}</div>
+        </Section>
+      ) : null}
+      {conflicts.length ? (
+        <Section title="写域冲突警告">
+          <div className="inspector-list">
+            {conflicts.map((conflict) => (
+              <div className="inspector-item" key={`${conflict.from}:${conflict.to}`}>
+                <span className="inspector-item-name">{conflict.from} ↔ {conflict.to}</span>
+                <span className="inspector-item-meta">重叠写域：{(conflict.scope || []).join(' · ')}（互不为祖先，可并行却会写同一域）</span>
+              </div>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+      <Section title={`相邻节点（前置 ${incoming.length} · 后继 ${outgoing.length}）`}>
+        <div className="inspector-facts">
+          <Fact label="前置" value={incoming.join('、') || '无'} />
+          <Fact label="后继" value={outgoing.join('、') || '无'} />
+        </div>
+      </Section>
+      {node.cycle ? (
+        <div className="inspector-hint">该节点位于环中（SCC 环内节点：{(meta.cycleNodes || []).join('、') || '未记录'}）。</div>
+      ) : null}
+      {node.blockedByCycle ? (
+        <div className="inspector-hint">该节点本身不在环内，但受上游环阻塞（受环阻塞节点：{(meta.blockedByCycleNodes || []).join('、') || '未记录'}）。</div>
+      ) : null}
+    </>
+  );
+}
+
 function DetailsTab({ selection, api, workspace, inventory, resources, query }) {
   if (selection.kind === 'run' || selection.kind === 'stage') return <RunDetails selection={selection} query={query} />;
   if (selection.kind === 'definition') return <DefinitionDetails selection={selection} query={query} />;
   if (selection.kind === 'platform') return <PlatformDetails selection={selection} api={api} workspace={workspace} inventory={inventory} query={query} />;
   if (selection.kind === 'resource') return <ResourceDetails selection={selection} resources={resources} query={query} />;
+  if (selection.kind === 'client-doctor') return <ClientDoctorDetails selection={selection} query={query} />;
+  if (selection.kind === 'arch-node') return <ArchNodeDetails selection={selection} />;
+  if (selection.kind === 'dep-node') return <DepNodeDetails selection={selection} />;
+  if (selection.kind === 't3-node') return <T3NodeDetails selection={selection} />;
   // 未知 kind 以前返回 null，外层只在 !selection 时显示空态，于是这里留一块空白。
   // 统一走共享 EmptyState（与未选中同一套类名），不留空块。
   return (
     <EmptyState
       compact
       title="无法显示该对象"
-      text={`检查器不认识「${selection.kind || '未声明类型'}」这一类选择；请在左侧重新选择 run、阶段、定义、平台或资源。`}
+      text={`检查器不认识「${selection.kind || '未声明类型'}」这一类选择；请在左侧重新选择 run、阶段、定义、平台、资源、体检客户端或图节点。`}
     />
   );
 }

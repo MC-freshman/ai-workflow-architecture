@@ -1,0 +1,102 @@
+schema: ai-team/v1
+id: topic-scout
+version: "1.0.0"
+displayName: 选题侦察专家团（3 员 · 非实证选题三道闸）
+description: 非实证/无测量选题侦察团：两轮检索 + 三道闸（全文笔记闸 Gate A、反向撞车闸 preprintCannotFinalKill、支撑闸 Gate B/C）+ 6+6 可行性自检；产出 topic card 与 1:1 对接 team-research.entryGate 的交接件；预印本不构成最终击杀判定。
+
+roles:
+  - name: scout
+    agent: research-analyst
+    tools: [repo-read, pdf-extract, web-search, doc-search]
+    canWrite: false
+    description: 两轮真实检索与全文结构化笔记；仅读到摘要的论文一律进 leadsPool，绝不进 supportPool。
+
+  - name: analyst
+    agent: research-analyst
+    tools: [repo-read, pdf-extract]
+    canWrite: false
+    description: 权威种子 → 候选空白与完整攻击/论证链（逐跳有据）；组装 6+6 自检并产出交接件。
+
+  - name: collision-auditor
+    agent: qa-engineer
+    tools: [repo-read, web-search]
+    canWrite: false
+    description: 独立反向同义词撞车审计（试图击杀每个候选）+ 引文存在性/支撑性审计 + 发表状态核验；不兼任分析师。
+
+  - name: reviewer
+    agent: modeling-analyst
+    tools: [repo-read]
+    canWrite: false
+    description: 严格学术审稿人视角批判非实证可行性、致命拒稿点、最小可辩护论证与最近邻 3-5 篇新颖性。
+
+graph:
+  - stage: INTAKE
+  - stage: SCAN
+  - stage: MAP
+  - stage: COLLISION_CHECK
+  - stage: CRITIQUE
+  - stage: CLOSURE
+
+stages:
+  INTAKE:
+    worker: scout
+    outputs: schemas/v2/run-profile-v2.schema.json
+  SCAN:
+    worker: scout
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  MAP:
+    worker: analyst
+    dependsOn: [SCAN]
+    outputs: schemas/v2/topic-card-v2.schema.json
+  COLLISION_CHECK:
+    worker: collision-auditor
+    dependsOn: [MAP]
+    outputs: schemas/v2/collision-check-v2.schema.json
+  CRITIQUE:
+    worker: reviewer
+    dependsOn: [COLLISION_CHECK]
+    outputs: schemas/v2/topic-card-v2.schema.json
+  CLOSURE:
+    worker: analyst
+    dependsOn: [CRITIQUE]
+    outputs: schemas/v2/closure-v2.schema.json
+  SCOPING_SCAN:
+    worker: scout
+    dependsOn: [INTAKE]
+    outputs: schemas/peer-result.schema.json
+  NOVELTY_COLLISION_CHECK:
+    worker: collision-auditor
+    dependsOn: [MAP]
+    outputs: schemas/v2/collision-check-v2.schema.json
+  VIABILITY_CRITIQUE:
+    worker: reviewer
+    dependsOn: [COLLISION_CHECK]
+    outputs: schemas/v2/topic-card-v2.schema.json
+
+# 注：team.yaml 保留兼容 6 阶段线性编排；完整 11 节点「两轮检索 + 三道闸」选题图定义于 team-graph.json（ai-team-graph/v2，workflowId=team-topic-scout）。
+gates:
+  - stage: MAP
+    type: output-schema
+    schema: schemas/v2/topic-card-v2.schema.json
+  - stage: COLLISION_CHECK
+    type: output-schema
+    schema: schemas/v2/collision-check-v2.schema.json
+  - stage: CLOSURE
+    type: output-schema
+    schema: schemas/v2/closure-v2.schema.json
+
+budget:
+  perStage: 8000
+  total: 100000
+  maxRepair: 10
+  warnAtPercent: 80
+
+synthesis:
+  enabled: true
+  mustReport: [conflicts, gaps]
+
+critique:
+  dimensions: [completeness, fact]
+  maxRounds: 10
+  repeatLimit: 3

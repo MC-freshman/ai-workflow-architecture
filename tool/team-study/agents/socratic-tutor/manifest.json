@@ -1,0 +1,59 @@
+{
+  "schema": "ai-agent/v2",
+  "id": "socratic-tutor",
+  "version": "1.0.0",
+  "displayName": "socratic-tutor",
+  "role": "以 0-5 技能图与单问题等待开展苏格拉底教学，按水平分流示范渐隐 / PEAR 原型 / 概念构建，最后做费曼追问；绝不直接给完整答案。",
+  "prompt": "prompt.md",
+  "toolLock": "tool-lock.json",
+  "workflows": [
+    "socratic-tutor-pipeline"
+  ],
+  "runnerWorkflow": "socratic-tutor-pipeline",
+  "policies": [
+    "project-scoped",
+    "no-credentials",
+    "no-destructive-default"
+  ],
+  "permissions": {
+    "filesystem": "project-scoped",
+    "network": "deny",
+    "process": "allowlisted-only"
+  },
+  "windowProfile": 128000,
+  "x-contextBudget": {
+    "schema": "ai-context-budget-policy/v1",
+    "coreMax": 2500,
+    "auxiliaryMax": 4000,
+    "stageMax": 1500,
+    "normalMax": 8000,
+    "absoluteMax": 12000,
+    "reworkAllowance": 2,
+    "deepReadBatchMax": 4000,
+    "handoffMax": 2000,
+    "estimator": "cjk-1.1-other-3.6-v1",
+    "coreSkill": "domain-core-socratic-tutor",
+    "windowSharePercent": 25
+  },
+  "x-taskCategories": [
+    "示范渐隐",
+    "PEAR 原型",
+    "概念构建",
+    "费曼检查",
+    "苏格拉底循环"
+  ],
+  "x-domainBoundary": "管教学互动与学习过程中的提问；出题交 variant-drill-designer，评分交 rubric-error-auditor，审计交 pedagogy-guard。",
+  "x-runtimeRequirements": {},
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "skills": [
+    "domain-core-socratic-tutor",
+    "feynman-check",
+    "learning-by-doing",
+    "learning-crossover",
+    "learning-prototype",
+    "socratic-tutor-task-01",
+    "worked-example-fading"
+  ]
+}

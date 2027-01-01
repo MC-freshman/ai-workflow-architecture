@@ -1,0 +1,57 @@
+{
+  "shellId": "local",
+  "client": "local",
+  "platform": "local",
+  "dispatch": "runnable",
+  "targets": [
+    {
+      "root": "repo",
+      "path": "local/skills",
+      "role": "primary"
+    }
+  ],
+  "projection": {
+    "forms": [
+      "skill"
+    ],
+    "artifacts": [
+      "wf/SKILL.md",
+      "wfa/SKILL.md",
+      "wfat/SKILL.md"
+    ]
+  },
+  "writeSet": [
+    {
+      "root": "repo",
+      "path": "local/skills/wf/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": "local/skills/wfa/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": "local/skills/wfat/SKILL.md"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "frontmatter",
+      "rule": "统一补齐 YAML frontmatter",
+      "blocking": false
+    }
+  ],
+  "shadowPaths": [],
+  "rollbackSlot": {
+    "root": "repo",
+    "path": "inbox/backup/harness-shell-vault/local"
+  },
+  "reload": {
+    "kind": "new-session",
+    "hint": "新开会话并核对工作区 local/skills 独立入口与来源标记"
+  },
+  "activation": {
+    "signal": "新会话由 /wf、/wfa 或 /wfat 产生 local/runtime/runs 证据且 objective 带 [client:local]",
+    "status": "unverified"
+  }
+}

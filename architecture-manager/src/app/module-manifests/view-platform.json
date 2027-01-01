@@ -36,6 +36,7 @@
     "panel-global-update",
     "panel-harness-sync",
     "panel-integration",
+    "panel-multi-end-matrix",
     "panel-onboard",
     "panel-platform"
   ],

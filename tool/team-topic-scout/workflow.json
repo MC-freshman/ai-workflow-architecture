@@ -1,0 +1,108 @@
+{
+  "schema": "ai-workflow-definition/v3",
+  "id": "team-topic-scout",
+  "mode": "pipeline",
+  "maxParallel": 1,
+  "roles": [
+    "orchestrator",
+    "scout",
+    "analyst",
+    "collision-auditor",
+    "reviewer"
+  ],
+  "outputWorker": "analyst",
+  "gateDefinitions": {
+    "gate-map": {
+      "type": "output-schema",
+      "schema": "schemas/v2/topic-card-v2.schema.json"
+    },
+    "gate-collision_check": {
+      "type": "output-schema",
+      "schema": "schemas/v2/collision-check-v2.schema.json"
+    },
+    "gate-closure": {
+      "type": "output-schema",
+      "schema": "schemas/v2/closure-v2.schema.json"
+    }
+  },
+  "stages": [
+    {
+      "id": "INTAKE",
+      "action": "prompt",
+      "worker": "scout",
+      "dependsOn": [],
+      "promptRef": "workflow.md#stage:INTAKE",
+      "outputs": "schemas/v2/run-profile-v2.schema.json"
+    },
+    {
+      "id": "SCAN",
+      "action": "prompt",
+      "worker": "scout",
+      "dependsOn": [
+        "INTAKE"
+      ],
+      "promptRef": "workflow.md#stage:SCAN",
+      "outputs": "schemas/peer-result.schema.json"
+    },
+    {
+      "id": "MAP",
+      "action": "prompt",
+      "worker": "analyst",
+      "dependsOn": [
+        "SCAN"
+      ],
+      "promptRef": "workflow.md#stage:MAP",
+      "outputs": "schemas/v2/topic-card-v2.schema.json",
+      "gates": [
+        "gate-map"
+      ]
+    },
+    {
+      "id": "COLLISION_CHECK",
+      "action": "prompt",
+      "worker": "collision-auditor",
+      "dependsOn": [
+        "MAP"
+      ],
+      "promptRef": "workflow.md#stage:COLLISION_CHECK",
+      "outputs": "schemas/v2/collision-check-v2.schema.json",
+      "gates": [
+        "gate-collision_check"
+      ]
+    },
+    {
+      "id": "CRITIQUE",
+      "action": "prompt",
+      "worker": "reviewer",
+      "dependsOn": [
+        "COLLISION_CHECK"
+      ],
+      "promptRef": "workflow.md#stage:CRITIQUE",
+      "outputs": "schemas/v2/topic-card-v2.schema.json"
+    },
+    {
+      "id": "CLOSURE",
+      "action": "prompt",
+      "worker": "analyst",
+      "dependsOn": [
+        "CRITIQUE"
+      ],
+      "promptRef": "workflow.md#stage:CLOSURE",
+      "outputs": "schemas/v2/closure-v2.schema.json",
+      "gates": [
+        "gate-closure"
+      ]
+    }
+  ],
+  "defaultScenario": "default",
+  "requiredStages": [
+    "INTAKE",
+    "CLOSURE"
+  ],
+  "scenarios": {
+    "default": {
+      "summary": "compiled from team topic-scout"
+    }
+  },
+  "version": "1.0.0"
+}

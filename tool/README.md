@@ -9,7 +9,7 @@
 | `tool/registry.json` | 工作流 22（可调用 21） · 技能 383（active 377 + declared 6；`tool/skills/` 未登记一级目录 1646） · 能力包 8 · 契约 1 · 治理工具 4 · 工具 8 |
 | `agent/registry.json` | 独立专家 35 |
 | `software/registry.json` | 软件配方 11 |
-| `tool/team-group/registry.json` | 团队 9（内嵌专家引用 51，按 id 去重 24） |
+| `tool/team-group/registry.json` | 团队 12（内嵌专家引用 72，按 id 去重 37） |
 | `config/client-map.json` | 运行平台 6 · 客户端 9 |
 | `architecture-manager/package.json` | 现行管理台为 0.9.2 |
 <!-- derive:registry-summary:end -->

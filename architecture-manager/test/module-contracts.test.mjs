@@ -1,4 +1,4 @@
-// V3 contract matrix: 86 modules, 82 replaceable declarations, 4 protected cores.
+// V3 contract matrix: 89 modules, 85 replaceable declarations, 4 protected cores.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,21 +11,21 @@ const MANIFESTS = fs.readdirSync('src/app/module-manifests')
   .map((name) => JSON.parse(fs.readFileSync('src/app/module-manifests/' + name, 'utf8')));
 const CONTRACTS = JSON.parse(fs.readFileSync('src/app/module-contracts.json', 'utf8'));
 
-test('contract matrix is fresh and covers exactly the 86 registry modules', () => {
+test('contract matrix is fresh and covers exactly the 89 registry modules', () => {
   const expected = generateModuleContracts({ registry: REGISTRY, manifests: MANIFESTS, now: CONTRACTS.generatedAt });
   assert.deepEqual(CONTRACTS, expected);
   assert.equal(serializeContracts(expected), JSON.stringify(CONTRACTS, null, 2) + '\n');
-  assert.equal(CONTRACTS.modules.length, 86);
+  assert.equal(CONTRACTS.modules.length, 89);
   assert.deepEqual(CONTRACTS.modules.map((row) => row.id).sort(), REGISTRY.modules.map((module) => module.id).sort());
 });
 
-test('contract summary keeps 82 replaceable and 4 protected modules', () => {
-  assert.equal(CONTRACTS.summary.moduleCount, 86);
-  assert.equal(CONTRACTS.summary.replaceableCount, 82);
+test('contract summary keeps 85 replaceable and 4 protected modules', () => {
+  assert.equal(CONTRACTS.summary.moduleCount, 89);
+  assert.equal(CONTRACTS.summary.replaceableCount, 85);
   assert.equal(CONTRACTS.summary.protectedCount, 4);
-  assert.equal(CONTRACTS.modules.filter((row) => row.replaceable).length, 82);
+  assert.equal(CONTRACTS.modules.filter((row) => row.replaceable).length, 85);
   assert.equal(CONTRACTS.modules.filter((row) => !row.replaceable).length, 4);
-  assert.equal(Object.values(CONTRACTS.summary.composeModes).reduce((sum, count) => sum + count, 0), 86);
+  assert.equal(Object.values(CONTRACTS.summary.composeModes).reduce((sum, count) => sum + count, 0), 89);
 });
 
 test('each contract row carries dependency closure, health check, permissions and local-only boundary', () => {

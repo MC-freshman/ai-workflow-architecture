@@ -46,17 +46,20 @@ for(const rel of priorPaths) if(priorReleases.has(frozen(rel)) && !banned(rel)) 
 if(previous && existsSync(join(previous,'LICENSE'))) copy(previous,'LICENSE');
 const walk=(dir,prefix='')=>readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{const rel=prefix ? prefix+'/'+entry.name : entry.name;return entry.isDirectory() ? walk(join(dir,entry.name),rel) : [rel];}).sort();
 const digest=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
-const redactions=[[/D:[\\/]+ctf-competition[^\s"']*/gi,'<local-tool-body-path>'],[/C:[\\/]+Users[\\/]+wk[^\s"']*/gi,'<local-user-path>']];
+const redactions=[[/D:[\\/]+ctf-competition[^\s"']*/gi,'<local-tool-body-path>'],[/D:[\\/]+Various_programming_languages[^\s"']*/gi,'<local-tool-body-path>'],[/C:[\\/]+Users[\\/]+wk[^\s"']*/gi,'<local-user-path>']];
+const nonFrozenRedactions=[[/E:[\\/]+ai(?![A-Za-z0-9_-])/gi,'<workspace-root>']];
 const redacted=[],retainedFrozenPathReferences=[],frozenRedacted=[];
 for(const rel of walk(staging)) {
+  if(rel==='architecture-manager/scripts/export-governance-public.mjs') continue;
   if(!/\.(json|md|mjs|js|ts|txt|yaml|yml|py|html|css)$/i.test(rel)) continue;
   const original=readFileSync(join(staging,rel),'utf8');
   let next=original;for(const [pattern,replacement] of redactions) next=next.replace(pattern,replacement);
+  if(!frozen(rel)) for(const [pattern,replacement] of nonFrozenRedactions) next=next.replace(pattern,replacement);
   if(next===original) continue;
   if(frozen(rel)) {
     // Already-public immutable bytes are retained. New releases must be publishable intact.
     if(priorReleases.has(frozen(rel))) continue;
-    if(redactions.slice(1).some(([pattern])=>{pattern.lastIndex=0;return pattern.test(original);})) {
+    if(redactions.slice(2).some(([pattern])=>{pattern.lastIndex=0;return pattern.test(original);})) {
       // 2026-12-02 policy: personal-home paths in new frozen releases are redacted at
       // export time (same placeholders as non-frozen files) and recorded, instead of
       // aborting the whole export. Private canonical bytes stay untouched.

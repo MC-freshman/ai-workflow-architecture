@@ -21,7 +21,10 @@
   },
   "contributes": {
     "queries": [
-      "plans:parse"
+      "plans:parse",
+      "plans:t3-graph",
+      "plans:t3-parse",
+      "plans:t3-sources"
     ],
     "commands": [
       "plan:anchor-generation",
@@ -72,7 +75,10 @@
   "composeMode": "startup",
   "permissions": {
     "read": [
-      "plans:parse"
+      "plans:parse",
+      "plans:t3-graph",
+      "plans:t3-parse",
+      "plans:t3-sources"
     ],
     "write": [
       "plan:anchor-generation",
@@ -143,7 +149,10 @@
       "plan:software-recipe",
       "plan:software-revert",
       "plan:workspace-clone",
-      "plans:parse"
+      "plans:parse",
+      "plans:t3-graph",
+      "plans:t3-parse",
+      "plans:t3-sources"
     ]
   },
   "dependsOn": [

@@ -1,0 +1,54 @@
+{
+  "schema": "ai-agent/v2",
+  "id": "k12-coach",
+  "version": "1.0.0",
+  "displayName": "k12-coach",
+  "role": "从学段年级科目教材版本与省市考情出发做摸底、同步与一二三轮节奏排期、基础中档压轴时间分配、单次负荷保护与 LR-NNNN 学习记录；不替学生答题。",
+  "prompt": "prompt.md",
+  "toolLock": "tool-lock.json",
+  "workflows": [
+    "k12-coach-pipeline"
+  ],
+  "runnerWorkflow": "k12-coach-pipeline",
+  "policies": [
+    "project-scoped",
+    "no-credentials",
+    "no-destructive-default"
+  ],
+  "permissions": {
+    "filesystem": "project-scoped",
+    "network": "deny",
+    "process": "allowlisted-only"
+  },
+  "windowProfile": 128000,
+  "x-contextBudget": {
+    "schema": "ai-context-budget-policy/v1",
+    "coreMax": 2500,
+    "auxiliaryMax": 4000,
+    "stageMax": 1500,
+    "normalMax": 8000,
+    "absoluteMax": 12000,
+    "reworkAllowance": 2,
+    "deepReadBatchMax": 4000,
+    "handoffMax": 2000,
+    "estimator": "cjk-1.1-other-3.6-v1",
+    "coreSkill": "domain-core-k12-coach",
+    "windowSharePercent": 25
+  },
+  "x-taskCategories": [
+    "摸底与诊断",
+    "同步与三轮排期",
+    "负荷保护与记录"
+  ],
+  "x-domainBoundary": "管学习规划、节奏排期、负荷与学习记录；考纲依据交 k12-curriculum-anchor，教学互动交 k12-socratic-tutor，出题交 k12-drill-examiner，评分交 k12-rubric-auditor，守卫交 k12-minor-guard。",
+  "x-runtimeRequirements": {},
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "skills": [
+    "domain-core-k12-coach",
+    "k12-coach-task-01",
+    "k12-load-wellbeing",
+    "k12-three-round-pacing"
+  ]
+}

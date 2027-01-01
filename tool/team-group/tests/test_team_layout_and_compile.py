@@ -20,9 +20,12 @@ import update_team as U  # noqa: E402
 
 
 EXPECTED_TEAMS = [
+    "team-k12-study",
     "team-novel",
     "team-research",
+    "team-study",
     "team-sw-dev",
+    "team-topic-scout",
     "team-wfat-architecture-review",
     "team-wfat-data-science",
     "team-wfat-game-production",

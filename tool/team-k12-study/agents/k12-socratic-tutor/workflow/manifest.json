@@ -1,0 +1,137 @@
+{
+  "schema": "ai-workflow/v2.1",
+  "id": "k12-socratic-tutor-pipeline",
+  "displayName": "k12-socratic-tutor 领域任务通用流程",
+  "version": "1.0.0",
+  "mode": "pipeline",
+  "entry": "workflow.yaml",
+  "inputSchema": "schemas/input.schema.json",
+  "outputSchema": "schemas/output.schema.json",
+  "permissions": {
+    "network": "deny",
+    "process": "allowlisted-only",
+    "filesystem": "project-scoped"
+  },
+  "dependencies": {
+    "workflows": {},
+    "skills": {},
+    "packs": {}
+  },
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "x-taskRoutes": [
+    {
+      "category": "预习导学",
+      "scenario": "preview-guide",
+      "skills": [
+        "domain-core-k12-socratic-tutor@1.0.0",
+        "k12-preview-guide@1.0.0"
+      ],
+      "dependencyPath": {
+        "ownership": "platform/runtime",
+        "profile": "existing prompt and project tools; extra tools declared per task"
+      },
+      "deliverables": [
+        "三步预习导学要点与自检"
+      ]
+    },
+    {
+      "category": "示范渐隐",
+      "scenario": "worked-example-fading",
+      "skills": [
+        "domain-core-k12-socratic-tutor@1.0.0",
+        "k12-worked-example-fading@1.0.0"
+      ],
+      "dependencyPath": {
+        "ownership": "platform/runtime",
+        "profile": "existing prompt and project tools; extra tools declared per task"
+      },
+      "deliverables": [
+        "同模型异题示范渐隐与原题独立尝试"
+      ]
+    },
+    {
+      "category": "模型突破",
+      "scenario": "model-breakthrough",
+      "skills": [
+        "domain-core-k12-socratic-tutor@1.0.0",
+        "k12-socratic-tutor-task-01@1.0.0",
+        "k12-transfer-model@1.0.0"
+      ],
+      "dependencyPath": {
+        "ownership": "platform/runtime",
+        "profile": "existing prompt and project tools; extra tools declared per task"
+      },
+      "deliverables": [
+        "中档模型迁移与独立变式记录"
+      ]
+    },
+    {
+      "category": "深度探究",
+      "scenario": "deep-inquiry",
+      "skills": [
+        "domain-core-k12-socratic-tutor@1.0.0",
+        "k12-socratic-tutor-task-01@1.0.0",
+        "k12-transfer-model@1.0.0",
+        "k12-feynman-mini-teacher@1.0.0"
+      ],
+      "dependencyPath": {
+        "ownership": "platform/runtime",
+        "profile": "existing prompt and project tools; extra tools declared per task"
+      },
+      "deliverables": [
+        "深度追问与迁移验证"
+      ]
+    },
+    {
+      "category": "费曼小老师",
+      "scenario": "mini-teacher",
+      "skills": [
+        "domain-core-k12-socratic-tutor@1.0.0",
+        "k12-feynman-mini-teacher@1.0.0"
+      ],
+      "dependencyPath": {
+        "ownership": "platform/runtime",
+        "profile": "existing prompt and project tools; extra tools declared per task"
+      },
+      "deliverables": [
+        "学生讲解、追问与模糊处清单"
+      ]
+    },
+    {
+      "category": "同模型示范",
+      "scenario": "similar-model-demo",
+      "skills": [
+        "domain-core-k12-socratic-tutor@1.0.0",
+        "k12-worked-example-fading@1.0.0"
+      ],
+      "dependencyPath": {
+        "ownership": "platform/runtime",
+        "profile": "existing prompt and project tools; extra tools declared per task"
+      },
+      "deliverables": [
+        "零基础同模型异题示范后回原题"
+      ]
+    },
+    {
+      "category": "苏格拉底循环",
+      "scenario": "standard",
+      "skills": [
+        "domain-core-k12-socratic-tutor@1.0.0",
+        "k12-socratic-tutor-task-01@1.0.0",
+        "k12-preview-guide@1.0.0",
+        "k12-worked-example-fading@1.0.0",
+        "k12-feynman-mini-teacher@1.0.0",
+        "k12-transfer-model@1.0.0"
+      ],
+      "dependencyPath": {
+        "ownership": "platform/runtime",
+        "profile": "existing prompt and project tools; extra tools declared per task"
+      },
+      "deliverables": [
+        "单问题教学回合、尝试证据与缺口更新"
+      ]
+    }
+  ]
+}

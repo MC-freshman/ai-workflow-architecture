@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "team-group closure",
+  "type": "object",
+  "required": [
+    "schema",
+    "scenario",
+    "expandedGraphSha256",
+    "plannedStages",
+    "completedStages",
+    "peerRuns",
+    "resultSha256",
+    "status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-team-closure/v1"
+    },
+    "scenario": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expandedGraphSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "plannedStages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
+    },
+    "completedStages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
+    },
+    "peerRuns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stageId",
+          "peerId",
+          "peerVersion",
+          "childRunId",
+          "childRunLockSha256",
+          "status"
+        ],
+        "properties": {
+          "stageId": {
+            "type": "string"
+          },
+          "peerId": {
+            "type": "string"
+          },
+          "peerVersion": {
+            "type": "string"
+          },
+          "childRunId": {
+            "type": "string"
+          },
+          "childRunLockSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "failed",
+              "stopped"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "contextSkills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scriptEvidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "softwareEvidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "humanApprovals": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "resultSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "blocked"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

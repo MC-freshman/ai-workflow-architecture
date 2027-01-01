@@ -1,0 +1,17 @@
+{
+  "schema": "ai-platform-capabilities/v1",
+  "platform": "local",
+  "status": "declared-unverified",
+  "checks": {},
+  "permissions": {
+    "filesystem": "workspace-local",
+    "network": "deny",
+    "process": "allowlisted-only"
+  },
+  "declaredAbsent": [
+    "wsl-backend",
+    "software-recipe-binding",
+    "verified-capability-probe"
+  ],
+  "notes": "轻量本地母平台：只声明本机 Python 与本地工作区写入，不强制 WSL、不绑定软件配方；能力尚未实测，activation 保持 unverified。"
+}

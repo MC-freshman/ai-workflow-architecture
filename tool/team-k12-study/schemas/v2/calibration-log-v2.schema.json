@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-k12-study/1.0/calibration-log-v2.schema.json",
+  "title": "K12 confidence and exam-time calibration log (ai-k12-calibration-log/v2)",
+  "description": "calibrationDelta 与 actualScore - predictedConfidence 的算术一致性由 scripts/validate_consistency.py --calibration-log 校验；JSON Schema 仅约束范围与类型。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "entries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-k12-calibration-log/v2"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "itemRef",
+          "predictedConfidence",
+          "actualScore",
+          "calibrationDelta",
+          "recordedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "itemRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "predictedConfidence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "actualScore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "calibrationDelta": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100,
+            "description": "actualScore - predictedConfidence；负值表示高估自己。算术一致性（|calibrationDelta - (actualScore - predictedConfidence)| < 1e-9）由 scripts/validate_consistency.py 校验，JSON Schema 无法表达算术关系。"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:[0-9]{4}-(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29|[0-9]{4}-02-(?:0[1-9]|1[0-9]|2[0-8]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+          },
+          "timeSpentMinutes": {
+            "type": "number",
+            "minimum": 0
+          },
+          "examPacingNote": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

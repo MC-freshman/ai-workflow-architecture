@@ -1,6 +1,8 @@
-# AI Workflow Architecture · 多客户端 AI 工作区
+# 榫卯（Sunmao）· AI Workflow Architecture
 
-**把一套工作流、专家和软件配方用在多个 AI 客户端里。** 在 WorkBuddy 发起一项数据核对，换到 CodeBuddy 后，用原项目和运行号就能接着做。每一步用了哪些资源、通过了哪些检查、交付物在哪里，都可以回查。
+**把一套工作流、专家和软件配方用在多个 AI 客户端里。** 在 WorkBuddy 发起一项数据核对，换到 CodeBuddy 或 Antigravity 后，用原项目和运行号就能接着做。每一步用了哪些资源、通过了哪些检查、交付物在哪里，都可以回查。
+
+> **2027-01-01 新增**：首启「一键初始化默认本地平台」（内置 `src/runtime/starter-shell/` 标准壳，默认 `unverified`、不强制 WSL 或软件绑定）、客户端「注册 + 领壳」零 Token 向导（含 **`codebuddy`** / **`antigravity`** 等预设与自动发现）、多端体检矩阵与架构全景 / T3 编排拓扑可视化。
 
 [使用与更新手册](docs/环境环-使用与更新手册.md)　·　[第一次接入](#第一次接入)　·　[接入验收](#接入验收)　·　[架构管理台](architecture-manager/)　·　[客户端映射](config/client-map.json)
 
@@ -25,20 +27,20 @@ data-analyst 项目 demo-mapping-01，使用 balanced。
 如有阻塞，保留错误原文，沿用同一运行号排查。
 ```
 
-按本仓映射，预期得到 **6 个运行平台、9 个客户端、0 个重复客户端**。拿到运行号说明任务已建立。要确认完成，还需核对 `succeeded`、两道门禁和最后的报告。换客户端时先查原项目，确认运行号和锁相同后再领取下一步。
+按本仓当前映射，预期得到 **6 个运行平台、10 个客户端、0 个重复客户端**（含 `antigravity`，委托 `codex`）。拿到运行号说明任务已建立。要确认完成，还需核对 `succeeded`、两道门禁和最后的报告。换客户端时先查原项目，确认运行号和锁相同后再领取下一步。
 
 ## 第一次接入
 
-1. **选工作区。** 使用包含 `AGENTS.md`、`config/` 和三仓的工作区根目录。自行准备厂商客户端、模型账号、Python 和任务需要的软件。源码与本机运行环境分开维护。
-2. **打开管理台。** 使用本仓源码时，在 Windows 上准备 Node.js 24 或更高版本和 npm，从仓根运行下面三行。在管理台选择工作区，打开「平台与接入」，核对本机解释器、权限、依赖与环境。
-3. **安装对应入口。** 在「适配源同步」中按运行平台找到客户端。预览后仅应用获准的变更，在客户端重载并打开新会话。按 [逐端操作手册](docs/环境环-使用与更新手册.md) 核对入口来源、更新、回退和环境重建。
+1. **选工作区。** 使用包含 `AGENTS.md`、`config/` 和三仓的工作区根目录。自行准备厂商客户端、模型账号、Python（3.9+，建议 3.10+）和任务需要的软件。源码与本机运行环境分开维护。
+2. **首启一键初始化（推荐）。** 在管理台打开「平台与接入」，点击首启横幅或执行下列无头 CLI（默认 dry-run，加 `--apply` 才写入；可用 `--home <隔离目录>` 测试以避免改动本机主目录），自动建立本地母平台 `local` 并为勾中的客户端（如 `codebuddy`）领取标准壳：
+   ```powershell
+   Set-Location -LiteralPath .\architecture-manager
+   npm ci
+   node src/cli.mjs bootstrap-detect --root ..
+   node src/cli.mjs bootstrap-local --root .. --clients codebuddy --home <isolated-home> --apply
+   ```
+3. **打开管理台 / 增量接入新客户端。** 运行 `npm start`，在「平台与接入」的「＋ 接入新客户端」向导中为现有平台一键注册并领取壳，或在「多端体检矩阵」同步过期入口。按 [逐端操作手册](docs/环境环-使用与更新手册.md) 核对入口来源、更新、回退和环境重建。
 4. **试跑并接续。** 执行上面的只读示例。接续已有任务时提供原项目编号、运行号和最后的项目修订。同一步骤由一个客户端领取。
-
-```powershell
-Set-Location -LiteralPath .\architecture-manager
-npm ci
-npm start
-```
 
 ## 三仓怎样一起工作
 
@@ -61,7 +63,7 @@ npm start
 | `workbuddy` | WorkBuddy、CodeBuddy | 两端均已原生加载三命令，验证 WorkBuddy → CodeBuddy |
 | `doubao` | 豆包 CLI、Trae | 豆包走 CLI 三模式，Trae 原生三命令，验证豆包 → Trae |
 | `qoder` | Qoder、Qoder CN | 两端分别加载插件三命令，验证 Qoder → Qoder CN |
-| `codex` | Codex Desktop | 三项原生技能 |
+| `codex` | Codex Desktop、Antigravity | Codex 三项原生技能；Antigravity（委托 `codex`）已完成新会话 `/wfa data-analyst` 实测并标为 `verified` |
 | `zcode` | ZCode | 三项原生技能 |
 | `dsh` | DSH | 候选端，尚未验证原生入口 |
 

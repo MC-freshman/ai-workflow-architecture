@@ -97,10 +97,10 @@ test('read, compare original CLI preview, reject drift, apply once, refresh, rej
   assert.deepEqual(Object.keys(before).sort(), ['adapterId', 'checkedAt', 'clientMap', 'descriptors', 'plans', 'receipts', 'validation']);
   assert.equal(before.clientMap.schema, 'ai-client-map/v1');
   assert.equal(before.clientMap.platforms.length, 6);
-  assert.equal(before.clientMap.clients.length, 9);
+  assert.equal(before.clientMap.clients.length, 10);
   assert.equal(before.descriptors['architecture-manager'].dispatch, 'control-only');
-  assert.equal(Object.keys(before.descriptors).length, 8);
-  assert.equal(Object.keys(before.receipts).length, 7);
+  assert.equal(Object.keys(before.descriptors).length, 9);
+  assert.equal(Object.keys(before.receipts).length, 8);
   assert.equal(before.receipts.codex, null);
   assert.equal(before.plans['architecture-manager'], undefined);
   const { plan } = collectEntrySkillFiles({ ...input, platformId: shellId }).summary;
@@ -137,15 +137,15 @@ test('clientMap snapshot drives grouping counts and the three-layer error matrix
   const operable = snapshot.clientMap.clients
     .filter((row) => row.status === 'active' && ['runnable', 'delegated'].includes(row.dispatch))
     .map((row) => row.client);
-  assert.deepEqual(operable, ['workbuddy', 'codebuddy', 'trae', 'qoder', 'qoder-cn', 'codex', 'zcode']);
+  assert.deepEqual(operable, ['workbuddy', 'codebuddy', 'trae', 'qoder', 'qoder-cn', 'codex', 'zcode', 'antigravity']);
   const readOnlyInfo = snapshot.clientMap.clients.filter((row) => !operable.includes(row.client));
   assert.deepEqual(readOnlyInfo.map((row) => [row.client, row.dispatch, row.status]), [
     ['doubao', 'cli', 'active'],
     ['dsh', 'runnable', 'unverified']
   ]);
-  assert.equal(Object.keys(snapshot.descriptors).length, 8);
-  assert.equal(Object.keys(snapshot.receipts).length, 7);
-  assert.equal(Object.keys(snapshot.plans).length, 7);
+  assert.equal(Object.keys(snapshot.descriptors).length, 9);
+  assert.equal(Object.keys(snapshot.receipts).length, 8);
+  assert.equal(Object.keys(snapshot.plans).length, 8);
   const mapPath = join(input.workspaceRoot, 'config', 'client-map.json');
   const original = readFileSync(mapPath, 'utf8');
   writeFileSync(mapPath, '{"schema":"wrong"}');

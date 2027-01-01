@@ -1,0 +1,127 @@
+{
+  "schema": "wfat-stage-map/v1",
+  "teamId": "study",
+  "workflowId": "team-study",
+  "order": [
+    "INTAKE",
+    "FANOUT_1",
+    "PLAN",
+    "STUDY_DRILL",
+    "AUDIT",
+    "COMMIT",
+    "CLOSURE"
+  ],
+  "fanout": {
+    "FANOUT_1": [
+      {
+        "stage": "DIAGNOSE",
+        "worker": "planner",
+        "outputs": "schemas/peer-result.schema.json"
+      },
+      {
+        "stage": "GROUND",
+        "worker": "curator",
+        "outputs": "schemas/peer-result.schema.json"
+      }
+    ]
+  },
+  "agents": {
+    "planner": "study-planner",
+    "curator": "curriculum-verifier",
+    "tutor": "socratic-tutor",
+    "examiner": "variant-drill-designer",
+    "grader": "rubric-error-auditor",
+    "guard": "pedagogy-guard",
+    "visualizer": "visualization-engineer",
+    "docsmith": "document-engineer",
+    "analyst": "data-analyst"
+  },
+  "canWrite": {
+    "planner": false,
+    "curator": false,
+    "tutor": false,
+    "examiner": false,
+    "grader": false,
+    "guard": false,
+    "visualizer": false,
+    "docsmith": true,
+    "analyst": false
+  },
+  "roleDetails": {
+    "planner": {
+      "agent": "study-planner",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "负责 ΔS 目标差距分析、ROI 取舍、共绘知识图谱、基线定位与 LR-NNNN 学习记录；不替学习者答题。"
+    },
+    "curator": {
+      "agent": "curriculum-verifier",
+      "tools": [
+        "repo-read",
+        "doc-search"
+      ],
+      "description": "负责考纲 / 考试蓝图 / 教材依据核验与可信资源锚定；标注 Beyond your notes 边界，不虚构考点。"
+    },
+    "tutor": {
+      "agent": "socratic-tutor",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "负责 0-5 技能图、单问题等待的苏格拉底循环、示范渐隐、PEAR 原型循环与费曼追问；绝不直接给出完整答案。"
+    },
+    "examiner": {
+      "agent": "variant-drill-designer",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "负责盲测前测、四档试卷（含分离答案与评分细则）、同模型变式、交错混合与闭式 / 因果记忆卡。"
+    },
+    "grader": {
+      "agent": "rubric-error-auditor",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "负责 Bloom 爬升与迁移判别、口试中立性、分步给分评分细则、C/P/S/R 错误分类与置信度校准。"
+    },
+    "guard": {
+      "agent": "pedagogy-guard",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "独立反认知外包审计：拦截泄漏答案、谄媚表扬、过早闭合缺口与作弊 / 代写请求（触发 SAFETY_STOP）。"
+    },
+    "visualizer": {
+      "agent": "visualization-engineer",
+      "tools": [
+        "repo-read",
+        "draw"
+      ],
+      "description": "可选支持角色：生成双编码图示、概念图与错题归因可视化，不修改学习数据。"
+    },
+    "docsmith": {
+      "agent": "document-engineer",
+      "tools": [
+        "repo-read",
+        "fs-write"
+      ],
+      "description": "可选支持角色：产出学习指南、速查表与可打印模拟卷 / 答案册，限定授权工作区写入。"
+    },
+    "analyst": {
+      "agent": "data-analyst",
+      "tools": [
+        "repo-read",
+        "test-run"
+      ],
+      "description": "可选支持角色：分析模拟考成绩趋势、错误类别分布与置信度校准偏差。"
+    }
+  },
+  "budget": {
+    "perStage": 8000,
+    "total": 100000,
+    "maxRepair": 10,
+    "warnAtPercent": 80
+  },
+  "teamDisplayName": "成人自主学习与备考专家团（9 人 · 双模自适应）",
+  "teamVersion": "2.0.0"
+}

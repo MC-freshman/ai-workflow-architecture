@@ -1,0 +1,69 @@
+{
+  "schema": "wfat-stage-map/v1",
+  "teamId": "topic-scout",
+  "workflowId": "team-topic-scout",
+  "order": [
+    "INTAKE",
+    "SCAN",
+    "MAP",
+    "COLLISION_CHECK",
+    "CRITIQUE",
+    "CLOSURE"
+  ],
+  "fanout": {},
+  "agents": {
+    "scout": "research-analyst",
+    "analyst": "research-analyst",
+    "collision-auditor": "qa-engineer",
+    "reviewer": "modeling-analyst"
+  },
+  "canWrite": {
+    "scout": false,
+    "analyst": false,
+    "collision-auditor": false,
+    "reviewer": false
+  },
+  "roleDetails": {
+    "scout": {
+      "agent": "research-analyst",
+      "tools": [
+        "repo-read",
+        "pdf-extract",
+        "web-search",
+        "doc-search"
+      ],
+      "description": "两轮真实检索与全文结构化笔记；仅读到摘要的论文一律进 leadsPool，绝不进 supportPool。"
+    },
+    "analyst": {
+      "agent": "research-analyst",
+      "tools": [
+        "repo-read",
+        "pdf-extract"
+      ],
+      "description": "权威种子 → 候选空白与完整攻击/论证链（逐跳有据）；组装 6+6 自检并产出交接件。"
+    },
+    "collision-auditor": {
+      "agent": "qa-engineer",
+      "tools": [
+        "repo-read",
+        "web-search"
+      ],
+      "description": "独立反向同义词撞车审计（试图击杀每个候选）+ 引文存在性/支撑性审计 + 发表状态核验；不兼任分析师。"
+    },
+    "reviewer": {
+      "agent": "modeling-analyst",
+      "tools": [
+        "repo-read"
+      ],
+      "description": "严格学术审稿人视角批判非实证可行性、致命拒稿点、最小可辩护论证与最近邻 3-5 篇新颖性。"
+    }
+  },
+  "budget": {
+    "perStage": 8000,
+    "total": 100000,
+    "maxRepair": 10,
+    "warnAtPercent": 80
+  },
+  "teamDisplayName": "选题侦察专家团（3 员 · 非实证选题三道闸）",
+  "teamVersion": "1.0.0"
+}

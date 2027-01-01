@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "team fanout result",
+  "description": "并行组的提交物：各分支的子 run 身份与终态。合成与冲突判定留给下一阶段 SYNTHESIS。",
+  "type": "object",
+  "required": ["schema", "stageId", "branches"],
+  "properties": {
+    "schema": {
+      "const": "ai-team-fanout/v1"
+    },
+    "stageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "branches": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["branch", "stage", "worker", "childRunId", "childRunLockSha256", "status"],
+        "properties": {
+          "branch": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1
+          },
+          "worker": {
+            "type": "string",
+            "minLength": 1
+          },
+          "workerVersion": {
+            "type": "string"
+          },
+          "childRunId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "childRunLockSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "resultRef": {
+            "type": "string"
+          },
+          "status": {
+            "enum": ["completed", "failed", "stopped"]
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "status": {
+      "enum": ["ok", "partial", "failed"]
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,4 +1,8 @@
 import {readHarnessSync, applyHarnessSync} from '../domains/platforms/harness-sync.mjs';
+import {diagnoseMultiEnd, buildActivationCard} from '../domains/platforms/multi-end-doctor.mjs';
+import {detectClientOnboarding, buildNewClientOnboardingPlan, applyNewClientOnboardingPlan} from '../domains/platforms/client-onboarding.mjs';
+import {detectLocalBootstrapState, buildLocalBootstrapPlan, applyLocalBootstrapPlan} from '../domains/platforms/workspace-bootstrap-local.mjs';
+import {readArchitectureTopology, readResourceDependencyGraph, readT3OrchestrationGraph, listT3GraphSources, parseT3OrchestrationGraph} from '../domains/resources/architecture-topology.mjs';
 import {availableWorkspace} from './workspace-preferences.mjs';
 import {buildMachineLocalPlan} from '../domains/platforms/machine-local.mjs';
 import {buildGatewayMigrationPlan} from '../domains/software/gateway-migration.mjs';
@@ -159,6 +163,19 @@ export function registerOperations(options) {
   handleOperation('platform:refresh', (_event, input) => refreshPlatformInventory(input));
   handleOperation('platform:inspect', (_event, input) => inspectPlatformDirectory(input.workspaceRoot, input.platformId, input.directoryRelative));
   handleOperation('platform:connection', (_event, input) => inspectPlatformConnection(input));
+  handleOperation('platform:multi-end-doctor', (_event, input) => diagnoseMultiEnd(input));
+  handleOperation('platform:activation-card', (_event, input) => buildActivationCard(input));
+  handleOperation('platform:client-onboard-detect', (_event, input) => detectClientOnboarding(input));
+  handleOperation('platform:client-onboard-preview', (_event, input) => buildNewClientOnboardingPlan(input));
+  handleOperation('platform:client-onboard-apply', (_event, plan, options) => applyNewClientOnboardingPlan(plan, options));
+  handleOperation('platform:bootstrap-detect', (_event, input) => detectLocalBootstrapState(input));
+  handleOperation('platform:bootstrap-preview', (_event, input) => buildLocalBootstrapPlan(input));
+  handleOperation('platform:bootstrap-apply', (_event, plan, options) => applyLocalBootstrapPlan(plan, options));
+  handleOperation('resources:arch-topology', (_event, input) => readArchitectureTopology(input));
+  handleOperation('resources:dep-graph', (_event, input) => readResourceDependencyGraph(input));
+  handleOperation('plans:t3-graph', (_event, input) => readT3OrchestrationGraph(input));
+  handleOperation('plans:t3-sources', (_event, input) => listT3GraphSources(input));
+  handleOperation('plans:t3-parse', (_event, input) => parseT3OrchestrationGraph(input));
   handleOperation('platform:check-preview', (_event,input)=>previewPlatformCheck(input));
   handleOperation('platform:check', (event, input) => owned(input, (registerCancel) => runPlatformCheck({ ...input, registerCancel, onProgress: (progress) => event.sender.send('transaction:progress', progress) })));
   handleOperation('plan:platform-view', (_event, input) => buildPlatformViewPlan(input));

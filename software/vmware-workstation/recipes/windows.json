@@ -5,7 +5,7 @@
   "softwareVersion": "1.0.1",
   "acquire": {
     "kind": "local-install",
-    "source": "Local installation at <local-tool-body-path> (VMware Workstation 17.5.2, build 23775571)",
+    "source": "Local installation at D:\\VMwareVMware (VMware Workstation 17.5.2, build 23775571)",
     "version": "17.5.2",
     "license": "Commercial (Broadcom VMware Workstation Pro)",
     "redistributable": false,
@@ -14,7 +14,7 @@
   },
   "install": {
     "location": "${platformRuntime}/software/vmware-workstation",
-    "detectedPath": "<local-tool-body-path>",
+    "detectedPath": "D:\\VMwareVMware",
     "stepsRef": null,
     "notes": "No install step is performed for this release: the body is already present at detectedPath. The platform runtime location is reserved for a future self-contained copy."
   },
@@ -32,7 +32,7 @@
   },
   "verify": {
     "versionCall": [
-      "<local-tool-body-path>"
+      "D:\\VMwareVMware\\vmrun.exe"
     ],
     "expectedVersionOutput": "vmrun version 1.17.0",
     "selftestRef": "../selftest/readonly.json",

@@ -6,7 +6,7 @@ Dirsearch 是 Web 路径/目录扫描工具，用于发现站点隐藏路径、�
 ## 版本
 - 配方版本：1.0.0
 - 上游版本：0.4.3
-- 解释器：PPython 3.12.4（`<local-tool-body-path>`）
+- 解释器：PPython 3.12.4（`<local-tool-body-path>
 - 接入形态：cli-wrapper（per-run，requiredProfiles: python>=3.8）
 
 ## 重要：调用方式
@@ -65,7 +65,7 @@ python.exe dirsearch.py --version     →  dirsearch v0.4.3
 | dirsearch.py | 程序入口 | 7bd588252f0724d8 |
 | PPython\python.exe | 解释器 3.12.4 | fd5c46d73d29ba21 |
 
-本体检测路径：`<local-tool-body-path>`。完整哈希见 `recipes/windows.json`。
+本体检测路径：`<local-tool-body-path> `recipes/windows.json`。
 
 ## 合规提醒
 - 所有扫描必须在明确授权范围内，confirm-stage

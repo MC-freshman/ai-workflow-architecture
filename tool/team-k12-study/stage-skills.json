@@ -1,0 +1,434 @@
+{
+  "schema": "ai-team-stage-skills/v2",
+  "team": "k12-study",
+  "stages": {
+    "DIAGNOSE_BASELINE": {
+      "defaultScenario": "diagnose",
+      "scenarios": {
+        "diagnose": {
+          "expectedRequired": [
+            "domain-core-k12-coach",
+            "k12-coach-task-01"
+          ],
+          "expectedAllowed": [
+            "k12-load-wellbeing"
+          ]
+        }
+      }
+    },
+    "CURRICULUM_ANCHOR": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-curriculum-anchor",
+            "k12-curriculum-anchor-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "PLAN_STUDY_PATH": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "plan": {
+          "expectedRequired": [
+            "domain-core-k12-coach",
+            "k12-coach-task-01"
+          ],
+          "expectedAllowed": [
+            "k12-three-round-pacing",
+            "k12-load-wellbeing"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-coach",
+            "k12-coach-task-01"
+          ],
+          "expectedAllowed": [
+            "k12-three-round-pacing",
+            "k12-load-wellbeing"
+          ]
+        }
+      }
+    },
+    "PREVIEW_GUIDE": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "preview-guide": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-preview-guide"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-preview-guide"
+          ],
+          "expectedAllowed": [
+            "k12-socratic-tutor-task-01",
+            "k12-worked-example-fading",
+            "k12-feynman-mini-teacher",
+            "k12-transfer-model"
+          ]
+        }
+      }
+    },
+    "PRETEST": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "pretest": {
+          "expectedRequired": [
+            "domain-core-k12-drill-examiner",
+            "k12-drill-examiner-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-drill-examiner",
+            "k12-drill-examiner-task-01"
+          ],
+          "expectedAllowed": [
+            "k12-variant-interleaving",
+            "k12-exam-paper-generator",
+            "k12-memory-flashcards"
+          ]
+        }
+      }
+    },
+    "WORKED_EXAMPLE_FADING": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "worked-example-fading": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-worked-example-fading"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-worked-example-fading"
+          ],
+          "expectedAllowed": [
+            "k12-socratic-tutor-task-01",
+            "k12-preview-guide",
+            "k12-feynman-mini-teacher",
+            "k12-transfer-model"
+          ]
+        }
+      }
+    },
+    "MODEL_BREAKTHROUGH": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "model-breakthrough": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-socratic-tutor-task-01",
+            "k12-transfer-model"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-socratic-tutor-task-01",
+            "k12-transfer-model"
+          ],
+          "expectedAllowed": [
+            "k12-preview-guide",
+            "k12-worked-example-fading",
+            "k12-feynman-mini-teacher"
+          ]
+        }
+      }
+    },
+    "DEEP_INQUIRY": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "deep-inquiry": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-socratic-tutor-task-01",
+            "k12-transfer-model",
+            "k12-feynman-mini-teacher"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-socratic-tutor-task-01",
+            "k12-transfer-model",
+            "k12-feynman-mini-teacher"
+          ],
+          "expectedAllowed": [
+            "k12-preview-guide",
+            "k12-worked-example-fading"
+          ]
+        }
+      }
+    },
+    "FEYNMAN_MINI_TEACHER": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "mini-teacher": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-feynman-mini-teacher"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-feynman-mini-teacher"
+          ],
+          "expectedAllowed": [
+            "k12-socratic-tutor-task-01",
+            "k12-preview-guide",
+            "k12-worked-example-fading",
+            "k12-transfer-model"
+          ]
+        }
+      }
+    },
+    "SIMILAR_MODEL_DEMO": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "similar-model-demo": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-worked-example-fading"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-worked-example-fading"
+          ],
+          "expectedAllowed": [
+            "k12-socratic-tutor-task-01",
+            "k12-preview-guide",
+            "k12-feynman-mini-teacher",
+            "k12-transfer-model"
+          ]
+        }
+      }
+    },
+    "SOCRATIC_LOOP": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-socratic-tutor",
+            "k12-socratic-tutor-task-01"
+          ],
+          "expectedAllowed": [
+            "k12-preview-guide",
+            "k12-worked-example-fading",
+            "k12-feynman-mini-teacher",
+            "k12-transfer-model"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "VARIANT_INTERLEAVE": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "variants": {
+          "expectedRequired": [
+            "domain-core-k12-drill-examiner",
+            "k12-variant-interleaving"
+          ],
+          "expectedAllowed": [
+            "k12-memory-flashcards"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-drill-examiner",
+            "k12-variant-interleaving"
+          ],
+          "expectedAllowed": [
+            "k12-memory-flashcards",
+            "k12-drill-examiner-task-01",
+            "k12-exam-paper-generator"
+          ]
+        }
+      }
+    },
+    "MOCK_EXAM_GEN": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "mock-exam": {
+          "expectedRequired": [
+            "domain-core-k12-drill-examiner",
+            "k12-exam-paper-generator"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        },
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-drill-examiner",
+            "k12-exam-paper-generator"
+          ],
+          "expectedAllowed": [
+            "k12-drill-examiner-task-01",
+            "k12-variant-interleaving",
+            "k12-memory-flashcards"
+          ]
+        }
+      }
+    },
+    "RUBRIC_ERROR_AUDIT": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-rubric-auditor",
+            "k12-marking-rubric"
+          ],
+          "expectedAllowed": [
+            "k12-rubric-auditor-task-01",
+            "k12-error-taxonomy-cpsr"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "MINOR_GUARD_AUDIT": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-k12-minor-guard",
+            "k12-minor-guard-task-01"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "FSRS_COMMIT": {
+      "defaultScenario": "fsrs-commit",
+      "scenarios": {
+        "fsrs-commit": {
+          "expectedRequired": [
+            "domain-core-k12-coach",
+            "k12-coach-task-01"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "PARENT_DIGEST": {
+      "defaultScenario": "parent-digest",
+      "scenarios": {
+        "parent-digest": {
+          "expectedRequired": [
+            "domain-core-k12-coach",
+            "k12-coach-task-01"
+          ],
+          "expectedAllowed": [
+            "k12-three-round-pacing",
+            "k12-load-wellbeing"
+          ]
+        }
+      }
+    },
+    "VISUAL_NOTES": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-visualization-engineer",
+            "visualization-engineer-task-01"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "DOC_PACKAGE": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-document-engineer",
+            "document-engineer-task-01"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "SCORE_ANALYTICS": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-data-analyst",
+            "data-analyst-task-01"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    }
+  }
+}

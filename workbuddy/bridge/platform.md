@@ -200,7 +200,7 @@
 | **L2 已认证** | 完整接入判据全套按新口径重跑：一次全矩阵 + conform + 治理 + Git 收口 | ⏳ 待重判 | 旧读数在档、**不映射为达成**：48 格 r3（3.1 代际，`PASS 43 / NEEDS-INPUT 1 / EXPECTED 3 / FAIL 1`）与 92-pass 认证（2026-10-13，见上节）均为旧口径证据。重判 = 按本轮判据文本重跑全矩阵与 conform 并完成 Git 收口 |
 | **L3 能力完整** | 软件面真派发（连接器七入口 + 冻结快照本体） | ⏳ 待重判 | 旧读数在档（3.2 轮）：连接器电池 13/13、可派发 3 + 不可派发 3（快照未冻结）。重判 = 软件仓冻结面复验后按同口径再证 |
 
-**入口双轨（2026-10-14）**：工作区级 `.workbuddy/skills/{wf,wfa}` 已铺（渲染自 architecture-manager `src/runtime/entry-skills/` 模板；P0 实测该加载位生效），与用户级 `<local-user-path>` 双轨并存、用户级字节未动；同名技能按名去重呈现，无重复条目。下节「入口」表的用户级行仍有效。
+**入口双轨（2026-10-14）**：工作区级 `.workbuddy/skills/{wf,wfa}` 已铺（渲染自 architecture-manager `src/runtime/entry-skills/` 模板；P0 实测该加载位生效），与用户级 `<local-user-path> 双轨并存、用户级字节未动；同名技能按名去重呈现，无重复条目。下节「入口」表的用户级行仍有效。
 
 ## 与 §9 接口逐项对照
 
@@ -225,7 +225,7 @@
 - **专家调用**：`agent:novel-writer@1.4.0` 经 tool-lock 解析 `expert-task`，INTAKE prompt 含专家上下文 → `stop`（`../runtime/runs/workbuddy-agent-smoke-20260916-r2/`）。
 - **并发独立性（C1/C2）**：`workbuddy-cc-a-20260916`（game-sprint-plan）与 `workbuddy-cc-b-20260916`（game-brainstorm 2.2.0）交错并行 `prepare→next→stop` 六步全 ok、两 run 同时活跃互不影响（`../runtime/logs/s7-cc-report.json`；规范 §10 的 workbuddy 实测）。
 - **换代跟随**：`check_follow` 零漂移 + 五步演练留痕（`../runtime/maintenance/generation-follow-drill-20260916.md`）——用户一句话切默认的协议可执行。
-- **入口**：`/wf` `/wfa` 已装入用户级技能面 `<local-user-path>`（2026-09-16，哈希一致复制；源文件存档 `../skills/`），新会话起可用。
+- **入口**：`/wf` `/wfa` 已装入用户级技能面 `<local-user-path> `../skills/`），新会话起可用。
 
 **不可用 / 未实测**：peer 委派（未声明）；协议内 `action:script` 阶段与图表工具一格执行（无隔离环境）；`process` 门禁未实测（唯一带该门禁的 repo-lint 在 prepare 即被拒）；崩溃恢复未做；同一 run 并发写守卫、C5 同项目串行未单独实测（以规范 §10 结论表为唯一权威）。
 
@@ -235,7 +235,7 @@
 
 | 用法 | 形态 | 状态 |
 |---|---|---|
-| `/wf` `/wfa` 用户级 Skill（A2） | `<local-user-path>` | ✅ 已装载（新会话起可用；config 未就绪时会提示先完成 S1–S5——现已全部完成） |
+| `/wf` `/wfa` 用户级 Skill（A2） | `<local-user-path> | ✅ 已装载（新会话起可用；config 未就绪时会提示先完成 S1–S5——现已全部完成） |
 | `/wf` `/wfa` 工作区级 Skill（A2 双轨，2026-10-14 起） | `.workbuddy/skills/{wf,wfa}/SKILL.md`（渲染自 architecture-manager `entry-skills` 模板） | ✅ 已装载（P0 实测该加载位生效；与用户级同名去重并存；副本为渲染产物不入 git，真身是模板） |
 | runner 直调（A4） | `python -B cli.py --config bridge/workbuddy-config.json --request …` | ✅ 可用（平台 venv 解释器 + `PYTHONUTF8=1` / `PYTHONIOENCODING=utf-8` / `PYTHONDONTWRITEBYTECODE=1`；PowerShell） |
 | MCP 工具面（A3） | 未注册工作流服务 | 不支持（未声明） |
@@ -344,7 +344,7 @@
 **入口落点（薄副本，不含协议实现）**：
 - 平台源件：`workbuddy/skills/{wf,wfa,wfat}/SKILL.md`（本轮新增 `wfat`；`wf`/`wfa` 的解释器改为从 config 读 `interpreters['.py']`，不再钉死 `runtime/py-env` 或环境 UUID）。
 - WorkBuddy 工作区副本：`.workbuddy/skills/{wf,wfa,wfat}/SKILL.md`（与平台源件同文）。
-- CodeBuddy 用户级副本：`<local-user-path>`（与平台源件同文；用户级客户端状态，不入仓）。
+- CodeBuddy 用户级副本：`<local-user-path>
 - 三份均为渲染副本，真身仍是平台源件；按根 `.gitignore` 现有白名单，`workbuddy/skills/` 与 `.workbuddy/` 不入 git，本文件是唯一入库件。
 
 **P2 三格冒烟（2026-11-17，均为 claim/step 后主动 `stop` 的可停手状态；证据 `runtime/maintenance/codebuddy-client-adoption-20261117/P2-READBACK.json`）**：

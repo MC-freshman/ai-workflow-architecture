@@ -1,0 +1,25 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "research-analyst",
+  "version": "1.2.1",
+  "origin": "approved 20261021 精简 A: qoder-only native prompt tool face for paper scenarios",
+  "sources": [
+    {
+      "resource": "research-paper-reader",
+      "version": "1.0.0",
+      "path": "upstream/nature-reader/SKILL.md",
+      "sha256": "fb93710f348498f5e83aa4ef90761ee0fdc67cc0adc3c0aca7d3302074c6f71c",
+      "when": "论文精读/讲解场景"
+    },
+    {
+      "resource": "research-paper-card",
+      "version": "1.0.0",
+      "path": "upstream/nature-paper-card/SKILL.md",
+      "sha256": "9f0bc1412059805ae9fee9152d591ca22d59311db99f18c92381722555630d2f",
+      "when": "论文深度分析场景"
+    }
+  ],
+  "derivedFrom": "research-analyst@1.2.0",
+  "change": "tool-lock 精确锁 research-analyst-pipeline 1.2.0（扁平资源根 manifest 版本标签），修复 R12 unlocked-dependency；prompt 与依赖版本未变。",
+  "date": "2026-12-19"
+}

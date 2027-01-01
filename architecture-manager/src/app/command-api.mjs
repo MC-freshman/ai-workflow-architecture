@@ -1,6 +1,8 @@
 // Mutating operations always return a plan or pass through plan -> apply -> verify.
 export {buildGlobalUpdatePlan,buildGlobalUpdateRestorePlan,cancelGlobalUpdate} from '../domains/platforms/global-update.mjs';
 export {applyHarnessSync} from '../domains/platforms/harness-sync.mjs';
+export {applyNewClientOnboardingPlan} from '../domains/platforms/client-onboarding.mjs';
+export {applyLocalBootstrapPlan} from '../domains/platforms/workspace-bootstrap-local.mjs';
 export {buildPlatformResourceDefaultPlan} from '../domains/platforms/resource-defaults.mjs';
 export {buildAutomaticSoftwarePlan} from '../domains/intake/automatic-software.mjs';
 export {buildMcpBodyPlan} from '../domains/intake/mcp-body.mjs';

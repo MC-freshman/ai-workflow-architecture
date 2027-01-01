@@ -578,27 +578,27 @@ ok 96 - history backup restores repository history, staged changes and untracked
   duration_ms: 2797.4918
   type: 'test'
   ...
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-gLVY3F\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-4v4nb3\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-IPTq8i\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-fmwESN\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-SwVZxl\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-nQhQW3\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-loDj8i\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-hheQqv\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-zr8BrP\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-yuQnLv\\remote.git
 #  * [new branch]      master -> master
-# To <local-user-path>
+# To C:\\Users\\wk\\AppData\\Local\\Temp\\manager-global-update-AbifZK\\remote.git
 #  * [new branch]      master -> master
 # Subtest: preflight collects window and explicit source without writing configuration
 ok 97 - preflight collects window and explicit source without writing configuration

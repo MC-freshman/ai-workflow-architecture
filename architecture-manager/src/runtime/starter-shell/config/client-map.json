@@ -1,0 +1,15 @@
+{
+  "schema": "ai-client-map/v1",
+  "platforms": [
+    "local"
+  ],
+  "clients": [
+    {
+      "client": "local",
+      "platform": "local",
+      "dispatch": "runnable",
+      "status": "active",
+      "displayName": "Local Default"
+    }
+  ]
+}

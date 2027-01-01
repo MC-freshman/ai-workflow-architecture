@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-topic-scout/1.0/topic-card-v2.schema.json",
+  "title": "Topic card with complete attack route and 6+6 self-check (ai-topic-card/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "gapType",
+    "oneSentenceBoundary",
+    "nearestNeighbors",
+    "noSinglePaperCoverage",
+    "argumentMode",
+    "completeAttackRoute",
+    "collisionRisk",
+    "fatalRejectionRisks",
+    "sixPlusSixCheck",
+    "verdict"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ai-topic-card/v2"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^T-[0-9]{3}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 6
+    },
+    "gapType": {
+      "enum": [
+        "threat-model-void",
+        "chain-composition",
+        "defense-void",
+        "boundary-condition",
+        "cross-domain-transfer",
+        "synthesis-gap"
+      ]
+    },
+    "oneSentenceBoundary": {
+      "type": "string",
+      "minLength": 12,
+      "description": "一句话边界：本研究做什么、不做什么、与最近邻工作的分界。"
+    },
+    "nearestNeighbors": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "venue", "isPreprint", "readingDepth", "sameMechanism", "sameObject"],
+        "properties": {
+          "title": { "type": "string", "minLength": 4 },
+          "venue": { "type": "string", "minLength": 2 },
+          "isPreprint": { "type": "boolean" },
+          "readingDepth": { "enum": ["full-text", "abstract-only", "metadata-only"] },
+          "sameMechanism": { "type": "boolean" },
+          "sameObject": { "type": "boolean" }
+        }
+      }
+    },
+    "noSinglePaperCoverage": {
+      "type": "boolean",
+      "description": "没有任何单篇论文同时覆盖本卡片的主张与对象（true 才可能 shortlist）。"
+    },
+    "argumentMode": {
+      "enum": ["attack-defense-chain", "theoretical", "formal", "taxonomy-sok", "position", "case-analysis"]
+    },
+    "completeAttackRoute": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hopId", "mechanism", "precondition", "representativeWork", "venueStatus", "isPreprint"],
+        "properties": {
+          "hopId": { "type": "string", "pattern": "^H[0-9]+$" },
+          "mechanism": { "type": "string", "minLength": 6 },
+          "precondition": { "type": "string", "minLength": 4 },
+          "representativeWork": { "type": "string", "minLength": 4 },
+          "venueStatus": { "type": "string", "minLength": 2 },
+          "isPreprint": { "type": "boolean" }
+        }
+      }
+    },
+    "collisionRisk": {
+      "enum": ["low", "medium", "high"]
+    },
+    "fatalRejectionRisks": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 4 }
+    },
+    "sixPlusSixCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gapReal",
+        "gapUncovered",
+        "gapGrounded",
+        "gapNonEmpiricalViable",
+        "gapRouteComplete",
+        "gapDefensible",
+        "fullTextNotes",
+        "citationSupport",
+        "venueStatusVerified",
+        "preprintMargin",
+        "collisionMargin",
+        "boundaryStatement"
+      ],
+      "properties": {
+        "gapReal": { "enum": ["pass", "conditional", "fail"] },
+        "gapUncovered": { "enum": ["pass", "conditional", "fail"] },
+        "gapGrounded": { "enum": ["pass", "conditional", "fail"] },
+        "gapNonEmpiricalViable": { "enum": ["pass", "conditional", "fail"] },
+        "gapRouteComplete": { "enum": ["pass", "conditional", "fail"] },
+        "gapDefensible": { "enum": ["pass", "conditional", "fail"] },
+        "fullTextNotes": { "enum": ["pass", "conditional", "fail"] },
+        "citationSupport": { "enum": ["pass", "conditional", "fail"] },
+        "venueStatusVerified": { "enum": ["pass", "conditional", "fail"] },
+        "preprintMargin": { "enum": ["pass", "conditional", "fail"] },
+        "collisionMargin": { "enum": ["pass", "conditional", "fail"] },
+        "boundaryStatement": { "enum": ["pass", "conditional", "fail"] }
+      }
+    },
+    "verdict": {
+      "enum": ["shortlist", "candidate-only", "downgrade-lead", "reject"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "verdict": { "const": "shortlist" } },
+        "required": ["verdict"]
+      },
+      "then": {
+        "properties": { "noSinglePaperCoverage": { "const": true } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "verdict": { "const": "reject" } },
+        "required": ["verdict"]
+      },
+      "then": {
+        "properties": {
+          "fatalRejectionRisks": { "minItems": 1 }
+        }
+      }
+    }
+  ]
+}

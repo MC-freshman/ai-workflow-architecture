@@ -63,17 +63,90 @@ def _prepare_runtime(end):
         _RUNTIME_CACHE[runner_dir] = cached
     (Contracts, Resolver, Rejected, ps) = cached
 
+def _within(child, parent):
+    try:
+        child.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+def _platform_root_bridge(platform):
+    """Resolve <BASE>/<platform> and its bridge dir; reject escapes or redirected bridge."""
+    base = bootstrap.BASE
+    try:
+        base_real = base.resolve()
+        root = (base / platform).resolve()
+        if root == base_real or not _within(root, base_real):
+            return None
+        bridge = (base / platform / 'bridge').resolve()
+        if bridge != root / 'bridge' or not _within(bridge, base_real):
+            return None
+        return (root, bridge)
+    except (OSError, ValueError):
+        return None
+
+def _reject_client_map(message):
+    _prepare_state()
+    raise ps.Reject('CLIENT_MAP_INVALID', message)
+
 def _end(platform, config_name):
     """D-187：平台钉版从该端 config 读取，不在共享工具里硬编码 runner/contracts/scanner。"""
-    config = bootstrap.BASE / platform / 'bridge' / config_name
-    cfg = json.loads(config.read_text(encoding='utf-8-sig'))
-    if not isinstance(cfg, dict) or cfg.get('platform') != platform or cfg.get('platformRoot') != platform or ((bootstrap.BASE / platform).resolve() != bootstrap.BASE / platform):
+    base = bootstrap.BASE
+    try:
+        base_real = base.resolve()
+        platform_dir = base / platform
+        bridge_dir = platform_dir / 'bridge'
+        if not platform_dir.is_dir() or not bridge_dir.is_dir():
+            _reject_client_map('missing platform config binding: ' + str(platform))
+        root = platform_dir.resolve()
+        if root == base_real or not _within(root, base_real):
+            _reject_client_map('platform root escapes repo root: ' + str(platform))
+        resolved_bridge = bridge_dir.resolve()
+        if resolved_bridge != root / 'bridge' or not _within(resolved_bridge, base_real):
+            _reject_client_map('platform bridge escapes repo root: ' + str(platform))
+        config = bridge_dir / config_name
+        if not config.is_file():
+            _reject_client_map('missing platform config: ' + str(platform))
+        resolved_config = config.resolve()
+        if resolved_config == resolved_bridge or not _within(resolved_config, resolved_bridge) or not _within(resolved_config, base_real):
+            _reject_client_map('platform config escapes platform bridge: ' + str(platform))
+        cfg = json.loads(config.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError) as exc:
+        _reject_client_map('platform config unreadable: ' + str(platform) + ': ' + str(exc))
+    if not isinstance(cfg, dict) or cfg.get('platform') != platform or cfg.get('platformRoot') != platform:
         raise bootstrap.ConfigPathError(platform, 'config platform mismatch')
-    bridge = _path(cfg['bridge']) if cfg.get('bridge') else bootstrap.BASE / platform / 'bridge.json'
+    bridge = _path(cfg['bridge']) if cfg.get('bridge') else base / platform / 'bridge.json'
     environment = str(_path(cfg['environmentManifest'])) if cfg.get('environmentManifest') else None
     return {'contracts': str(_path(cfg['contracts'])), 'scanner': str(_path(cfg['scannerRelease'])), 'runner': str(_path(cfg['runner'])), 'bridge': str(bridge), 'environment': environment, 'config': str(config)}
 
 _CONFIG_FILES = {'codex': 'runner-config.json', 'dsh': 'runner-config.json', 'workbuddy': 'workbuddy-config.json', 'zcode': 'zcode-config.json', 'qoder': 'qoder-config.json', 'doubao': 'doubao-config.json'}
+
+_PLATFORM_NAME_RE = re.compile('^[a-z0-9][a-z0-9-]{0,63}$')
+
+def _config_name_for(platform):
+    """六端按显式绑定；其余平台仅当 <platform>/bridge/ 下确有配置文件时可动态加载。"""
+    if not isinstance(platform, str):
+        return None
+    if platform in _CONFIG_FILES:
+        if _platform_root_bridge(platform) is None:
+            return None
+        return _CONFIG_FILES[platform]
+    if not _PLATFORM_NAME_RE.match(platform):
+        return None
+    paths = _platform_root_bridge(platform)
+    if paths is None:
+        return None
+    root, bridge = paths
+    try:
+        for name in ('runner-config.json', platform + '-config.json'):
+            candidate = bootstrap.BASE / platform / 'bridge' / name
+            if candidate.is_file():
+                resolved = candidate.resolve()
+                if resolved != bridge and _within(resolved, bridge):
+                    return name
+    except (OSError, ValueError):
+        return None
+    return None
 
 ENDS_CURRENT = ['workbuddy']
 
@@ -81,9 +154,10 @@ class _Ends(dict):
     """按端懒加载平台 config：只读被请求的端（假根测试可只放所需配置）。"""
 
     def __missing__(self, key):
-        if key not in _CONFIG_FILES:
+        name = _config_name_for(key)
+        if name is None:
             raise KeyError(key)
-        spec = _end(key, _CONFIG_FILES[key])
+        spec = _end(key, name)
         self[key] = spec
         return spec
 
@@ -94,7 +168,8 @@ _LEADING_CLIENT_RE = re.compile('^\\s*\\[client:([^\\]]*)\\]')
 def _client_map():
     _prepare_state()
     doc = ps.client_map()
-    if set(_CONFIG_FILES) != set(doc['platforms']):
+    platforms = set(doc['platforms'])
+    if any((_config_name_for(name) is None for name in sorted(platforms))):
         raise ps.Reject('CLIENT_MAP_INVALID', 'config/client-map.json: platforms do not match kernel platform config bindings')
     return doc
 

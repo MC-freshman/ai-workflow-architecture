@@ -109,7 +109,7 @@
 
 **入口落点（薄副本）**：
 - 平台源件：`doubao/skills/{wf,wfa,wfat}/SKILL.md`（本轮新建；config 指向 `bridge/doubao-config.json`，解释器从 `interpreters['.py']` 读，不钉死 venv）。
-- Trae 全局技能副本：`<local-user-path>`（Trae 官方全局技能目录；用户级客户端状态，不入仓）。
+- Trae 全局技能副本：`<local-user-path> 官方全局技能目录；用户级客户端状态，不入仓）。
 - 三对文件的 sha256 逐项相等：wf `fd94f6da…`、wfa `84938ecd…`、wfat `72d7d544…`；证据 `runtime/maintenance/trae-client-adoption-20261117/P1-SKILL-HASHES.json`。
 - 按根 `.gitignore` 白名单，`doubao/skills/` 与 Trae 用户目录不入 git；本文件是唯一入库件。
 

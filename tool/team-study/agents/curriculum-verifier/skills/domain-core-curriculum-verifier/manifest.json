@@ -1,0 +1,30 @@
+{
+  "schema": "ai-skill/v1",
+  "id": "domain-core-curriculum-verifier",
+  "version": "1.0.0",
+  "kind": "atomic",
+  "category": "skill",
+  "entry": "SKILL.md",
+  "input": {
+    "type": "text",
+    "contract": "objective, learner state and constraints"
+  },
+  "output": {
+    "type": "text",
+    "contract": "named study artifacts, evidence and pending limitations"
+  },
+  "permissions": [
+    "read-project"
+  ],
+  "requires": [],
+  "conflicts": [],
+  "x-runtimeRequirements": {},
+  "source": {
+    "repository": "team-study maintainer authored adaptation",
+    "snapshot": "team-study@2.0.0",
+    "license": "MIT-derived / workspace-authored; see THIRD_PARTY_NOTICES.md"
+  },
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  }
+}

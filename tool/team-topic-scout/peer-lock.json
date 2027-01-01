@@ -1,0 +1,8 @@
+{
+  "schema": "ai-peer-lock/v2",
+  "peers": [
+    "modeling-analyst",
+    "qa-engineer",
+    "research-analyst"
+  ]
+}

@@ -1,0 +1,363 @@
+# -*- coding: utf-8 -*-
+"""Config-driven harness-adapters tests: only temp workspaces and fake homes."""
+import argparse
+import hashlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.dont_write_bytecode = True
+
+REPO_SOURCE = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_SOURCE / "tool" / "harness-adapters"))
+import projector as adapter  # noqa: E402
+
+
+def save(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode())
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def snapshot(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def skill_descriptor(shell_id, platform, root, path, shadows, retire=None, blocking=True):
+    artifacts = ["wf/SKILL.md", "wfa/SKILL.md", "wfat/SKILL.md"]
+    desc = {
+        "shellId": shell_id,
+        "client": shell_id,
+        "platform": platform,
+        "dispatch": "delegated",
+        "targets": [{"root": root, "path": path, "role": "primary"}],
+        "projection": {"forms": ["skill"], "artifacts": artifacts},
+        "writeSet": [{"root": root, "path": path + "/" + name} for name in artifacts],
+        "preflight": [{"id": "frontmatter", "rule": "统一补齐 YAML frontmatter", "blocking": False}],
+        "shadowPaths": shadows,
+        "rollbackSlot": {"root": "repo", "path": "inbox/backup/harness-shell-vault/" + shell_id},
+        "reload": {"kind": "new-session", "hint": "新开 " + shell_id + " 会话"},
+        "activation": {
+            "signal": "新会话由 /wf、/wfa 或 /wfat 产生 codex/runtime/runs 证据且 objective 带 [client:" + shell_id + "]",
+            "status": "unverified",
+        },
+    }
+    if retire is not None:
+        desc["preflight"].append({
+            "id": "retire-shadows", "rule": "先消除用户级遮蔽，再开新会话验证",
+            "blocking": blocking, "paths": retire,
+        })
+    return desc
+
+
+class ConfigDrivenTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="适配器 config test ")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.home = self.root / "home"
+        self.base = self.root / "repo"
+        self.home.mkdir()
+        self.base.mkdir()
+        self.package = self.base / "tool/harness-adapters"
+        for name in ("tool/harness-adapters", "tool/wf-kernel", "config"):
+            shutil.copytree(REPO_SOURCE / name, self.base / name,
+                            ignore=shutil.ignore_patterns("__pycache__"))
+        for name in ("agent", "software"):
+            (self.base / name).mkdir()
+        shutil.copyfile(REPO_SOURCE / "AGENTS.md", self.base / "AGENTS.md")
+        for context in (
+            patch.dict(os.environ, AI_ROOT=str(self.base), USERPROFILE=str(self.home), HOME=str(self.home)),
+            patch.object(Path, "home", return_value=self.home),
+            patch.multiple(adapter, BASE=self.base, ADAPTER_DIR=self.package,
+                           MANIFEST_PATH=self.package / "manifest.json", SUMS_PATH=self.package / "SHA256SUMS",
+                           SOURCE_DIR=self.package / "source", HOSTS_DIR=self.package / "hosts"),
+        ):
+            context.start()
+            self.addCleanup(context.stop)
+        self.guard = patch.object(adapter, "_guard_writes")
+        self.guard.start()
+        self.addCleanup(self.guard.stop)
+
+    def seal(self):
+        lines = []
+        for path in sorted(self.package.rglob("*")):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(self.package).as_posix()
+            if rel == "SHA256SUMS" or "__pycache__" in path.parts:
+                continue
+            lines.append(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + rel)
+        save(self.package / "SHA256SUMS", ("\n".join(lines) + "\n").encode())
+
+    def upgrade_source(self):
+        source = self.package / "source/entry-rules.md"
+        save(source, source.read_bytes() + "测试用新规则。\n".encode())
+        self.seal()
+
+    def client_map(self):
+        return read(self.base / "config/client-map.json")
+
+    def add_client(self, shell_id, platform, root, path, shadows=(), retire=None):
+        doc = self.client_map()
+        if not any(row["client"] == shell_id for row in doc["clients"]):
+            doc["clients"].append({
+                "client": shell_id, "platform": platform, "dispatch": "delegated",
+                "status": "active", "displayName": shell_id.title(),
+            })
+        save(self.base / "config/client-map.json", doc)
+        desc = skill_descriptor(shell_id, platform, root, path, list(shadows), retire)
+        save(self.package / "hosts" / (shell_id + ".json"), desc)
+        self.seal()
+        return desc
+
+    def install(self, shell, plan=None, rollback=False, shadows=False):
+        plan = None if rollback else plan or adapter.plan(shell)
+        hashes = {} if rollback else plan["to"]
+        args = argparse.Namespace(
+            shell=shell, rollback=rollback, overwrite_tamper=False,
+            retire_shadows=shadows, source=hashes.get("sourceSha256"),
+            renderer=hashes.get("rendererSha256"),
+        )
+        with patch.object(sys, "stdin", io.StringIO(json.dumps(plan))):
+            return adapter._install(args)
+
+    def test_antigravity_shaped_descriptor_full_lifecycle(self):
+        shadows = [{"root": "user-home", "path": ".gemini/config/skills/" + entry}
+                   for entry in ("wf", "wfa", "wfat")]
+        self.add_client("antigravity", "codex", "repo", ".agents/skills", shadows, shadows)
+        # Old borrowed shadows present in the fake home only.
+        for entry in ("wf", "wfa", "wfat"):
+            save(self.home / ".gemini/config/skills" / entry / "SKILL.md",
+                 ("---\nname: " + entry + "\n---\n来源标记：`[client:codex]`\n").encode())
+        save(self.home / ".gemini/config/skills/unrelated/keep.md", b"keep")
+
+        desc = adapter._descriptor("antigravity")
+        self.assertEqual(desc["activation"]["status"], "unverified")
+        view = adapter.plan("antigravity")
+        self.assertEqual(view["from"]["status"], "absent")
+        self.assertTrue(view["riskFlags"]["retireShadows"])
+        self.assertEqual(len([s for s in view["shadows"] if s["path"].startswith(".gemini/")]), 3)
+        before = snapshot(self.root)
+        with self.assertRaises(adapter.ProjectorError):
+            self.install("antigravity", view, shadows=False)
+        self.assertEqual(snapshot(self.root), before)
+        result = self.install("antigravity", adapter.plan("antigravity"), shadows=True)
+        self.assertTrue(result["ok"])
+        for entry in ("wf", "wfa", "wfat"):
+            body = (self.base / ".agents/skills" / entry / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("client: antigravity", body)
+            self.assertIn("platform: codex", body)
+            self.assertFalse((self.home / ".gemini/config/skills" / entry).exists())
+        self.assertEqual((self.home / ".gemini/config/skills/unrelated/keep.md").read_bytes(), b"keep")
+        self.assertTrue((self.home / ".antigravity/harness-adapters/receipt.json").is_file())
+
+        doc = adapter.validate()
+        rows = {r["shellId"]: r for r in doc["rows"] if r["role"] == "primary"}
+        self.assertEqual(rows["antigravity"]["status"], "in-sync")
+        self.assertEqual(rows["antigravity"]["root"], "repo")
+        after_install = snapshot(self.base / ".agents")
+
+        self.upgrade_source()
+        stale = adapter.plan("antigravity")
+        self.assertEqual(stale["from"]["status"], "stale-upstream")
+        self.assertFalse(stale["riskFlags"]["retireShadows"])
+        self.install("antigravity", stale)
+        self.assertNotEqual(snapshot(self.base / ".agents"), after_install)
+        restored = self.install("antigravity", rollback=True)
+        self.assertTrue(restored["ok"])
+        self.assertEqual(restored["status"], "stale-upstream")
+        self.assertEqual(snapshot(self.base / ".agents"), after_install)
+
+    def test_user_home_skill_primary_installs_in_fake_home(self):
+        self.add_client("mytool", "codex", "user-home", ".mytool/skills")
+        view = adapter.plan("mytool")
+        self.assertEqual(view["from"]["status"], "absent")
+        self.install("mytool", view)
+        for entry in ("wf", "wfa", "wfat"):
+            body = (self.home / ".mytool/skills" / entry / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("client: mytool", body)
+        self.assertTrue((self.home / ".mytool/harness-adapters/receipt.json").is_file())
+        doc = adapter.validate()
+        rows = {r["shellId"]: r for r in doc["rows"] if r["role"] == "primary"}
+        self.assertEqual(rows["mytool"]["status"], "in-sync")
+        self.assertEqual(rows["mytool"]["root"], "user-home")
+
+    def test_rejects_dangerous_primary_namespaces(self):
+        doc = self.client_map()
+        doc["clients"].append({"client": "antigravity", "platform": "codex",
+                               "dispatch": "delegated", "status": "active"})
+        bad = [
+            ("repo", "tool/skills"),
+            ("repo", "agent/skills"),
+            ("repo", "software/skills"),
+            ("repo", "config/skills"),
+            ("repo", "share/skills"),
+            ("repo", "architecture-manager/skills"),
+            ("repo", "inbox/skills"),
+            ("repo", "docs/skills"),
+            ("repo", "versions/skills"),
+            ("repo", ".git/hooks"),
+            ("repo", "foo/runtime/skills"),
+            ("repo", "foo/Runtime/skills"),
+            ("repo", ".foo/Runtime/skills"),
+            ("repo", "TOOL/skills"),
+            ("repo", "../evil"),
+            ("repo", "/absolute/skills"),
+            ("repo", "foo\\bar"),
+            ("repo", "C:/skills"),
+            ("user-home", ".ssh/skills"),
+            ("user-home", ".gnupg/skills"),
+            ("user-home", ".aws/skills"),
+            ("user-home", ".kube/skills"),
+            ("user-home", ".docker/skills"),
+            ("user-home", ".config/gcloud/skills"),
+            ("user-home", ".config/GCloud/skills"),
+            ("user-home", ".npm/skills"),
+            ("user-home", ".cargo/skills"),
+            ("user-home", ".rustup/skills"),
+            ("user-home", ".git/skills"),
+            ("user-home", "foo/runtime/skills"),
+            ("user-home", ".gemini/runtime/skills"),
+            ("user-home", "../evil"),
+        ]
+        for root, path in bad:
+            with self.subTest(root=root, path=path):
+                desc = skill_descriptor("antigravity", "codex", root, path, [])
+                with self.assertRaises(adapter.ProjectorError) as ctx:
+                    adapter._validate_descriptor(desc, "antigravity", doc)
+                self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
+
+    def test_rejects_dangerous_shadow_paths(self):
+        doc = self.client_map()
+        doc["clients"].append({"client": "antigravity", "platform": "codex",
+                               "dispatch": "delegated", "status": "active"})
+        bad = [
+            ("user-home", ".ssh/old"),
+            ("user-home", ".config/gcloud/old"),
+            ("user-home", ".config/GCloud/old"),
+            ("repo", "tool/old"),
+            ("repo", ".git/old"),
+            ("user-home", "foo/runtime/skills/wf"),
+            ("repo", "foo/Runtime/old"),
+            ("repo", "../escape"),
+            ("repo", "/absolute/old"),
+            ("repo", "foo\\bar"),
+        ]
+        for root, path in bad:
+            with self.subTest(root=root, path=path):
+                desc = skill_descriptor("antigravity", "codex", "repo", ".agents/skills",
+                                        [{"root": root, "path": path}])
+                with self.assertRaises(adapter.ProjectorError) as ctx:
+                    adapter._validate_descriptor(desc, "antigravity", doc)
+                self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
+
+    def test_rejects_overlapping_managed_targets_and_shadows(self):
+        doc = self.client_map()
+        doc["clients"].append({"client": "antigravity", "platform": "codex",
+                               "dispatch": "delegated", "status": "active"})
+        overlap = skill_descriptor("antigravity", "codex", "repo", ".codebuddy/skills", [])
+        adapter._validate_descriptor(overlap, "antigravity", doc)
+        all_desc = {d["shellId"]: d for d in adapter._descriptors()}
+        all_desc["antigravity"] = overlap
+        with self.assertRaises(adapter.ProjectorError) as ctx:
+            adapter._check_cross_shell(all_desc)
+        self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
+
+        shadow_overlap = skill_descriptor(
+            "antigravity", "codex", "repo", ".agents/skills",
+            [{"root": "repo", "path": ".codebuddy/skills/wf"}])
+        adapter._validate_descriptor(shadow_overlap, "antigravity", doc)
+        all_desc["antigravity"] = shadow_overlap
+        with self.assertRaises(adapter.ProjectorError) as ctx:
+            adapter._check_cross_shell(all_desc)
+        self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
+
+    def test_retire_shadows_scope_rules(self):
+        doc = self.client_map()
+        doc["clients"].append({"client": "antigravity", "platform": "codex",
+                               "dispatch": "delegated", "status": "active"})
+        shadows = [
+            {"root": "user-home", "path": ".gemini/config/skills/wf"},
+            {"root": "user-home", "path": ".gemini/config/skills/wfa"},
+            {"root": "repo", "path": ".agents/legacy"},
+        ]
+        base = skill_descriptor("antigravity", "codex", "repo", ".agents/skills", shadows)
+
+        def bad(retire, blocking=True, shadow_list=None):
+            desc = dict(base)
+            desc["shadowPaths"] = shadows if shadow_list is None else shadow_list
+            desc["preflight"] = [{"id": "frontmatter", "rule": "统一补齐 YAML frontmatter", "blocking": False},
+                                 {"id": "retire-shadows", "rule": "先消除用户级遮蔽，再开新会话验证",
+                                  "blocking": blocking, "paths": retire}]
+            return desc
+
+        # repo-rooted path is refused even when it is listed in shadowPaths.
+        cases = [
+            ([{"root": "repo", "path": ".agents/legacy"}], True),
+            ([{"root": "user-home", "path": ".gemini/config/skills/wf"}], False),
+            ([{"root": "user-home", "path": ".gemini/config/skills/other"}], True),
+            ([], True),
+        ]
+        for retire, blocking in cases:
+            with self.subTest(retire=retire, blocking=blocking):
+                with self.assertRaises(adapter.ProjectorError) as ctx:
+                    adapter._validate_descriptor(bad(retire, blocking), "antigravity", doc)
+                self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
+
+        good = bad([{"root": "user-home", "path": ".gemini/config/skills/wf"}])
+        self.assertIs(adapter._validate_descriptor(good, "antigravity", doc), good)
+
+    def test_safe_dot_namespace_accepts_known_client_namespaces(self):
+        for path in (".agents/skills", ".claude/skills", ".cursor/skills", ".windsurf/skills",
+                     ".cline/skills", ".gemini/config/skills"):
+            self.assertTrue(adapter._safe_dot_namespace(path), path)
+        for path in (".ssh/skills", ".config/gcloud/x", ".git/hooks", "tool/skills",
+                     "../evil", "relative/skills", ".gemini/runtime/skills"):
+            self.assertFalse(adapter._safe_dot_namespace(path), path)
+
+    def test_case_aliased_cross_shell_overlap_rejected(self):
+        first = skill_descriptor("agents", "codex", "repo", ".agents/Skills", [])
+        second = skill_descriptor("bee", "codex", "repo", ".agents/skills", [])
+        with self.assertRaises(adapter.ProjectorError) as ctx:
+            adapter._check_cross_shell({"agents": first, "bee": second})
+        self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
+        self.assertIn("overlap", ctx.exception.message)
+
+        shadowed = skill_descriptor("bee", "codex", "repo", ".bee/skills",
+                                    [{"root": "repo", "path": ".agents/skills/wf"}])
+        with self.assertRaises(adapter.ProjectorError) as ctx:
+            adapter._check_cross_shell({"agents": first, "bee": shadowed})
+        self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
+
+    def test_existing_seven_descriptors_still_validate(self):
+        descriptors = adapter._descriptors()
+        self.assertEqual([d["shellId"] for d in descriptors],
+                         ["workbuddy", "codebuddy", "trae", "qoder", "qoder-cn", "codex", "zcode"])
+        for desc in descriptors:
+            self.assertIs(adapter._validate_descriptor(desc, desc["shellId"]), desc)
+        zcode = adapter._descriptor("zcode")
+        retire = [item for item in zcode["preflight"] if item["id"] == "retire-shadows"]
+        self.assertEqual(len(retire), 1)
+        self.assertTrue(retire[0]["blocking"])
+        doc = adapter.validate()
+        self.assertEqual(set(doc["descriptors"]),
+                         {"workbuddy", "codebuddy", "trae", "qoder", "qoder-cn", "codex", "zcode",
+                          "architecture-manager"})
+        self.assertEqual({r["shellId"] for r in doc["rows"]}, set(doc["descriptors"]))
+        self.assertEqual(len([r for r in doc["rows"] if r["role"] == "primary"]), 7)
+        self.assertEqual(len([r for r in doc["rows"] if r["role"] == "control-only"]), 1)
+        self.assertNotIn("error", doc)
+
+
+if __name__ == "__main__":
+    unittest.main()

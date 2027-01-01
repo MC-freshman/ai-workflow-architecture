@@ -1,0 +1,89 @@
+{
+  "shellId": "antigravity",
+  "client": "antigravity",
+  "platform": "codex",
+  "dispatch": "delegated",
+  "targets": [
+    {
+      "root": "repo",
+      "path": ".agents/skills",
+      "role": "primary"
+    }
+  ],
+  "projection": {
+    "forms": [
+      "skill"
+    ],
+    "artifacts": [
+      "wf/SKILL.md",
+      "wfa/SKILL.md",
+      "wfat/SKILL.md"
+    ]
+  },
+  "writeSet": [
+    {
+      "root": "repo",
+      "path": ".agents/skills/wf/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": ".agents/skills/wfa/SKILL.md"
+    },
+    {
+      "root": "repo",
+      "path": ".agents/skills/wfat/SKILL.md"
+    }
+  ],
+  "preflight": [
+    {
+      "id": "frontmatter",
+      "rule": "统一补齐 YAML frontmatter",
+      "blocking": false
+    },
+    {
+      "id": "retire-shadows",
+      "rule": "先消除用户级遮蔽，再开新会话验证",
+      "blocking": true,
+      "paths": [
+        {
+          "root": "user-home",
+          "path": ".gemini/config/skills/wf"
+        },
+        {
+          "root": "user-home",
+          "path": ".gemini/config/skills/wfa"
+        },
+        {
+          "root": "user-home",
+          "path": ".gemini/config/skills/wfat"
+        }
+      ]
+    }
+  ],
+  "shadowPaths": [
+    {
+      "root": "user-home",
+      "path": ".gemini/config/skills/wf"
+    },
+    {
+      "root": "user-home",
+      "path": ".gemini/config/skills/wfa"
+    },
+    {
+      "root": "user-home",
+      "path": ".gemini/config/skills/wfat"
+    }
+  ],
+  "rollbackSlot": {
+    "root": "repo",
+    "path": "inbox/backup/harness-shell-vault/antigravity"
+  },
+  "reload": {
+    "kind": "new-session",
+    "hint": "新开 Antigravity 会话并确认命中工作区 .agents/skills"
+  },
+  "activation": {
+    "signal": "新会话由 /wf、/wfa 或 /wfat 产生 codex/runtime/runs 证据且 objective 带 [client:antigravity]",
+    "status": "verified"
+  }
+}

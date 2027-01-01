@@ -134,6 +134,76 @@
       "channel": "platform:connection",
       "phase": "query"
     },
+    "diagnoseMultiEnd": {
+      "channel": "platform:multi-end-doctor",
+      "phase": "query",
+      "backend": "diagnoseMultiEnd",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "buildActivationCard": {
+      "channel": "platform:activation-card",
+      "phase": "query",
+      "backend": "buildActivationCard",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "detectClientOnboarding": {
+      "channel": "platform:client-onboard-detect",
+      "phase": "query",
+      "backend": "detectClientOnboarding",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "previewNewClientOnboarding": {
+      "channel": "platform:client-onboard-preview",
+      "phase": "plan",
+      "backend": "buildNewClientOnboardingPlan",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "applyNewClientOnboarding": {
+      "channel": "platform:client-onboard-apply",
+      "phase": "execute",
+      "backend": "applyNewClientOnboardingPlan",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "readArchitectureTopology": {
+      "channel": "resources:arch-topology",
+      "phase": "query",
+      "backend": "readArchitectureTopology",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "readResourceDependencyGraph": {
+      "channel": "resources:dep-graph",
+      "phase": "query",
+      "backend": "readResourceDependencyGraph",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "readT3OrchestrationGraph": {
+      "channel": "plans:t3-graph",
+      "phase": "query",
+      "backend": "readT3OrchestrationGraph",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "listT3GraphSources": {
+      "channel": "plans:t3-sources",
+      "phase": "query",
+      "backend": "listT3GraphSources",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "parseT3OrchestrationGraph": {
+      "channel": "plans:t3-parse",
+      "phase": "query",
+      "backend": "parseT3OrchestrationGraph",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
     "refreshPlatform": {
       "channel": "platform:refresh",
       "phase": "execute"
@@ -730,6 +800,27 @@
       "backend": "readGlobalUpdateHistory",
       "argumentsStyle": "input",
       "taskMode": "owned"
+    },
+    "detectLocalBootstrapState": {
+      "channel": "platform:bootstrap-detect",
+      "phase": "query",
+      "backend": "detectLocalBootstrapState",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "previewLocalBootstrap": {
+      "channel": "platform:bootstrap-preview",
+      "phase": "plan",
+      "backend": "buildLocalBootstrapPlan",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
+    },
+    "applyLocalBootstrap": {
+      "channel": "platform:bootstrap-apply",
+      "phase": "execute",
+      "backend": "applyLocalBootstrapPlan",
+      "argumentsStyle": "input",
+      "taskMode": "owned"
     }
   },
   "planKinds": [
@@ -776,6 +867,8 @@
     "platform-resource-default",
     "automatic-software-intake",
     "platform-global-update",
-    "platform-global-update-restore"
+    "platform-global-update-restore",
+    "client-onboarding",
+    "local-bootstrap"
   ]
 }

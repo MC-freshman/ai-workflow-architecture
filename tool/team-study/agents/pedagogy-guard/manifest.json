@@ -1,0 +1,50 @@
+{
+  "schema": "ai-agent/v2",
+  "id": "pedagogy-guard",
+  "version": "1.0.0",
+  "displayName": "pedagogy-guard",
+  "role": "独立反认知外包审计：检查泄漏答案、谄媚、过早闭合缺口、绕过 attempt-first 与作弊 / 代写请求，输出 verdict 与 findings。",
+  "prompt": "prompt.md",
+  "toolLock": "tool-lock.json",
+  "workflows": [
+    "pedagogy-guard-pipeline"
+  ],
+  "runnerWorkflow": "pedagogy-guard-pipeline",
+  "policies": [
+    "project-scoped",
+    "no-credentials",
+    "no-destructive-default"
+  ],
+  "permissions": {
+    "filesystem": "project-scoped",
+    "network": "deny",
+    "process": "allowlisted-only"
+  },
+  "windowProfile": 128000,
+  "x-contextBudget": {
+    "schema": "ai-context-budget-policy/v1",
+    "coreMax": 2500,
+    "auxiliaryMax": 4000,
+    "stageMax": 1500,
+    "normalMax": 8000,
+    "absoluteMax": 12000,
+    "reworkAllowance": 2,
+    "deepReadBatchMax": 4000,
+    "handoffMax": 2000,
+    "estimator": "cjk-1.1-other-3.6-v1",
+    "coreSkill": "domain-core-pedagogy-guard",
+    "windowSharePercent": 25
+  },
+  "x-taskCategories": [
+    "反认知外包审计"
+  ],
+  "x-domainBoundary": "只审计证据，不教学、不出题、不评分、不修改上游产物。",
+  "x-runtimeRequirements": {},
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "skills": [
+    "domain-core-pedagogy-guard",
+    "pedagogy-guard-task-01"
+  ]
+}

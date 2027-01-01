@@ -6,6 +6,7 @@
 // registry module's `replacement` field after passing contract tests (docs/module-replacement.md).
 export const panelLoaders = {
   'panel-anchor': { load: () => import('../../panels/anchor.jsx'), pick: ['AnchorPanel'] },
+  'panel-architecture-topology': { load: () => import('../../panels/architecture-topology.jsx'), pick: ['ArchitectureTopologyPanel'] },
   'panel-audit': { load: () => import('../../panels/audit.jsx'), pick: ['AuditPanel'] },
   'panel-body-intake-panel': { load: () => import('../intake/BodyIntakePanel.jsx'), pick: ['BodyIntakePanel'], keyedBySession: true },
   'panel-catalog': { load: () => import('../../panels/catalog.jsx'), pick: ['CatalogPanel'] },
@@ -18,6 +19,7 @@ export const panelLoaders = {
   'panel-governance': { load: () => import('../../panels/governance.jsx'), pick: ['GovernancePanel'] },
   'panel-inbox': { load: () => import('../../panels/inbox.jsx'), pick: ['InboxPanel'] },
   'panel-integration': { load: () => import('../../panels/integration.jsx'), pick: ['IntegrationPanel'] },
+  'panel-multi-end-matrix': { load: () => import('../../panels/multi-end-matrix.jsx'), pick: ['MultiEndMatrixPanel'] },
   'panel-onboard': { load: () => import('../../panels/onboard.jsx'), pick: ['OnboardPanel'] },
   'panel-plan-preview': { load: () => import('../../panels/plan-preview.jsx'), pick: ['PlanPreview'] },
   'panel-plancenter': { load: () => import('../../panels/plancenter.jsx'), pick: ['PlanCenterPanel'] },

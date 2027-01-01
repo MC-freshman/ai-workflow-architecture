@@ -1,0 +1,13 @@
+{
+  "schema": "ai-release-source/v1",
+  "id": "feynman-check",
+  "version": "1.0.0",
+  "origin": "adapted from verified MIT/CC0 upstream learning methods; see THIRD_PARTY_NOTICES.md",
+  "references": [
+    {
+      "resource": "THIRD_PARTY_NOTICES.md",
+      "version": "team-study@2.0.0",
+      "when": "核对上游仓库、许可与改编范围"
+    }
+  ]
+}

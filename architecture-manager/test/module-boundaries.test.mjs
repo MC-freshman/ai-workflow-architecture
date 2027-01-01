@@ -38,6 +38,8 @@ test('application boundary exposes the complete IPC domain surface', () => {
     'prepareAutomaticOnboardingPlan','buildNativeClientPlan','probeNativeClient','probeNativeClientWithAi','nativeClientStatus','suggestBodyImport','buildAutomaticTextBodyPlan',
     'inspectRunDirectory', 'listPlatformRuns', 'listRunLedger', 'listModuleShelf', 'inspectRunTimeline', 'inspectRunGraph', 'readRunArtifact', 'diffRuns', 'startRun', 'listDefinitions', 'inspectDefinition',
     'readHarnessSync', 'applyHarnessSync',
+    'detectLocalBootstrapState', 'buildLocalBootstrapPlan', 'applyLocalBootstrapPlan',
+    'diagnoseMultiEnd', 'buildActivationCard', 'detectClientOnboarding', 'buildNewClientOnboardingPlan', 'applyNewClientOnboardingPlan', 'readArchitectureTopology', 'readResourceDependencyGraph', 'readT3OrchestrationGraph', 'listT3GraphSources', 'parseT3OrchestrationGraph',
     'readDefectBook', 'verifyDefectBook', 'inspectInbox', 'readAuditEvents', 'readGateCockpit', 'buildTraceWaterfall', 'filterTraceSpans', 'readTraceWaterfall',
     'runPlatformCheck', 'scanSensitiveFiles', 'scanWorkspace', 'suggestPlatformBridge', 'verifyPlanTarget', 'verifySoftwareImport', 'verifySoftwareRecipe'
   ];

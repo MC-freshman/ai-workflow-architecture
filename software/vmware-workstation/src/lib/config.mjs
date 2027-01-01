@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const VMRUN_CANDIDATES = [
-  '<local-tool-body-path>',
+  'D:\\VMwareVMware\\vmrun.exe',
   'C:\\Program Files (x86)\\VMware\\VMware Workstation\\vmrun.exe',
   'C:\\Program Files\\VMware\\VMware Workstation\\vmrun.exe',
   'C:\\Program Files (x86)\\VMware\\VMware VIX\\vmrun.exe'

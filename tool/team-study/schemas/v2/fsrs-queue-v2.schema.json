@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/team-study/2.0/fsrs-queue-v2.schema.json",
+  "title": "FSRS-6.3.5 spaced-repetition card queue (ai-fsrs-queue/v2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "algorithm", "desiredRetention", "enableFuzzing", "cards"],
+  "properties": {
+    "schema": {
+      "const": "ai-fsrs-queue/v2"
+    },
+    "algorithm": {
+      "const": "FSRS-6.3.5"
+    },
+    "desiredRetention": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "enableFuzzing": {
+      "type": "boolean"
+    },
+    "parameters": {
+      "type": "array",
+      "minItems": 21,
+      "maxItems": 21,
+      "items": { "type": "number" }
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "topic",
+          "source",
+          "cardId",
+          "state",
+          "step",
+          "difficulty",
+          "stability",
+          "retrievability",
+          "due",
+          "lastReview",
+          "ratingHistory"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "topic": { "type": "string", "minLength": 1 },
+          "source": {
+            "enum": ["mistake", "concept", "feynman"]
+          },
+          "cardId": { "type": "integer" },
+          "state": {
+            "enum": ["learning", "review", "relearning"]
+          },
+          "step": { "type": ["integer", "null"], "minimum": 0 },
+          "difficulty": {
+            "type": ["number", "null"],
+            "minimum": 1,
+            "maximum": 10
+          },
+          "stability": {
+            "type": ["number", "null"],
+            "minimum": 0.001
+          },
+          "retrievability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Predicted recall probability at the stored reference time (0 for a never-reviewed card; pre-review retrievability after review)."
+          },
+          "due": { "type": "string", "format": "date-time" },
+          "lastReview": {
+            "oneOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "ratingHistory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rating", "at"],
+              "properties": {
+                "rating": { "enum": ["again", "hard", "good", "easy"] },
+                "at": { "type": "string", "format": "date-time" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

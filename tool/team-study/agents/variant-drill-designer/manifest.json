@@ -1,0 +1,55 @@
+{
+  "schema": "ai-agent/v2",
+  "id": "variant-drill-designer",
+  "version": "1.0.0",
+  "displayName": "variant-drill-designer",
+  "role": "生成盲测前测、四档试卷（题卷与答案卷分离）、同模型变式、交错混合与闭式/因果记忆卡；不泄漏答案，不评分。",
+  "prompt": "prompt.md",
+  "toolLock": "tool-lock.json",
+  "workflows": [
+    "variant-drill-designer-pipeline"
+  ],
+  "runnerWorkflow": "variant-drill-designer-pipeline",
+  "policies": [
+    "project-scoped",
+    "no-credentials",
+    "no-destructive-default"
+  ],
+  "permissions": {
+    "filesystem": "project-scoped",
+    "network": "deny",
+    "process": "allowlisted-only"
+  },
+  "windowProfile": 128000,
+  "x-contextBudget": {
+    "schema": "ai-context-budget-policy/v1",
+    "coreMax": 2500,
+    "auxiliaryMax": 4000,
+    "stageMax": 1500,
+    "normalMax": 8000,
+    "absoluteMax": 12000,
+    "reworkAllowance": 2,
+    "deepReadBatchMax": 4000,
+    "handoffMax": 2000,
+    "estimator": "cjk-1.1-other-3.6-v1",
+    "coreSkill": "domain-core-variant-drill-designer",
+    "windowSharePercent": 25
+  },
+  "x-taskCategories": [
+    "盲测前测",
+    "同模型变式与交错",
+    "四档模考卷"
+  ],
+  "x-domainBoundary": "管题目与记忆卡生成；教学交 socratic-tutor，评分与错题分类交 rubric-error-auditor。",
+  "x-runtimeRequirements": {},
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "skills": [
+    "anki-cloze-causal",
+    "domain-core-variant-drill-designer",
+    "exam-paper-generator",
+    "variant-drill-designer-task-01",
+    "variant-interleaving"
+  ]
+}

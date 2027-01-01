@@ -31,6 +31,7 @@
     "channels": []
   },
   "dependsOn": [
+    "panel-architecture-topology",
     "panel-plancenter",
     "panel-pulse",
     "panel-stats"

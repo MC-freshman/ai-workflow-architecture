@@ -1,0 +1,50 @@
+{
+  "schema": "ai-agent/v2",
+  "id": "curriculum-verifier",
+  "version": "1.0.0",
+  "displayName": "curriculum-verifier",
+  "role": "核验考纲 / 考试蓝图 / 教材依据并维护 RESOURCES.md 高可信锚点；标注 Beyond your notes 边界，零虚构考点。",
+  "prompt": "prompt.md",
+  "toolLock": "tool-lock.json",
+  "workflows": [
+    "curriculum-verifier-pipeline"
+  ],
+  "runnerWorkflow": "curriculum-verifier-pipeline",
+  "policies": [
+    "project-scoped",
+    "no-credentials",
+    "no-destructive-default"
+  ],
+  "permissions": {
+    "filesystem": "project-scoped",
+    "network": "deny",
+    "process": "allowlisted-only"
+  },
+  "windowProfile": 128000,
+  "x-contextBudget": {
+    "schema": "ai-context-budget-policy/v1",
+    "coreMax": 2500,
+    "auxiliaryMax": 4000,
+    "stageMax": 1500,
+    "normalMax": 8000,
+    "absoluteMax": 12000,
+    "reworkAllowance": 2,
+    "deepReadBatchMax": 4000,
+    "handoffMax": 2000,
+    "estimator": "cjk-1.1-other-3.6-v1",
+    "coreSkill": "domain-core-curriculum-verifier",
+    "windowSharePercent": 25
+  },
+  "x-taskCategories": [
+    "考纲与教材依据"
+  ],
+  "x-domainBoundary": "管课程依据与来源；不出题、不教学、不评分。",
+  "x-runtimeRequirements": {},
+  "integrity": {
+    "sha256Manifest": "SHA256SUMS"
+  },
+  "skills": [
+    "curriculum-verifier-task-01",
+    "domain-core-curriculum-verifier"
+  ]
+}

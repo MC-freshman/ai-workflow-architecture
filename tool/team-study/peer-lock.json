@@ -1,0 +1,14 @@
+{
+  "schema": "ai-peer-lock/v2",
+  "peers": [
+    "curriculum-verifier",
+    "data-analyst",
+    "document-engineer",
+    "pedagogy-guard",
+    "rubric-error-auditor",
+    "socratic-tutor",
+    "study-planner",
+    "variant-drill-designer",
+    "visualization-engineer"
+  ]
+}

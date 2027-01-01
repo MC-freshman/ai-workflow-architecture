@@ -19,8 +19,8 @@ function rootFor(id, target, replacement) {
   return createCompositionRoot({ modules, manifests, adapters });
 }
 
-test('all 82 replaceable contracts route to a replacement adapter without error', () => {
-  assert.equal(replaceable.length, 82);
+test('all 85 replaceable contracts route to a replacement adapter without error', () => {
+  assert.equal(replaceable.length, 85);
   for (const row of replaceable) {
     const target = 'virtual:' + row.id;
     const root = rootFor(row.id, target, target);
@@ -44,7 +44,7 @@ test('all 4 protected cores refuse replacement', () => {
 });
 
 test('V3 ledger records contract-tested without claiming real replacement', () => {
-  assert.equal(STATUS.summary.contractTested, 82);
+  assert.equal(STATUS.summary.contractTested, 85);
   assert.equal(STATUS.summary.realReplacement, 0);
   assert.deepEqual(STATUS.summary.realReplacementIds, []);
   for (const row of STATUS.modules.filter((item) => item.replaceable)) {

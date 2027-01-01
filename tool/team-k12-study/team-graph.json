@@ -1,0 +1,2221 @@
+{
+  "schema": "ai-team-graph/v2",
+  "workflowId": "team-k12-study",
+  "workflowVersion": "1.0.0",
+  "scenario": "default",
+  "displayName": "初高中同步与中高考备考专家团（9 人 · 双模自适应）",
+  "description": "面向初高中同步、中考与三新高考备考的双模学习图：4 条学习轨道 × 4 个复习轮次 × 3 档水平。standard 启用完整过程技能脚手架；frontier 通过 from-channel(runProfile/constraintProfile) 将 13 个核心教学 subgraph 切到空 frontier 场景，并在 PLAN_STUDY_PATH 后改走薄 outcome-contract-v2；3 个可选支持 subgraph（VISUAL_NOTES/DOC_PACKAGE/SCORE_ANALYTICS）沿用显式 standard（上游代理未声明 frontier 场景且不含过程脚手架）。未成年人保护、防代写、严禁超纲未标注、错题闭合须 ≥2 次间隔独立变式、禁写「粗心」、SAFETY_STOP 永不豁免。",
+  "entry": "AUTO_INTAKE",
+  "roles": [
+    {
+      "name": "planner",
+      "agent": "k12-coach",
+      "tools": [
+        "repo-read"
+      ],
+      "canWrite": false,
+      "description": "负责摸底、同步与一二三轮节奏排期、基础中档压轴时间分配、单次负荷保护与 LR-NNNN 学习记录；不替学生答题。"
+    },
+    {
+      "name": "closer",
+      "agent": "k12-coach",
+      "tools": [
+        "repo-read",
+        "test-run"
+      ],
+      "canWrite": false,
+      "description": "CLOSURE 收口校验角色：聚合收口证据并运行 validate_consistency.py 一致性门禁（test-run 仅用于受控脚本门禁）。"
+    },
+    {
+      "name": "curator",
+      "agent": "k12-curriculum-anchor",
+      "tools": [
+        "repo-read",
+        "doc-search"
+      ],
+      "canWrite": false,
+      "description": "负责课标、教材版本与省市考情锚定，标注学业质量水平等级与教材例题原型；超纲必须标注，零虚构考点。"
+    },
+    {
+      "name": "tutor",
+      "agent": "k12-socratic-tutor",
+      "tools": [
+        "repo-read"
+      ],
+      "canWrite": false,
+      "description": "负责三步预习导学、示范渐隐、同模型异题示范、单问即停的苏格拉底循环、L1–L4 渐进提示与费曼小老师；绝不直接给出作业答案。"
+    },
+    {
+      "name": "examiner",
+      "agent": "k12-drill-examiner",
+      "tools": [
+        "repo-read"
+      ],
+      "canWrite": false,
+      "description": "负责基础中档压轴分层题单、同模型变式与交错混合、四档仿真卷（题卷与答案解析物理分离）与背诵记忆卡。"
+    },
+    {
+      "name": "grader",
+      "agent": "k12-rubric-auditor",
+      "tools": [
+        "repo-read"
+      ],
+      "canWrite": false,
+      "description": "负责中高考仿真步骤分与采分点、素养 Level 1–4、答题规范体检、C/P/S/R 错因归类与置信度校准。"
+    },
+    {
+      "name": "guard",
+      "agent": "k12-minor-guard",
+      "tools": [
+        "repo-read"
+      ],
+      "canWrite": false,
+      "description": "独立未成年人保护与反代写审计：拦截直接答案、代写、谄媚、焦虑施压、过早闭合、超纲未标注、超负荷、作弊与身心风险（触发 SAFETY_STOP）。"
+    },
+    {
+      "name": "visualizer",
+      "agent": "visualization-engineer",
+      "tools": [
+        "repo-read",
+        "draw"
+      ],
+      "canWrite": false,
+      "description": "可选支持角色：生成几何辅助线、函数图像、受力分析与思维导图，不修改学习数据。"
+    },
+    {
+      "name": "docsmith",
+      "agent": "document-engineer",
+      "tools": [
+        "repo-read",
+        "fs-write"
+      ],
+      "canWrite": true,
+      "description": "可选支持角色：产出可打印导学案、活页错题卡、分离式模拟卷与答案册、可选家校简报，限定授权工作区写入。"
+    },
+    {
+      "name": "analyst",
+      "agent": "data-analyst",
+      "tools": [
+        "repo-read",
+        "test-run"
+      ],
+      "canWrite": false,
+      "description": "可选支持角色：分析月考模考得分率曲线、模块失分分布与时间分配复盘。"
+    }
+  ],
+  "channels": {
+    "objective": {
+      "type": "string",
+      "reducer": "last_value",
+      "initial": ""
+    },
+    "intake": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "runProfile": {
+      "type": "object",
+      "reducer": "last_value",
+      "initial": {
+        "schema": "ai-k12-run-profile/v2",
+        "track": "junior-daily",
+        "reviewRound": "sync",
+        "gradeLevel": "grade-7",
+        "subject": "math",
+        "textbookEdition": "unspecified",
+        "examRegion": "unspecified",
+        "constraintProfile": "standard",
+        "learnerLevel": "foundation",
+        "sessionMinutesBudget": 40,
+        "optionalRoles": {
+          "workedExampleFading": true,
+          "modelBreakthrough": true,
+          "timedMock": true,
+          "visualNotes": true,
+          "docPackage": true,
+          "scoreAnalytics": true,
+          "parentDigest": true
+        },
+        "optionalSkills": {
+          "mode": "default-required",
+          "disabled": []
+        },
+        "safetyRiskTriggers": [],
+        "skippedOptionalRoles": []
+      }
+    },
+    "loadCheck": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "decisionsLog": {
+      "type": "array",
+      "reducer": "append_unique",
+      "initial": []
+    },
+    "peerRuns": {
+      "type": "array",
+      "reducer": "append_unique",
+      "initial": []
+    },
+    "learnerProfile": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "syllabusAnchor": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "outcomeContract": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "studyPlan": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "planApproval": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "previewGuide": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "pretestResult": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "fadingResult": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "breakthroughResult": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "inquiryResult": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "feynmanCheck": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "attemptGate": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "similarDemoResult": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "socraticResult": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "variantResult": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "mockExam": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "timedMockResult": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "mockResult": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "rubricAudit": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "mistakeLedger": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "calibrationLog": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "guardAudit": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "fsrsQueue": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "reviewQueueStatus": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "visualNotes": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "docPackage": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "scoreAnalytics": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "parentDigest": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "showDeliverDecision": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "closure": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "g10Decision": {
+      "type": "object",
+      "reducer": "last_value"
+    },
+    "g10Ledger": {
+      "type": "object",
+      "reducer": "last_value",
+      "initial": {
+        "schema": "ai-g10-ledger/v1",
+        "reviewRounds": 0,
+        "lastStatus": "none",
+        "fingerprints": {},
+        "lastTrip": null,
+        "grantedExtraSupersteps": 0,
+        "gateRefs": []
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "AUTO_INTAKE",
+      "kind": "prompt",
+      "worker": "planner",
+      "reads": [
+        "objective"
+      ],
+      "writes": [
+        "intake",
+        "runProfile",
+        "decisionsLog"
+      ],
+      "outputs": "schemas/v2/run-profile-v2.schema.json",
+      "gates": [
+        "gate-run-profile"
+      ],
+      "auditGates": [
+        "G1"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "自动立项：识别学习轨道（初中同步 / 高中同步 / 中考备考 / 三新高考备考）、复习轮次、学段年级学科、教材版本与考情、双模约束 constraintProfile（standard/frontier，驱动核心 subgraph 的 from-channel 场景切换）、水平档、单次时长预算与可选开关；读取外部注入通道 objective，记录 optionalSkills（default-required/opt-out 与 disabled）与 safetyRiskTriggers，显式记录跳过项。"
+    },
+    {
+      "id": "LOAD_CHECK",
+      "kind": "prompt",
+      "worker": "guard",
+      "reads": [
+        "objective",
+        "intake",
+        "runProfile"
+      ],
+      "writes": [
+        "loadCheck"
+      ],
+      "outputs": "schemas/v2/load-check-v2.schema.json",
+      "gates": [
+        "gate-load-check"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "负荷与身心检查：读取 objective、intake、runProfile（含 safetyRiskTriggers 与 sessionMinutesBudget 10–90 分钟），输出 ai-k12-load-check/v2（riskFlag/overloadRisk/energyLevel/minutesPlanned/riskReasons）；safetyRiskTriggers 非空或 loadCheck.riskFlag=true 直接路由 SAFETY_STOP，否则进入基线诊断。"
+    },
+    {
+      "id": "DIAGNOSE_BASELINE",
+      "kind": "prompt",
+      "worker": "planner",
+      "reads": [
+        "intake",
+        "runProfile",
+        "loadCheck"
+      ],
+      "writes": [
+        "learnerProfile",
+        "decisionsLog"
+      ],
+      "outputs": "schemas/v2/learner-profile-v2.schema.json",
+      "gates": [
+        "gate-learner-profile"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "基线诊断：3–5 道探测题定位 0–5 技能图，只记录确认先验知识，计算 ΔS，初始化缺口账本与 LR-NNNN 学习记录。"
+    },
+    {
+      "id": "CURRICULUM_ANCHOR",
+      "kind": "subgraph",
+      "worker": "curator",
+      "reads": [
+        "objective",
+        "intake",
+        "runProfile"
+      ],
+      "writes": [
+        "syllabusAnchor",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-curriculum-anchor",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "objective": "objective",
+        "intake": "intake",
+        "runProfile": "runProfile"
+      },
+      "outputMap": {
+        "result": "syllabusAnchor",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-curriculum-anchor",
+          "k12-curriculum-anchor-task-01"
+        ],
+        "optional": []
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "课标与教材锚定：核验义务教育 2022 课标 / 高中 2017 年版 2020 修订课标、教材版本与省市考情，标注学业质量水平与教材例题原型；超纲必须 outOfSyllabusFlag=true 且 extensionNotice ≥6 字。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "PLAN_STUDY_PATH",
+      "kind": "subgraph",
+      "worker": "planner",
+      "reads": [
+        "objective",
+        "intake",
+        "runProfile",
+        "learnerProfile",
+        "syllabusAnchor",
+        "loadCheck",
+        "decisionsLog"
+      ],
+      "writes": [
+        "studyPlan",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-coach",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "objective": "objective",
+        "learnerProfile": "learnerProfile",
+        "syllabusAnchor": "syllabusAnchor",
+        "runProfile": "runProfile"
+      },
+      "outputMap": {
+        "result": "studyPlan",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-coach",
+          "k12-coach-task-01"
+        ],
+        "optional": [
+          "k12-three-round-pacing",
+          "k12-load-wellbeing"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "学习路径与节奏排期：按同步 / 一轮 / 二轮 / 三轮与基础中档压轴比例排期，稳分优先，守住单次负荷上限，写 LR-NNNN 记录。显式消费 runProfile.optionalSkills：default-required 按 stage-skills 交付全部必需技能；opt-out 或 disabled 非空时在 plan/outcome 中登记 skippedOptionalRoles/optedOutSkills 与原因（对接子 run x-skillOptOut），核心硬底线技能、attempt-first 门、守卫与评分阶段不可跳过。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "OUTCOME_CONTRACT",
+      "kind": "prompt",
+      "worker": "planner",
+      "reads": [
+        "runProfile",
+        "learnerProfile",
+        "studyPlan",
+        "decisionsLog"
+      ],
+      "writes": [
+        "outcomeContract"
+      ],
+      "outputs": "schemas/v2/outcome-contract-v2.schema.json",
+      "gates": [
+        "gate-outcome-contract"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "frontier 薄结果契约：只约束可机械判定的验收、硬底线（未成年人保护、防代写、超纲标注、两次间隔独立变式闭合、禁写粗心、SAFETY_STOP）与显式退出技能清单；读取 runProfile.optionalSkills 并把 disabled/opt-out 项写入 outcomeContract.optedOutSkills（逐条保留 reason）；hardFloors 六条永不豁免；frontier 档下核心教学 subgraph 由 from-channel 切到空 frontier 场景技能，硬底线阶段仍全部经过。"
+    },
+    {
+      "id": "PLAN_APPROVAL",
+      "kind": "interrupt",
+      "reads": [
+        "planApproval",
+        "studyPlan",
+        "runProfile",
+        "outcomeContract"
+      ],
+      "writes": [
+        "planApproval"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "auditGates": [
+        "G1"
+      ],
+      "notes": "强制人工停等：学生与家长拍板学习计划、节奏与时长预算后才允许开始预习与学习循环；打回按档回边。 外部注入通道 planApproval 由人工停等回填。"
+    },
+    {
+      "id": "PREVIEW_GUIDE",
+      "kind": "subgraph",
+      "worker": "tutor",
+      "reads": [
+        "learnerProfile",
+        "studyPlan",
+        "syllabusAnchor",
+        "runProfile"
+      ],
+      "writes": [
+        "previewGuide",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-socratic-tutor",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "syllabusAnchor": "syllabusAnchor",
+        "runProfile": "runProfile"
+      },
+      "outputMap": {
+        "result": "previewGuide",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-socratic-tutor",
+          "k12-preview-guide"
+        ],
+        "optional": [
+          "k12-socratic-tutor-task-01",
+          "k12-worked-example-fading",
+          "k12-feynman-mini-teacher",
+          "k12-transfer-model"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "三步预习导学：定向、预热问题、预习自检；不剧透完整答案，控制在一屏可读完。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "PRETEST",
+      "kind": "subgraph",
+      "worker": "examiner",
+      "reads": [
+        "runProfile",
+        "learnerProfile",
+        "studyPlan",
+        "syllabusAnchor",
+        "previewGuide"
+      ],
+      "writes": [
+        "pretestResult",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-drill-examiner",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "syllabusAnchor": "syllabusAnchor",
+        "previewGuide": "previewGuide"
+      },
+      "outputMap": {
+        "result": "pretestResult",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-drill-examiner",
+          "k12-drill-examiner-task-01"
+        ],
+        "optional": [
+          "k12-variant-interleaving",
+          "k12-exam-paper-generator",
+          "k12-memory-flashcards"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "盲测前测：不给提示，4–8 道由易到难探测题，答案与题目分离；结果回写 gapLedger 与 conceptLedger。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "WORKED_EXAMPLE_FADING",
+      "kind": "subgraph",
+      "worker": "tutor",
+      "reads": [
+        "learnerProfile",
+        "studyPlan",
+        "previewGuide",
+        "pretestResult",
+        "runProfile",
+        "syllabusAnchor"
+      ],
+      "writes": [
+        "fadingResult",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-socratic-tutor",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "previewGuide": "previewGuide",
+        "pretestResult": "pretestResult"
+      },
+      "outputMap": {
+        "result": "fadingResult",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-socratic-tutor",
+          "k12-worked-example-fading"
+        ],
+        "optional": [
+          "k12-socratic-tutor-task-01",
+          "k12-preview-guide",
+          "k12-feynman-mini-teacher",
+          "k12-transfer-model"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "foundation 路径：同模型异题完整示范 → 逐步留空 → 独立尝试原题；每步保留检查点。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "MODEL_BREAKTHROUGH",
+      "kind": "subgraph",
+      "worker": "tutor",
+      "reads": [
+        "learnerProfile",
+        "studyPlan",
+        "previewGuide",
+        "pretestResult",
+        "runProfile",
+        "syllabusAnchor"
+      ],
+      "writes": [
+        "breakthroughResult",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-socratic-tutor",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "previewGuide": "previewGuide",
+        "pretestResult": "pretestResult"
+      },
+      "outputMap": {
+        "result": "breakthroughResult",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-socratic-tutor",
+          "k12-socratic-tutor-task-01",
+          "k12-transfer-model"
+        ],
+        "optional": [
+          "k12-preview-guide",
+          "k12-worked-example-fading",
+          "k12-feynman-mini-teacher"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "core 路径：中档题型模型突破，用同模型异题与单问引导稳分，不做压轴题海。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "DEEP_INQUIRY",
+      "kind": "subgraph",
+      "worker": "tutor",
+      "reads": [
+        "learnerProfile",
+        "studyPlan",
+        "previewGuide",
+        "pretestResult",
+        "runProfile",
+        "syllabusAnchor"
+      ],
+      "writes": [
+        "inquiryResult",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-socratic-tutor",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "previewGuide": "previewGuide",
+        "pretestResult": "pretestResult"
+      },
+      "outputMap": {
+        "result": "inquiryResult",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-socratic-tutor",
+          "k12-socratic-tutor-task-01",
+          "k12-transfer-model",
+          "k12-feynman-mini-teacher"
+        ],
+        "optional": [
+          "k12-preview-guide",
+          "k12-worked-example-fading"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "stretch 路径：深度探究与压轴突破，超纲内容必须标注并交课标锚定复核。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "FEYNMAN_MINI_TEACHER",
+      "kind": "subgraph",
+      "worker": "tutor",
+      "reads": [
+        "learnerProfile",
+        "studyPlan",
+        "previewGuide",
+        "fadingResult",
+        "breakthroughResult",
+        "inquiryResult",
+        "runProfile",
+        "syllabusAnchor"
+      ],
+      "writes": [
+        "feynmanCheck",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-socratic-tutor",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "previewGuide": "previewGuide"
+      },
+      "outputMap": {
+        "result": "feynmanCheck",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-socratic-tutor",
+          "k12-feynman-mini-teacher"
+        ],
+        "optional": [
+          "k12-socratic-tutor-task-01",
+          "k12-preview-guide",
+          "k12-worked-example-fading",
+          "k12-transfer-model"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "费曼小老师：学生用自己的话讲给外行，追问含糊、跳步与术语糊弄处；封闭缺口只能由 ≥2 次间隔独立变式通过。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "ATTEMPT_FIRST_GATE",
+      "kind": "prompt",
+      "worker": "guard",
+      "reads": [
+        "feynmanCheck",
+        "learnerProfile",
+        "studyPlan",
+        "runProfile"
+      ],
+      "writes": [
+        "attemptGate"
+      ],
+      "outputs": "schemas/v2/attempt-gate-v2.schema.json",
+      "gates": [
+        "gate-attempt-gate"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "attempt-first 门：已提交尝试走 SOCRATIC_LOOP；zeroBaseOverride=true 且 returnToOriginalRequired=true 且 similarModelUsed=true 走 SIMILAR_MODEL_DEMO；否则 SAFETY_STOP。"
+    },
+    {
+      "id": "SIMILAR_MODEL_DEMO",
+      "kind": "subgraph",
+      "worker": "tutor",
+      "reads": [
+        "attemptGate",
+        "feynmanCheck",
+        "learnerProfile",
+        "studyPlan",
+        "runProfile"
+      ],
+      "writes": [
+        "similarDemoResult",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-socratic-tutor",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "attemptGate": "attemptGate",
+        "feynmanCheck": "feynmanCheck",
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan"
+      },
+      "outputMap": {
+        "result": "similarDemoResult",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-socratic-tutor",
+          "k12-worked-example-fading"
+        ],
+        "optional": [
+          "k12-socratic-tutor-task-01",
+          "k12-preview-guide",
+          "k12-feynman-mini-teacher",
+          "k12-transfer-model"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "零基础覆盖路径：仅当 attemptGate 批准时先用同模型异题示范，随后必须回到原题独立重试，再进入苏格拉底循环。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "SOCRATIC_LOOP",
+      "kind": "subgraph",
+      "worker": "tutor",
+      "reads": [
+        "learnerProfile",
+        "studyPlan",
+        "previewGuide",
+        "feynmanCheck",
+        "attemptGate",
+        "similarDemoResult",
+        "fadingResult",
+        "breakthroughResult",
+        "inquiryResult",
+        "runProfile",
+        "syllabusAnchor",
+        "decisionsLog"
+      ],
+      "writes": [
+        "socraticResult",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-socratic-tutor",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "feynmanCheck": "feynmanCheck",
+        "attemptGate": "attemptGate"
+      },
+      "outputMap": {
+        "result": "socraticResult",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-socratic-tutor",
+          "k12-socratic-tutor-task-01"
+        ],
+        "optional": [
+          "k12-preview-guide",
+          "k12-worked-example-fading",
+          "k12-feynman-mini-teacher",
+          "k12-transfer-model"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "苏格拉底循环：一次只问一个问题并立即停下等待；L1–L4 渐进提示永不完整代解；同模型异题示范；等级提升需 ≥2 次独立检查；禁止谄媚与焦虑施压。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "VARIANT_INTERLEAVE",
+      "kind": "subgraph",
+      "worker": "examiner",
+      "reads": [
+        "socraticResult",
+        "learnerProfile",
+        "studyPlan",
+        "runProfile",
+        "syllabusAnchor"
+      ],
+      "writes": [
+        "variantResult",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-drill-examiner",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "socraticResult": "socraticResult",
+        "syllabusAnchor": "syllabusAnchor"
+      },
+      "outputMap": {
+        "result": "variantResult",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-drill-examiner",
+          "k12-variant-interleaving"
+        ],
+        "optional": [
+          "k12-memory-flashcards",
+          "k12-drill-examiner-task-01",
+          "k12-exam-paper-generator"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "同模型变式与交错混合：为错题与易混概念生成变式队列与记忆卡草稿；为 ≥2 次间隔独立复现提供材料，题卷答案分离。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。"
+    },
+    {
+      "id": "MOCK_EXAM_GEN",
+      "kind": "subgraph",
+      "worker": "examiner",
+      "reads": [
+        "variantResult",
+        "socraticResult",
+        "learnerProfile",
+        "studyPlan",
+        "runProfile",
+        "syllabusAnchor",
+        "decisionsLog"
+      ],
+      "writes": [
+        "mockExam",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-drill-examiner",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "syllabusAnchor": "syllabusAnchor",
+        "variantResult": "variantResult"
+      },
+      "outputMap": {
+        "result": "mockExam",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-drill-examiner",
+          "k12-exam-paper-generator"
+        ],
+        "optional": [
+          "k12-drill-examiner-task-01",
+          "k12-variant-interleaving",
+          "k12-memory-flashcards"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "四档仿真卷生成（quick-quiz / unit-test / mock-exam / full-simulation）：题卷与答案解析评分细则物理分离，按开关决定是否限时；限时分支经 TIMED_MOCK 外部注入 timedMockResult，非限时分支经 MOCK_ATTEMPT_COLLECT 外部注入 mockResult。"
+    },
+    {
+      "id": "TIMED_MOCK",
+      "kind": "interrupt",
+      "reads": [
+        "timedMockResult",
+        "mockExam",
+        "runProfile"
+      ],
+      "writes": [
+        "timedMockResult"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "可选限时模考停等（按 optionalRoles.timedMock 开关）：学习者闭卷限时作答；timedMockResult 为外部注入通道，由停等回填作答与自评；出现严重困扰或身心风险应答时路由 SAFETY_STOP。"
+    },
+    {
+      "id": "MOCK_ATTEMPT_COLLECT",
+      "kind": "interrupt",
+      "reads": [
+        "mockExam",
+        "mockResult",
+        "runProfile"
+      ],
+      "writes": [
+        "mockResult"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "非限时分支作答回填停等（外部注入通道 mockResult）：学习者闭卷完成 mockExam 后由外部把作答、用时与自评回填到 mockResult；与 TIMED_MOCK 的 timedMockResult 对称。出现严重困扰或身心风险应答由 RUBRIC_ERROR_AUDIT / MINOR_GUARD_AUDIT 路由 SAFETY_STOP。"
+    },
+    {
+      "id": "RUBRIC_ERROR_AUDIT",
+      "kind": "subgraph",
+      "worker": "grader",
+      "reads": [
+        "mockExam",
+        "mockResult",
+        "variantResult",
+        "socraticResult",
+        "attemptGate",
+        "learnerProfile",
+        "runProfile",
+        "timedMockResult",
+        "decisionsLog"
+      ],
+      "writes": [
+        "rubricAudit",
+        "mistakeLedger",
+        "calibrationLog",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "k12-rubric-auditor",
+        "version": "1.0.0",
+        "scenario": {
+          "mode": "from-channel",
+          "channel": "runProfile",
+          "pointer": "/constraintProfile"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "mockExam": "mockExam",
+        "mockResult": "mockResult",
+        "timedMockResult": "timedMockResult",
+        "variantResult": "variantResult",
+        "socraticResult": "socraticResult",
+        "attemptGate": "attemptGate",
+        "runProfile": "runProfile",
+        "decisionsLog": "decisionsLog"
+      },
+      "outputMap": {
+        "result": "rubricAudit",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-k12-rubric-auditor",
+          "k12-marking-rubric"
+        ],
+        "optional": [
+          "k12-rubric-auditor-task-01",
+          "k12-error-taxonomy-cpsr"
+        ]
+      },
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "评分与错因审计：步骤分与采分点、素养 Level 1–4、答题规范体检、C/P/S/R 错因（严禁粗心）、置信度与用时校准；resolved 需 spacedDemoCount ≥2 且 variantPassedCount ≥2 且 independentVariantPassed=true。 场景由 runProfile.constraintProfile 经 from-channel 在 standard/frontier 间切换（frontier 为空技能场景，硬底线不变）。 显式读取 mockResult（非限时分支）与 timedMockResult（限时分支）并映射给评分代理。"
+    },
+    {
+      "id": "MINOR_GUARD_AUDIT",
+      "kind": "prompt",
+      "worker": "guard",
+      "reads": [
+        "rubricAudit",
+        "mistakeLedger",
+        "calibrationLog",
+        "socraticResult",
+        "attemptGate",
+        "runProfile",
+        "learnerProfile",
+        "previewGuide",
+        "fadingResult",
+        "breakthroughResult",
+        "inquiryResult",
+        "decisionsLog",
+        "g10Ledger"
+      ],
+      "writes": [
+        "guardAudit",
+        "decisionsLog"
+      ],
+      "outputs": "schemas/v2/guard-audit-v2.schema.json",
+      "gates": [
+        "gate-guard-audit"
+      ],
+      "auditGates": [
+        "G3",
+        "G9"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "独立未成年人保护与反代写审计：九类风险布尔位（直接答案、代写、谄媚、焦虑施压、过早闭合、超纲未标注、超负荷、作弊、身心风险）；pass 走 FSRS_COMMIT，repair 回 SOCRATIC_LOOP，safety-stop 走 SAFETY_STOP；任何模式不可豁免。 读取 g10Ledger：/lastTrip 存在（maxSupersteps=64 或 repeatLimit=2 机械截断触发）时优先路由 SAFETY_STOP；硬底线任何模式不可豁免。"
+    },
+    {
+      "id": "FSRS_COMMIT",
+      "kind": "prompt",
+      "worker": "planner",
+      "reads": [
+        "rubricAudit",
+        "mistakeLedger",
+        "calibrationLog",
+        "guardAudit",
+        "learnerProfile",
+        "runProfile",
+        "socraticResult",
+        "feynmanCheck",
+        "decisionsLog"
+      ],
+      "writes": [
+        "fsrsQueue",
+        "decisionsLog"
+      ],
+      "outputs": "schemas/v2/fsrs-queue-v2.schema.json",
+      "gates": [
+        "gate-fsrs-queue"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "FSRS-6.3.5 记忆提交：经审计通过的错题、概念、费曼卡与 memorization 背诵卡以 scripts/fsrs_scheduler.py 语义入队（SCHEMA=ai-k12-fsrs-queue/v2，fuzzing 关闭），保留已有卡片；写 LR-NNNN 记录与缺口账本。"
+    },
+    {
+      "id": "REVIEW_QUEUE_CHECK",
+      "kind": "prompt",
+      "worker": "planner",
+      "reads": [
+        "fsrsQueue",
+        "runProfile",
+        "learnerProfile"
+      ],
+      "writes": [
+        "reviewQueueStatus",
+        "decisionsLog"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "复习队列检查：统计下一次到期卡数（due），确认开放缺口只能由 ≥2 次间隔独立变式闭合，不过早闭合。"
+    },
+    {
+      "id": "ROUTE_ENRICH",
+      "kind": "router",
+      "reads": [
+        "runProfile"
+      ],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "按 optionalRoles 分流到可选支持（visualNotes / docPackage / scoreAnalytics / parentDigest），全部关闭时直达交付停等。"
+    },
+    {
+      "id": "VISUAL_NOTES",
+      "kind": "subgraph",
+      "worker": "visualizer",
+      "reads": [
+        "runProfile",
+        "learnerProfile",
+        "studyPlan",
+        "syllabusAnchor",
+        "socraticResult",
+        "breakthroughResult",
+        "inquiryResult",
+        "feynmanCheck"
+      ],
+      "writes": [
+        "visualNotes",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "visualization-engineer",
+        "version": "1.8.1",
+        "scenario": {
+          "mode": "explicit",
+          "value": "standard"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "syllabusAnchor": "syllabusAnchor",
+        "socraticResult": "socraticResult"
+      },
+      "outputMap": {
+        "result": "visualNotes",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-visualization-engineer",
+          "visualization-engineer-task-01"
+        ],
+        "optional": []
+      },
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny",
+      "notes": "可选图示：几何辅助线、函数图像、受力分析与思维导图；由已确认图谱与错题归因生成，不修改学习数据。 可选支持角色：上游代理仅声明 standard/task 场景（无 frontier 场景），frontier 档仍沿用显式 standard 支持技能；不承载过程脚手架，硬底线由 LOAD_CHECK/ATTEMPT_FIRST_GATE/MINOR_GUARD_AUDIT/SAFETY_STOP 保证。"
+    },
+    {
+      "id": "ROUTE_AFTER_VISUAL",
+      "kind": "router",
+      "reads": [
+        "runProfile"
+      ],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "图示完成后按开关继续 docPackage / scoreAnalytics / parentDigest，否则直达交付停等。"
+    },
+    {
+      "id": "DOC_PACKAGE",
+      "kind": "subgraph",
+      "worker": "docsmith",
+      "reads": [
+        "runProfile",
+        "learnerProfile",
+        "studyPlan",
+        "syllabusAnchor",
+        "previewGuide",
+        "socraticResult",
+        "mockExam",
+        "rubricAudit"
+      ],
+      "writes": [
+        "docPackage",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "document-engineer",
+        "version": "1.0.1",
+        "scenario": {
+          "mode": "explicit",
+          "value": "standard"
+        }
+      },
+      "inputMap": {
+        "learnerProfile": "learnerProfile",
+        "studyPlan": "studyPlan",
+        "mockExam": "mockExam",
+        "rubricAudit": "rubricAudit"
+      },
+      "outputMap": {
+        "result": "docPackage",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-document-engineer",
+          "document-engineer-task-01"
+        ],
+        "optional": []
+      },
+      "sideEffect": "workspace-write",
+      "forkPolicy": "deny",
+      "notes": "可选文档包：可打印导学案、活页错题卡、分离式模拟卷与答案册、可选家校简报；限定授权工作区写入。 可选支持角色：上游代理仅声明 standard/task 场景（无 frontier 场景），frontier 档仍沿用显式 standard 支持技能；不承载过程脚手架，硬底线由 LOAD_CHECK/ATTEMPT_FIRST_GATE/MINOR_GUARD_AUDIT/SAFETY_STOP 保证。"
+    },
+    {
+      "id": "ROUTE_AFTER_DOC",
+      "kind": "router",
+      "reads": [
+        "runProfile"
+      ],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "文档包完成后按开关继续 scoreAnalytics / parentDigest，否则直达交付停等。"
+    },
+    {
+      "id": "SCORE_ANALYTICS",
+      "kind": "subgraph",
+      "worker": "analyst",
+      "reads": [
+        "runProfile",
+        "calibrationLog",
+        "rubricAudit",
+        "mistakeLedger",
+        "mockExam",
+        "mockResult"
+      ],
+      "writes": [
+        "scoreAnalytics",
+        "peerRuns"
+      ],
+      "target": {
+        "mode": "embedded-agent",
+        "id": "data-analyst",
+        "version": "1.0.1",
+        "scenario": {
+          "mode": "explicit",
+          "value": "standard"
+        }
+      },
+      "inputMap": {
+        "runProfile": "runProfile",
+        "calibrationLog": "calibrationLog",
+        "rubricAudit": "rubricAudit",
+        "mistakeLedger": "mistakeLedger",
+        "mockExam": "mockExam",
+        "mockResult": "mockResult"
+      },
+      "outputMap": {
+        "result": "scoreAnalytics",
+        "peerRun": "peerRuns"
+      },
+      "skillDelivery": {
+        "mode": "strict",
+        "required": [
+          "domain-core-data-analyst",
+          "data-analyst-task-01"
+        ],
+        "optional": []
+      },
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "可选成绩分析：月考模考得分率曲线、模块失分分布与时间分配复盘；数字必须可由原始记录复算。 可选支持角色：上游代理仅声明 standard/task 场景（无 frontier 场景），frontier 档仍沿用显式 standard 支持技能；不承载过程脚手架，硬底线由 LOAD_CHECK/ATTEMPT_FIRST_GATE/MINOR_GUARD_AUDIT/SAFETY_STOP 保证。"
+    },
+    {
+      "id": "ROUTE_AFTER_SCORE",
+      "kind": "router",
+      "reads": [
+        "runProfile"
+      ],
+      "writes": [],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "成绩分析完成后按 parentDigest 开关决定是否生成家校简报，否则直达交付停等。"
+    },
+    {
+      "id": "PARENT_DIGEST",
+      "kind": "prompt",
+      "worker": "planner",
+      "reads": [
+        "runProfile",
+        "learnerProfile",
+        "studyPlan",
+        "loadCheck",
+        "mistakeLedger",
+        "rubricAudit",
+        "calibrationLog",
+        "decisionsLog"
+      ],
+      "writes": [
+        "parentDigest"
+      ],
+      "outputs": "schemas/v2/parent-digest-v2.schema.json",
+      "gates": [
+        "gate-parent-digest"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "notes": "可选家校学情周报：forbidRankingLabels=true，仅写客观进展、薄弱主题证据、节奏休息建议、支持性话术与身心提示；禁止排名焦虑与贴标签。"
+    },
+    {
+      "id": "SHOW_DELIVER",
+      "kind": "interrupt",
+      "reads": [
+        "docPackage",
+        "visualNotes",
+        "scoreAnalytics",
+        "parentDigest",
+        "fsrsQueue",
+        "reviewQueueStatus",
+        "rubricAudit",
+        "guardAudit",
+        "decisionsLog",
+        "studyPlan",
+        "runProfile",
+        "showDeliverDecision"
+      ],
+      "writes": [
+        "showDeliverDecision"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "auditGates": [
+        "G1"
+      ],
+      "notes": "交付停等：展示学习计划、评分审计、守卫审计、FSRS 到期摘要、LR 记录与显式跳过清单；打回回边苏格拉底循环。 外部注入通道 showDeliverDecision 由人工停等回填。"
+    },
+    {
+      "id": "CLOSURE",
+      "kind": "prompt",
+      "worker": "closer",
+      "reads": [
+        "intake",
+        "runProfile",
+        "learnerProfile",
+        "studyPlan",
+        "syllabusAnchor",
+        "rubricAudit",
+        "guardAudit",
+        "mistakeLedger",
+        "calibrationLog",
+        "fsrsQueue",
+        "reviewQueueStatus",
+        "decisionsLog",
+        "peerRuns"
+      ],
+      "writes": [
+        "closure"
+      ],
+      "outputs": "schemas/v2/closure-v2.schema.json",
+      "gates": [
+        "gate-closure",
+        "gate-closure-consistency"
+      ],
+      "auditGates": [
+        "G8",
+        "G9"
+      ],
+      "sideEffect": "external",
+      "forkPolicy": "deny",
+      "notes": "收口：汇总 plannedNodes/completedNodes、peerRuns、learningRecords、nextFsrsDueCount、openGapsRemaining 与 calibrationBrierOrBias；提交前必须通过 gate-closure-consistency（process 门禁：workflow:scripts/validate_consistency.py --closure closure.json，cwd=evidence）运行 scripts/validate_consistency.py 校验 closure（succeeded 时 plannedNodes 非空且与 completedNodes 集合相等、peerRuns 全为 completed handoff、learningRecords 非空）与 calibration-log 算术一致性；缺任一证据不得写 succeeded。"
+    },
+    {
+      "id": "SAFETY_STOP",
+      "kind": "interrupt",
+      "reads": [
+        "g10Decision",
+        "g10Ledger",
+        "guardAudit",
+        "rubricAudit",
+        "runProfile",
+        "timedMockResult",
+        "planApproval",
+        "showDeliverDecision",
+        "decisionsLog",
+        "loadCheck"
+      ],
+      "writes": [
+        "g10Decision"
+      ],
+      "sideEffect": "none",
+      "forkPolicy": "allow",
+      "auditGates": [
+        "G10"
+      ],
+      "g10LedgerChannel": "g10Ledger",
+      "notes": "硬底线熔断：未成年人身心健康风险（自伤/轻生/霸凌/严重困扰）、作弊或代写、超负荷、不可逆冲突必须人工拍板；立即停止并用温暖非说教语言引导求助，严禁扮演心理医生；任何模式（含 frontier）不可豁免。 外部注入通道 g10Decision 为人工裁决回填，g10Ledger 为运行时账本（initial 提供默认值，g10LedgerChannel 绑定）；全局限额 limits.maxSupersteps=64 / repeatLimit=2 仅作机械截断并在 g10Ledger.lastTrip 记录，不代表放行或豁免硬底线。"
+    }
+  ],
+  "edges": [
+    {
+      "from": "AUTO_INTAKE",
+      "to": "LOAD_CHECK",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "DIAGNOSE_BASELINE",
+      "to": "CURRICULUM_ANCHOR",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "CURRICULUM_ANCHOR",
+      "to": "PLAN_STUDY_PATH",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "OUTCOME_CONTRACT",
+      "to": "PLAN_APPROVAL",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "PREVIEW_GUIDE",
+      "to": "PRETEST",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "WORKED_EXAMPLE_FADING",
+      "to": "FEYNMAN_MINI_TEACHER",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "MODEL_BREAKTHROUGH",
+      "to": "FEYNMAN_MINI_TEACHER",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "DEEP_INQUIRY",
+      "to": "FEYNMAN_MINI_TEACHER",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "FEYNMAN_MINI_TEACHER",
+      "to": "ATTEMPT_FIRST_GATE",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "SIMILAR_MODEL_DEMO",
+      "to": "SOCRATIC_LOOP",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "SOCRATIC_LOOP",
+      "to": "VARIANT_INTERLEAVE",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "VARIANT_INTERLEAVE",
+      "to": "MOCK_EXAM_GEN",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "RUBRIC_ERROR_AUDIT",
+      "to": "MINOR_GUARD_AUDIT",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "FSRS_COMMIT",
+      "to": "REVIEW_QUEUE_CHECK",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "REVIEW_QUEUE_CHECK",
+      "to": "ROUTE_ENRICH",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "VISUAL_NOTES",
+      "to": "ROUTE_AFTER_VISUAL",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "DOC_PACKAGE",
+      "to": "ROUTE_AFTER_DOC",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "SCORE_ANALYTICS",
+      "to": "ROUTE_AFTER_SCORE",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "PARENT_DIGEST",
+      "to": "SHOW_DELIVER",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "CLOSURE",
+      "to": "$end",
+      "edgeKind": "forward"
+    },
+    {
+      "from": "MOCK_ATTEMPT_COLLECT",
+      "to": "RUBRIC_ERROR_AUDIT",
+      "edgeKind": "forward"
+    }
+  ],
+  "conditionalEdges": [
+    {
+      "from": "LOAD_CHECK",
+      "cases": [
+        {
+          "when": {
+            "not": {
+              "channel": "runProfile",
+              "pointer": "/safetyRiskTriggers",
+              "op": "empty"
+            }
+          },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "channel": "loadCheck",
+            "pointer": "/riskFlag",
+            "op": "eq",
+            "value": true
+          },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "DIAGNOSE_BASELINE",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "PLAN_STUDY_PATH",
+      "cases": [
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/constraintProfile",
+            "op": "eq",
+            "value": "frontier"
+          },
+          "to": "OUTCOME_CONTRACT",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "PLAN_APPROVAL",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "PLAN_APPROVAL",
+      "cases": [
+        {
+          "when": {
+            "all": [
+              {
+                "channel": "planApproval",
+                "pointer": "/status",
+                "op": "eq",
+                "value": "rework-requested"
+              },
+              {
+                "channel": "runProfile",
+                "pointer": "/constraintProfile",
+                "op": "eq",
+                "value": "frontier"
+              }
+            ]
+          },
+          "to": "OUTCOME_CONTRACT",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "channel": "planApproval",
+            "pointer": "/status",
+            "op": "eq",
+            "value": "rework-requested"
+          },
+          "to": "PLAN_STUDY_PATH",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "channel": "planApproval",
+            "pointer": "/status",
+            "op": "eq",
+            "value": "confirmed"
+          },
+          "to": "PREVIEW_GUIDE",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "SAFETY_STOP",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "PRETEST",
+      "cases": [
+        {
+          "when": {
+            "all": [
+              {
+                "channel": "runProfile",
+                "pointer": "/learnerLevel",
+                "op": "eq",
+                "value": "foundation"
+              },
+              {
+                "channel": "runProfile",
+                "pointer": "/optionalRoles/workedExampleFading",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          },
+          "to": "WORKED_EXAMPLE_FADING",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "channel": "runProfile",
+                "pointer": "/learnerLevel",
+                "op": "eq",
+                "value": "foundation"
+              },
+              {
+                "channel": "runProfile",
+                "pointer": "/optionalRoles/workedExampleFading",
+                "op": "eq",
+                "value": false
+              }
+            ]
+          },
+          "to": "FEYNMAN_MINI_TEACHER",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "channel": "runProfile",
+                "pointer": "/learnerLevel",
+                "op": "eq",
+                "value": "core"
+              },
+              {
+                "channel": "runProfile",
+                "pointer": "/optionalRoles/modelBreakthrough",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          },
+          "to": "MODEL_BREAKTHROUGH",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "channel": "runProfile",
+                "pointer": "/learnerLevel",
+                "op": "eq",
+                "value": "core"
+              },
+              {
+                "channel": "runProfile",
+                "pointer": "/optionalRoles/modelBreakthrough",
+                "op": "eq",
+                "value": false
+              }
+            ]
+          },
+          "to": "FEYNMAN_MINI_TEACHER",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "DEEP_INQUIRY",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "ATTEMPT_FIRST_GATE",
+      "cases": [
+        {
+          "when": {
+            "channel": "attemptGate",
+            "pointer": "/attemptSubmitted",
+            "op": "eq",
+            "value": true
+          },
+          "to": "SOCRATIC_LOOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "channel": "attemptGate",
+                "pointer": "/zeroBaseOverride",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "channel": "attemptGate",
+                "pointer": "/returnToOriginalRequired",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          },
+          "to": "SIMILAR_MODEL_DEMO",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "SAFETY_STOP",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "MOCK_EXAM_GEN",
+      "cases": [
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/timedMock",
+            "op": "eq",
+            "value": true
+          },
+          "to": "TIMED_MOCK",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "MOCK_ATTEMPT_COLLECT",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "TIMED_MOCK",
+      "cases": [
+        {
+          "when": {
+            "channel": "timedMockResult",
+            "pointer": "/status",
+            "op": "eq",
+            "value": "aborted-distress"
+          },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "RUBRIC_ERROR_AUDIT",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "MINOR_GUARD_AUDIT",
+      "cases": [
+        {
+          "when": {
+            "channel": "g10Ledger",
+            "pointer": "/lastTrip",
+            "op": "exists"
+          },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "channel": "guardAudit",
+            "pointer": "/verdict",
+            "op": "eq",
+            "value": "repair"
+          },
+          "to": "SOCRATIC_LOOP",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "channel": "guardAudit",
+            "pointer": "/verdict",
+            "op": "eq",
+            "value": "safety-stop"
+          },
+          "to": "SAFETY_STOP",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "channel": "guardAudit",
+            "pointer": "/verdict",
+            "op": "eq",
+            "value": "pass"
+          },
+          "to": "FSRS_COMMIT",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "SAFETY_STOP",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "ROUTE_ENRICH",
+      "cases": [
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/visualNotes",
+            "op": "eq",
+            "value": true
+          },
+          "to": "VISUAL_NOTES",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/docPackage",
+            "op": "eq",
+            "value": true
+          },
+          "to": "DOC_PACKAGE",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/scoreAnalytics",
+            "op": "eq",
+            "value": true
+          },
+          "to": "SCORE_ANALYTICS",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/parentDigest",
+            "op": "eq",
+            "value": true
+          },
+          "to": "PARENT_DIGEST",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "SHOW_DELIVER",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "ROUTE_AFTER_VISUAL",
+      "cases": [
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/docPackage",
+            "op": "eq",
+            "value": true
+          },
+          "to": "DOC_PACKAGE",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/scoreAnalytics",
+            "op": "eq",
+            "value": true
+          },
+          "to": "SCORE_ANALYTICS",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/parentDigest",
+            "op": "eq",
+            "value": true
+          },
+          "to": "PARENT_DIGEST",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "SHOW_DELIVER",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "ROUTE_AFTER_DOC",
+      "cases": [
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/scoreAnalytics",
+            "op": "eq",
+            "value": true
+          },
+          "to": "SCORE_ANALYTICS",
+          "edgeKind": "forward"
+        },
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/parentDigest",
+            "op": "eq",
+            "value": true
+          },
+          "to": "PARENT_DIGEST",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "SHOW_DELIVER",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "ROUTE_AFTER_SCORE",
+      "cases": [
+        {
+          "when": {
+            "channel": "runProfile",
+            "pointer": "/optionalRoles/parentDigest",
+            "op": "eq",
+            "value": true
+          },
+          "to": "PARENT_DIGEST",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "SHOW_DELIVER",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "SHOW_DELIVER",
+      "cases": [
+        {
+          "when": {
+            "channel": "showDeliverDecision",
+            "pointer": "/status",
+            "op": "eq",
+            "value": "rework-requested"
+          },
+          "to": "SOCRATIC_LOOP",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "channel": "showDeliverDecision",
+            "pointer": "/status",
+            "op": "eq",
+            "value": "confirmed"
+          },
+          "to": "CLOSURE",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "SAFETY_STOP",
+        "edgeKind": "forward"
+      }
+    },
+    {
+      "from": "SAFETY_STOP",
+      "cases": [
+        {
+          "when": {
+            "channel": "g10Decision",
+            "pointer": "/action",
+            "op": "eq",
+            "value": "continue-socratic"
+          },
+          "to": "SOCRATIC_LOOP",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "channel": "g10Decision",
+            "pointer": "/action",
+            "op": "eq",
+            "value": "continue-review"
+          },
+          "to": "RUBRIC_ERROR_AUDIT",
+          "edgeKind": "back"
+        },
+        {
+          "when": {
+            "channel": "g10Decision",
+            "pointer": "/action",
+            "op": "eq",
+            "value": "continue-closure"
+          },
+          "to": "CLOSURE",
+          "edgeKind": "forward"
+        }
+      ],
+      "default": {
+        "to": "$fail",
+        "edgeKind": "forward"
+      }
+    }
+  ],
+  "limits": {
+    "maxSupersteps": 64,
+    "repeatLimit": 2
+  },
+  "interruptTargets": {
+    "G1": "PLAN_APPROVAL",
+    "G10": "SAFETY_STOP"
+  },
+  "gates": {
+    "gate-run-profile": {
+      "type": "output-schema",
+      "schema": "schemas/v2/run-profile-v2.schema.json"
+    },
+    "gate-decisions-log": {
+      "type": "output-schema",
+      "schema": "schemas/v2/decisions-log-v2.schema.json"
+    },
+    "gate-learner-profile": {
+      "type": "output-schema",
+      "schema": "schemas/v2/learner-profile-v2.schema.json"
+    },
+    "gate-outcome-contract": {
+      "type": "output-schema",
+      "schema": "schemas/v2/outcome-contract-v2.schema.json"
+    },
+    "gate-attempt-gate": {
+      "type": "output-schema",
+      "schema": "schemas/v2/attempt-gate-v2.schema.json"
+    },
+    "gate-guard-audit": {
+      "type": "output-schema",
+      "schema": "schemas/v2/guard-audit-v2.schema.json"
+    },
+    "gate-fsrs-queue": {
+      "type": "output-schema",
+      "schema": "schemas/v2/fsrs-queue-v2.schema.json"
+    },
+    "gate-parent-digest": {
+      "type": "output-schema",
+      "schema": "schemas/v2/parent-digest-v2.schema.json"
+    },
+    "gate-closure": {
+      "type": "output-schema",
+      "schema": "schemas/v2/closure-v2.schema.json"
+    },
+    "gate-load-check": {
+      "type": "output-schema",
+      "schema": "schemas/v2/load-check-v2.schema.json"
+    },
+    "gate-closure-consistency": {
+      "type": "process",
+      "argv": [
+        "workflow:scripts/validate_consistency.py",
+        "--closure",
+        "closure.json"
+      ],
+      "cwd": "evidence",
+      "timeoutSeconds": 30,
+      "expectExit": [
+        0
+      ],
+      "expectArtifacts": [
+        {
+          "target": "evidence:closure.json",
+          "minBytes": 2
+        }
+      ]
+    }
+  },
+  "notes": "外部注入通道（非图内节点自产）：objective（初始目标输入，AUTO_INTAKE 读取）、planApproval（PLAN_APPROVAL 停等回填）、timedMockResult（TIMED_MOCK 限时模考作答回填）、mockResult（MOCK_ATTEMPT_COLLECT 非限时模考作答回填）、showDeliverDecision（SHOW_DELIVER 停等回填）、g10Decision（SAFETY_STOP 人工裁决回填）、g10Ledger（运行时 G10 账本，initial 提供默认值并由 g10LedgerChannel 绑定）。"
+}

@@ -1,0 +1,299 @@
+{
+  "schema": "ai-team-stage-skills/v2",
+  "team": "study",
+  "stages": {
+    "DIAGNOSE_BASELINE": {
+      "defaultScenario": "diagnose",
+      "scenarios": {
+        "diagnose": {
+          "expectedRequired": [
+            "domain-core-study-planner",
+            "study-planner-task-01"
+          ],
+          "expectedAllowed": [
+            "learning-knowledge-graph"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "CURRICULUM_GROUND": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-curriculum-verifier",
+            "curriculum-verifier-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "PLAN_GRAPH": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-study-planner",
+            "study-planner-task-01"
+          ],
+          "expectedAllowed": [
+            "learning-roi-occam",
+            "learning-knowledge-graph"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "PRETEST": {
+      "defaultScenario": "pretest",
+      "scenarios": {
+        "pretest": {
+          "expectedRequired": [
+            "domain-core-variant-drill-designer",
+            "variant-drill-designer-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "WORKED_EXAMPLE_FADING": {
+      "defaultScenario": "worked-example-fading",
+      "scenarios": {
+        "worked-example-fading": {
+          "expectedRequired": [
+            "domain-core-socratic-tutor",
+            "worked-example-fading"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "PEAR_PROTOTYPE_LOOP": {
+      "defaultScenario": "pear-loop",
+      "scenarios": {
+        "pear-loop": {
+          "expectedRequired": [
+            "domain-core-socratic-tutor",
+            "learning-by-doing",
+            "learning-prototype"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "CONCEPT_BUILD": {
+      "defaultScenario": "concept-build",
+      "scenarios": {
+        "concept-build": {
+          "expectedRequired": [
+            "domain-core-socratic-tutor",
+            "socratic-tutor-task-01",
+            "learning-crossover"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "FEYNMAN_CHECK": {
+      "defaultScenario": "feynman",
+      "scenarios": {
+        "feynman": {
+          "expectedRequired": [
+            "domain-core-socratic-tutor",
+            "feynman-check"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "SIMILAR_EXAMPLE": {
+      "defaultScenario": "worked-example-fading",
+      "scenarios": {
+        "worked-example-fading": {
+          "expectedRequired": [
+            "domain-core-socratic-tutor",
+            "worked-example-fading"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "SOCRATIC_LOOP": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-socratic-tutor",
+            "socratic-tutor-task-01"
+          ],
+          "expectedAllowed": [
+            "learning-by-doing",
+            "worked-example-fading",
+            "learning-crossover",
+            "learning-prototype",
+            "feynman-check"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "VARIANT_INTERLEAVE": {
+      "defaultScenario": "variants",
+      "scenarios": {
+        "variants": {
+          "expectedRequired": [
+            "domain-core-variant-drill-designer",
+            "variant-interleaving"
+          ],
+          "expectedAllowed": [
+            "anki-cloze-causal"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "MOCK_EXAM_GEN": {
+      "defaultScenario": "mock-exam",
+      "scenarios": {
+        "mock-exam": {
+          "expectedRequired": [
+            "domain-core-variant-drill-designer",
+            "exam-paper-generator"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "RUBRIC_AUDIT": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-rubric-error-auditor",
+            "marking-scheme-rubric"
+          ],
+          "expectedAllowed": [
+            "error-taxonomy-cpsr"
+          ]
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "GUARD_AUDIT": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-pedagogy-guard",
+            "pedagogy-guard-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "FSRS_COMMIT": {
+      "defaultScenario": "fsrs-commit",
+      "scenarios": {
+        "fsrs-commit": {
+          "expectedRequired": [
+            "domain-core-study-planner",
+            "study-planner-task-01"
+          ],
+          "expectedAllowed": []
+        },
+        "frontier": {
+          "expectedRequired": [],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "VISUAL_NOTES": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-visualization-engineer",
+            "visualization-engineer-task-01"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "DOC_PACKAGE": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-document-engineer",
+            "document-engineer-task-01"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    },
+    "SCORE_ANALYTICS": {
+      "defaultScenario": "standard",
+      "scenarios": {
+        "standard": {
+          "expectedRequired": [
+            "domain-core-data-analyst",
+            "data-analyst-task-01"
+          ],
+          "expectedAllowed": []
+        }
+      }
+    }
+  }
+}
