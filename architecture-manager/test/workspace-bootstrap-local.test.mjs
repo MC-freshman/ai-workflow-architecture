@@ -24,7 +24,7 @@ const CLI = join(MANAGER_ROOT, 'src', 'cli.mjs');
 
 function findPython() {
   const candidates = process.platform === 'win32'
-    ? [['py', ['-3']], ['python', []], ['python3', []]]
+    ? [['python', []], ['python3', []], ['py', ['-3']]]
     : [['python3', []], ['python', []]];
   for (const [command, prefix] of candidates) {
     try {

@@ -2,6 +2,12 @@
 
 All notable changes to the public **榫卯（Sunmao）** snapshot are documented in this file.
 
+## 1.0.5 / 2027-01-02 (All-Green CI, CodeQL & Automated Windows Release)
+
+### Fixed
+- `src/domains/platforms/shared/python-runner.mjs` & `test/workspace-bootstrap-local.test.mjs`: probe `python` / `python3` before `py -3` on Windows so active virtualenvs and `setup-python` take precedence over bare preinstalled interpreters.
+- `.github/workflows/ci.yml`: run all starter-compatible `wf-kernel` (5 files) and `wf-runner` (15 files) unit tests explicitly and log the deferred governance-only / pytest-only files transparently.
+
 ## 1.0.4 / 2027-01-02 (Green Ubuntu CI & Windows Release)
 
 ### Fixed

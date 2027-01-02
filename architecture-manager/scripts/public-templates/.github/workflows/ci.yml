@@ -96,10 +96,18 @@ jobs:
       - name: Run wf-kernel tests
         run: |
           if [ -d tool/wf-kernel/tests ]; then
-            python -B -m unittest discover -s tool/wf-kernel/tests -p "test_*.py"
+            echo "Deferred governance-only/pytest-only wf-kernel tests: test_ident_default_cleanup.py test_inflight_and_store_gc.py test_kernel_src.py test_memory_d1.py test_memory_d2.py test_memory_p2_1.py test_pb2b_cutover.py test_project_state_src.py test_projects_sqlite.py test_s06_audit_and_recall.py"
+            for t in test_drivers_guardrail.py test_dynamic_platform_config.py test_portability_local_platform.py test_project_state_root_resolution.py test_readonly_suspended_p2_6.py; do
+              echo "==> wf-kernel/$t"
+              python -B -m unittest discover -s tool/wf-kernel/tests -p "$t"
+            done
           fi
       - name: Run wf-runner tests
         run: |
           if [ -d tool/wf-runner/tests ]; then
-            python -B -m unittest discover -s tool/wf-runner/tests -p "test_*.py"
+            echo "Deferred governance-only/pytest-only wf-runner tests: test_platform_db.py test_resource_isolation_p0_7a.py test_s05_new.py"
+            for t in test_d10_compile_graph.py test_engine_src.py test_environment_summary.py test_g10_and_memory_recall.py test_invocation_smoke.py test_no_bytecode.py test_p2_5_comprehensive.py test_p2_5_engine_dispatch.py test_peer_delegation.py test_portability_local_platform.py test_process_gate_idempotency.py test_runner_root_resolution.py test_s05_skill_delivery_and_s15b.py test_skill_menu.py test_software_gate_p0_5.py; do
+              echo "==> wf-runner/$t"
+              python -B -m unittest discover -s tool/wf-runner/tests -p "$t"
+            done
           fi

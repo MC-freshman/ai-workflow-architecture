@@ -200,7 +200,7 @@ export function probePython({ env = {}, cache = true } = {}) {
     }
   }
   if (process.platform === 'win32') {
-    runs.push(['py', ['-3']], ['python', []], ['python3', []]);
+    runs.push(['python', []], ['python3', []], ['py', ['-3']]);
     for (const dir of pathEntries(merged)) {
       if (isWindowsStorePythonAlias(dir)) continue;
       for (const name of ['python.exe', 'python3.exe', 'python', 'python3']) {
