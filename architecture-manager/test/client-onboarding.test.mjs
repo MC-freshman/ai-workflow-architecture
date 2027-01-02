@@ -730,7 +730,11 @@ test('QA-BOOT-08: client-onboarding redacts absolute paths and maps bridge crash
   const { workspace: ws4, home: h4 } = createFixture(t);
   const plan4 = buildNewClientOnboardingPlan(antigravityOptions(ws4, h4));
   const cm4 = join(ws4, 'config', 'client-map.json');
-  chmodSync(cm4, 0o444);
+  const cmDir4 = join(ws4, 'config');
+  // POSIX atomicWrite creates a temp file and renames over cm4, which checks directory
+  // write permission rather than target file mode; Windows NTFS blocks overwriting 0o444.
+  if (process.platform === 'win32') chmodSync(cm4, 0o444);
+  else chmodSync(cmDir4, 0o555);
   try {
     const res4 = applyNewClientOnboardingPlan(plan4, { homeDir: h4, confirmed: true });
     assert.equal(res4.ok, false);
@@ -742,6 +746,7 @@ test('QA-BOOT-08: client-onboarding redacts absolute paths and maps bridge crash
     assert.equal(errText.includes(JSON.stringify(ws4).slice(1, -1)), false, errText);
     assert.equal(res4.steps.clientMap.error.message.includes(ws4), false, res4.steps.clientMap.error.message);
   } finally {
-    chmodSync(cm4, 0o644);
+    if (process.platform === 'win32') chmodSync(cm4, 0o644);
+    else chmodSync(cmDir4, 0o755);
   }
 });

@@ -28,7 +28,11 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies
         working-directory: architecture-manager
-        run: npm ci
+        run: |
+          npm ci
+          if (-not (Test-Path node_modules/electron/dist/electron.exe)) {
+            node node_modules/electron/install.js
+          }
       - name: Install locked Python test dependencies
         working-directory: architecture-manager
         run: |

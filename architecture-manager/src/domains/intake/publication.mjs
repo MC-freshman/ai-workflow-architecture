@@ -111,7 +111,8 @@ function acquireImportLock(directory) {
 function requireRollbackCommit(plan,pinnedHead=null) {
   let top,head;try{top=gitText(plan.workspaceRoot,['rev-parse','--show-toplevel']);head=pinnedHead || gitText(plan.workspaceRoot,['rev-parse','HEAD']);}catch(error){if(error.message==='TASK_CANCELLED')throw error;throw Error('IMPORT_GIT_BASELINE_REQUIRED');}
   if(!/^[a-f0-9]{40,64}$/i.test(head))throw Error('IMPORT_GIT_BASELINE_REQUIRED');
-  if(fs.realpathSync(top)!==fs.realpathSync(plan.workspaceRoot))throw Error('IMPORT_GIT_BASELINE_REQUIRED');
+  const canonicalPath=(value)=>{const real=(fs.realpathSync.native||fs.realpathSync)(value);return process.platform==='win32'?real.toLowerCase():real;};
+  if(canonicalPath(top)!==canonicalPath(plan.workspaceRoot))throw Error('IMPORT_GIT_BASELINE_REQUIRED');
   for(const change of plan.payload.changes.filter(row=>row.before!==null)) {
     let original;try{original=gitRaw(plan.workspaceRoot,['show',`${head}:${change.path}`],{encoding:null});}catch(error){if(error.message==='TASK_CANCELLED')throw error;throw Error('IMPORT_GIT_BASELINE_REQUIRED');}
     if(sha256(original)!==change.beforeSha256)throw Error('IMPORT_GIT_BASELINE_REQUIRED');

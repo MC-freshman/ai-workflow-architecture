@@ -96,10 +96,10 @@ jobs:
       - name: Run wf-kernel tests
         run: |
           if [ -d tool/wf-kernel/tests ]; then
-            python -B -m unittest discover -s tool/wf-kernel/tests -t tool/wf-kernel -p "test_*.py"
+            python -B -m unittest discover -s tool/wf-kernel/tests -p "test_*.py"
           fi
       - name: Run wf-runner tests
         run: |
           if [ -d tool/wf-runner/tests ]; then
-            python -B -m unittest discover -s tool/wf-runner/tests -t tool/wf-runner -p "test_*.py"
+            python -B -m unittest discover -s tool/wf-runner/tests -p "test_*.py"
           fi

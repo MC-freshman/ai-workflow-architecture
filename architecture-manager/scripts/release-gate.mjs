@@ -336,8 +336,9 @@ function main() {
 
   const head = git(['rev-parse', 'HEAD']);
   const uncommitted = git(['status', '--porcelain']).split(/\r?\n/).filter(Boolean).length;
-  const ahead = Number(git(['rev-list', '--count', 'origin/main..HEAD']));
-  const remoteConsistent = ahead === 0;
+  const aheadRead = readGit(root, ['rev-list', '--count', 'origin/main..HEAD']);
+  const ahead = aheadRead.ok ? Number(aheadRead.stdout) : null;
+  const remoteConsistent = ahead === null ? null : ahead === 0;
 
   // P7a (approved P-table 20261111): manual optional supply-chain steps.
   // SBOM is offline-capable (npm built-in, CycloneDX). Requested audits use the

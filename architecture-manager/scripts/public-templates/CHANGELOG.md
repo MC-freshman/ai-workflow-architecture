@@ -2,6 +2,16 @@
 
 All notable changes to the public **榫卯（Sunmao）** snapshot are documented in this file.
 
+## 1.0.4 / 2027-01-02 (Green Ubuntu CI & Windows Release)
+
+### Fixed
+- `scripts/release-gate.mjs`: guarded `git rev-list --count origin/main..HEAD` with `readGit` so shallow tag checkouts no longer crash.
+- `src/domains/intake/publication.mjs`: canonicalized Git toplevel and workspace root with `fs.realpathSync.native` (case-insensitive on Windows) to fix 8.3 short-path mismatches (`RUNNER~1`) on GitHub Windows runners.
+- `test/platform-resource-defaults.test.mjs`: accepted both `//#region` and `//` rolldown bundle headers (`rolldown 1.2.19`).
+- `test/client-onboarding.test.mjs`: tested read-only directory mode (`0o555`) on POSIX so `atomicWrite` rename fails consistently across platforms.
+- `.github/workflows/ci.yml`: dropped `-t` on `unittest discover` for namespace-style `tool/wf-kernel/tests` and `tool/wf-runner/tests`.
+- `.github/workflows/release.yml`: ensured `node_modules/electron/dist/electron.exe` is installed before running tests on Windows runners.
+
 ## 1.0.3 / 2027-01-02 (Green Starter CI/Release, Zero npm audit & Cross-Platform Fixes)
 
 ### Fixed

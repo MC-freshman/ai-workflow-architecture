@@ -12,7 +12,7 @@
 
 [project]
 name = "sunmao"
-version = "1.0.3"
+version = "1.0.4"
 description = "榫卯（Sunmao）AI workflow architecture workspace"
 readme = "README.md"
 requires-python = ">=3.9"
