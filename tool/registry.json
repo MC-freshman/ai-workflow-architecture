@@ -21,7 +21,7 @@
     {
       "id": "repo-lint",
       "path": "repo-lint",
-      "sha256": "70ce05aaf05e",
+      "sha256": "5aace540e61d",
       "state": "active",
       "kind": "governance-workflow",
       "invocable": true,
@@ -45,7 +45,7 @@
     {
       "id": "runtime-contracts",
       "path": "runtime-contracts",
-      "sha256": "29459c742d8f",
+      "sha256": "df0a19787768",
       "state": "active",
       "kind": "contracts",
       "invocable": false,

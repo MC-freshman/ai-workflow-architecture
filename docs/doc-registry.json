@@ -18,7 +18,7 @@
       "status": "current",
       "role": "spec",
       "path": "docs/接入工具更新规范.md",
-      "sha256": "b3dc3a3b0616a365bc74b00b98a846c07725fe987deb0f93029bc64cd5c373eb",
+      "sha256": "75fce9cfa54c6bf89476c6af83d9199bdc7dfdd106b21b0395e93447cd7ce5f8",
       "bytes": 15812
     },
     {
@@ -28,8 +28,8 @@
       "status": "current",
       "role": "history",
       "path": "CHANGELOG.md",
-      "sha256": "8efc40233af8c0db97dc01d298bcb6faa430d024e85fe9e9f894127111bcec61",
-      "bytes": 12268
+      "sha256": "6b9af4e086a9a9b4645602f9e7c2a574b938462843f2b12286dab17757ceef88",
+      "bytes": 13331
     },
     {
       "id": "code-of-conduct",
@@ -74,11 +74,11 @@
     {
       "id": "readme-human-manual",
       "title": "README 人读说明书",
-      "oneLine": "榫卯（Sunmao）1.0.5 精简 starter 导出的介绍与三步快速开始。",
+      "oneLine": "榫卯（Sunmao）1.0.6 精简 starter 导出的介绍与三步快速开始。",
       "status": "current",
       "role": "manual",
       "path": "README.md",
-      "sha256": "ba1ea98e3b1747837235e85d1c438a25425b6a6d81e44b65199b9c9ee0f2d12d",
+      "sha256": "c47d068ddddd6ca8caaae13497f37f4f837d499d7f9d2ea9dfb45dcf4c267992",
       "bytes": 8212
     },
     {

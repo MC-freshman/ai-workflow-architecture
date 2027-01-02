@@ -2,6 +2,16 @@
 
 All notable changes to the public **榫卯（Sunmao）** snapshot are documented in this file.
 
+## 1.0.6 / 2027-01-02 (Complete CI/CD: 100% Green CI, SLSA Provenance & Grouped Dependabot)
+
+### Added
+- `.github/workflows/release.yml`: SLSA build provenance attestation via `actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8` (`v4.2.2`) covering `Sunmao-*.exe`, `sunmao-starter-*.zip`, and `SHA256SUMS`; release-safe `concurrency` (`cancel-in-progress: false`).
+- `.github/workflows/ci.yml` & `codeql.yml`: `concurrency` (`cancel-in-progress: true`) and explicit `timeout-minutes` per job.
+- `.github/dependabot.yml`: grouped `minor-and-patch` updates (`open-pull-requests-limit`) while keeping security updates ungrouped and immediate.
+
+### Fixed
+- `tool/runtime-contracts/contracts/runtime/common.schema.json` (and byte-equal `tool/repo-lint` dual copy): `absolutePath.pattern` now accepts POSIX absolute paths (`/tmp/...`) alongside Windows drive paths (`C:\...` / `C:/...`), keeping relative paths, bare `/`, bare `C:`, and control characters rejected. Resealed `runtime-contracts` (`df0a19787768`) and `repo-lint` (`5aace540e61d`).
+
 ## 1.0.5 / 2027-01-02 (All-Green CI, CodeQL & Automated Windows Release)
 
 ### Fixed

@@ -1,6 +1,6 @@
 # 榫卯（Sunmao）· AI Workflow Architecture
 
-**把一套工作流、专家和软件配方，用在多个 AI 客户端里。** 榫卯（Sunmao）1.0.5 提供一个干净的起点：引擎源码与工作区实例彻底分离，默认只有一个本地平台 `local`，自带可立即试跑的最小演示三件套，其余客户端与更多资源按需接入。
+**把一套工作流、专家和软件配方，用在多个 AI 客户端里。** 榫卯（Sunmao）1.0.6 提供一个干净的起点：引擎源码与工作区实例彻底分离，默认只有一个本地平台 `local`，自带可立即试跑的最小演示三件套，其余客户端与更多资源按需接入。
 
 - 入口技能：`/wf`（工作流）、`/wfa`（专家）、`/wfat`（专家团）
 - 管理台：`architecture-manager/`（Electron + React，Windows 桌面「榫卯（Sunmao）架构管理台」）
@@ -56,7 +56,7 @@ node architecture-manager/scripts/check-portability.mjs --root . --strict-seals 
 
 如需桌面图形界面或接入更多客户端，再按下面 3 步继续：
 
-1. **安装桌面管理台。** 从 GitHub Releases 下载并运行 `Sunmao-1.0.5-setup-x64.exe`（或便携版 `Sunmao-1.0.5-portable-x64.exe`），也可直接用源码启动：
+1. **安装桌面管理台。** 从 GitHub Releases 下载并运行 `Sunmao-1.0.6-setup-x64.exe`（或便携版 `Sunmao-1.0.6-portable-x64.exe`），也可直接用源码启动：
    ```powershell
    Set-Location -LiteralPath .\architecture-manager
    npm ci

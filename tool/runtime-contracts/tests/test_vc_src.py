@@ -112,6 +112,37 @@ class ValidateContractsSrcAndDualOutputTests(unittest.TestCase):
         self.assertEqual(set(da.keys()), set(db.keys()))
         self.assertEqual(da, db)
 
+    def test_absolute_path_accepts_windows_and_posix_rejects_relative_and_control(self):
+        common = json.loads((PKG_ROOT / "contracts/runtime/common.schema.json").read_text(encoding="utf-8"))
+        from jsonschema import Draft202012Validator
+
+        validator = Draft202012Validator({
+            "$schema": common["$schema"],
+            "$defs": common["$defs"],
+            "$ref": "#/$defs/absolutePath",
+        })
+        valid = [
+            "C:\\x",
+            "C:/x",
+            "/tmp/mr-inj-abc/codex/runtime/runs/r-neg",
+            "/a",
+        ]
+        invalid = [
+            "relative/path",
+            "C:relative",
+            "/",
+            "",
+            "/tmp/bad\nline",
+            "/tmp/bad\x00line",
+            "C:",
+            "C:/",
+            "\\\\server\\share\\x",
+        ]
+        for value in valid:
+            self.assertTrue(validator.is_valid(value), f"expected valid absolutePath: {value!r}")
+        for value in invalid:
+            self.assertFalse(validator.is_valid(value), f"expected invalid absolutePath: {value!r}")
+
     def test_all_schema_enums_have_no_literal_duplicates(self):
         scan_dirs = (
             PKG_ROOT / "contracts" / "runtime",

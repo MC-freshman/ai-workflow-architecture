@@ -20,7 +20,7 @@
     },
     "absolutePath": {
       "type": "string",
-      "pattern": "^[A-Za-z]:[\\\\/][^\\u0000-\\u001f]+$"
+      "pattern": "^(?:[A-Za-z]:[\\\\/]|/)[^\\u0000-\\u001f]+$"
     },
     "time": {
       "type": "string",

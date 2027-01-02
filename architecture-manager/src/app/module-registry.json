@@ -1,6 +1,6 @@
 {
   "schema": "ai-manager-module/v1",
-  "generatedAt": "2027-01-02T13:31:18.276Z",
+  "generatedAt": "2027-01-02T14:01:37.566Z",
   "generatedFrom": {
     "operations": "src/core/operations.json",
     "domains": "src/domains/",
