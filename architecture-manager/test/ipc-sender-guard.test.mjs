@@ -84,7 +84,7 @@ test('registrar accepts the sender guard object used by the live router', async 
 
 test('every declared channel is registered behind the one common guard wrapper', async () => {
   const { readFileSync } = await import('node:fs');
-  const declarations = JSON.parse(readFileSync('src/app/operations.json', 'utf8'));
+  const declarations = JSON.parse(readFileSync('src/core/operations.json', 'utf8'));
   const channels = Object.values(declarations.operations).map((operation) => operation.channel);
   assert.ok(channels.length > 0);
   const registrations = new Map();

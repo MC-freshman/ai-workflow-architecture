@@ -219,7 +219,7 @@ def cmd_handoff_summary(args):
     return 0
 
 def cmd_verify(args):
-    work = platform_paths._work_root(getattr(args, 'end', 'workbuddy'))
+    work = platform_paths._work_root(getattr(args, 'end', None))
     package = json.loads((work / (args.project + '-handoff.json')).read_text(encoding='utf-8'))
     (state, entry) = runner_client._latest_record(args.project)
     if entry is None:

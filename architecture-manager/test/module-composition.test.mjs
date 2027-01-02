@@ -29,24 +29,28 @@ function fixture() {
   return { manifests, modules };
 }
 
-test('default composition activates all 90 registry modules in dependency order', async () => {
+test('default composition activates all registry modules in dependency order', async () => {
   const { readFileSync } = await import('node:fs');
   const registry = JSON.parse(readFileSync('src/app/module-registry.json', 'utf8'));
   const manifests = generateManifests();
+  const expectedIds = registry.modules.map((module) => module.id);
+  assert.ok(expectedIds.length > 0, 'registry must declare modules');
+  assert.equal(manifests.length, expectedIds.length, 'manifests must cover the registry');
   const root = createCompositionRoot({ modules: registry.modules, manifests });
   const plan = root.plan();
   assert.equal(plan.ok, true, JSON.stringify(plan.errors));
-  assert.equal(plan.statuses.length, 90);
-  assert.equal(plan.order.length, 90);
+  assert.equal(plan.statuses.length, registry.modules.length);
+  assert.equal(plan.order.length, registry.modules.length);
+  assert.deepEqual([...plan.order].sort(), [...expectedIds].sort());
   const order = new Map(plan.order.map((id, index) => [id, index]));
   assert.ok(order.get('mech-core') < order.get('domain-audit'));
   assert.ok(order.get('domain-audit') < order.get('mech-app'));
   await root.activate();
-  assert.equal(root.snapshot().filter((item) => item.status === 'active').length, 90);
+  assert.equal(root.snapshot().filter((item) => item.status === 'active').length, registry.modules.length);
   const health = await root.health();
   assert.equal(health.ok, true, JSON.stringify(health));
   await root.dispose();
-  assert.equal(root.snapshot().filter((item) => item.status === 'disposed').length, 90);
+  assert.equal(root.snapshot().filter((item) => item.status === 'disposed').length, registry.modules.length);
 });
 
 test('custom adapters run activate, health and reverse-order dispose exactly once', async () => {
@@ -122,10 +126,13 @@ test('replacement routes to the replacement adapter and unknown adapters fail cl
 });
 
 test('runtime composition loads committed registry and manifests from the app source tree', async () => {
+  const { readFileSync } = await import('node:fs');
+  const registry = JSON.parse(readFileSync('src/app/module-registry.json', 'utf8'));
+  assert.ok(registry.modules.length > 0, 'registry must declare modules');
   const root = await loadRuntimeComposition({sourceRoot: 'src'});
   assert.equal(root.plan().ok, true, JSON.stringify(root.plan().errors));
   await root.activate();
-  assert.equal(root.snapshot().filter((item) => item.status === 'active').length, 90);
+  assert.equal(root.snapshot().filter((item) => item.status === 'active').length, registry.modules.length);
   const health = await root.health();
   assert.equal(health.ok, true);
   await root.dispose();

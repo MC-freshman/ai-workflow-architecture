@@ -148,8 +148,6 @@ def _config_name_for(platform):
         return None
     return None
 
-ENDS_CURRENT = ['workbuddy']
-
 class _Ends(dict):
     """按端懒加载平台 config：只读被请求的端（假根测试可只放所需配置）。"""
 
@@ -172,6 +170,14 @@ def _client_map():
     if any((_config_name_for(name) is None for name in sorted(platforms))):
         raise ps.Reject('CLIENT_MAP_INVALID', 'config/client-map.json: platforms do not match kernel platform config bindings')
     return doc
+
+def _default_end():
+    """Omitted --end: auto-select only when client-map lists exactly one platform; multi-platform rejects."""
+    doc = _client_map()
+    platforms = list(doc['platforms'])
+    if len(platforms) != 1:
+        raise ps.Reject('CLIENT_MAP_INVALID', '--end is required: config/client-map.json lists ' + str(len(platforms)) + ' platforms (' + ', '.join(platforms) + ')')
+    return platforms[0]
 
 def _validate_platform(end):
     platforms = _client_map()['platforms']
@@ -213,7 +219,7 @@ def _work_root(end):
     """P0.5：按 --end 的平台 config 派生 per-end 暂存根，优先 <平台>/runtime/tmp/。
 
     只读该端自己的 config，不读别端 runtime；派生结果必须落在 <仓根>/<端> 边界内，
-    否则结构化报错——不回退 workbuddy，也不隐式换根。
+    否则结构化报错——不回退固定平台，也不隐式换根。
     """
     cached = _WORK_CACHE.get(end)
     if cached is not None:

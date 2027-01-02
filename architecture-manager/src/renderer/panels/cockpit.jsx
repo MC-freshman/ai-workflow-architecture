@@ -2,7 +2,7 @@
 // gate evidence. Every block shows its recordedAt; missing evidence renders as 未记录, never green.
 // V5-P4: MCP plan/audit is a read-only view over manager runtime, selected by platform namespace.
 import React, { useEffect, useState } from 'react';
-import { filterTraceSpans } from '../../domains/audit/trace-view.mjs';
+import { filterTraceSpans } from '../../core/trace-view.mjs';
 import moduleRegistry from '../../app/module-registry.json';
 import moduleContracts from '../../app/module-contracts.json';
 import {buildModuleImpact,MODULE_IMPACT_MODES} from '../shared/module-impact.mjs';

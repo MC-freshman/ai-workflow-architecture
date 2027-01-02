@@ -7,7 +7,7 @@ import {intakeFixture} from './support/intake-fixture.mjs';
 import {seedRuntimeReleases} from './support/resources.mjs';
 import {scanExternalBody} from '../src/domains/intake/sources.mjs';
 import {buildPlatformBodyPlan} from '../src/domains/intake/platform-body.mjs';
-import {applyPlan,verifyPlanTarget} from '../src/transactions/router.mjs';
+import {applyPlan,verifyPlanTarget} from '../src/app/command-api.mjs';
 import {buildOnboardingClientPlan,applyOnboardingClient,probeOnboardingClient} from '../src/domains/onboarding/onboarding-client.mjs';
 function setup(t) {
   const f=intakeFixture(t);seedRuntimeReleases(f.root,{flat:true});

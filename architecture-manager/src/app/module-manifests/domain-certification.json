@@ -19,6 +19,7 @@
     "src/domains/certification/interrupted-check.mjs",
     "src/domains/certification/legacy.mjs",
     "src/domains/certification/releases.mjs",
+    "src/domains/certification/scope.mjs",
     "src/domains/certification/selection.mjs"
   ],
   "exports": [
@@ -57,6 +58,7 @@
     "matrixSummary",
     "mergeCertification",
     "ownEvidence",
+    "patchCertificationSelection",
     "pendingCoverage",
     "platformConfig",
     "platformConfigPath",

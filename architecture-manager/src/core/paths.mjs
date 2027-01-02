@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, realpathSync } from './physical-fs.mjs';
-import { homedir, tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { join, normalize, relative, resolve, sep } from 'node:path';
 import { sha256 } from './hash.mjs';
 
@@ -42,13 +42,18 @@ export function targetPath(workspaceRoot, relativePath) {
   return target;
 }
 
-export function defaultAuditRoot() {
-  return join(process.env.LOCALAPPDATA || tmpdir(), 'ArchitectureManager', 'audit');
+function appDataRoot({ platform = process.platform, env = process.env, home = homedir() } = {}) {
+  if (platform === 'win32') return env.LOCALAPPDATA || join(home, 'AppData', 'Local');
+  if (platform === 'darwin') return join(home, 'Library', 'Application Support');
+  return env.XDG_DATA_HOME || join(home, '.local', 'share');
 }
 
-export function localViewPath(workspaceRoot) {
+export function defaultAuditRoot(options = {}) {
+  return join(appDataRoot(options), 'ArchitectureManager', 'audit');
+}
+
+export function localViewPath(workspaceRoot, options = {}) {
   const key = sha256(realpathSync(workspaceRoot)).slice(0, 24);
-  const base = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local');
-  return join(base, 'ArchitectureManager', 'views', `${key}.json`);
+  return join(appDataRoot(options), 'ArchitectureManager', 'views', `${key}.json`);
 }
 

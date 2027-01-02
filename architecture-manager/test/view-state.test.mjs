@@ -16,13 +16,21 @@ test('view state semantics are consistent for loading, empty and error', () => {
   assert.throws(() => viewStateProps({kind: 'unknown', title: 'x'}), /UNKNOWN_VIEW_STATE/);
 });
 
-test('all 13 registry views share complete heading and panel metadata', () => {
-  const views = JSON.parse(readFileSync(join(process.cwd(), 'src/app/view-definitions.json'), 'utf8')).views;
+test('all registry views share complete heading and panel metadata', () => {
+  const viewDefs = JSON.parse(readFileSync(join(process.cwd(), 'src/app/view-definitions.json'), 'utf8')).views;
   const registry = JSON.parse(readFileSync(join(process.cwd(), 'src/app/module-registry.json'), 'utf8'));
   const panelIds = new Set(registry.modules.filter((row) => row.kind === 'panel').map((row) => row.id));
-  assert.equal(views.length, 13);
-  assert.equal(new Set(views.map((row) => row.id)).size, 13);
-  for (const view of views) {
+  assert.ok(registry.modules.length > 0, 'registry must declare modules');
+  assert.ok(viewDefs.length > 0, 'view definitions must declare views');
+  assert.equal(viewDefs.length, registry.summary.viewCount);
+  assert.equal(viewDefs.length, registry.views.length);
+  assert.deepEqual(viewDefs.map((row) => row.id).sort(), registry.views.map((row) => row.id).sort());
+  assert.equal(new Set(viewDefs.map((row) => row.id)).size, viewDefs.length);
+  assert.deepEqual(
+    viewDefs.map((row) => 'view-' + row.id).sort(),
+    registry.modules.filter((row) => row.kind === 'view').map((row) => row.id).sort()
+  );
+  for (const view of viewDefs) {
     assert.ok(view.label && view.description && view.group, view.id);
     const sections = view.sections || [{panels: view.panels}];
     assert.ok(sections.length > 0, view.id);

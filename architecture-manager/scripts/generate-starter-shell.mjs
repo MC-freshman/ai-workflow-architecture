@@ -63,6 +63,27 @@ function listFiles(dir) {
   return result;
 }
 
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function coreRendererSha256(adapterDir, sourceMap) {
+  const manifest = {};
+  for (const name of ['projector.py', 'install_transaction.py', 'manifest.json']) {
+    const abs = join(adapterDir, name);
+    if (!existsSync(abs)) throw new Error(`HARNESS_ADAPTER_MISSING: tool/harness-adapters/${name}`);
+    manifest[name] = sha256(readFileSync(abs));
+  }
+  for (const key of Object.keys(sourceMap).sort()) manifest[`source/${key}`] = sourceMap[key];
+  const ordered = {};
+  for (const key of Object.keys(manifest).sort()) ordered[key] = manifest[key];
+  return sha256(Buffer.from(canonicalJson(ordered), 'utf8'));
+}
+
 function adapterIdentity(repoRoot) {
   const adapterDir = join(repoRoot, 'tool', 'harness-adapters');
   const sourceDir = join(adapterDir, 'source');
@@ -79,12 +100,19 @@ function adapterIdentity(repoRoot) {
   const ordered = {};
   for (const key of Object.keys(sourceMap).sort()) ordered[key] = sourceMap[key];
   const sourceSha256 = sha256(Buffer.from(JSON.stringify(ordered), 'utf8'));
-  const rendererSha256 = sha256(readFileSync(sumsPath));
+  const coreRendererSha256Value = coreRendererSha256(adapterDir, sourceMap);
+  const packageSha256 = sha256(readFileSync(sumsPath));
   const rules = readFileSync(rulesPath, 'utf8');
-  return { sourceSha256, rendererSha256, rules };
+  return {
+    sourceSha256,
+    coreRendererSha256: coreRendererSha256Value,
+    rendererSha256: coreRendererSha256Value,
+    packageSha256,
+    rules
+  };
 }
 
-function renderSkill(entry, sourceText, sourceSha, rendererSha, platform = 'local', client = 'local', dispatch = 'runnable') {
+function renderSkill(entry, sourceText, sourceSha, rendererSha, descriptorSha, platform = 'local', client = 'local', dispatch = 'runnable') {
   const meta = ENTRIES[entry];
   const lines = [
     '---',
@@ -100,6 +128,8 @@ function renderSkill(entry, sourceText, sourceSha, rendererSha, platform = 'loca
     `client: ${client}`,
     `dispatch: ${dispatch}`,
     `sourceSha256: ${sourceSha}`,
+    `coreRendererSha256: ${rendererSha}`,
+    `descriptorSha256: ${descriptorSha}`,
     `rendererSha256: ${rendererSha}`,
     '',
     `来源标记：\`[client:${client}]\``,
@@ -117,7 +147,12 @@ function jsonText(value) {
 }
 
 function buildStarterFiles(repoRoot) {
-  const { sourceSha256, rendererSha256, rules } = adapterIdentity(repoRoot);
+  const { sourceSha256, rendererSha256, packageSha256, rules } = adapterIdentity(repoRoot);
+  const managerPackage = JSON.parse(readFileSync(join(managerRoot, 'package.json'), 'utf8'));
+  const runtimeComponentVersion = managerPackage.version;
+  if (typeof runtimeComponentVersion !== 'string' || !runtimeComponentVersion) {
+    throw new Error('MANAGER_VERSION_MISSING: architecture-manager/package.json version');
+  }
   const bridge = {
     schema: 'ai-platform-bridge/v1.1',
     platform: 'local',
@@ -136,7 +171,7 @@ function buildStarterFiles(repoRoot) {
       enabled: true,
       config: 'local/bridge/runner-config.json'
     },
-    runtimeComponentVersion: '1.0.0'
+    runtimeComponentVersion
   };
   const runnerConfig = {
     platform: 'local',
@@ -183,7 +218,7 @@ function buildStarterFiles(repoRoot) {
     writeSet: ENTRY_NAMES.map((name) => ({ root: 'repo', path: `local/skills/${name}/SKILL.md` })),
     preflight: [{ id: 'frontmatter', rule: '统一补齐 YAML frontmatter', blocking: false }],
     shadowPaths: [],
-    rollbackSlot: { root: 'repo', path: 'inbox/backup/harness-shell-vault/local' },
+    rollbackSlot: { root: 'repo', path: '.sunmao/backup/harness-shell-vault/local' },
     reload: { kind: 'new-session', hint: '新开会话并核对工作区 local/skills 独立入口与来源标记' },
     activation: {
       signal: '新会话由 /wf、/wfa 或 /wfat 产生 local/runtime/runs 证据且 objective 带 [client:local]',
@@ -221,8 +256,9 @@ function buildStarterFiles(repoRoot) {
     'hosts/local.json': jsonText(localHost),
     'README.md': readme
   };
+  const descriptorSha256 = sha256(Buffer.from(canonicalJson(localHost), 'utf8'));
   for (const entry of ENTRY_NAMES) {
-    files[`skills/${entry}/SKILL.md`] = renderSkill(entry, rules, sourceSha256, rendererSha256);
+    files[`skills/${entry}/SKILL.md`] = renderSkill(entry, rules, sourceSha256, rendererSha256, descriptorSha256);
   }
   const fileHashes = {};
   for (const rel of Object.keys(files).sort()) fileHashes[rel] = sha256(Buffer.from(files[rel], 'utf8'));
@@ -231,8 +267,10 @@ function buildStarterFiles(repoRoot) {
     platformId: 'local',
     displayName: 'Local Default',
     generatedBy: 'architecture-manager/scripts/generate-starter-shell.mjs',
+    runtimeComponentVersion,
     adapterSourceSha256: sourceSha256,
     adapterRendererSha256: rendererSha256,
+    adapterPackageSha256: packageSha256,
     files: fileHashes
   };
   files['manifest.json'] = jsonText(manifest);

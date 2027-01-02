@@ -3,17 +3,19 @@
   "platformId": "local",
   "displayName": "Local Default",
   "generatedBy": "architecture-manager/scripts/generate-starter-shell.mjs",
+  "runtimeComponentVersion": "1.0.1",
   "adapterSourceSha256": "5f60d6b0592e61523dec0f1c4f970fb530a966db635280e21b8d081f300e3266",
-  "adapterRendererSha256": "359b6ea27af09925de41a1f741bc41a4bd11bb7e8e4f233c4d41c68cc1ef875e",
+  "adapterRendererSha256": "4d87a2023b67254377be44c2e690c9ba4105f1269077cde08b287b592dcfeb51",
+  "adapterPackageSha256": "97733f690a86d5d49ae18a117012ceef1a461edebddbbd461f8ee980a57cc78a",
   "files": {
     "README.md": "31023757773f6a2ff3a9c928b0d82d91ba75090f36821c0a34ac19290a2d21e9",
     "config/client-map.json": "9112c039ffc12c42a2e46fd7d2d84e93d598695c911ab9923c643c8e6d3745b9",
-    "hosts/local.json": "869be2b1064ef5eb11687e1f23bb923234dbfabd97c1742c26ee39cd6ca06a92",
-    "local/bridge.json": "b788e8295e0f016b0fad963bb2e68db3ebd91e2421bc0ac805aa2f8079485cc3",
+    "hosts/local.json": "c1257890428a4808747b2fa13e722a234ab391a74a1e5edb1e13f70ca582841d",
+    "local/bridge.json": "b9eda603e99b47f1b5757a117ac080871100b7fb62a9b78a7273cf3cdc3b3227",
     "local/bridge/capabilities.json": "008bc22b4c4bba348da739cdc97a8490f6a1ffc0282e0164f3196317d2b6b422",
     "local/bridge/runner-config.json": "1ac07f9862c0f25e3da4338b1139a3ebab2d7bcf910e48c3da7720158f680dad",
-    "skills/wf/SKILL.md": "7b6bdb42ecc3fd017b8ba4c6aa72d8f093a12b0827b07f28d9508b29e590a11c",
-    "skills/wfa/SKILL.md": "07a7ad39a20426308ca6a0a3baa4052400d719b13b4a122b91302654847e023e",
-    "skills/wfat/SKILL.md": "c438fe1d9e1a3fb582819207efdd9164a4f14f07d536e78ee97977a0defc6583"
+    "skills/wf/SKILL.md": "82b405a2b9c3be6b49980465700bec65aa6ca9812ac616acc4d599e88f41aaa5",
+    "skills/wfa/SKILL.md": "f4383403a4da4edefb189a1131999c3b9f94ed44e33743bf6f2c4e72125b7fc4",
+    "skills/wfat/SKILL.md": "85ca7e9f174b689545a300279b7f1c88d6f716c0df5519820345e2641b89a52c"
   }
 }

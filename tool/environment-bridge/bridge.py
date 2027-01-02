@@ -167,6 +167,13 @@ def _client_map():
     _CLIENT_MAP_CACHE = doc
     return doc
 
+def _default_end():
+    """Omitted --end: auto-select single platform only; multi-platform workspace rejects."""
+    platforms = _client_map()['platforms']
+    if len(platforms) != 1:
+        raise CliError('CLIENT_MAP_INVALID', '--end is required: config/client-map.json lists %d platforms (%s)' % (len(platforms), ', '.join(platforms)))
+    return platforms[0]
+
 def _validate_platform(end):
     platforms = _client_map()['platforms']
     if end not in platforms:
@@ -568,7 +575,17 @@ def cmd_upgrade_check(args):
             ref = 'bridge.py upgrade-check --shell ' + args.shell
             (_, human_summary) = _notice('入口有更新，请核对 ' + ref, ref)
         elif upgrade_available:
-            event = {'schemaVersion': 'ai-summary-event/v1', 'event': 'upgrade-available', 'shellId': args.shell, 'changeCount': sum((d.get('action') not in ('noop', None) for d in plan.get('diff') or [])), 'currentVersion': str(plan['from'].get('status') or '未记录'), 'latestVersion': str(plan['to'].get('sourceSha256', ''))[:12], 'changelogRef': 'projector.py plan --shell ' + args.shell, 'rollbackPoint': 'inbox/backup/harness-shell-vault/' + args.shell}
+            rollback_point = 'inbox/backup/harness-shell-vault/' + args.shell
+            try:
+                host_file = _base() / 'tool' / 'harness-adapters' / 'hosts' / (args.shell + '.json')
+                if host_file.is_file():
+                    slot = json.loads(host_file.read_text(encoding='utf-8')).get('rollbackSlot') or {}
+                    slot_path = slot.get('path')
+                    if isinstance(slot_path, str) and slot_path:
+                        rollback_point = slot_path
+            except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                pass
+            event = {'schemaVersion': 'ai-summary-event/v1', 'event': 'upgrade-available', 'shellId': args.shell, 'changeCount': sum((d.get('action') not in ('noop', None) for d in plan.get('diff') or [])), 'currentVersion': str(plan['from'].get('status') or '未记录'), 'latestVersion': str(plan['to'].get('sourceSha256', ''))[:12], 'changelogRef': 'projector.py plan --shell ' + args.shell, 'rollbackPoint': rollback_point}
             human_summary = _render_event(event) or _fallback_summary('入口需要同步。', '受管文件与投射结果不同。', '核对差异并取得本次授权。', event['changelogRef'])
         _emit_obj(_make_result('upgrade-check', True, machine, human_summary))
         return 0
@@ -790,45 +807,49 @@ def cmd_probe(args):
     _emit_obj(_make_result('probe', True, machine))
     return 0
 
+BRIDGE_EPILOG = 'grouped commands\n  Core / Lifecycle:\n    summary, menu, guard, notice, env, upgrade-check, upgrade-apply\n  Run / Dispatch:\n    dispatch, next, execute, submit, status, stop, delegate\n  Audit / Inspection:\n    run-trace, run-metrics, probe\n\nquickstart\n  1. python -B tool/environment-bridge/bridge.py summary\n  2. python -B tool/environment-bridge/bridge.py dispatch --project <id> --ident <id> --mode workflow --end <platform> --client <client> --objective "<text>"\n  3. python -B tool/environment-bridge/bridge.py status --run-id <run-id> --end <platform> --client <client>'
+
+RUN_VERB_HELP = {'next': 'Run: advance a run to its next stage', 'execute': 'Run: execute a prepared run action', 'submit': 'Run: submit a run result', 'status': 'Run: show run status and handoff state', 'stop': 'Run: stop a run', 'delegate': 'Run: record delegated handoff for a run'}
+
 def _build_parser():
-    parser = _Parser(prog='bridge.py')
+    parser = _Parser(prog='bridge.py', description='environment-bridge CLI (ai-bridge-result/v1 JSON on stdout)', formatter_class=argparse.RawDescriptionHelpFormatter, epilog=BRIDGE_EPILOG)
     sub = parser.add_subparsers(dest='cmd', required=True)
-    sp = sub.add_parser('summary')
+    sp = sub.add_parser('summary', help='Core: render the four-part bridge summary')
     sp.add_argument('--project', default=None)
     sp.add_argument('--state-root', default=None)
     sp.add_argument('--anchor-state-rev', type=int, default=None)
     sp.add_argument('--tmp-dir', default=None)
     sp.set_defaults(func=cmd_summary)
-    sub.add_parser('menu').set_defaults(func=cmd_menu)
-    gp = sub.add_parser('guard')
+    sub.add_parser('menu', help='Core: show the bridge menu').set_defaults(func=cmd_menu)
+    gp = sub.add_parser('guard', help='Core: check a write path against policy')
     gp.add_argument('--path', default=None)
     gp.add_argument('--policy', default=None)
     gp.add_argument('--memory-check', action='store_true')
     gp.add_argument('--memory-root', default=None)
     gp.set_defaults(func=cmd_guard)
-    np_ = sub.add_parser('notice')
+    np_ = sub.add_parser('notice', help='Core: emit a notice')
     np_.add_argument('--text', required=True)
     np_.add_argument('--detail-ref', default=None)
     np_.add_argument('--tmp-dir', default=None)
     np_.set_defaults(func=cmd_notice)
-    ep = sub.add_parser('env')
+    ep = sub.add_parser('env', help='Core: view/upgrade/rollback project environment')
     ep.add_argument('--project', required=True)
     ep.add_argument('--ident', default=None)
-    ep.add_argument('--end', default='workbuddy')
+    ep.add_argument('--end', default=None)
     ep.add_argument('--follow-current', action='store_true')
     ep.add_argument('--action', choices=['view', 'upgrade', 'rollback'], default='view')
     ep.add_argument('--profile', default=None)
     ep.add_argument('--state-root', default=None)
     ep.set_defaults(func=cmd_env)
-    uc = sub.add_parser('upgrade-check')
+    uc = sub.add_parser('upgrade-check', help='Core: preview an environment upgrade')
     uc.add_argument('--shell', default=None)
     uc.add_argument('--project', default=None)
     uc.add_argument('--ident', default=None)
-    uc.add_argument('--end', default='workbuddy')
+    uc.add_argument('--end', default=None)
     uc.add_argument('--session', default='bridge')
     uc.add_argument('--state-root', default=None)
     uc.set_defaults(func=cmd_upgrade_check)
-    ua = sub.add_parser('upgrade-apply')
+    ua = sub.add_parser('upgrade-apply', help='Core: apply or roll back an environment upgrade')
     ua.add_argument('--shell', default=None)
     ua.add_argument('--source', default=None)
     ua.add_argument('--renderer', default=None)
@@ -837,14 +858,14 @@ def _build_parser():
     ua.add_argument('--rollback', action='store_true')
     ua.add_argument('--project', default=None)
     ua.add_argument('--ident', default=None)
-    ua.add_argument('--end', default='workbuddy')
+    ua.add_argument('--end', default=None)
     ua.add_argument('--state-root', default=None)
     ua.set_defaults(func=cmd_upgrade_apply)
-    dp = sub.add_parser('dispatch')
+    dp = sub.add_parser('dispatch', help='Run: dispatch workflow/agent/team run')
     dp.add_argument('--project', required=True)
     dp.add_argument('--ident', required=True)
     dp.add_argument('--mode', required=True, choices=['workflow', 'agent', 'team'])
-    dp.add_argument('--end', required=True)
+    dp.add_argument('--end', default=None)
     dp.add_argument('--objective', required=True)
     dp.add_argument('--rigor', choices=('fast', 'balanced', 'full'), default='balanced')
     dp.add_argument('--client', default=None)
@@ -852,9 +873,9 @@ def _build_parser():
     dp.add_argument('--state-root', default=None)
     dp.set_defaults(func=cmd_dispatch)
     for (name, func, needs_payload, is_exec) in (('next', cmd_next, False, False), ('execute', cmd_execute, False, True), ('submit', cmd_submit, True, False), ('status', cmd_status, False, False), ('stop', cmd_stop, False, False), ('delegate', cmd_delegate, True, False)):
-        p = sub.add_parser(name)
+        p = sub.add_parser(name, help=RUN_VERB_HELP[name])
         p.add_argument('--run-id', required=True)
-        p.add_argument('--end', required=True)
+        p.add_argument('--end', default=None)
         p.add_argument('--client', default=None)
         p.add_argument('--project', default=None)
         p.add_argument('--runs-root', default=None)
@@ -869,16 +890,16 @@ def _build_parser():
             p.add_argument('--tool', default=None, choices=['render-figure', 'record-visual-review'])
             p.add_argument('--review', default=None)
         p.set_defaults(func=func)
-    rt = sub.add_parser('run-trace')
-    rt.add_argument('--end', required=True)
+    rt = sub.add_parser('run-trace', help='Audit: inspect a run trace')
+    rt.add_argument('--end', default=None)
     rt.add_argument('--client', required=True)
     rt.add_argument('--run-id', required=True)
     rt.add_argument('--projection', choices=['full', 'narrow'], default='full')
     rt.add_argument('--runs-root', default=None)
     rt.add_argument('--max-nodes', type=int, default=2000)
     rt.set_defaults(func=cmd_run_trace)
-    rm = sub.add_parser('run-metrics')
-    rm.add_argument('--end', required=True)
+    rm = sub.add_parser('run-metrics', help='Audit: inspect run metrics')
+    rm.add_argument('--end', default=None)
     rm.add_argument('--client', required=True)
     rm.add_argument('--projection', choices=['full', 'narrow'], default='full')
     rm.add_argument('--runs-root', default=None)
@@ -886,7 +907,7 @@ def _build_parser():
     rm.add_argument('--window-end-ms', type=int, default=None)
     rm.add_argument('--as-of-ms', type=int, default=None)
     rm.set_defaults(func=cmd_run_metrics)
-    pp = sub.add_parser('probe')
+    pp = sub.add_parser('probe', help='Audit: run environment probe commands')
     pp.add_argument('probe_command', choices=['probe', 'diff', 'model', 'rerender', 'reprobe', 'action', 'status'])
     pp.add_argument('--state-dir', default=None)
     pp.add_argument('--trigger', default=None)
@@ -930,6 +951,8 @@ def main(argv=None):
         parser = _build_parser()
         args = parser.parse_args(raw)
         command = args.cmd
+        if hasattr(args, 'end') and args.end is None and (not (args.cmd in ('upgrade-check', 'upgrade-apply') and getattr(args, 'shell', None))):
+            args.end = _default_end()
         if args.cmd in ('upgrade-check', 'upgrade-apply'):
             if bool(args.shell) == bool(args.project):
                 raise CliError('INVALID_REQUEST', 'choose exactly one of --shell and --project')

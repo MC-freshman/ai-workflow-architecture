@@ -1,7 +1,7 @@
 import {existsSync,lstatSync,readFileSync,rmSync} from 'node:fs';
 import {sha256} from '../core/hash.mjs';
 import {atomicWrite} from './kernel.mjs';
-import {releaseFiles} from '../domains/resources/integrity.mjs';
+import {releaseFiles} from '../core/release-files.mjs';
 import {targetPath} from '../core/paths.mjs';
 
 export function restoreOwnedFiles(entries,transactionId) {

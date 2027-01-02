@@ -1,0 +1,8 @@
+# Documentation & Definitions License — CC-BY-4.0
+
+Unless a third-party directory carries its own `LICENSE` or `NOTICE` (which always takes precedence), documentation, workflow definitions, agent definitions, and governance specifications (`.md` and `.yaml`/`.yml` files under `docs/`, `tool/`, `agent/`, and `software/`) in **榫卯（Sunmao）** are licensed under the **Creative Commons Attribution 4.0 International License (CC-BY-4.0)**.
+
+- Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+- Human-readable summary: https://creativecommons.org/licenses/by/4.0/
+
+Code files across this repository (including `architecture-manager/`, `tool/`, `software/`, and scripts) are licensed under the **MIT License** — see [`LICENSE`](./LICENSE).

@@ -3,218 +3,103 @@
   "entries": [
     {
       "id": "agents-launch-pack",
-      "path": "AGENTS.md",
       "title": "AGENTS.md 启动包",
-      "oneLine": "唯一启动入口：六块固定，模板确定性导出。",
+      "oneLine": "唯一启动入口：starter 工作区规则与汇报要求。",
       "status": "current",
       "role": "startup",
-      "sha256": "8556a9c737f4ddee1f8fa2df3aa4f264802ce1f5ae918f675afd19e648f956f0",
-      "bytes": 3144
-    },
-    {
-      "id": "archive-agentic-workflow-master-manual",
-      "path": "inbox/archive/root-docs-20261213/root-docs-20261213.zip",
-      "title": "历史总手册（agentic-workflow-master-manual.md）",
-      "oneLine": "已归档：历史工作流改造总手册原字节。",
-      "status": "history",
-      "role": "history",
-      "sha256": "ea907b0060509e3a0557ea87d4f766b438772adcbc017d06a655cce69e0ab6bb",
-      "bytes": 24353,
-      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#agentic-workflow-master-manual.md",
-      "archiveSha256": "6166d9759e80bab858e542c35eaf2964c6df96d57d4b16afaef50a8af86fc94e",
-      "archiveBytes": 64765
-    },
-    {
-      "id": "archive-ai-architecture-system-prompt",
-      "path": "inbox/archive/root-docs-20261213/root-docs-20261213.zip",
-      "title": "历史系统提示词（AI_ARCHITECTURE_SYSTEM_PROMPT.md）",
-      "oneLine": "已归档：历史系统提示词原字节（治理规则全文）。",
-      "status": "history",
-      "role": "history",
-      "sha256": "569e13400f07dbc050e589ff44a867e67fd75aada93ea65e9d43b5ef436fd05f",
-      "bytes": 53168,
-      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#AI_ARCHITECTURE_SYSTEM_PROMPT.md",
-      "archiveSha256": "6166d9759e80bab858e542c35eaf2964c6df96d57d4b16afaef50a8af86fc94e",
-      "archiveBytes": 64765
-    },
-    {
-      "id": "archive-handoff",
-      "path": "inbox/archive/root-docs-20261213/root-docs-20261213.zip",
-      "title": "历史总框架（HANDOFF.md）",
-      "oneLine": "已归档：历史总框架原字节；平台入口已并入 README。",
-      "status": "history",
-      "role": "history",
-      "sha256": "0d62e2c8e4803a07c0361ce0f659b64679fb1df9356af6ae6a1c1f12331f3151",
-      "bytes": 45460,
-      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#HANDOFF.md",
-      "archiveSha256": "6166d9759e80bab858e542c35eaf2964c6df96d57d4b16afaef50a8af86fc94e",
-      "archiveBytes": 64765
-    },
-    {
-      "id": "archive-post-competition-closeout",
-      "path": "inbox/archive/root-docs-20261213/root-docs-20261213.zip",
-      "title": "历史赛后台账（post-competition-closeout.md）",
-      "oneLine": "已归档：历史 G1/G2/G3 收口记录原字节。",
-      "status": "history",
-      "role": "history",
-      "sha256": "ea0507db25a0323bb0620cf63648750a303adc4ecef6b78018d27ab9dd70a1c6",
-      "bytes": 26911,
-      "archivePath": "inbox/archive/root-docs-20261213/root-docs-20261213.zip#post-competition-closeout.md",
-      "archiveSha256": "6166d9759e80bab858e542c35eaf2964c6df96d57d4b16afaef50a8af86fc94e",
-      "archiveBytes": 64765
+      "path": "AGENTS.md",
+      "sha256": "c78de799488fd9aeb0ce5b5c01fcb84ef1ceafebb2cf291ee9f9f72180d732c8",
+      "bytes": 2520
     },
     {
       "id": "attached-item-update-spec",
-      "path": "docs/接入工具更新规范.md",
       "title": "接入工具更新规范（自包含与第三方零改动）",
-      "oneLine": "四表边界、自包含更新命令、第三方零改动与临时接入规范。",
+      "oneLine": "四表边界、自包含更新命令与第三方零改动规范。",
       "status": "current",
       "role": "spec",
-      "sha256": "f7b149cf479cf4374a9786916d74ddf24e32a8b85ea5d98b673158290160bbf0",
-      "bytes": 15811
+      "path": "docs/接入工具更新规范.md",
+      "sha256": "b4b9e9af5c87203e160d4f1925767bd80da7e57e9fffe97b992c32860e59c2df",
+      "bytes": 15812
     },
     {
-      "id": "audit-and-fix-plan-20261220",
-      "path": "docs/架构排查与修复方案-20261220.md",
-      "title": "架构排查文档与分批修复方案（2026-12-20）",
-      "oneLine": "只读排查、裁定与批 1–4 修复及全绿 conform 读数。",
+      "id": "changelog",
+      "title": "变更日志",
+      "oneLine": "公开快照与 starter 布局的变更记录。",
       "status": "current",
-      "role": "manual",
-      "sha256": "97000d9c4bc79f4c2cbfc10a1ddfae7506d00eb7018cf8bae48317294de2ad8f",
-      "bytes": 13543
-    },
-    {
-      "id": "client-map",
-      "path": "config/client-map.json",
-      "title": "客户端→运行平台映射表（client-map）",
-      "oneLine": "客户端→运行平台、dispatch、状态的唯一映射源。",
-      "status": "current",
-      "role": "spec",
-      "sha256": "8a372f2d7287df2876ff7218d4f4a8de0adec466678d7645c34e55d6b14a769d",
-      "bytes": 1697
-    },
-    {
-      "id": "dir-codebuddy",
-      "kind": "directory",
-      "path": "codebuddy/",
-      "title": "codebuddy/ 客户端目录（CodeBuddy CN）",
-      "oneLine": "CodeBuddy CN 客户端本体（委托 workbuddy；不写文件）。",
-      "status": "current",
-      "role": "manual",
-      "sha256": null,
-      "bytes": null
-    },
-    {
-      "id": "dir-config",
-      "kind": "directory",
-      "path": "config/",
-      "title": "config/ 配置目录",
-      "oneLine": "客户端映射唯一源与治理清单（纯数据）。",
-      "status": "current",
-      "role": "manual",
-      "sha256": null,
-      "bytes": null
-    },
-    {
-      "id": "dir-trae",
-      "kind": "directory",
-      "path": "trae/",
-      "title": "trae/ 客户端目录（Trae CN）",
-      "oneLine": "Trae CN 客户端本体（委托 doubao；不写文件）。",
-      "status": "current",
-      "role": "manual",
-      "sha256": null,
-      "bytes": null
-    },
-    {
-      "id": "docs-architecture-overview-4-0-0",
-      "path": "docs/architecture-overview-4.0.0.md",
-      "title": "架构总览 4.0.0",
-      "oneLine": "4.0 代际架构总览（历史参考）。",
-      "status": "history",
       "role": "history",
-      "sha256": "dfeaf55076405f4ffce85bc5441cdf6a519aa9b129c16c5575692baead5b06b5",
-      "bytes": 27956
+      "path": "CHANGELOG.md",
+      "sha256": "208b4cd8fc8df6322fd95ac62cb7285ad8ae27b99d455e0b24e516c0c8aeea4b",
+      "bytes": 6228
+    },
+    {
+      "id": "code-of-conduct",
+      "title": "行为准则",
+      "oneLine": "社区协作的期望行为与执行方式。",
+      "status": "current",
+      "role": "manual",
+      "path": "CODE_OF_CONDUCT.md",
+      "sha256": "549e0f4dbd741c92908c7bf58889e46a63988d1632667393350bf8e69e701b42",
+      "bytes": 1927
+    },
+    {
+      "id": "contributing-guide",
+      "title": "贡献指南",
+      "oneLine": "本地环境、可移植性与提交要求。",
+      "status": "current",
+      "role": "manual",
+      "path": "CONTRIBUTING.md",
+      "sha256": "990bc9cac8a0d031cb3054dd7ca34202119953f9cf9fbf81923fa91dacd5636c",
+      "bytes": 3041
     },
     {
       "id": "environment-loop-guide",
-      "path": "docs/环境环-使用与更新手册.md",
       "title": "环境环使用与更新手册",
-      "oneLine": "六平台九客户端的原生入口、接续、同步、回滚与故障恢复。",
+      "oneLine": "入口、接续、同步、回滚与故障恢复。",
       "status": "current",
       "role": "manual",
-      "sha256": "08de3f63c9432463619e72b4da59132a0b158256de6695573ce36353d2bb28b8",
-      "bytes": 21863
+      "path": "docs/环境环-使用与更新手册.md",
+      "sha256": "6f48a600927304fc2cc8558f6faffe8fb42825e31fe2afef99da86ae767afe32",
+      "bytes": 21930
     },
     {
-      "id": "map3-batch01-plan",
-      "path": "docs/map3-实施-批0批1-20261213.md",
-      "title": "Map 3 实施：批 0/1 方案与执行记录",
-      "oneLine": "批 0/1 的 P 表、执行期补充与证据落点。",
-      "status": "current",
-      "role": "manual",
-      "sha256": "4b001ee7ad3381a6b6ff39bfe5ee077a16749d57b7acff200a8a56d3c058eae6",
-      "bytes": 28080
-    },
-    {
-      "id": "map3-batch2-5-plan",
-      "path": "docs/map3-实施-批2-5-20261214.md",
-      "title": "Map 3 实施：批 2–5 P 表",
-      "oneLine": "Map 3 批 2–5 的 P 步表、判据与风险（执行须当次授权）。",
-      "status": "proposal",
-      "role": "manual",
-      "sha256": "4401807c5a52ebe244bb27a4bca6632ded43e33d135f6e0ca3e2d53447356c5c",
-      "bytes": 19403
-    },
-    {
-      "id": "map3-cost-boundary",
-      "path": "docs/map3-约束-成本与采集边界-20261213.md",
-      "title": "Map 3 约束：成本与采集边界（C1–C4 / P1–P4）",
-      "oneLine": "成本与采集类约束的现行落点（#34 八条）。",
+      "id": "principles-sunmao",
+      "title": "最高原则：好架构七准则与开源项目六准则",
+      "oneLine": "好架构七准则与开源项目六准则正文。",
       "status": "current",
       "role": "spec",
-      "sha256": "7b265d32a482bf2518e1ba64503212169ebea81ab12f9e20d96f4d9f9b7f1dd2",
-      "bytes": 13301
+      "path": "docs/最高原则.md",
+      "sha256": "19c94ee39befb9f7d867fcb6ea5426a105bb10fd03a4e76a1505f7b42ed88520",
+      "bytes": 5295
     },
     {
       "id": "readme-human-manual",
-      "path": "README.md",
       "title": "README 人读说明书",
-      "oneLine": "人读总入口：架构介绍、一级目录、平台入口与现行状态。",
+      "oneLine": "榫卯（Sunmao）1.0.1 精简 starter 导出的介绍与三步快速开始。",
       "status": "current",
       "role": "manual",
-      "sha256": "e96b5287f3c8fc5325394d0197e64cbc6f02176f94abfc2e4c6febfe508c935b",
-      "bytes": 65797
+      "path": "README.md",
+      "sha256": "38c74a2534317d39322a90a4b4d9e440a7533c0adce7de86cd84f88a2b25138d",
+      "bytes": 8185
     },
     {
-      "id": "spec-invocation-adapters",
-      "path": "invocation-adapters-spec.md",
-      "title": "调用适配规范（invocation-adapters-spec.md）",
-      "oneLine": "平台接入接口与验收判据的现行规范。",
+      "id": "security-policy",
+      "title": "安全策略",
+      "oneLine": "漏洞报告渠道与关键安全边界。",
       "status": "current",
-      "role": "spec",
-      "sha256": "a81d8844d7a2741aea4016c83c5e0b376b6b78009a065bd838e5bfbc9e2e00d0",
-      "bytes": 66112
+      "role": "manual",
+      "path": "SECURITY.md",
+      "sha256": "7cbfb9a961f6fd0a59f35cf4a37082df7abe9840ffa35e96b339bbcab3b6effc",
+      "bytes": 2795
     },
     {
       "id": "team-quality-gates-handoff-spec",
-      "path": "docs/专家团质量门与接力规范.md",
       "title": "专家团质量门与接力规范",
-      "oneLine": "硬门审计术语、G1-G10门库与接力/升级卡规范",
+      "oneLine": "硬门审计术语、G1-G10 门库与接力/升级卡规范。",
       "status": "current",
       "role": "spec",
+      "path": "docs/专家团质量门与接力规范.md",
       "sha256": "81c547ba63639b98e5619daef24e864b4eaedbf52190dce35803e6fed1a1efbc",
       "bytes": 28875
-    },
-    {
-      "id": "versions-bp-basics",
-      "path": "versions/架构基本原则.md",
-      "title": "架构基本原则（BP-1~BP-7，已退役）",
-      "oneLine": "已退役（历史参考）；现行地板见启动包第 4 块。",
-      "status": "history",
-      "role": "history",
-      "sha256": "bfc5e7b68707ebb4875e0f3bd864c5e1b6fff193bf92178f09129df4e9d3f7f3",
-      "bytes": 72383
     }
   ]
 }

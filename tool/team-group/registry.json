@@ -4,86 +4,9 @@
   "typeNote": "Fourth management table (Map 78 #92). Excluded from tool/team-group/SHA256SUMS and exempted from R3 unlisted-file.",
   "teams": [
     {
-      "id": "team-novel",
-      "path": "team-novel",
-      "sha256": "ca201af58bc0",
-      "state": "active",
-      "enabled": true
-    },
-    {
       "id": "team-research",
       "path": "team-research",
-      "sha256": "d1c25a0fe4ca",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-sw-dev",
-      "path": "team-sw-dev",
-      "sha256": "50e43dde6846",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-architecture-review",
-      "path": "team-wfat-architecture-review",
-      "sha256": "c9699deff2c0",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-data-science",
-      "path": "team-wfat-data-science",
-      "sha256": "0459f6d9ac36",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-game-production",
-      "path": "team-wfat-game-production",
-      "sha256": "c20055ad6f5d",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-llm-app",
-      "path": "team-wfat-llm-app",
-      "sha256": "89c9d158a128",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-security-audit",
-      "path": "team-wfat-security-audit",
-      "sha256": "70569b28773b",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-wfat-tech-research",
-      "path": "team-wfat-tech-research",
-      "sha256": "66161f586650",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-study",
-      "path": "team-study",
-      "sha256": "366185666a88",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-topic-scout",
-      "path": "team-topic-scout",
-      "sha256": "974a60a84ea8",
-      "state": "active",
-      "enabled": true
-    },
-    {
-      "id": "team-k12-study",
-      "path": "team-k12-study",
-      "sha256": "c17526ef8102",
+      "sha256": "d24848fc9f22",
       "state": "active",
       "enabled": true
     }

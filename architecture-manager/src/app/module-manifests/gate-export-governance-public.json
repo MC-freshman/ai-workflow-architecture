@@ -6,7 +6,13 @@
   "files": [
     "scripts/export-governance-public.mjs"
   ],
-  "exports": [],
+  "exports": [
+    "STARTER_DOCS",
+    "STARTER_DOC_METADATA",
+    "STARTER_TEMPLATE_DIRS",
+    "STARTER_TEMPLATE_FILES",
+    "summarizeRemovedFiles"
+  ],
   "engines": {
     "node": ">=24"
   },

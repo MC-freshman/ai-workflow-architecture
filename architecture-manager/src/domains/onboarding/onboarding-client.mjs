@@ -3,7 +3,7 @@ import {managementRuntimePlan,installManagementRuntime} from '../platforms/manag
 import { platformPython } from '../platforms/runtime-binding.mjs';
 import { readMachineLocal, resolveMachineTool } from '../platforms/machine-local.mjs';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve, extname } from 'node:path';
+import { isAbsolute, join, relative, resolve, extname, sep } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { targetPath } from '../../core/paths.mjs';
 import { sha256,sha256File } from '../../core/hash.mjs';
@@ -27,6 +27,11 @@ const portable = (workspaceRoot, value) => {
 const anchored = (workspaceRoot, value) => {
   if (typeof value !== 'string' || !value) return value;
   return isAbsolute(value) ? resolve(value) : targetPath(workspaceRoot, value);
+};
+const insideOrEqual = (parent, candidate) => {
+  if (typeof candidate !== 'string' || !candidate) return false;
+  const rel = relative(parent, resolve(candidate));
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 };
 
 export function buildOnboardingClientPlan({ workspaceRoot, platformId, now = new Date().toISOString() }) {
@@ -133,8 +138,7 @@ export async function probeOnboardingClient({ workspaceRoot, platformId }, { reg
     (arg.startsWith('-') || !arg.includes('/') && !arg.includes('\\')) ? arg : anchored(workspaceRoot, arg));
   if (!adapterExecutable || !existsSync(adapterExecutable)) throw new Error('CLIENT_CONNECTION_FAILED');
   const runner = anchored(workspaceRoot, snapshot.config.runner);
-  if ([adapterExecutable, ...adapterArgs].some(arg => arg === runner || arg.startsWith(runner + '/') ||
-    arg.startsWith(runner + '\\'))) throw new Error('CLIENT_ROUTE_NOT_VERIFIED');
+  if ([adapterExecutable, ...adapterArgs].some(arg => insideOrEqual(runner, arg))) throw new Error('CLIENT_ROUTE_NOT_VERIFIED');
   if (standard) {
     const bundled = snapshot.config.interpreters?.['.py'];
     if (adapter.kind !== 'cli' || (declared && declared !== python &&

@@ -1,4 +1,5 @@
 // Mutating operations always return a plan or pass through plan -> apply -> verify.
+import './plan-handlers.mjs';
 export {buildGlobalUpdatePlan,buildGlobalUpdateRestorePlan,cancelGlobalUpdate} from '../domains/platforms/global-update.mjs';
 export {applyHarnessSync} from '../domains/platforms/harness-sync.mjs';
 export {applyNewClientOnboardingPlan} from '../domains/platforms/client-onboarding.mjs';

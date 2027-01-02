@@ -1,9 +1,0 @@
-{
-  "schema": "ai-peer-lock/v2",
-  "peers": [
-    "framework-author",
-    "paper-author",
-    "qa-engineer",
-    "research-analyst"
-  ]
-}

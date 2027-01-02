@@ -99,7 +99,17 @@ def cmd_upgrade_check(args):
             ref = 'bridge.py upgrade-check --shell ' + args.shell
             (_, human_summary) = _notice('入口有更新，请核对 ' + ref, ref)
         elif upgrade_available:
-            event = {'schemaVersion': 'ai-summary-event/v1', 'event': 'upgrade-available', 'shellId': args.shell, 'changeCount': sum((d.get('action') not in ('noop', None) for d in plan.get('diff') or [])), 'currentVersion': str(plan['from'].get('status') or '未记录'), 'latestVersion': str(plan['to'].get('sourceSha256', ''))[:12], 'changelogRef': 'projector.py plan --shell ' + args.shell, 'rollbackPoint': 'inbox/backup/harness-shell-vault/' + args.shell}
+            rollback_point = 'inbox/backup/harness-shell-vault/' + args.shell
+            try:
+                host_file = paths_client._base() / 'tool' / 'harness-adapters' / 'hosts' / (args.shell + '.json')
+                if host_file.is_file():
+                    slot = json.loads(host_file.read_text(encoding='utf-8')).get('rollbackSlot') or {}
+                    slot_path = slot.get('path')
+                    if isinstance(slot_path, str) and slot_path:
+                        rollback_point = slot_path
+            except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                pass
+            event = {'schemaVersion': 'ai-summary-event/v1', 'event': 'upgrade-available', 'shellId': args.shell, 'changeCount': sum((d.get('action') not in ('noop', None) for d in plan.get('diff') or [])), 'currentVersion': str(plan['from'].get('status') or '未记录'), 'latestVersion': str(plan['to'].get('sourceSha256', ''))[:12], 'changelogRef': 'projector.py plan --shell ' + args.shell, 'rollbackPoint': rollback_point}
             human_summary = subproc._render_event(event) or summary._fallback_summary('入口需要同步。', '受管文件与投射结果不同。', '核对差异并取得本次授权。', event['changelogRef'])
         paths_client._emit_obj(summary._make_result('upgrade-check', True, machine, human_summary))
         return 0

@@ -280,7 +280,7 @@ def _mem_legal_platforms():
         cmap = platform_paths._client_map()
         return frozenset(cmap.get('platforms') or ())
     except Exception:
-        return frozenset(('codex', 'dsh', 'workbuddy', 'zcode', 'qoder', 'doubao'))
+        return frozenset()
 
 
 def _mem_validate_candidate(doc, legal_platforms=None, repo_root=None, verify_sha=True):
@@ -483,15 +483,89 @@ def _mem_truncate_decisions(memory_root, offset):
     if not dpath.exists():
         return
     if offset == 0:
-        try:
-            dpath.unlink()
-        except OSError:
-            pass
+        dpath.unlink()
         return
     with open(dpath, 'r+b') as fh:
         fh.truncate(offset)
         fh.flush()
         os.fsync(fh.fileno())
+
+
+def _mem_rollback_record(target, exc):
+    return {
+        'path': str(target),
+        'error': str(exc),
+        'code': getattr(exc, 'code', None) or type(exc).__name__,
+    }
+
+
+def _mem_apply(memory_root, writes, decision_row=None, expect_index_ok=True):
+    """Atomic multi-file apply with rollback; rollback failures surface as rollbackErrors.
+
+    Applies writes in order, optionally appends one decisions.jsonl row, verifies bytes and
+    (when expect_index_ok) index consistency. On any failure, truncates decisions.jsonl and
+    restores prior bytes. Rollback failures are never swallowed: they are collected as
+    structured {path, error, code} records on exc.rollbackErrors and in the message so dirty
+    state remains visible.
+    """
+    ps = platform_paths._prepare_state()
+    writes = list(writes)
+    originals = []
+    for path_obj, _ in writes:
+        p = Path(path_obj)
+        originals.append((p, p.read_bytes() if p.is_file() else None))
+    dpath = _mem_decisions_path(memory_root)
+    dec_offset = dpath.stat().st_size if dpath.is_file() else 0
+    applied = []
+    dec_touched = False
+    failure = None
+    try:
+        for (path_obj, new_bytes), (_, orig_bytes) in zip(writes, originals):
+            _mem_write_bytes_atomic(memory_root, path_obj, new_bytes)
+            applied.append((Path(path_obj), orig_bytes))
+        if decision_row is not None:
+            dec_touched = True
+            _mem_append_decisions(memory_root, [decision_row])
+        for path_obj, new_bytes in writes:
+            actual = Path(path_obj).read_bytes()
+            if hashlib.sha256(actual).hexdigest() != hashlib.sha256(new_bytes).hexdigest():
+                raise ps.Reject('INTEGRITY_MISMATCH', 'post-write sha256 verification failed: ' + str(path_obj))
+        if expect_index_ok:
+            post = readonly._check_memory_index(memory_root)
+            if readonly._is_non_meta_mismatch(post):
+                raise ps.Reject('INTEGRITY_MISMATCH', 'post-write index consistency check failed')
+    except BaseException as exc:
+        failure = exc
+    if failure is None:
+        return {'ok': True, 'decisionsOffset': dec_offset, 'written': [str(Path(p)) for p, _ in writes]}
+    rollback_errors = []
+    if dec_touched:
+        try:
+            _mem_truncate_decisions(memory_root, dec_offset)
+        except BaseException as exc:
+            rollback_errors.append(_mem_rollback_record(dpath, exc))
+    for p, orig_bytes in reversed(applied):
+        try:
+            if orig_bytes is None:
+                if p.exists():
+                    p.unlink()
+            else:
+                _mem_write_bytes_atomic(memory_root, p, orig_bytes)
+        except BaseException as exc:
+            rollback_errors.append(_mem_rollback_record(p, exc))
+    if rollback_errors:
+        payload = json.dumps(rollback_errors, ensure_ascii=False, sort_keys=True)
+        failure.rollbackErrors = rollback_errors
+        original_message = getattr(failure, 'message', None)
+        if isinstance(original_message, str):
+            failure.message = original_message + '; rollbackErrors=' + payload
+            if getattr(failure, 'code', None):
+                failure.args = (failure.code + ': ' + failure.message,)
+            else:
+                failure.args = (failure.message,)
+        else:
+            failure.args = (str(failure) + '; rollbackErrors=' + payload,)
+    raise failure
 
 
 def _mem_load_candidate(memory_root, cid, repo_root=None):

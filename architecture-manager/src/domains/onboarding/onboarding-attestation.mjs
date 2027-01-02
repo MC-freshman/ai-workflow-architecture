@@ -3,7 +3,7 @@ import {parseJson as parseJsonText} from '../../core/json.mjs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { targetPath } from '../../core/paths.mjs';
@@ -19,6 +19,12 @@ import {clearProvenLegacyGaps} from '../platforms/capability-evidence.mjs';
 const run = promisify(execFile);
 const json = (data) => `${JSON.stringify(data, null, 2)}\n`;
 const load = (path) => parseJsonText(readFileSync(path, 'utf8'));
+const strictlyInside = (parent, candidate) => {
+  if (typeof candidate !== 'string' || !candidate || !isAbsolute(candidate)) return false;
+  const rel = relative(parent, resolve(candidate));
+  return !!rel && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+};
+const cacheWarning = (code, platformId, error) => process.stderr.write(`${JSON.stringify({ schema: 'architecture-manager-warning/v1', code, platformId, message: String(error?.message ?? error) })}\n`);
 
 function verifiedClientEvidence(workspaceRoot,platformId) {
   const path=targetPath(workspaceRoot,`${platformId}/runtime/maintenance/manager-onboarding/client-latest.json`);
@@ -56,7 +62,9 @@ export async function probeOnboardingCapabilities({ workspaceRoot, platformId },
         onProgress({ platformId, phase: '复用六键未变的隔离、调用、委派与软件边界证据', reused: true });
         return {...proof, evidencePath:cached.evidencePath, evidenceSha256:cached.evidenceSha256, writePerformed:false, reused:true};
       }
-    } catch {}
+    } catch (error) {
+      cacheWarning('PROBE_CACHE_READ_FAILED', platformId, error);
+    }
   }
   const directory = targetPath(workspaceRoot, `${platformId}/runtime/maintenance/manager-onboarding/capabilities/${randomUUID()}`); mkdirSync(directory, { recursive: true });
   const output = join(directory, 'probe.json'); onProgress({ platformId, phase: '验证隔离、调用、委派与软件边界' });
@@ -64,14 +72,14 @@ export async function probeOnboardingCapabilities({ workspaceRoot, platformId },
   if (process.cancelled) throw new Error('ONBOARDING_CANCELLED');
   if (process.exitCode !== 0 || !existsSync(output)) throw new Error('ONBOARDING_CAPABILITY_PROBE_FAILED');
   const proof={...load(output), evidencePath: output, evidenceSha256: sha256(readFileSync(output)), writePerformed: true, reused:false};
-  try { writeProbeCache(workspaceRoot,platformId,{platformId,binding,evidencePath:proof.evidencePath,evidenceSha256:proof.evidenceSha256,checkedAt:new Date().toISOString()}); } catch {}
+  try { writeProbeCache(workspaceRoot,platformId,{platformId,binding,evidencePath:proof.evidencePath,evidenceSha256:proof.evidenceSha256,checkedAt:new Date().toISOString()}); } catch (error) { cacheWarning('PROBE_CACHE_WRITE_FAILED', platformId, error); }
   return proof;
 }
 
 export function buildOnboardingAttestationPlan({ workspaceRoot, platformId, evidencePath, now = new Date().toISOString() }) {
   const snapshot = readOnboardingConfig({ workspaceRoot, platformId });
-  const prefix = targetPath(workspaceRoot, `${platformId}/runtime/maintenance/manager-onboarding/capabilities`) + '\\';
-  if (!evidencePath?.startsWith(prefix)) throw new Error('PLATFORM_CONFIGURATION_PATH_MISMATCH');
+  const capabilityRoot = targetPath(workspaceRoot, `${platformId}/runtime/maintenance/manager-onboarding/capabilities`);
+  if (!strictlyInside(capabilityRoot, evidencePath)) throw new Error('PLATFORM_CONFIGURATION_PATH_MISMATCH');
   const proof = load(evidencePath);
   if (proof.platformId !== platformId || proof.configSha256 !== sha256(readFileSync(targetPath(workspaceRoot, snapshot.configPath)))) throw new Error('INTEGRATION_BASELINE_MISMATCH');
   const path = `${platformId}/bridge/capabilities.json`; const capabilities = load(targetPath(workspaceRoot, path));

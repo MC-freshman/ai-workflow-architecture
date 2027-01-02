@@ -7,13 +7,17 @@ const CONTRACTS = JSON.parse(fs.readFileSync('src/app/module-contracts.json', 'u
 const STATUS = JSON.parse(fs.readFileSync('src/app/module-replacement-status.json', 'utf8'));
 const ALLOWED = new Set(['contract-declared', 'contract-tested', 'real-replacement', 'protected']);
 
-test('V3 ledger covers exactly 90 modules with 4 protected cores', () => {
+test('V3 ledger covers exactly the contract modules with protected cores preserved', () => {
   assert.equal(STATUS.schema, 'ai-manager-module-replacement-status/v1');
-  assert.equal(STATUS.modules.length, 90);
+  assert.ok(CONTRACTS.modules.length > 0, 'contracts must declare modules');
+  assert.equal(STATUS.modules.length, CONTRACTS.modules.length);
   assert.deepEqual(STATUS.modules.map((row) => row.id).sort(), CONTRACTS.modules.map((row) => row.id).sort());
-  assert.deepEqual(STATUS.modules.filter((row) => row.status === 'protected').map((row) => row.id).sort(),
+  const protectedIds = STATUS.modules.filter((row) => row.status === 'protected').map((row) => row.id).sort();
+  assert.deepEqual(protectedIds,
     ['entry-preload', 'mech-infrastructure', 'mech-transactions', 'packaging-config']);
-  assert.equal(STATUS.summary.protected, 4);
+  assert.deepEqual(protectedIds,
+    CONTRACTS.modules.filter((row) => !row.replaceable).map((row) => row.id).sort());
+  assert.equal(STATUS.summary.protected, protectedIds.length);
 });
 
 test('V3 ledger never promotes a declaration into real replacement without evidence', () => {
@@ -40,7 +44,9 @@ test('V3 summary counts are derived and exhaustive', () => {
   assert.equal(STATUS.summary.contractTested, counts['contract-tested']);
   assert.equal(STATUS.summary.realReplacement, counts['real-replacement']);
   assert.equal(STATUS.summary.protected, counts.protected);
-  assert.equal(Object.values(counts).reduce((sum, count) => sum + count, 0), 90);
+  assert.equal(STATUS.summary.total, STATUS.modules.length);
+  assert.equal(Object.values(counts).reduce((sum, count) => sum + count, 0), STATUS.modules.length);
+  assert.equal(STATUS.modules.length, CONTRACTS.modules.length);
 });
 
 test('V3 pilot count and ids match the explicit pilot evidence', () => {

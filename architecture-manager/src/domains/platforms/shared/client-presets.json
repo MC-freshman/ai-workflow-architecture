@@ -1,0 +1,162 @@
+{
+  "schema": "ai-client-presets/v1",
+  "entries": ["wf", "wfa", "wfat"],
+  "onboardingOrder": ["codebuddy", "antigravity", "claude-code", "cursor", "windsurf", "cline"],
+  "custom": {
+    "key": "custom",
+    "displayName": "",
+    "targetPath": "",
+    "shadows": [],
+    "reloadHint": ""
+  },
+  "clients": [
+    {
+      "id": "codebuddy",
+      "displayName": "CodeBuddy",
+      "targetPath": ".codebuddy/skills",
+      "shadows": [
+        { "root": "user-home", "path": ".codebuddy/skills/wf" },
+        { "root": "user-home", "path": ".codebuddy/skills/wfa" },
+        { "root": "user-home", "path": ".codebuddy/skills/wfat" }
+      ],
+      "reloadHint": "新开 CodeBuddy 会话并确认命中工作区 .codebuddy/skills",
+      "homeMarkers": [".codebuddy"],
+      "pathCommands": ["codebuddy"],
+      "workspaceMarkers": [".codebuddy"]
+    },
+    {
+      "id": "antigravity",
+      "displayName": "Antigravity",
+      "targetPath": ".agents/skills",
+      "shadows": [
+        { "root": "user-home", "path": ".gemini/config/skills/wf" },
+        { "root": "user-home", "path": ".gemini/config/skills/wfa" },
+        { "root": "user-home", "path": ".gemini/config/skills/wfat" }
+      ],
+      "reloadHint": "新开 Antigravity 会话并确认命中工作区 .agents/skills",
+      "homeMarkers": [".gemini", ".antigravity"],
+      "pathCommands": ["agy"],
+      "workspaceMarkers": [".agents"]
+    },
+    {
+      "id": "codex",
+      "displayName": "Codex",
+      "targetPath": ".codex/skills",
+      "shadows": [
+        { "root": "user-home", "path": ".codex/skills/wf" },
+        { "root": "user-home", "path": ".codex/skills/wfa" },
+        { "root": "user-home", "path": ".codex/skills/wfat" }
+      ],
+      "reloadHint": "新开 Codex 会话并确认命中工作区 .codex/skills",
+      "homeMarkers": [".codex"],
+      "pathCommands": ["codex"],
+      "workspaceMarkers": [".codex"]
+    },
+    {
+      "id": "claude-code",
+      "displayName": "Claude Code",
+      "targetPath": ".claude/skills",
+      "shadows": [
+        { "root": "user-home", "path": ".claude/commands/wf.md" },
+        { "root": "user-home", "path": ".claude/commands/wfa.md" },
+        { "root": "user-home", "path": ".claude/commands/wfat.md" }
+      ],
+      "reloadHint": "新开 Claude Code 会话并确认命中工作区 .claude/skills",
+      "homeMarkers": [".claude"],
+      "pathCommands": ["claude"],
+      "workspaceMarkers": [".claude"]
+    },
+    {
+      "id": "cursor",
+      "displayName": "Cursor",
+      "targetPath": ".cursor/skills",
+      "shadows": [],
+      "reloadHint": "重启 Cursor 并确认命中工作区 .cursor/skills",
+      "homeMarkers": [".cursor"],
+      "pathCommands": ["cursor"],
+      "workspaceMarkers": [".cursor"]
+    },
+    {
+      "id": "windsurf",
+      "displayName": "Windsurf",
+      "targetPath": ".windsurf/skills",
+      "shadows": [],
+      "reloadHint": "重启 Windsurf 并确认命中工作区 .windsurf/skills",
+      "homeMarkers": [".codeium/windsurf", ".windsurf"],
+      "pathCommands": ["windsurf"],
+      "workspaceMarkers": [".windsurf"]
+    },
+    {
+      "id": "cline",
+      "displayName": "Cline",
+      "targetPath": ".cline/skills",
+      "shadows": [],
+      "reloadHint": "重开 Cline 会话并确认命中工作区 .cline/skills",
+      "homeMarkers": [".cline"],
+      "pathCommands": ["cline"],
+      "workspaceMarkers": [".cline"]
+    },
+    {
+      "id": "workbuddy",
+      "displayName": "WorkBuddy",
+      "targetPath": ".workbuddy/skills",
+      "shadows": [
+        { "root": "user-home", "path": ".workbuddy/skills/wf" },
+        { "root": "user-home", "path": ".workbuddy/skills/wfa" },
+        { "root": "user-home", "path": ".workbuddy/skills/wfat" }
+      ],
+      "reloadHint": "新开 WorkBuddy 会话并确认命中工作区 .workbuddy/skills",
+      "homeMarkers": [".workbuddy"],
+      "pathCommands": ["workbuddy"],
+      "workspaceMarkers": [".workbuddy"]
+    },
+    {
+      "id": "zcode",
+      "displayName": "ZCode",
+      "targetPath": ".zcode/skills",
+      "shadows": [
+        { "root": "user-home", "path": ".zcode/skills/wf" },
+        { "root": "user-home", "path": ".zcode/skills/wfa" },
+        { "root": "user-home", "path": ".zcode/skills/wfat" }
+      ],
+      "reloadHint": "新开 ZCode 会话并确认命中工作区 .zcode/skills",
+      "homeMarkers": [".zcode"],
+      "pathCommands": ["zcode"],
+      "workspaceMarkers": [".zcode"]
+    },
+    {
+      "id": "trae",
+      "displayName": "Trae",
+      "targetPath": ".trae/skills",
+      "shadows": [
+        { "root": "user-home", "path": ".trae/skills/wf" },
+        { "root": "user-home", "path": ".trae/skills/wfa" },
+        { "root": "user-home", "path": ".trae/skills/wfat" }
+      ],
+      "reloadHint": "新开 Trae 会话并确认命中工作区 .trae/skills",
+      "homeMarkers": [".trae", ".trae-cn"],
+      "pathCommands": ["trae"],
+      "workspaceMarkers": [".trae", ".trae-cn"]
+    },
+    {
+      "id": "qoder",
+      "displayName": "Qoder",
+      "targetPath": ".qoder/skills",
+      "shadows": [],
+      "reloadHint": "新开 Qoder 会话并确认命中工作区 .qoder/skills",
+      "homeMarkers": [".qoder"],
+      "pathCommands": ["qoder"],
+      "workspaceMarkers": [".qoder"]
+    },
+    {
+      "id": "doubao",
+      "displayName": "豆包",
+      "targetPath": ".doubao/skills",
+      "shadows": [],
+      "reloadHint": "新开豆包会话并确认命中工作区 .doubao/skills",
+      "homeMarkers": [".doubao"],
+      "pathCommands": ["doubao"],
+      "workspaceMarkers": [".doubao"]
+    }
+  ]
+}

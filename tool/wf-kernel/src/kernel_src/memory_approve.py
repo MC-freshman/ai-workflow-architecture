@@ -293,46 +293,8 @@ def _mem_confirm_tty(action, cid):
 
 
 def _mem_phase_b_commit(memory_root, writes, decision_row, expect_index_ok=True):
-    """Atomic Phase B multi-file commit with rollback & decisions.jsonl byte-offset truncate."""
-    ps = platform_paths._prepare_state()
-    originals = []
-    for path_obj, _ in writes:
-        p = Path(path_obj)
-        originals.append((p, p.read_bytes() if p.is_file() else None))
-    dpath = memory_flywheel._mem_decisions_path(memory_root)
-    dec_offset = dpath.stat().st_size if dpath.is_file() else 0
-    applied = []
-    dec_touched = False
-    try:
-        for (path_obj, new_bytes), (_, orig_bytes) in zip(writes, originals):
-            memory_flywheel._mem_write_bytes_atomic(memory_root, path_obj, new_bytes)
-            applied.append((Path(path_obj), orig_bytes))
-        dec_touched = True
-        memory_flywheel._mem_append_decisions(memory_root, [decision_row])
-        for path_obj, new_bytes in writes:
-            actual = Path(path_obj).read_bytes()
-            if hashlib.sha256(actual).hexdigest() != hashlib.sha256(new_bytes).hexdigest():
-                raise ps.Reject('INTEGRITY_MISMATCH', 'post-write sha256 verification failed: ' + str(path_obj))
-        if expect_index_ok:
-            post = readonly._check_memory_index(memory_root)
-            if readonly._is_non_meta_mismatch(post):
-                raise ps.Reject('INTEGRITY_MISMATCH', 'post-write index consistency check failed')
-    except BaseException:
-        if dec_touched:
-            try:
-                memory_flywheel._mem_truncate_decisions(memory_root, dec_offset)
-            except OSError:
-                pass
-        for p, orig_bytes in reversed(applied):
-            try:
-                if orig_bytes is None:
-                    if p.exists():
-                        p.unlink()
-                else:
-                    memory_flywheel._mem_write_bytes_atomic(memory_root, p, orig_bytes)
-            except OSError:
-                pass
-        raise
+    """Atomic Phase B multi-file commit via shared _mem_apply (surfaces rollbackErrors)."""
+    return memory_flywheel._mem_apply(memory_root, writes, decision_row, expect_index_ok=expect_index_ok)
 
 
 def _mem_run_manual_action(action, args, now_dt=None, repo_root=None):

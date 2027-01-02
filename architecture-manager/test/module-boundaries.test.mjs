@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import path, { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as api from '../src/app/api.mjs';
 import * as queries from '../src/app/query-api.mjs';
@@ -98,7 +98,7 @@ test('every binding referenced by an Electron handler is imported or locally bou
   assert.deepEqual(unresolvedHandlerBindings(synthetic), ['missingHelper']);
 });
 test('every declared operation channel is registered by the Electron entry point', () => {
-  const declarations = JSON.parse(readFileSync(join(root, 'src', 'app', 'operations.json'), 'utf8'));
+  const declarations = JSON.parse(readFileSync(join(root, 'src', 'core', 'operations.json'), 'utf8'));
   const source = readFileSync(join(root, 'src', 'electron', 'register-operations.mjs'), 'utf8');
   const registered = new Set([...source.matchAll(/handleOperation\(\s*'([^']+)'/g)].map((match) => match[1]));
   const declared = Object.entries(declarations.operations).map(([method, operation]) => ({ method, channel: operation.channel }));
@@ -111,3 +111,86 @@ test('every declared operation channel is registered by the Electron entry point
   assert.deepEqual([...bridged].filter((channel) => !registered.has(channel)), [], 'exposed by preload but never registered in main.mjs');
 });
 
+
+// Static layer closure: every local static import across src must respect the
+// one-way dependency matrix. The scanner is pure so the self-test can feed it
+// synthetic edges without touching the tree.
+const LAYERS = ['core', 'infrastructure', 'transactions', 'domains', 'app', 'electron', 'renderer'];
+const FORBIDDEN_IMPORTS = Object.freeze({
+  core: new Set(['domains', 'transactions', 'infrastructure', 'app', 'electron', 'renderer']),
+  infrastructure: new Set(['domains', 'transactions', 'app', 'electron', 'renderer']),
+  transactions: new Set(['domains', 'app', 'electron', 'renderer']),
+  domains: new Set(['app', 'electron', 'renderer']),
+  app: new Set(['renderer', 'electron']),
+  electron: new Set(['domains', 'renderer']),
+  renderer: new Set(['app', 'domains', 'transactions', 'electron', 'infrastructure'])
+});
+
+function layerOf(rel) {
+  const parts = rel.split('/');
+  return parts[0] === 'src' && LAYERS.includes(parts[1]) ? parts[1] : null;
+}
+
+function staticImportSpecifiers(source) {
+  const specs = [];
+  const pattern = /(?:import\s+(?:[^'"]+?from\s+)?|export\s+[^'"]+?from\s+|require\s*\(\s*)(['"])([^'"]+)\1/g;
+  for (const match of source.matchAll(pattern)) specs.push(match[2]);
+  return specs;
+}
+
+const DATA_ONLY_EXCEPTIONS = new Set([
+  'renderer->app:src/app/module-registry.json',
+  'renderer->app:src/app/module-contracts.json'
+]);
+
+function scanLayerBoundaries(files) {
+  const violations = [];
+  for (const [file, source] of files) {
+    const from = layerOf(file);
+    if (!from) continue;
+    for (const specifier of staticImportSpecifiers(source)) {
+      if (!specifier.startsWith('.')) continue;
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier.split(/[?#]/)[0]));
+      const to = layerOf(target);
+      if (!to || to === from) continue;
+      if (DATA_ONLY_EXCEPTIONS.has(`${from}->${to}:${target}`)) continue;
+      if (FORBIDDEN_IMPORTS[from]?.has(to)) violations.push({ file, specifier, target, from, to });
+    }
+  }
+  return violations.sort((a, b) => a.file.localeCompare(b.file) || a.target.localeCompare(b.target));
+}
+
+function sourceTree(dir = join(root, 'src')) {
+  const out = new Map();
+  const walk = (abs) => {
+    let entries;
+    try { entries = readdirSync(abs, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      const child = join(abs, entry.name);
+      if (entry.isDirectory()) walk(child);
+      else if (/\.(mjs|cjs|jsx)$/.test(entry.name)) {
+        const rel = relative(root, child).split(path.sep).join('/');
+        out.set(rel, readFileSync(child, 'utf8'));
+      }
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+test('all src modules obey unidirectional layer dependencies', () => {
+  const files = sourceTree();
+  assert.ok(files.size > 50, 'expected to scan the src tree');
+  const violations = scanLayerBoundaries(files);
+  assert.deepEqual(violations, [], 'forbidden layer imports:\n' + violations.map((v) => `${v.file} -> ${v.target} (${v.from} -> ${v.to})`).join('\n'));
+});
+
+test('layer boundary scanner detects synthetic forbidden edges', () => {
+  const synthetic = new Map([
+    ['src/core/synthetic.mjs', "import { x } from '../domains/x.mjs';"],
+    ['src/transactions/ok.mjs', "import { y } from '../core/y.mjs';"],
+    ['src/app/synthetic.mjs', "import { z } from '../renderer/z.mjs';"],
+    ['src/renderer/synthetic.mjs', "export { q } from '../app/q.mjs';"]
+  ]);
+  assert.deepEqual(scanLayerBoundaries(synthetic).map((v) => `${v.from}->${v.to}`).sort(), ['app->renderer', 'core->domains', 'renderer->app']);
+});

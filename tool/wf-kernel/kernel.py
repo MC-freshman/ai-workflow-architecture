@@ -1,4 +1,4 @@
-'K1：统一内核最小入口——选版 → 状态 → 交接，一条命令完成。\n\n用法：\n  kernel.py run    --project <pid> --ident <workflow> [--end workbuddy]\n  kernel.py verify --project <pid>\n'
+'K1：统一内核最小入口——选版 → 状态 → 交接，一条命令完成。\n\n用法：\n  kernel.py run    --project <pid> --ident <workflow> [--end <platform>]\n  kernel.py verify --project <pid>\n'
 
 # GENERATED from tool/wf-kernel/src/ DO NOT EDIT
 
@@ -235,8 +235,6 @@ def _config_name_for(platform):
         return None
     return None
 
-ENDS_CURRENT = ['workbuddy']
-
 class _Ends(dict):
     """按端懒加载平台 config：只读被请求的端（假根测试可只放所需配置）。"""
 
@@ -259,6 +257,14 @@ def _client_map():
     if any((_config_name_for(name) is None for name in sorted(platforms))):
         raise ps.Reject('CLIENT_MAP_INVALID', 'config/client-map.json: platforms do not match kernel platform config bindings')
     return doc
+
+def _default_end():
+    """Omitted --end: auto-select only when client-map lists exactly one platform; multi-platform rejects."""
+    doc = _client_map()
+    platforms = list(doc['platforms'])
+    if len(platforms) != 1:
+        raise ps.Reject('CLIENT_MAP_INVALID', '--end is required: config/client-map.json lists ' + str(len(platforms)) + ' platforms (' + ', '.join(platforms) + ')')
+    return platforms[0]
 
 def _validate_platform(end):
     platforms = _client_map()['platforms']
@@ -300,7 +306,7 @@ def _work_root(end):
     """P0.5：按 --end 的平台 config 派生 per-end 暂存根，优先 <平台>/runtime/tmp/。
 
     只读该端自己的 config，不读别端 runtime；派生结果必须落在 <仓根>/<端> 边界内，
-    否则结构化报错——不回退 workbuddy，也不隐式换根。
+    否则结构化报错——不回退固定平台，也不隐式换根。
     """
     cached = _WORK_CACHE.get(end)
     if cached is not None:
@@ -500,9 +506,11 @@ def _snapshot_pick(project):
     pins = env.get('pins') or []
     return pins[0] if pins else None
 
-def _call(op, run_id, payload, expected_rev=None, end='workbuddy', runs_root=None, memory_recall_text=None):
+def _call(op, run_id, payload, expected_rev=None, end=None, runs_root=None, memory_recall_text=None):
     import subprocess
     import uuid
+    if end is None:
+        end = _default_end()
     body = {'schemaVersion': 'ai-run-protocol/v1.2', 'kind': 'request', 'operation': op, 'runId': run_id, 'requestId': op + '-' + run_id + '-' + uuid.uuid4().hex[:10], 'idempotencyKey': op + '-' + run_id + '-' + uuid.uuid4().hex[:10], 'payload': payload}
     if op == 'status':
         del body['idempotencyKey']
@@ -999,7 +1007,7 @@ def cmd_handoff_summary(args):
     return 0
 
 def cmd_verify(args):
-    work = _work_root(getattr(args, 'end', 'workbuddy'))
+    work = _work_root(getattr(args, 'end', None))
     package = json.loads((work / (args.project + '-handoff.json')).read_text(encoding='utf-8'))
     (state, entry) = _latest_record(args.project)
     if entry is None:
@@ -2195,7 +2203,7 @@ def _gate_entries_for(run_root, run_id, sid, attempt, task, outputs, workflow_ro
         if stage_row.get('id') == sid:
             stage_gates = stage_row.get('gates') or []
             break
-    target_end = end or ENDS_CURRENT[0]
+    target_end = end or _default_end()
     spec = ENDS[target_end]
     _prepare_runtime(target_end)
     contracts_obj = Contracts(spec['contracts'], spec['scanner'])
@@ -2777,7 +2785,7 @@ def _mem_legal_platforms():
         cmap = _client_map()
         return frozenset(cmap.get('platforms') or ())
     except Exception:
-        return frozenset(('codex', 'dsh', 'workbuddy', 'zcode', 'qoder', 'doubao'))
+        return frozenset()
 
 def _mem_validate_candidate(doc, legal_platforms=None, repo_root=None, verify_sha=True):
     if not isinstance(doc, dict):
@@ -2967,15 +2975,83 @@ def _mem_truncate_decisions(memory_root, offset):
     if not dpath.exists():
         return
     if offset == 0:
-        try:
-            dpath.unlink()
-        except OSError:
-            pass
+        dpath.unlink()
         return
     with open(dpath, 'r+b') as fh:
         fh.truncate(offset)
         fh.flush()
         os.fsync(fh.fileno())
+
+def _mem_rollback_record(target, exc):
+    return {'path': str(target), 'error': str(exc), 'code': getattr(exc, 'code', None) or type(exc).__name__}
+
+def _mem_apply(memory_root, writes, decision_row=None, expect_index_ok=True):
+    """Atomic multi-file apply with rollback; rollback failures surface as rollbackErrors.
+
+    Applies writes in order, optionally appends one decisions.jsonl row, verifies bytes and
+    (when expect_index_ok) index consistency. On any failure, truncates decisions.jsonl and
+    restores prior bytes. Rollback failures are never swallowed: they are collected as
+    structured {path, error, code} records on exc.rollbackErrors and in the message so dirty
+    state remains visible.
+    """
+    ps = _prepare_state()
+    writes = list(writes)
+    originals = []
+    for (path_obj, _) in writes:
+        p = Path(path_obj)
+        originals.append((p, p.read_bytes() if p.is_file() else None))
+    dpath = _mem_decisions_path(memory_root)
+    dec_offset = dpath.stat().st_size if dpath.is_file() else 0
+    applied = []
+    dec_touched = False
+    failure = None
+    try:
+        for ((path_obj, new_bytes), (_, orig_bytes)) in zip(writes, originals):
+            _mem_write_bytes_atomic(memory_root, path_obj, new_bytes)
+            applied.append((Path(path_obj), orig_bytes))
+        if decision_row is not None:
+            dec_touched = True
+            _mem_append_decisions(memory_root, [decision_row])
+        for (path_obj, new_bytes) in writes:
+            actual = Path(path_obj).read_bytes()
+            if hashlib.sha256(actual).hexdigest() != hashlib.sha256(new_bytes).hexdigest():
+                raise ps.Reject('INTEGRITY_MISMATCH', 'post-write sha256 verification failed: ' + str(path_obj))
+        if expect_index_ok:
+            post = _check_memory_index(memory_root)
+            if _is_non_meta_mismatch(post):
+                raise ps.Reject('INTEGRITY_MISMATCH', 'post-write index consistency check failed')
+    except BaseException as exc:
+        failure = exc
+    if failure is None:
+        return {'ok': True, 'decisionsOffset': dec_offset, 'written': [str(Path(p)) for (p, _) in writes]}
+    rollback_errors = []
+    if dec_touched:
+        try:
+            _mem_truncate_decisions(memory_root, dec_offset)
+        except BaseException as exc:
+            rollback_errors.append(_mem_rollback_record(dpath, exc))
+    for (p, orig_bytes) in reversed(applied):
+        try:
+            if orig_bytes is None:
+                if p.exists():
+                    p.unlink()
+            else:
+                _mem_write_bytes_atomic(memory_root, p, orig_bytes)
+        except BaseException as exc:
+            rollback_errors.append(_mem_rollback_record(p, exc))
+    if rollback_errors:
+        payload = json.dumps(rollback_errors, ensure_ascii=False, sort_keys=True)
+        failure.rollbackErrors = rollback_errors
+        original_message = getattr(failure, 'message', None)
+        if isinstance(original_message, str):
+            failure.message = original_message + '; rollbackErrors=' + payload
+            if getattr(failure, 'code', None):
+                failure.args = (failure.code + ': ' + failure.message,)
+            else:
+                failure.args = (failure.message,)
+        else:
+            failure.args = (str(failure) + '; rollbackErrors=' + payload,)
+    raise failure
 
 def _mem_load_candidate(memory_root, cid, repo_root=None):
     ps = _prepare_state()
@@ -3514,46 +3590,8 @@ def _mem_confirm_tty(action, cid):
         raise ps.Reject('REQUIRED_GATE_MISSING', 'confirmation string mismatch')
 
 def _mem_phase_b_commit(memory_root, writes, decision_row, expect_index_ok=True):
-    """Atomic Phase B multi-file commit with rollback & decisions.jsonl byte-offset truncate."""
-    ps = _prepare_state()
-    originals = []
-    for (path_obj, _) in writes:
-        p = Path(path_obj)
-        originals.append((p, p.read_bytes() if p.is_file() else None))
-    dpath = _mem_decisions_path(memory_root)
-    dec_offset = dpath.stat().st_size if dpath.is_file() else 0
-    applied = []
-    dec_touched = False
-    try:
-        for ((path_obj, new_bytes), (_, orig_bytes)) in zip(writes, originals):
-            _mem_write_bytes_atomic(memory_root, path_obj, new_bytes)
-            applied.append((Path(path_obj), orig_bytes))
-        dec_touched = True
-        _mem_append_decisions(memory_root, [decision_row])
-        for (path_obj, new_bytes) in writes:
-            actual = Path(path_obj).read_bytes()
-            if hashlib.sha256(actual).hexdigest() != hashlib.sha256(new_bytes).hexdigest():
-                raise ps.Reject('INTEGRITY_MISMATCH', 'post-write sha256 verification failed: ' + str(path_obj))
-        if expect_index_ok:
-            post = _check_memory_index(memory_root)
-            if _is_non_meta_mismatch(post):
-                raise ps.Reject('INTEGRITY_MISMATCH', 'post-write index consistency check failed')
-    except BaseException:
-        if dec_touched:
-            try:
-                _mem_truncate_decisions(memory_root, dec_offset)
-            except OSError:
-                pass
-        for (p, orig_bytes) in reversed(applied):
-            try:
-                if orig_bytes is None:
-                    if p.exists():
-                        p.unlink()
-                else:
-                    _mem_write_bytes_atomic(memory_root, p, orig_bytes)
-            except OSError:
-                pass
-        raise
+    """Atomic Phase B multi-file commit via shared _mem_apply (surfaces rollbackErrors)."""
+    return _mem_apply(memory_root, writes, decision_row, expect_index_ok=expect_index_ok)
 
 def _mem_run_manual_action(action, args, now_dt=None, repo_root=None):
     global _CAPTURE_ACTIVE
@@ -3788,112 +3826,114 @@ def cmd_run_metrics(args):
 
 import argparse
 
+KERNEL_EPILOG = 'grouped commands\n  Core / Lifecycle:\n    run, verify, status, select, guard, menu, profile, handoff-summary\n    env, env-upgrade, env-rollback, upgrade-check, upgrade-apply\n  Run / Dispatch:\n    dispatch, run-next, execute, run-submit, run-status, run-stop, run-delegate\n    advance, submitprobe, pipeline\n  State / Memory:\n    state-export, state-repair, state-reconcile, state-migrate-project, state-migrate-run\n    memory-check, memory-approve, memory-reject, memory-withdraw\n  Audit / Inspection:\n    run-trace, run-metrics, inflight-query, store-gc\n\nquickstart\n  1. python -B tool/wf-kernel/kernel.py select --ident <workflow|agent|team> --mode workflow --end <platform>\n  2. python -B tool/wf-kernel/kernel.py dispatch --project <id> --ident <id> --mode workflow --end <platform> --client <client> --objective "<text>"\n  3. python -B tool/wf-kernel/kernel.py run-status --run-id <run-id> --end <platform> --client <client>'
+
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(prog='kernel.py', description='wf-kernel CLI (JSON output on stdout)', formatter_class=argparse.RawDescriptionHelpFormatter, epilog=KERNEL_EPILOG)
     sub = parser.add_subparsers(dest='cmd', required=True)
-    run_p = sub.add_parser('run')
+    run_p = sub.add_parser('run', help='Core: run a workflow/agent/team ident for a project')
     run_p.add_argument('--project', required=True)
     run_p.add_argument('--ident', required=True)
-    run_p.add_argument('--end', default='workbuddy')
+    run_p.add_argument('--end', default=None)
     run_p.set_defaults(func=cmd_run)
-    ver_p = sub.add_parser('verify')
+    ver_p = sub.add_parser('verify', help='Core: verify a handoff package')
     ver_p.add_argument('--project', required=True)
-    ver_p.add_argument('--end', default='workbuddy', help='交接包所在的端（暂存根 <端>/runtime/tmp/4.0.0-kernel）')
+    ver_p.add_argument('--end', default=None, help='交接包所在的端（暂存根 <端>/runtime/tmp/4.0.0-kernel）')
     ver_p.set_defaults(func=cmd_verify)
-    dis_p = sub.add_parser('dispatch')
+    dis_p = sub.add_parser('dispatch', help='Run: dispatch workflow/agent/team run')
     dis_p.add_argument('--project', required=True)
     dis_p.add_argument('--ident', required=True)
     dis_p.add_argument('--mode', required=True, choices=['workflow', 'agent', 'team'])
     dis_p.add_argument('--client', default=None)
-    dis_p.add_argument('--end', required=True)
+    dis_p.add_argument('--end', default=None)
     dis_p.add_argument('--objective', required=True)
     dis_p.add_argument('--rigor', default='balanced', choices=['fast', 'balanced', 'full'])
     dis_p.add_argument('--runs-root', default=None)
     dis_p.add_argument('--target-version', default=None, help='已废弃（扁平模型忽略），仅为兼容保留')
     dis_p.set_defaults(func=cmd_dispatch)
-    nx_p = sub.add_parser('run-next')
+    nx_p = sub.add_parser('run-next', help='Run: advance a run to its next stage')
     nx_p.add_argument('--run-id', required=True)
-    nx_p.add_argument('--end', required=True)
+    nx_p.add_argument('--end', default=None)
     nx_p.add_argument('--client', default=None)
     nx_p.add_argument('--project', default=None)
     nx_p.add_argument('--runs-root', default=None)
     nx_p.set_defaults(func=cmd_run_next)
-    ex_p = sub.add_parser('execute')
+    ex_p = sub.add_parser('execute', help='Run: execute a prepared run action')
     ex_p.add_argument('--run-id', required=True)
-    ex_p.add_argument('--end', required=True)
+    ex_p.add_argument('--end', default=None)
     ex_p.add_argument('--client', default=None)
     ex_p.add_argument('--runs-root', default=None)
     ex_p.add_argument('--project', default=None)
     ex_p.add_argument('--tool', default=None)
     ex_p.add_argument('--review', default=None)
     ex_p.set_defaults(func=cmd_execute)
-    su_p = sub.add_parser('run-submit')
+    su_p = sub.add_parser('run-submit', help='Run: submit a run result')
     su_p.add_argument('--run-id', required=True)
-    su_p.add_argument('--end', required=True)
+    su_p.add_argument('--end', default=None)
     su_p.add_argument('--client', default=None)
     su_p.add_argument('--project', default=None)
     su_p.add_argument('--runs-root', default=None)
     su_p.add_argument('--payload', required=True)
     su_p.set_defaults(func=cmd_run_submit)
-    rs_p = sub.add_parser('run-status')
+    rs_p = sub.add_parser('run-status', help='Run: show run status and handoff state')
     rs_p.add_argument('--run-id', required=True)
-    rs_p.add_argument('--end', required=True)
+    rs_p.add_argument('--end', default=None)
     rs_p.add_argument('--client', default=None)
     rs_p.add_argument('--project', default=None)
     rs_p.add_argument('--runs-root', default=None)
     rs_p.add_argument('--verify-handoff', action='store_true', help='verify the closed handoff and accepted evidence')
     rs_p.set_defaults(func=cmd_run_status)
-    sp_p = sub.add_parser('run-stop')
+    sp_p = sub.add_parser('run-stop', help='Run: stop a run')
     sp_p.add_argument('--run-id', required=True)
-    sp_p.add_argument('--end', required=True)
+    sp_p.add_argument('--end', default=None)
     sp_p.add_argument('--client', default=None)
     sp_p.add_argument('--project', default=None)
     sp_p.add_argument('--runs-root', default=None)
     sp_p.add_argument('--reason', default='stop requested')
     sp_p.set_defaults(func=cmd_run_stop)
-    dg_p = sub.add_parser('run-delegate')
+    dg_p = sub.add_parser('run-delegate', help='Run: record delegated handoff for a run')
     dg_p.add_argument('--run-id', required=True)
-    dg_p.add_argument('--end', required=True)
+    dg_p.add_argument('--end', default=None)
     dg_p.add_argument('--client', default=None)
     dg_p.add_argument('--project', default=None)
     dg_p.add_argument('--runs-root', default=None)
     dg_p.add_argument('--payload', required=True)
     dg_p.set_defaults(func=cmd_run_delegate)
-    adv_p = sub.add_parser('advance')
+    adv_p = sub.add_parser('advance', help='Run: advance a project ident')
     adv_p.add_argument('--project', required=True)
     adv_p.add_argument('--ident', required=True)
-    adv_p.add_argument('--end', default='workbuddy')
+    adv_p.add_argument('--end', default=None)
     adv_p.add_argument('--objective', default='kernel advance probe')
     adv_p.add_argument('--rigor', default='balanced')
     adv_p.add_argument('--runs-root', default=DEFAULT_RUNS)
     adv_p.set_defaults(func=cmd_advance)
-    sub_p = sub.add_parser('submitprobe')
+    sub_p = sub.add_parser('submitprobe', help='Run: submit a probe run')
     sub_p.add_argument('--project', default=None)
     sub_p.add_argument('--ident', required=True)
-    sub_p.add_argument('--end', default='workbuddy')
+    sub_p.add_argument('--end', default=None)
     sub_p.add_argument('--objective', default='kernel submit probe run')
     sub_p.add_argument('--rigor', default='balanced')
     sub_p.add_argument('--runs-root', default=DEFAULT_RUNS)
     sub_p.set_defaults(func=cmd_submitprobe)
-    st_p = sub.add_parser('status')
+    st_p = sub.add_parser('status', help='Core: show project status')
     st_p.add_argument('--project', required=True)
-    st_p.add_argument('--end', default='workbuddy')
+    st_p.add_argument('--end', default=None)
     st_p.add_argument('--runs-root', default=DEFAULT_RUNS)
     st_p.set_defaults(func=cmd_status)
-    sel_p = sub.add_parser('select')
+    sel_p = sub.add_parser('select', help='Core: select a workflow/agent/team ident')
     sel_p.add_argument('--ident', default='se-pipeline')
     sel_p.add_argument('--mode', default='workflow', choices=['workflow', 'agent', 'team'])
-    sel_p.add_argument('--end', default='workbuddy')
+    sel_p.add_argument('--end', default=None)
     sel_p.add_argument('--bridge', default=None, help='覆盖 bridge/配置路径，用于候选件验证')
     sel_p.set_defaults(func=cmd_select)
-    gd_p = sub.add_parser('guard')
+    gd_p = sub.add_parser('guard', help='Core: check a write path against policy')
     gd_p.add_argument('--path', required=True)
     gd_p.add_argument('--policy', default=None, help='写策略文件路径（必填；拒绝默认单端策略）')
     gd_p.set_defaults(func=cmd_guard)
-    mem_p = sub.add_parser('memory-check')
+    mem_p = sub.add_parser('memory-check', help='Memory: check shared memory integrity')
     mem_p.add_argument('--memory-root', default=MEMORY_ROOT, help='共享记忆库根；默认 <仓根>/share/memory')
     mem_p.set_defaults(func=cmd_memcheck)
-    ma_p = sub.add_parser('memory-approve')
+    ma_p = sub.add_parser('memory-approve', help='Memory: approve a memory candidate')
     ma_p.add_argument('--candidate-id', required=True)
     ma_p.add_argument('--kind', required=True)
     ma_p.add_argument('--topic', required=True)
@@ -3902,81 +3942,81 @@ def main():
     ma_p.add_argument('--slug', default=None)
     ma_p.add_argument('--memory-root', default=MEMORY_ROOT)
     ma_p.set_defaults(func=cmd_memory_approve)
-    mr_p = sub.add_parser('memory-reject')
+    mr_p = sub.add_parser('memory-reject', help='Memory: reject a memory candidate')
     mr_p.add_argument('--candidate-id', required=True)
     mr_p.add_argument('--reason', default=None)
     mr_p.add_argument('--memory-root', default=MEMORY_ROOT)
     mr_p.set_defaults(func=cmd_memory_reject)
-    mw_p = sub.add_parser('memory-withdraw')
+    mw_p = sub.add_parser('memory-withdraw', help='Memory: withdraw a memory candidate')
     mw_p.add_argument('--candidate-id', required=True)
     mw_p.add_argument('--reason', required=True)
     mw_p.add_argument('--memory-root', default=MEMORY_ROOT)
     mw_p.set_defaults(func=cmd_memory_withdraw)
-    pipe_p = sub.add_parser('pipeline')
+    pipe_p = sub.add_parser('pipeline', help='Run: run a staged pipeline')
     pipe_p.add_argument('--project', required=True)
     pipe_p.add_argument('--ident', default='se-pipeline')
-    pipe_p.add_argument('--end', default='workbuddy')
+    pipe_p.add_argument('--end', default=None)
     pipe_p.add_argument('--objective', default='kernel advance probe')
     pipe_p.add_argument('--rigor', default='balanced')
     pipe_p.add_argument('--stages', type=int, default=2)
     pipe_p.add_argument('--outputs-dir', default=None, help='目录，内含 <阶段ID>.json 作为该阶段输出')
     pipe_p.add_argument('--runs-root', default=DEFAULT_RUNS)
     pipe_p.set_defaults(func=cmd_pipeline)
-    env_p = sub.add_parser('env')
+    env_p = sub.add_parser('env', help='Core: show project environment plan')
     env_p.add_argument('--project', required=True)
     env_p.add_argument('--ident', default=None)
-    env_p.add_argument('--end', default='workbuddy')
+    env_p.add_argument('--end', default=None)
     env_p.add_argument('--follow-current', action='store_true')
     env_p.set_defaults(func=cmd_env)
-    env_up = sub.add_parser('env-upgrade')
+    env_up = sub.add_parser('env-upgrade', help='Core: upgrade project environment')
     env_up.add_argument('--project', required=True)
     env_up.add_argument('--ident', default=None)
-    env_up.add_argument('--end', default='workbuddy')
+    env_up.add_argument('--end', default=None)
     env_up.set_defaults(func=cmd_env_upgrade)
-    env_rb = sub.add_parser('env-rollback')
+    env_rb = sub.add_parser('env-rollback', help='Core: roll back project environment')
     env_rb.add_argument('--project', required=True)
-    env_rb.add_argument('--end', default='workbuddy')
+    env_rb.add_argument('--end', default=None)
     env_rb.set_defaults(func=cmd_env_rollback)
-    uc_p = sub.add_parser('upgrade-check')
+    uc_p = sub.add_parser('upgrade-check', help='Core: preview an environment upgrade')
     uc_p.add_argument('--project', required=True)
     uc_p.add_argument('--ident', default=None)
-    uc_p.add_argument('--end', default='workbuddy')
+    uc_p.add_argument('--end', default=None)
     uc_p.add_argument('--session', required=True)
     uc_p.set_defaults(func=cmd_upgrade_check)
-    ua_p = sub.add_parser('upgrade-apply')
+    ua_p = sub.add_parser('upgrade-apply', help='Core: apply an environment upgrade')
     ua_p.add_argument('--project', required=True)
     ua_p.add_argument('--ident', default=None)
-    ua_p.add_argument('--end', default='workbuddy')
+    ua_p.add_argument('--end', default=None)
     ua_p.set_defaults(func=cmd_upgrade_apply)
-    hs_p = sub.add_parser('handoff-summary')
+    hs_p = sub.add_parser('handoff-summary', help='Core: render a handoff summary')
     hs_p.add_argument('--project', required=True)
     hs_p.add_argument('--task', default=None)
     hs_p.add_argument('--verify', action='store_true')
     hs_p.set_defaults(func=cmd_handoff_summary)
-    menu_p = sub.add_parser('menu')
+    menu_p = sub.add_parser('menu', help='Core: show available entries menu')
     menu_p.set_defaults(func=cmd_menu)
-    iq_p = sub.add_parser('inflight-query')
-    iq_p.add_argument('--end', required=True)
+    iq_p = sub.add_parser('inflight-query', help='Audit: query inflight resource usage')
+    iq_p.add_argument('--end', default=None)
     iq_p.add_argument('--kind', required=True, choices=['workflow', 'agent', 'skill', 'pack'])
     iq_p.add_argument('--id', required=True)
     iq_p.add_argument('--scope', choices=['global', 'embedded', 'any'], default='any')
     iq_p.add_argument('--embedded-parent', default=None)
     iq_p.add_argument('--runs-root', default=None)
     iq_p.set_defaults(func=cmd_inflight_query)
-    sg_p = sub.add_parser('store-gc')
-    sg_p.add_argument('--end', required=True)
+    sg_p = sub.add_parser('store-gc', help='Audit: garbage-collect runtime store')
+    sg_p.add_argument('--end', default=None)
     sg_p.add_argument('--runs-root', default=None)
     sg_p.add_argument('--apply', action='store_true')
     sg_p.add_argument('--prune-terminal', action='store_true')
     sg_p.add_argument('--tmp-max-age-seconds', type=int, default=3600)
     sg_p.set_defaults(func=cmd_store_gc)
-    prof_p = sub.add_parser('profile')
+    prof_p = sub.add_parser('profile', help='Core: apply an environment profile')
     prof_p.add_argument('--project', required=True)
     prof_p.add_argument('--file', required=True)
     prof_p.add_argument('--ident', default=None)
-    prof_p.add_argument('--end', default='workbuddy')
+    prof_p.add_argument('--end', default=None)
     prof_p.set_defaults(func=cmd_profile)
-    se_p = sub.add_parser('state-export')
+    se_p = sub.add_parser('state-export', help='State: export project/run state')
     se_p.add_argument('--scope', choices=['project', 'run'], default='project')
     se_p.add_argument('--project', default=None)
     se_p.add_argument('--run-id', default=None)
@@ -3985,40 +4025,40 @@ def main():
     se_p.add_argument('--all', action='store_true')
     se_p.add_argument('--seal', action='store_true')
     se_p.set_defaults(func=cmd_state_export)
-    sr_p = sub.add_parser('state-repair')
+    sr_p = sub.add_parser('state-repair', help='State: repair project/run state')
     sr_p.add_argument('--scope', choices=['project', 'run'], default='project')
     sr_p.add_argument('--project', default=None)
     sr_p.add_argument('--run-id', default=None)
     sr_p.add_argument('--end', default=None)
     sr_p.add_argument('--runs-root', default=None)
     sr_p.set_defaults(func=cmd_state_repair)
-    sc_p = sub.add_parser('state-reconcile')
+    sc_p = sub.add_parser('state-reconcile', help='State: reconcile project/run state')
     sc_p.add_argument('--scope', choices=['project', 'run'], default='project')
     sc_p.add_argument('--project', default=None)
     sc_p.add_argument('--run-id', default=None)
     sc_p.add_argument('--end', default=None)
     sc_p.add_argument('--runs-root', default=None)
     sc_p.set_defaults(func=cmd_state_reconcile)
-    smp_p = sub.add_parser('state-migrate-project')
+    smp_p = sub.add_parser('state-migrate-project', help='State: migrate project state')
     smp_p.add_argument('--project', default=None)
     smp_p.add_argument('--all', action='store_true')
     smp_p.add_argument('--end', default=None)
     smp_p.set_defaults(func=cmd_state_migrate_project)
-    smr_p = sub.add_parser('state-migrate-run')
-    smr_p.add_argument('--end', required=True)
+    smr_p = sub.add_parser('state-migrate-run', help='State: migrate run state')
+    smr_p.add_argument('--end', default=None)
     smr_p.add_argument('--run-id', default=None)
     smr_p.add_argument('--runs-root', default=None)
     smr_p.add_argument('--all', action='store_true')
     smr_p.set_defaults(func=cmd_state_migrate_run)
-    rt_p = sub.add_parser('run-trace')
-    rt_p.add_argument('--end', required=True)
+    rt_p = sub.add_parser('run-trace', help='Audit: inspect a run trace')
+    rt_p.add_argument('--end', default=None)
     rt_p.add_argument('--runs-root', default=None)
     rt_p.add_argument('--run-id', required=True)
     rt_p.add_argument('--projection', choices=['full', 'narrow'], default='full')
     rt_p.add_argument('--max-nodes', type=int, default=2000)
     rt_p.set_defaults(func=cmd_run_trace)
-    rm_p = sub.add_parser('run-metrics')
-    rm_p.add_argument('--end', required=True)
+    rm_p = sub.add_parser('run-metrics', help='Audit: inspect run metrics')
+    rm_p.add_argument('--end', default=None)
     rm_p.add_argument('--runs-root', default=None)
     rm_p.add_argument('--projection', choices=['full', 'narrow'], default='full')
     rm_p.add_argument('--window-start-ms', type=int, default=None)
@@ -4031,8 +4071,11 @@ def main():
     _prepare_state()
     ps.set_root(getattr(args, 'state_root', None) or ps.ROOT)
     try:
-        if getattr(args, 'end', None) is not None:
-            _validate_platform(args.end)
+        if hasattr(args, 'end'):
+            if args.end is None and args.cmd not in ('state-export', 'state-repair', 'state-reconcile', 'state-migrate-project'):
+                args.end = _default_end()
+            if args.end is not None:
+                _validate_platform(args.end)
         if hasattr(args, 'client'):
             _validate_client(args.end, getattr(args, 'client', None))
         if args.cmd in ('advance', 'submitprobe') and args.runs_root is None:
@@ -4040,6 +4083,10 @@ def main():
         return args.func(args)
     except ps.Reject as exc:
         result = {'command': args.cmd, 'ok': False, 'code': exc.code, 'error': {'code': exc.code, 'message': exc.message}}
+        rollback_errors = getattr(exc, 'rollbackErrors', None)
+        if rollback_errors is not None:
+            result['rollbackErrors'] = rollback_errors
+            result['error']['rollbackErrors'] = rollback_errors
         if getattr(args, 'client', None) is not None:
             result['client'] = args.client
         print(json.dumps(result, ensure_ascii=False))

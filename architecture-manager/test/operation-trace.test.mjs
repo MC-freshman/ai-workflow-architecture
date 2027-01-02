@@ -17,7 +17,7 @@ test('plan, run and MCP operations share one traceId', async () => {
   const trace = createOperationTrace({ traceRoot: root, traceId: TRACE_ID });
   await trace.wrap('plan:defect-book-edit', [{ planId: 'plan-1' }], async () => ({ ok: true }));
   await trace.wrap('runs:ledger', [{ runId: 'run-1' }], async () => ({ ok: true }));
-  await trace.wrap('gate:cockpit', [{ workspaceRoot: '<workspace-root>' }], async () => ({ ok: true }));
+  await trace.wrap('gate:cockpit', [{ workspaceRoot: 'C:/workspace/root' }], async () => ({ ok: true }));
   const read = trace.readSpans();
   assert.equal(read.invalidLines, 0);
   assert.equal(read.spans.length, 3);

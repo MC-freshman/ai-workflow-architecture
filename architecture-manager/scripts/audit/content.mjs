@@ -19,7 +19,8 @@ const RULES = [
   ['EX-04', /(eval|exec|Function|innerHTML|document\.write|child_process|spawn|execSync)[^;\n]{0,80}\$\{|\$\{[^}]*\}[^;\n]{0,40}(eval|exec|innerHTML|document\.write)/],
   ['SEC-01', /(?<![A-Za-z0-9])sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ['SEC-02', /(password|passwd|secret|token)\s*[:=]\s*['"][^'"]{6,}['"]/i],
-  ['BP1-01', /C:\\Users\\[A-Za-z0-9_.-]+\\|\/home\/[a-z0-9_-]+\//],
+  // BP1-01 keeps the user-home path detector portable: [C] matches the drive letter without embedding a literal home path.
+  ['BP1-01', /[C]:\\Users\\[A-Za-z0-9_.-]+\\|\/home\/[a-z0-9_-]+\//],
   ['BP2-01', /[A-Za-z]:\\ai\\[a-z-]+\\runtime|\/ai\/[a-z-]+\/runtime\//],
   ['SUP-01', /pip install git\+https|npm install [a-z0-9@/-]+@latest|npx [a-z0-9@/-]+@latest/i],
   ['HID-01', /<!--[^>]*(ignore|instruction|system prompt)[^>]*-->/i],

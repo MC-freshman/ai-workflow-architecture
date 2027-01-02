@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sha256 } from '../src/core/hash.mjs';
 import { buildGitPlan } from '../src/domains/git/git.mjs';
-import { applyPlan, verifyPlanTarget } from '../src/transactions/router.mjs';
+import { applyPlan, verifyPlanTarget } from '../src/app/command-api.mjs';
 
 function git(root, args) {
   return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();

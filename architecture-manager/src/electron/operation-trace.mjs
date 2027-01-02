@@ -1,7 +1,6 @@
 // V7 production trace session. One manager session writes sanitized plan/run/MCP spans
 // to a local JSONL export. Trace failures never fail the business operation.
-import { isValidSpanId, isValidTraceId, createTraceScope, traceIdFor } from '../domains/audit/trace.mjs';
-import { TraceExporter } from '../domains/audit/trace-exporter.mjs';
+import { isValidSpanId, isValidTraceId, createTraceScope, traceIdFor, TraceExporter } from '../app/electron-services.mjs';
 
 const TRACE_CHANNEL = /^(?:plan:|runs:|gate:|transaction:|native-mcp:|onboarding:capability-probe|audit:)/;
 

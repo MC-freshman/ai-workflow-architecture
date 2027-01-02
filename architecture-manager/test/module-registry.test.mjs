@@ -30,7 +30,7 @@ test('module registry is fresh against operations.json, domains, panels and view
 });
 
 test('registry channels exactly match operations.json (no duplicates, no missing)', () => {
-  const ops = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/app/operations.json'), 'utf8'));
+  const ops = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/operations.json'), 'utf8'));
   const declared = Object.values(ops.operations).map((o) => o.channel).sort();
   const registered = committed.modules.flatMap((m) => m.channels || []).sort();
   assert.deepEqual(registered, declared);

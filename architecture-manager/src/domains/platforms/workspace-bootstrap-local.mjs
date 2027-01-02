@@ -9,46 +9,40 @@
 // write rolls back every modified byte; the backup directory is retained.
 //
 // Pure Node, shell:false, explicit timeouts, Windows/NTFS case-insensitive safe.
-import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import {
-  existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync,
-  renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync
-} from 'node:fs';
-import { homedir } from 'node:os';
-import {
-  basename, delimiter as pathDelimiter, dirname, isAbsolute, join, relative, resolve, sep
-} from 'node:path';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateClientMap } from '../../core/client-map.mjs';
 import { buildActivationCard } from './multi-end-doctor.mjs';
+import {
+  HASH_RE, CLIENT_ID_RE,
+  fail, resolveHomeDir, expandHome, pathInside, assertSafeWorkspacePath,
+  relativePathReason, namespaceReason, safeSkillPrimary, safeDotNamespace,
+  overlaps, walkPathState, validateClientId, validatePlatformId, normalizeDisplayName
+} from './shared/path-safety.mjs';
+import { redactHome, redactPaths, redactError } from './shared/redaction.mjs';
+import {
+  sha256Hex, stableStringify, readJsonText, jsonText, listTreeFiles, treeHash,
+  readBaseFileHashes, readHostsLight, readHostsStrict, resealSha256sumsText,
+  createWorkspaceTransaction, uniqueBackupDir
+} from './shared/fs-atomic.mjs';
+import { inspectShadow, backupHomeShadows, restoreShadowBackups } from './shared/shadow-backup.mjs';
+import {
+  CHECK_TIMEOUT_MS, probePython, runJsonPython, runBridgeCheck, runBridgeApply,
+  isWindowsStorePythonAlias, pathEntries
+} from './shared/python-runner.mjs';
+import {
+  CLIENT_PROFILES, CLIENT_PROFILE_BY_ID, ENTRY_NAMES, buildDelegatedDescriptor
+} from './shared/client-presets.mjs';
 
 const MODULE_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_STARTER_ROOT = resolve(MODULE_DIR, '..', '..', 'runtime', 'starter-shell');
 
-const HASH_RE = /^[0-9a-f]{64}$/;
-const CLIENT_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
-const PLATFORM_ID_RE = /^[a-z][a-z0-9-]{1,30}$/;
-const DOT_NAMESPACE_RE = /^\.[a-z0-9][a-z0-9_-]{0,31}\//;
-const RESERVED_REPO_DIRS = new Set([
-  'tool', 'agent', 'software', 'config', 'share', 'architecture-manager',
-  'inbox', 'docs', 'versions', 'runtime', '.git', '.ssh', '.gnupg', '.aws',
-  '.kube', '.docker', '.npm', '.cargo', '.rustup'
-]);
-const SENSITIVE_HOME_PREFIXES = [
-  '.ssh', '.gnupg', '.aws', '.kube', '.docker', '.config/gcloud', '.npm',
-  '.cargo', '.rustup', '.git'
-];
-const WINDOWS_RESERVED_RE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
-const ENTRY_NAMES = ['wf', 'wfa', 'wfat'];
 const ENTRIES = {
   wf: { description: '调用共享工作流（/wf）。', command: 'dispatch --mode workflow --ident <workflow-id>' },
   wfa: { description: '以专家模式调用共享流程（/wfa）。', command: 'dispatch --mode agent --ident <expert-id>' },
   wfat: { description: '召唤专家团执行任务（/wfat）。', command: 'dispatch --mode team --ident <team-id>' }
 };
-const CHECK_TIMEOUT_MS = 60000;
-const APPLY_TIMEOUT_MS = 180000;
-const PROBE_TIMEOUT_MS = 8000;
 const REQUIRED_STARTER_FILES = [
   'config/client-map.json',
   'local/bridge.json',
@@ -60,314 +54,9 @@ const REQUIRED_STARTER_FILES = [
   'skills/wfat/SKILL.md'
 ];
 
-const CLIENT_PROFILES = Object.freeze([
-  {
-    id: 'codebuddy',
-    displayName: 'CodeBuddy',
-    targetPath: '.codebuddy/skills',
-    shadows: ['wf', 'wfa', 'wfat'].map((name) => ({ root: 'user-home', path: `.codebuddy/skills/${name}` })),
-    reloadHint: '新开 CodeBuddy 会话并确认命中工作区 .codebuddy/skills',
-    homeMarkers: ['.codebuddy'],
-    pathCommands: ['codebuddy'],
-    workspaceMarkers: ['.codebuddy']
-  },
-  {
-    id: 'antigravity',
-    displayName: 'Antigravity',
-    targetPath: '.agents/skills',
-    shadows: ['wf', 'wfa', 'wfat'].map((name) => ({ root: 'user-home', path: `.gemini/config/skills/${name}` })),
-    reloadHint: '新开 Antigravity 会话并确认命中工作区 .agents/skills',
-    homeMarkers: ['.gemini', '.antigravity'],
-    pathCommands: ['agy'],
-    workspaceMarkers: ['.agents']
-  },
-  {
-    id: 'codex',
-    displayName: 'Codex',
-    targetPath: '.codex/skills',
-    shadows: ['wf', 'wfa', 'wfat'].map((name) => ({ root: 'user-home', path: `.codex/skills/${name}` })),
-    reloadHint: '新开 Codex 会话并确认命中工作区 .codex/skills',
-    homeMarkers: ['.codex'],
-    pathCommands: ['codex'],
-    workspaceMarkers: ['.codex']
-  },
-  {
-    id: 'claude-code',
-    displayName: 'Claude Code',
-    targetPath: '.claude/skills',
-    shadows: ['wf', 'wfa', 'wfat'].map((name) => ({ root: 'user-home', path: `.claude/commands/${name}.md` })),
-    reloadHint: '新开 Claude Code 会话并确认命中工作区 .claude/skills',
-    homeMarkers: ['.claude'],
-    pathCommands: ['claude'],
-    workspaceMarkers: ['.claude']
-  },
-  {
-    id: 'cursor',
-    displayName: 'Cursor',
-    targetPath: '.cursor/skills',
-    shadows: [],
-    reloadHint: '重启 Cursor 并确认命中工作区 .cursor/skills',
-    homeMarkers: ['.cursor'],
-    pathCommands: ['cursor'],
-    workspaceMarkers: ['.cursor']
-  },
-  {
-    id: 'windsurf',
-    displayName: 'Windsurf',
-    targetPath: '.windsurf/skills',
-    shadows: [],
-    reloadHint: '重启 Windsurf 并确认命中工作区 .windsurf/skills',
-    homeMarkers: ['.codeium/windsurf', '.windsurf'],
-    pathCommands: ['windsurf'],
-    workspaceMarkers: ['.windsurf']
-  },
-  {
-    id: 'cline',
-    displayName: 'Cline',
-    targetPath: '.cline/skills',
-    shadows: [],
-    reloadHint: '重开 Cline 会话并确认命中工作区 .cline/skills',
-    homeMarkers: ['.cline'],
-    pathCommands: ['cline'],
-    workspaceMarkers: ['.cline']
-  },
-  {
-    id: 'workbuddy',
-    displayName: 'WorkBuddy',
-    targetPath: '.workbuddy/skills',
-    shadows: ['wf', 'wfa', 'wfat'].map((name) => ({ root: 'user-home', path: `.workbuddy/skills/${name}` })),
-    reloadHint: '新开 WorkBuddy 会话并确认命中工作区 .workbuddy/skills',
-    homeMarkers: ['.workbuddy'],
-    pathCommands: ['workbuddy'],
-    workspaceMarkers: ['.workbuddy']
-  },
-  {
-    id: 'zcode',
-    displayName: 'ZCode',
-    targetPath: '.zcode/skills',
-    shadows: ['wf', 'wfa', 'wfat'].map((name) => ({ root: 'user-home', path: `.zcode/skills/${name}` })),
-    reloadHint: '新开 ZCode 会话并确认命中工作区 .zcode/skills',
-    homeMarkers: ['.zcode'],
-    pathCommands: ['zcode'],
-    workspaceMarkers: ['.zcode']
-  },
-  {
-    id: 'trae',
-    displayName: 'Trae',
-    targetPath: '.trae/skills',
-    shadows: ['wf', 'wfa', 'wfat'].map((name) => ({ root: 'user-home', path: `.trae/skills/${name}` })),
-    reloadHint: '新开 Trae 会话并确认命中工作区 .trae/skills',
-    homeMarkers: ['.trae', '.trae-cn'],
-    pathCommands: ['trae'],
-    workspaceMarkers: ['.trae', '.trae-cn']
-  },
-  {
-    id: 'qoder',
-    displayName: 'Qoder',
-    targetPath: '.qoder/skills',
-    shadows: [],
-    reloadHint: '新开 Qoder 会话并确认命中工作区 .qoder/skills',
-    homeMarkers: ['.qoder'],
-    pathCommands: ['qoder'],
-    workspaceMarkers: ['.qoder']
-  },
-  {
-    id: 'doubao',
-    displayName: '豆包',
-    targetPath: '.doubao/skills',
-    shadows: [],
-    reloadHint: '新开豆包会话并确认命中工作区 .doubao/skills',
-    homeMarkers: ['.doubao'],
-    pathCommands: ['doubao'],
-    workspaceMarkers: ['.doubao']
-  }
-]);
-const PROFILE_BY_ID = new Map(CLIENT_PROFILES.map((item) => [item.id, item]));
-
-const PYTHON_PROBE_SOURCE = 'import importlib.util,json,sys;mods=["jsonschema","packaging"];miss=[m for m in mods if importlib.util.find_spec(m) is None];print(json.dumps({"executable":sys.executable,"version":list(sys.version_info[:3]),"missingDeps":miss}))';
-
-function fail(code, detail) {
-  return Object.assign(new Error(detail ? `${code}: ${detail}` : code), { code });
-}
-
-function sha256Hex(value) {
-  return createHash('sha256').update(value).digest('hex');
-}
-
-function stableStringify(value) {
-  if (value === null || value === undefined) return 'null';
-  if (typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map((item) => stableStringify(item)).join(',')}]`;
-  const keys = Object.keys(value).filter((key) => value[key] !== undefined).sort();
-  return `{${keys.map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
-}
-
-function readJsonText(absPath) {
-  return JSON.parse(readFileSync(absPath, 'utf8').replace(/^\uFEFF/, ''));
-}
-
-function jsonText(value) {
-  return `${JSON.stringify(value, null, 2)}\n`;
-}
-
-function resolveHomeDir(homeDir) {
-  if (homeDir === undefined || homeDir === null) return resolve(homedir());
-  if (typeof homeDir !== 'string' || !homeDir || !isAbsolute(homeDir)) {
-    throw fail('INVALID_REQUEST', 'homeDir 必须是绝对路径');
-  }
-  return resolve(homeDir);
-}
-
-function pathInside(child, parent) {
-  const rel = relative(resolve(parent), resolve(child));
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
-}
-
-function isRealPathInside(childReal, parentReal) {
-  const norm = (value) => (process.platform === 'win32' ? value.toLowerCase() : value);
-  const rel = relative(norm(parentReal), norm(childReal));
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
-}
-
-// QA-BOOT-02: workspace path guard. Rejects any existing component that is a
-// symlink/junction or whose resolved realpath escapes realRoot's boundary.
-function assertSafeWorkspacePath(root, relOrAbsPath) {
-  if (typeof relOrAbsPath !== 'string' || !relOrAbsPath) {
-    throw fail('WORKSPACE_PATH_UNSAFE', '路径必须是非空字符串');
-  }
-  const base = resolve(root);
-  let realRoot;
-  try {
-    realRoot = realpathSync(base);
-  } catch (error) {
-    throw fail('WORKSPACE_PATH_UNSAFE', `工作区根不可解析：${error?.message || error}`);
-  }
-  const candidate = isAbsolute(relOrAbsPath)
-    ? resolve(relOrAbsPath)
-    : resolve(base, ...relOrAbsPath.split('/'));
-  const rel = relative(base, candidate);
-  if (rel.startsWith('..') || isAbsolute(rel)) {
-    throw fail('WORKSPACE_PATH_UNSAFE', `路径逃逸工作区：${relOrAbsPath}`);
-  }
-  if (rel === '') return candidate;
-  const parts = rel.split(sep).filter(Boolean);
-  let current = base;
-  for (const part of parts) {
-    current = join(current, part);
-    let info;
-    try {
-      info = lstatSync(current);
-    } catch (error) {
-      if (error?.code === 'ENOENT' || error?.code === 'ENOTDIR') break;
-      throw fail('WORKSPACE_PATH_UNSAFE', `路径组件不可检查：${part}`);
-    }
-    if (info.isSymbolicLink()) {
-      throw fail('WORKSPACE_PATH_UNSAFE', `路径组件是符号链接或联接点：${part}`);
-    }
-    let realCurrent;
-    try {
-      realCurrent = realpathSync(current);
-    } catch (error) {
-      throw fail('WORKSPACE_PATH_UNSAFE', `路径组件不可解析：${part}`);
-    }
-    if (!isRealPathInside(realCurrent, realRoot)) {
-      throw fail('WORKSPACE_PATH_UNSAFE', `路径组件越界：${part}`);
-    }
-  }
-  return candidate;
-}
-
-function redactHome(absPath, home) {
-  if (typeof absPath !== 'string' || !absPath) return absPath;
-  const resolved = resolve(absPath);
-  const base = resolve(home);
-  const same = process.platform === 'win32' ? resolved.toLowerCase() === base.toLowerCase() : resolved === base;
-  if (same) return '~';
-  if (pathInside(resolved, base)) {
-    return `~/${relative(base, resolved).split(sep).join('/')}`;
-  }
-  return resolved;
-}
-
-function escapeRegExp(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function pathTextVariants(target) {
-  const abs = resolve(target);
-  const variants = new Set();
-  const add = (value) => { if (value) variants.add(value); };
-  for (const base of [abs, abs.replace(/\\/g, '/'), abs.replace(/\//g, '\\')]) {
-    add(base);
-    add(base.replace(/\\/g, '\\\\'));
-    add(base.replace(/\//g, '\\/'));
-  }
-  return [...variants].sort((a, b) => b.length - a.length);
-}
-
-function redactTextPath(text, target, replacement) {
-  if (typeof text !== 'string' || !text || typeof target !== 'string' || !target) return text;
-  let out = text;
-  for (const variant of pathTextVariants(target)) {
-    const pattern = new RegExp(escapeRegExp(variant), process.platform === 'win32' ? 'gi' : 'g');
-    out = out.replace(pattern, replacement);
-  }
-  return out;
-}
-
-// QA-BOOT-08: strip absolute home/workspace prefixes from messages shown to UI/logs.
-function redactPaths(text, root, home) {
-  if (typeof text !== 'string' || !text) return text;
-  let out = text;
-  if (home) out = redactTextPath(out, home, '~');
-  if (root) out = redactTextPath(out, root, '.');
-  return out;
-}
-
-function redactError(error, root, home) {
-  if (!error || typeof error !== 'object') return error;
-  const out = { ...error };
-  if (typeof out.message === 'string') out.message = redactPaths(out.message, root, home);
-  if (out.cause && typeof out.cause === 'object') out.cause = redactError(out.cause, root, home);
-  return out;
-}
-
-function expandHome(value, home) {
-  if (typeof value !== 'string') return null;
-  if (value === '~') return resolve(home);
-  if (value.startsWith('~/') || value.startsWith('~\\')) return resolve(home, value.slice(2));
-  return value;
-}
-
-function validateStableId(value, label) {
-  if (typeof value !== 'string' || !value || value.length > 64) throw fail('INVALID_REQUEST', `${label} 非法`);
-  if (/[\x00-\x1f\\/:*?"<>|]/.test(value)) throw fail('INVALID_REQUEST', `${label} 非法`);
-  if (WINDOWS_RESERVED_RE.test(value)) throw fail('INVALID_REQUEST', `${label} 非法`);
-  return value;
-}
-
-function validatePlatformId(value) {
-  if (typeof value !== 'string' || !PLATFORM_ID_RE.test(value)) {
-    throw fail('INVALID_PLATFORM_ID', '平台 ID 只能是小写字母、数字和连字符（2–31 位，字母开头）');
-  }
-  if (RESERVED_REPO_DIRS.has(value.toLowerCase()) || WINDOWS_RESERVED_RE.test(value)) {
-    throw fail('INVALID_PLATFORM_ID', `平台 ID 与保留目录冲突：${value}`);
-  }
-  return value;
-}
+const PROFILE_BY_ID = CLIENT_PROFILE_BY_ID;
 
 /* ── Starter shell (bundled, immutable template) ─────────────────────── */
-
-function listTreeFiles(dir, base = dir, out = []) {
-  if (!existsSync(dir)) return out;
-  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (entry.name === '__pycache__' || entry.name === '.pytest_cache') continue;
-    const abs = join(dir, entry.name);
-    if (entry.isDirectory()) listTreeFiles(abs, base, out);
-    else if (entry.isFile()) out.push({ abs, rel: relative(base, abs).split(sep).join('/') });
-  }
-  return out;
-}
 
 export function verifyStarterShell(starterRoot = DEFAULT_STARTER_ROOT) {
   const root = resolve(starterRoot);
@@ -483,47 +172,6 @@ function inspectWorkspaceState(root) {
   };
 }
 
-function readHostsLight(root) {
-  const dir = join(root, 'tool', 'harness-adapters', 'hosts');
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((name) => name.endsWith('.json'))
-    .sort()
-    .map((name) => {
-      const abs = join(dir, name);
-      let descriptor = null;
-      try {
-        descriptor = JSON.parse(readFileSync(abs, 'utf8').replace(/^\uFEFF/, ''));
-      } catch {
-        descriptor = null;
-      }
-      return { name, stem: name.slice(0, -'.json'.length), abs, descriptor };
-    });
-}
-
-function readHostsStrict(root) {
-  const hosts = readHostsLight(root);
-  for (const host of hosts) {
-    if (!host.descriptor || typeof host.descriptor !== 'object' || Array.isArray(host.descriptor)) {
-      throw fail('HOSTS_INVALID', host.name);
-    }
-  }
-  return hosts;
-}
-
-function hashHostsDir(root) {
-  const hosts = readHostsLight(root);
-  const lines = hosts.map((host) => `${host.name} ${sha256Hex(readFileSync(host.abs))}\n`).join('');
-  return sha256Hex(Buffer.from(lines, 'utf8'));
-}
-
-function treeHash(dir) {
-  if (!existsSync(dir) || !statSync(dir).isDirectory()) return null;
-  const files = listTreeFiles(dir);
-  const lines = files.map(({ abs, rel }) => `${rel} ${sha256Hex(readFileSync(abs))}\n`).join('');
-  return sha256Hex(Buffer.from(lines, 'utf8'));
-}
-
 function workspaceAdapterIdentity(root) {
   const adapterDir = join(root, 'tool', 'harness-adapters');
   const sourceDir = join(adapterDir, 'source');
@@ -539,20 +187,31 @@ function workspaceAdapterIdentity(root) {
   }
   const ordered = {};
   for (const key of Object.keys(sourceMap).sort()) ordered[key] = sourceMap[key];
+  const coreManifest = {};
+  for (const name of ['projector.py', 'install_transaction.py', 'manifest.json']) {
+    const abs = join(adapterDir, name);
+    if (!existsSync(abs)) throw fail('MISSING_HARNESS_ADAPTER', `tool/harness-adapters/${name} 不存在`);
+    coreManifest[name] = sha256Hex(readFileSync(abs));
+  }
+  for (const key of Object.keys(ordered)) coreManifest[`source/${key}`] = ordered[key];
+  const orderedCore = {};
+  for (const key of Object.keys(coreManifest).sort()) orderedCore[key] = coreManifest[key];
+  const coreRendererSha256 = sha256Hex(Buffer.from(JSON.stringify(orderedCore), 'utf8'));
   return {
     sourceSha256: sha256Hex(Buffer.from(JSON.stringify(ordered), 'utf8')),
-    rendererSha256: sha256Hex(readFileSync(sumsPath)),
+    rendererSha256: coreRendererSha256,
+    coreRendererSha256,
+    packageSha256: sha256Hex(readFileSync(sumsPath)),
     rules: readFileSync(rulesPath, 'utf8')
   };
 }
 
-function computeBaseHashes(root, platformId) {
-  const mapPath = join(root, 'config', 'client-map.json');
-  const sumsPath = join(root, 'tool', 'harness-adapters', 'SHA256SUMS');
+function computeLocalBootstrapBaseHashes(root, platformId) {
+  const base = readBaseFileHashes(root);
   const hashes = {
-    clientMap: existsSync(mapPath) ? sha256Hex(readFileSync(mapPath)) : null,
-    sha256sums: existsSync(sumsPath) ? sha256Hex(readFileSync(sumsPath)) : null,
-    hosts: hashHostsDir(root),
+    clientMap: base.clientMap,
+    sha256sums: base.sha256sums,
+    hosts: base.hosts,
     platformTree: treeHash(join(root, platformId)),
     adapterSourceSha256: null,
     adapterRendererSha256: null
@@ -569,206 +228,6 @@ function computeBaseHashes(root, platformId) {
 }
 
 /* ── Python and installed client probes ──────────────────────────────── */
-
-function normalizeVersion(value) {
-  if (Array.isArray(value) && value.length >= 2) {
-    const nums = value.map((item) => Number(item));
-    if (nums.every((item) => Number.isFinite(item))) return nums.slice(0, 3);
-  }
-  if (typeof value === 'string') {
-    const match = value.match(/(\d+)\.(\d+)(?:\.(\d+))?/);
-    if (match) return [Number(match[1]), Number(match[2]), Number(match[3] || 0)];
-  }
-  if (value && typeof value === 'object' && Number.isFinite(Number(value.major))) {
-    return [Number(value.major), Number(value.minor || 0), Number(value.micro || 0)];
-  }
-  return null;
-}
-
-function versionRank(version) {
-  if (!version) return null;
-  const [major, minor] = version;
-  return { supported: major > 3 || (major === 3 && minor >= 9), preferred: major > 3 || (major === 3 && minor >= 10) };
-}
-
-function effectEnv(env) {
-  const merged = {};
-  const assign = (source) => {
-    if (!source || typeof source !== 'object') return;
-    for (const [key, value] of Object.entries(source)) {
-      if (process.platform === 'win32' && key.toUpperCase() === 'PATH') {
-        for (const existing of Object.keys(merged)) {
-          if (existing.toUpperCase() === 'PATH') delete merged[existing];
-        }
-        merged.PATH = value;
-      } else {
-        merged[key] = value;
-      }
-    }
-  };
-  assign(process.env);
-  assign(env);
-  return merged;
-}
-
-function isWindowsStorePythonAlias(exePath) {
-  if (typeof exePath !== 'string' || !exePath) return false;
-  const matches = (value) => {
-    const normalized = String(value).replace(/\\/g, '/').toLowerCase();
-    return /(^|\/)microsoft\/windowsapps(\/|$)/.test(normalized);
-  };
-  if (matches(exePath)) return true;
-  try {
-    return matches(realpathSync(exePath));
-  } catch {
-    return false;
-  }
-}
-
-function stripWindowsAppsPathValue(pathValue) {
-  if (typeof pathValue !== 'string' || !pathValue) return pathValue;
-  return pathValue
-    .split(pathDelimiter)
-    .filter((entry) => entry && !isWindowsStorePythonAlias(entry))
-    .join(pathDelimiter);
-}
-
-function cleanWindowsPathEnv(env) {
-  const merged = effectEnv(env);
-  if (process.platform !== 'win32') return merged;
-  for (const key of Object.keys(merged)) {
-    if (key.toUpperCase() === 'PATH' && typeof merged[key] === 'string') {
-      merged[key] = stripWindowsAppsPathValue(merged[key]);
-    }
-  }
-  return merged;
-}
-
-function probePythonCandidate(command, prefixArgs, env) {
-  if (isWindowsStorePythonAlias(command)) return null;
-  let result;
-  try {
-    result = spawnSync(command, [...prefixArgs, '-B', '-c', PYTHON_PROBE_SOURCE], {
-      env,
-      encoding: 'utf8',
-      timeout: PROBE_TIMEOUT_MS,
-      maxBuffer: 1024 * 1024,
-      windowsHide: true,
-      shell: false
-    });
-  } catch {
-    return null;
-  }
-  if (result.error || result.status !== 0) return null;
-  const lines = String(result.stdout || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  for (let i = lines.length - 1; i >= 0; i -= 1) {
-    if (!lines[i].startsWith('{')) continue;
-    try {
-      const doc = JSON.parse(lines[i]);
-      if (!doc || typeof doc.executable !== 'string' || !doc.executable) continue;
-      if (isWindowsStorePythonAlias(doc.executable)) continue;
-      let info;
-      try {
-        info = statSync(doc.executable);
-      } catch {
-        continue;
-      }
-      if (!info.isFile()) continue;
-      const version = normalizeVersion(doc.version);
-      if (!version) continue;
-      const missingDeps = Array.isArray(doc.missingDeps) ? doc.missingDeps.filter((item) => typeof item === 'string' && item) : [];
-      const rank = versionRank(version);
-      return {
-        executable: doc.executable,
-        version,
-        versionString: version.join('.'),
-        supported: rank.supported,
-        preferred: rank.preferred,
-        depsOk: missingDeps.length === 0,
-        missingDeps
-      };
-    } catch {
-      // try previous line
-    }
-  }
-  return null;
-}
-
-function probePython({ env = {} } = {}) {
-  const merged = cleanWindowsPathEnv(env);
-  const runs = [];
-  for (const key of Object.keys(env || {})) {
-    if (key.toUpperCase() === 'PYTHON' || key.toUpperCase() === 'PYTHON3') {
-      const value = env[key];
-      if (typeof value === 'string' && value.trim()) runs.push([value.trim(), []]);
-    }
-  }
-  if (process.platform === 'win32') {
-    runs.push(['py', ['-3']], ['python', []], ['python3', []]);
-    for (const dir of pathEntries(merged)) {
-      if (isWindowsStorePythonAlias(dir)) continue;
-      for (const name of ['python.exe', 'python3.exe', 'python', 'python3']) {
-        const candidate = join(dir, name);
-        try {
-          if (existsSync(candidate) && statSync(candidate).isFile() && !isWindowsStorePythonAlias(candidate)) {
-            runs.push([candidate, []]);
-          }
-        } catch {
-          // ignore unreadable PATH candidate
-        }
-      }
-    }
-  } else {
-    runs.push(['python3', []], ['python', []]);
-  }
-  const seen = new Set();
-  const candidates = [];
-  for (const [command, prefixArgs] of runs) {
-    const key = `${command}\u0000${prefixArgs.join(' ')}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const found = probePythonCandidate(command, prefixArgs, merged);
-    if (!found) continue;
-    const duplicate = candidates.some((item) => (process.platform === 'win32'
-      ? item.executable.toLowerCase() === found.executable.toLowerCase()
-      : item.executable === found.executable));
-    if (duplicate) continue;
-    candidates.push(found);
-  }
-  const chosen = candidates.find((item) => item.depsOk && item.preferred)
-    || candidates.find((item) => item.depsOk && item.supported)
-    || candidates.find((item) => item.preferred)
-    || candidates.find((item) => item.supported)
-    || candidates[0]
-    || null;
-  if (!chosen) {
-    return {
-      found: false,
-      executable: null,
-      version: null,
-      versionString: null,
-      supported: false,
-      preferred: false,
-      candidates: [],
-      reason: '未在本机 PATH 或 PYTHON/PYTHON3 中找到 Python'
-    };
-  }
-  const missingNote = Array.isArray(chosen.missingDeps) && chosen.missingDeps.length
-    ? `缺少依赖：${chosen.missingDeps.join(', ')}`
-    : null;
-  return {
-    found: true,
-    executable: chosen.executable,
-    version: chosen.version,
-    versionString: chosen.versionString,
-    supported: chosen.supported,
-    preferred: chosen.preferred,
-    candidates,
-    reason: !chosen.supported
-      ? `Python ${chosen.versionString} 低于最低要求 3.9（建议 3.10+）`
-      : missingNote
-  };
-}
 
 function publicPython(probe, home) {
   if (!probe || !probe.found) {
@@ -798,35 +257,6 @@ function publicPython(probe, home) {
     })),
     reason: probe.reason || null
   };
-}
-
-function walkLstat(base, relPath) {
-  const parts = relPath.split('/');
-  let current = base;
-  for (let index = 0; index < parts.length; index += 1) {
-    current = join(current, parts[index]);
-    let info;
-    try {
-      info = lstatSync(current);
-    } catch (error) {
-      if (error?.code === 'ENOENT' || error?.code === 'ENOTDIR') return { exists: false, isDir: false, symlink: false };
-      throw error;
-    }
-    if (info.isSymbolicLink()) return { exists: false, isDir: false, symlink: true };
-    if (index === parts.length - 1) return { exists: true, isDir: info.isDirectory(), symlink: false };
-    if (!info.isDirectory()) return { exists: false, isDir: false, symlink: false };
-  }
-  return { exists: false, isDir: false, symlink: false };
-}
-
-function pathEntries(env) {
-  const merged = effectEnv(env);
-  for (const key of Object.keys(merged)) {
-    if (key.toUpperCase() === 'PATH' && typeof merged[key] === 'string') {
-      return merged[key].split(pathDelimiter).filter(Boolean);
-    }
-  }
-  return [];
 }
 
 function findOnPath(env, commands) {
@@ -889,13 +319,13 @@ function detectInstalledClients({ workspaceRoot, homeDir, env = {}, installedPro
   for (const profile of CLIENT_PROFILES) {
     const evidence = [];
     for (const marker of profile.homeMarkers) {
-      const state = walkLstat(homeDir, marker);
+      const state = walkPathState(homeDir, marker);
       if (state.exists) evidence.push({ kind: 'home', location: redactHome(join(homeDir, ...marker.split('/')), homeDir) });
     }
     const onPath = findOnPath(env, profile.pathCommands);
     if (onPath) evidence.push({ kind: 'path', location: onPath });
     for (const marker of profile.workspaceMarkers) {
-      const state = walkLstat(workspaceRoot, marker);
+      const state = walkPathState(workspaceRoot, marker);
       if (state.exists) evidence.push({ kind: 'workspace', location: marker });
     }
     const shadows = profile.shadows.map((item) => ({
@@ -917,33 +347,6 @@ function detectInstalledClients({ workspaceRoot, homeDir, env = {}, installedPro
   return rows;
 }
 
-const BORROWED_CLIENT_RE = /\[client:([a-z0-9][a-z0-9-]{0,63})\]/;
-
-function readBorrowedClient(absFile, clientId) {
-  try {
-    const info = lstatSync(absFile);
-    if (info.isSymbolicLink() || !info.isFile() || info.size > 512 * 1024) return null;
-    const match = readFileSync(absFile, 'utf8').match(BORROWED_CLIENT_RE);
-    if (!match) return null;
-    return clientId && match[1] === clientId ? null : match[1];
-  } catch {
-    return null;
-  }
-}
-
-function borrowedForShadow(homeDir, relPath, clientId) {
-  const abs = join(homeDir, ...relPath.split('/'));
-  try {
-    const info = lstatSync(abs);
-    if (info.isSymbolicLink()) return null;
-    if (info.isDirectory()) return readBorrowedClient(join(abs, 'SKILL.md'), clientId);
-    if (info.isFile()) return readBorrowedClient(abs, clientId);
-  } catch {
-    return null;
-  }
-  return null;
-}
-
 function detectBlockingShadows(homeDir, clientIds) {
   const result = [];
   for (const clientId of clientIds) {
@@ -951,15 +354,15 @@ function detectBlockingShadows(homeDir, clientIds) {
     if (!profile) continue;
     for (const shadow of profile.shadows) {
       if (shadow.root !== 'user-home') continue;
-      const state = walkLstat(homeDir, shadow.path);
-      if (state.exists || state.symlink) {
+      const row = inspectShadow({ baseAbs: homeDir, rootKind: shadow.root, path: shadow.path, clientId });
+      if (row.exists || row.symlink) {
         result.push({
           clientId,
           root: shadow.root,
           path: shadow.path,
           displayPath: redactHome(join(homeDir, ...shadow.path.split('/')), homeDir),
-          symlink: state.symlink,
-          borrowedClient: borrowedForShadow(homeDir, shadow.path, clientId)
+          symlink: row.symlink,
+          borrowedClient: row.borrowedClient
         });
       }
     }
@@ -1022,14 +425,14 @@ export function detectLocalBootstrapState(options = {}) {
   for (const client of clients) {
     for (const shadow of client.shadows) {
       if (shadow.root !== 'user-home') continue;
-      const state = walkLstat(home, shadow.path);
-      if (state.exists || state.symlink) shadows.push({
+      const row = inspectShadow({ baseAbs: home, rootKind: shadow.root, path: shadow.path, clientId: client.id });
+      if (row.exists || row.symlink) shadows.push({
         clientId: client.id,
         root: shadow.root,
         path: shadow.path,
         displayPath: shadow.displayPath,
-        symlink: state.symlink,
-        borrowedClient: borrowedForShadow(home, shadow.path, client.id)
+        symlink: row.symlink,
+        borrowedClient: row.borrowedClient
       });
     }
   }
@@ -1051,7 +454,7 @@ export function detectLocalBootstrapState(options = {}) {
 
 /* ── Render helpers (mirror tool/harness-adapters/projector.py) ──────── */
 
-function renderSkill(entry, { platform, client, dispatch, sourceText, sourceSha, rendererSha }) {
+function renderSkill(entry, { platform, client, dispatch, sourceText, sourceSha, rendererSha, descriptorSha }) {
   const meta = ENTRIES[entry];
   const lines = [
     '---',
@@ -1067,6 +470,8 @@ function renderSkill(entry, { platform, client, dispatch, sourceText, sourceSha,
     `client: ${client}`,
     `dispatch: ${dispatch}`,
     `sourceSha256: ${sourceSha}`,
+    `coreRendererSha256: ${rendererSha}`,
+    `descriptorSha256: ${descriptorSha}`,
     `rendererSha256: ${rendererSha}`,
     '',
     `来源标记：\`[client:${client}]\``,
@@ -1077,6 +482,19 @@ function renderSkill(entry, { platform, client, dispatch, sourceText, sourceSha,
     ''
   ];
   return lines.join('\n');
+}
+
+function rollbackBaseFromHost(host) {
+  const slot = host?.rollbackSlot;
+  if (slot && slot.root === 'repo' && typeof slot.path === 'string') {
+    const index = slot.path.lastIndexOf('/');
+    if (index > 0) return slot.path.slice(0, index);
+  }
+  return '.sunmao/backup/harness-shell-vault';
+}
+
+function rollbackSlotFor(host, shellId) {
+  return { root: 'repo', path: `${rollbackBaseFromHost(host)}/${shellId}` };
 }
 
 function buildLocalDescriptor(starter, { platformId, displayName }) {
@@ -1093,7 +511,7 @@ function buildLocalDescriptor(starter, { platformId, displayName }) {
     writeSet: ENTRY_NAMES.map((name) => ({ root: 'repo', path: `${targetPath}/${name}/SKILL.md` })),
     preflight: [{ id: 'frontmatter', rule: '统一补齐 YAML frontmatter', blocking: false }],
     shadowPaths: [],
-    rollbackSlot: { root: 'repo', path: `inbox/backup/harness-shell-vault/${platformId}` },
+    rollbackSlot: rollbackSlotFor(host, platformId),
     reload: { kind: 'new-session', hint: `新开会话并核对工作区 ${targetPath} 独立入口与来源标记` },
     activation: {
       signal: (`新会话由 /wf、/wfa 或 /wfat 产生 ${platformId}/runtime/runs 证据且 objective 带 [client:${platformId}]`) || notesText,
@@ -1102,116 +520,12 @@ function buildLocalDescriptor(starter, { platformId, displayName }) {
   };
 }
 
-function buildDelegatedDescriptor({ clientId, displayName, platformId, targetPath, shadows, reloadHint }) {
-  const preflight = [{ id: 'frontmatter', rule: '统一补齐 YAML frontmatter', blocking: false }];
-  const retire = shadows.filter((item) => item.root === 'user-home');
-  if (retire.length) {
-    preflight.push({
-      id: 'retire-shadows',
-      rule: '先消除用户级遮蔽，再开新会话验证',
-      blocking: true,
-      paths: retire.map((item) => ({ root: item.root, path: item.path }))
-    });
-  }
-  const hint = typeof reloadHint === 'string' && reloadHint.trim()
-    ? reloadHint.trim()
-    : `新开 ${displayName} 会话并确认命中工作区 ${targetPath}`;
-  return {
-    shellId: clientId,
-    client: clientId,
-    platform: platformId,
-    dispatch: 'delegated',
-    targets: [{ root: 'repo', path: targetPath, role: 'primary' }],
-    projection: { forms: ['skill'], artifacts: ENTRY_NAMES.map((name) => `${name}/SKILL.md`) },
-    writeSet: ENTRY_NAMES.map((name) => ({ root: 'repo', path: `${targetPath}/${name}/SKILL.md` })),
-    preflight,
-    shadowPaths: shadows.map((item) => ({ root: item.root, path: item.path })),
-    rollbackSlot: { root: 'repo', path: `inbox/backup/harness-shell-vault/${clientId}` },
-    reload: { kind: 'new-session', hint },
-    activation: {
-      signal: `新会话由 /wf、/wfa 或 /wfat 产生 ${platformId}/runtime/runs 证据且 objective 带 [client:${clientId}]`,
-      status: 'unverified'
-    }
-  };
-}
-
-function relativePathReason(path) {
-  if (typeof path !== 'string' || !path) return 'missing';
-  if (/[\\]/.test(path)) return 'backslash';
-  if (/[:]/.test(path)) return 'drive-or-colon';
-  if (/[\x00-\x1f$%~]/.test(path)) return 'invalid-character';
-  if (path.startsWith('/')) return 'absolute';
-  for (const part of path.split('/')) {
-    if (!part) return 'empty-segment';
-    if (part === '.' || part === '..') return 'traversal';
-    if (part !== part.replace(/[. ]+$/, '')) return 'trailing-dot-or-space';
-    if (WINDOWS_RESERVED_RE.test(part)) return 'reserved-device-name';
-  }
-  return null;
-}
-
-function namespaceReason(rootKind, path) {
-  if (rootKind !== 'repo' && rootKind !== 'user-home') return 'invalid-root';
-  const rel = relativePathReason(path);
-  if (rel) return rel;
-  const lower = path.toLowerCase();
-  const parts = lower.split('/');
-  if (parts.includes('runtime')) return 'runtime-segment';
-  if (rootKind === 'repo' && RESERVED_REPO_DIRS.has(parts[0])) return 'reserved-repo-dir';
-  if (rootKind === 'user-home') {
-    for (const prefix of SENSITIVE_HOME_PREFIXES) {
-      if (lower === prefix || lower.startsWith(`${prefix}/`)) return 'sensitive-home-dir';
-    }
-  }
-  return null;
-}
-
-function safeSkillPrimary(path, shellId) {
-  const reason = namespaceReason('repo', path);
-  if (reason) return reason;
-  const lower = path.toLowerCase();
-  if (lower.startsWith(`${shellId.toLowerCase()}/`)) return null;
-  if (lower.startsWith(`.${shellId.toLowerCase()}/`)) return null;
-  if (DOT_NAMESPACE_RE.test(path) && !lower.split('/').includes('runtime') && !RESERVED_REPO_DIRS.has(lower.split('/')[0])) {
-    const parts = path.split('/');
-    if (parts[0].toLowerCase().startsWith('.') && safeDotNamespace(path)) return null;
-  }
-  return 'outside-client-namespace';
-}
-
-function safeDotNamespace(path) {
-  if (typeof path !== 'string' || !DOT_NAMESPACE_RE.test(path)) return false;
-  const parts = path.toLowerCase().split('/');
-  if (parts.includes('runtime') || RESERVED_REPO_DIRS.has(parts[0])) return false;
-  return namespaceReason('user-home', path) === null;
-}
-
-function overlaps(first, second) {
-  if (first.root !== second.root) return false;
-  const a = first.path.toLowerCase();
-  const b = second.path.toLowerCase();
-  return a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
-}
-
-function normalizeDisplayName(rawDisplayName) {
-  if (typeof rawDisplayName !== 'string' || !rawDisplayName.trim()
-    || rawDisplayName.length > 80 || /[\x00-\x1f\x7f]/.test(rawDisplayName)) {
-    throw fail('INVALID_DISPLAY_NAME', '显示名称不能为空或含控制字符，且不超过 80 字');
-  }
-  return rawDisplayName.trim();
-}
-
 function validateSelectedClientIds(rawSelected, platformId) {
   if (!Array.isArray(rawSelected)) throw fail('INVALID_REQUEST', 'selectedClients 必须是数组');
   const selectedClientIds = [];
   const seenClients = new Set();
   for (const item of rawSelected) {
-    if (typeof item !== 'string' || !CLIENT_ID_RE.test(item)) {
-      throw fail('INVALID_CLIENT_ID', '客户端 ID 只能是小写字母、数字和连字符（1–64 位），且以字母或数字开头');
-    }
-    if (RESERVED_REPO_DIRS.has(item.toLowerCase()) || WINDOWS_RESERVED_RE.test(item)) {
-      throw fail('INVALID_CLIENT_ID', `客户端 ID 与保留目录冲突：${item}`);
-    }
+    validateClientId(item);
     if (item === platformId) throw fail('INVALID_PLATFORM', '委托客户端不能与所属平台同名');
     if (seenClients.has(item)) throw fail('INVALID_CLIENT_ID', `重复的客户端 ID：${item}`);
     seenClients.add(item);
@@ -1254,7 +568,8 @@ function assertBootstrapBasePathsSafe(root, platformId) {
     'tool/harness-adapters',
     'tool/harness-adapters/hosts',
     platformId,
-    'inbox/backup'
+    'inbox/backup',
+    '.sunmao/backup'
   ]) assertSafeWorkspacePath(root, rel);
 }
 
@@ -1292,6 +607,7 @@ function planStateFromInputs({
   descriptors[platformId] = buildLocalDescriptor(starter, { platformId, displayName });
   skillTargets.push({ shellId: platformId, targetPath: localTargetPath, dispatch: 'runnable', platform: platformId });
   const selected = [];
+  const starterHost = JSON.parse(starterText(starter, 'hosts/local.json'));
   for (const clientId of selectedClientIds) {
     const profile = PROFILE_BY_ID.get(clientId);
     const targetPath = profile?.targetPath || `${clientId}/skills`;
@@ -1299,7 +615,8 @@ function planStateFromInputs({
     const name = normalizeDisplayName(clientDisplayNames[clientId] || profile?.displayName || clientId);
     const reloadHint = profile?.reloadHint || '';
     descriptors[clientId] = buildDelegatedDescriptor({
-      clientId, displayName: name, platformId, targetPath, shadows, reloadHint
+      clientId, displayName: name, platformId, targetPath, shadows, reloadHint,
+      rollbackSlot: rollbackSlotFor(starterHost, clientId)
     });
     skillTargets.push({ shellId: clientId, targetPath, dispatch: 'delegated', platform: platformId });
     selected.push({ client: clientId, displayName: name, targetPath, shadows, reloadHint });
@@ -1501,7 +818,7 @@ export function buildLocalBootstrapPlan(options = {}) {
       adapterRendererSha256: starter.manifest.adapterRendererSha256,
       platformId: starter.manifest.platformId
     },
-    baseHashes: computeBaseHashes(root, platformId),
+    baseHashes: computeLocalBootstrapBaseHashes(root, platformId),
     homeDirSha256: sha256Hex(resolve(home).toLowerCase()),
     steps: [
       '写入本地平台配置与运行时目录',
@@ -1518,167 +835,7 @@ export function buildLocalBootstrapPlan(options = {}) {
   return plan;
 }
 
-/* ── Home shadow backup before retirement (QA-BOOT-01) ───────────────── */
-
-function copyShadowNode(fromAbs, toAbs, relWithinShadow, context) {
-  const info = lstatSync(fromAbs);
-  if (info.isSymbolicLink()) return 'symlink';
-  if (info.isFile()) {
-    const bytes = readFileSync(fromAbs);
-    mkdirSync(dirname(toAbs), { recursive: true });
-    writeFileSync(toAbs, bytes);
-    const verify = readFileSync(toAbs);
-    if (!verify.equals(bytes)) {
-      throw fail('SHADOW_BACKUP_FAILED', `备份字节校验失败：${context.shadowPath}`);
-    }
-    const digest = sha256Hex(bytes);
-    const fileRel = relWithinShadow || '';
-    const sourceRel = fileRel ? `${context.shadowPath}/${fileRel}` : context.shadowPath;
-    const backupFileRel = fileRel ? `${context.backupPath}/${fileRel}` : context.backupPath;
-    context.files.push({
-      path: fileRel || basename(fromAbs),
-      rel: fileRel,
-      source: `~/${sourceRel}`,
-      backupPath: backupFileRel,
-      sha256: digest
-    });
-    return 'file';
-  }
-  if (info.isDirectory()) {
-    mkdirSync(toAbs, { recursive: true });
-    const entries = readdirSync(fromAbs, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
-    for (const entry of entries) {
-      const childAbs = join(fromAbs, entry.name);
-      const childInfo = lstatSync(childAbs);
-      if (childInfo.isSymbolicLink()) continue;
-      const childRel = relWithinShadow ? `${relWithinShadow}/${entry.name}` : entry.name;
-      copyShadowNode(childAbs, join(toAbs, entry.name), childRel, context);
-    }
-    return 'directory';
-  }
-  return 'other';
-}
-
-function backupBlockingShadows({ root, home, backupAbs, shadows }) {
-  const entries = [];
-  const skipped = [];
-  const seen = new Set();
-  for (const shadow of shadows) {
-    const key = `${shadow.root}:${shadow.path}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const parts = typeof shadow.path === 'string' ? shadow.path.split('/') : [];
-    if (!parts.length || parts.some((part) => !part || part === '.' || part === '..' || /[\\/:]/.test(part))) {
-      throw fail('SHADOW_BACKUP_FAILED', `遮蔽路径不合法：${shadow.path}`);
-    }
-    const state = walkLstat(home, shadow.path);
-    if (!state.exists && !state.symlink) continue;
-    if (state.symlink) {
-      skipped.push({ clientId: shadow.clientId || null, path: shadow.path, reason: 'symlink' });
-      continue;
-    }
-    const srcAbs = join(home, ...parts);
-    const backupPath = ['home-shadows', shadow.root || 'user-home', ...parts].join('/');
-    const destAbs = join(backupAbs, ...backupPath.split('/'));
-    assertSafeWorkspacePath(root, destAbs);
-    const context = {
-      shadowPath: shadow.path,
-      backupPath,
-      files: []
-    };
-    const kind = copyShadowNode(srcAbs, destAbs, '', context);
-    if (kind === 'other') continue;
-    const treeDigest = context.files.length === 1 && kind === 'file'
-      ? context.files[0].sha256
-      : sha256Hex(Buffer.from(context.files.map((file) => `${file.rel} ${file.sha256}\n`).join(''), 'utf8'));
-    entries.push({
-      clientId: shadow.clientId || null,
-      root: shadow.root || 'user-home',
-      path: shadow.path,
-      source: `~/${shadow.path}`,
-      backupPath,
-      kind: kind === 'directory' ? 'directory' : 'file',
-      sha256: treeDigest,
-      files: context.files
-    });
-  }
-  return { entries, skipped };
-}
-
 /* ── Apply: backup, 7 steps, byte-level rollback ─────────────────────── */
-
-let tmpCounter = 0;
-
-function atomicWrite(absPath, buffer, safeRoot) {
-  if (safeRoot) assertSafeWorkspacePath(safeRoot, absPath);
-  mkdirSync(dirname(absPath), { recursive: true });
-  const tmp = join(dirname(absPath), `.${basename(absPath)}.tmp-${process.pid}-${Date.now()}-${tmpCounter}`);
-  tmpCounter += 1;
-  try {
-    writeFileSync(tmp, buffer);
-    renameSync(tmp, absPath);
-  } catch (error) {
-    try { if (existsSync(tmp)) unlinkSync(tmp); } catch { /* best-effort */ }
-    throw error;
-  }
-}
-
-function snapshotPath(abs) {
-  let info;
-  try {
-    info = lstatSync(abs);
-  } catch (error) {
-    if (error?.code === 'ENOENT') return { exists: false };
-    throw error;
-  }
-  if (info.isSymbolicLink()) return { exists: true, type: 'link', target: readlinkSync(abs) };
-  if (info.isFile()) return { exists: true, type: 'file', bytes: readFileSync(abs) };
-  if (info.isDirectory()) {
-    const entries = [];
-    const walk = (dir, relBase) => {
-      for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-        const childAbs = join(dir, entry.name);
-        const rel = relBase ? `${relBase}/${entry.name}` : entry.name;
-        const childInfo = lstatSync(childAbs);
-        if (childInfo.isSymbolicLink()) entries.push({ rel, type: 'link', target: readlinkSync(childAbs) });
-        else if (childInfo.isDirectory()) { entries.push({ rel, type: 'dir' }); walk(childAbs, rel); }
-        else if (childInfo.isFile()) entries.push({ rel, type: 'file', bytes: readFileSync(childAbs) });
-      }
-    };
-    walk(abs, '');
-    return { exists: true, type: 'dir', entries };
-  }
-  return { exists: true, type: 'other' };
-}
-
-function restorePath(abs, snap) {
-  try { rmSync(abs, { recursive: true, force: true }); } catch { /* ignore */ }
-  if (!snap.exists) return;
-  if (snap.type === 'file') {
-    mkdirSync(dirname(abs), { recursive: true });
-    writeFileSync(abs, snap.bytes);
-    return;
-  }
-  if (snap.type === 'link') {
-    mkdirSync(dirname(abs), { recursive: true });
-    symlinkSync(snap.target, abs);
-    return;
-  }
-  if (snap.type === 'dir') {
-    mkdirSync(abs, { recursive: true });
-    for (const entry of snap.entries) {
-      const target = join(abs, ...entry.rel.split('/'));
-      if (entry.type === 'dir') mkdirSync(target, { recursive: true });
-      else if (entry.type === 'file') {
-        mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, entry.bytes);
-      } else if (entry.type === 'link') {
-        mkdirSync(dirname(target), { recursive: true });
-        symlinkSync(entry.target, target);
-      }
-    }
-  }
-}
 
 function realpathOrResolve(abs) {
   try { return realpathSync(abs); } catch { return resolve(abs); }
@@ -1726,166 +883,6 @@ function receiptLocation(root, home, shellId) {
     shellDir: repoHome,
     homeScoped: false
   };
-}
-
-function createTransaction(root) {
-  const records = new Map();
-  const order = [];
-  const createdDirs = new Set();
-  return {
-    capture(abs) {
-      if (records.has(abs)) return;
-      records.set(abs, snapshotPath(abs));
-      order.push(abs);
-    },
-    ensureDirs(dir) {
-      assertSafeWorkspacePath(root, dir);
-      const missing = [];
-      let current = resolve(dir);
-      while (!existsSync(current)) {
-        missing.push(current);
-        const parent = dirname(current);
-        if (parent === current) break;
-        current = parent;
-      }
-      for (const item of missing.reverse()) {
-        assertSafeWorkspacePath(root, item);
-        mkdirSync(item, { recursive: true });
-        createdDirs.add(item);
-      }
-    },
-    write(abs, buffer) {
-      assertSafeWorkspacePath(root, abs);
-      this.capture(abs);
-      this.ensureDirs(dirname(abs));
-      atomicWrite(abs, buffer, root);
-    },
-    remove(abs) {
-      assertSafeWorkspacePath(root, abs);
-      this.capture(abs);
-      if (existsSync(abs)) unlinkSync(abs);
-    },
-    rollback() {
-      const problems = [];
-      for (const abs of order.slice().reverse()) {
-        try {
-          restorePath(abs, records.get(abs));
-        } catch (error) {
-          problems.push(`${abs}: ${error?.message || error}`);
-        }
-      }
-      for (const dir of [...createdDirs].sort((a, b) => b.length - a.length)) {
-        try {
-          if (existsSync(dir) && readdirSync(dir).length === 0) rmdirSync(dir);
-        } catch {
-          // best effort for empty directories
-        }
-      }
-      return problems;
-    }
-  };
-}
-
-function resealSha256sumsText(root) {
-  const packageAbs = join(root, 'tool', 'harness-adapters');
-  const entries = listTreeFiles(packageAbs).filter(({ rel }) => rel !== 'SHA256SUMS');
-  entries.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
-  return entries.map(({ abs, rel }) => `${sha256Hex(readFileSync(abs))}  ${rel}\n`).join('');
-}
-
-function pythonEnv(root, home) {
-  return {
-    ...process.env,
-    AI_ROOT: root,
-    PYTHONUTF8: '1',
-    PYTHONDONTWRITEBYTECODE: '1',
-    HOME: home,
-    USERPROFILE: home
-  };
-}
-
-function parseLastJson(text) {
-  const raw = String(text || '').trim();
-  if (!raw) return null;
-  try { return JSON.parse(raw); } catch { /* fall through to last line scan */ }
-  const lines = raw.split(/\r?\n/);
-  for (let i = lines.length - 1; i >= 0; i -= 1) {
-    const line = lines[i].trim();
-    if (!line.startsWith('{')) continue;
-    try { return JSON.parse(line); } catch { /* continue */ }
-  }
-  return null;
-}
-
-function runJsonPython(root, home, pythonBin, scriptRel, args, { input, timeout, envExtra } = {}) {
-  const script = join(root, ...scriptRel.split('/'));
-  if (!existsSync(script)) return { spawnError: `MISSING_SCRIPT: ${scriptRel}` };
-  const result = spawnSync(pythonBin, ['-B', script, ...args], {
-    cwd: root,
-    env: { ...pythonEnv(root, home), ...(envExtra || {}) },
-    encoding: 'utf8',
-    timeout,
-    maxBuffer: 16 * 1024 * 1024,
-    windowsHide: true,
-    shell: false,
-    ...(input !== undefined ? { input } : {})
-  });
-  if (result.error) {
-    const code = result.error.code === 'ETIMEDOUT' ? 'TIMEOUT' : (result.error.code || 'SPAWN_FAILED');
-    return { spawnError: redactPaths(`${code}: ${result.error.message || result.error}`, root, home), status: result.status ?? null };
-  }
-  return { status: result.status, doc: parseLastJson(result.stdout), stdout: result.stdout, stderr: result.stderr };
-}
-
-function runBridgeCheck(root, home, pythonBin, shellId) {
-  const run = runJsonPython(root, home, pythonBin, 'tool/environment-bridge/bridge.py', ['upgrade-check', '--shell', shellId], { timeout: CHECK_TIMEOUT_MS });
-  if (run.spawnError) return { ok: false, error: { code: 'BRIDGE_SPAWN_FAILED', message: redactPaths(run.spawnError, root, home) } };
-  const envelope = run.doc;
-  if (!envelope || envelope.schema !== 'ai-bridge-result/v1') {
-    return { ok: false, error: { code: 'BRIDGE_RESPONSE_INVALID', message: `upgrade-check 输出不合法（退出码 ${run.status}）` } };
-  }
-  if (envelope.ok !== true) {
-    return {
-      ok: false,
-      envelope,
-      error: {
-        code: envelope.machine?.error?.code || envelope.error?.code || 'UPGRADE_CHECK_FAILED',
-        message: redactPaths(envelope.machine?.error?.message || envelope.humanSummary || 'upgrade-check 被拒绝', root, home)
-      }
-    };
-  }
-  const machine = envelope.machine;
-  if (!machine || machine.shellId !== shellId || machine.verb !== 'upgrade-apply'
-    || !HASH_RE.test(machine.to?.sourceSha256 || '') || !HASH_RE.test(machine.to?.rendererSha256 || '')) {
-    return { ok: false, envelope, error: { code: 'BRIDGE_PREVIEW_INVALID', message: 'upgrade-check 计划缺少完整源/渲染哈希' } };
-  }
-  return { ok: true, envelope };
-}
-
-function runBridgeApply(root, home, pythonBin, shellId, previewEnvelope, { retireShadows = false } = {}) {
-  const to = previewEnvelope.machine.to;
-  const args = ['upgrade-apply', '--shell', shellId, '--source', to.sourceSha256, '--renderer', to.rendererSha256];
-  if (retireShadows) args.push('--retire-shadows');
-  const run = runJsonPython(root, home, pythonBin, 'tool/environment-bridge/bridge.py', args, {
-    input: JSON.stringify(previewEnvelope),
-    timeout: APPLY_TIMEOUT_MS
-  });
-  if (run.spawnError) return { ok: false, error: { code: 'BRIDGE_APPLY_FAILED', message: redactPaths(run.spawnError, root, home) } };
-  const envelope = run.doc;
-  if (!envelope || envelope.schema !== 'ai-bridge-result/v1') {
-    return { ok: false, error: { code: 'BRIDGE_APPLY_FAILED', message: `upgrade-apply 输出不合法（退出码 ${run.status}）` } };
-  }
-  const ok = envelope.ok === true && envelope.machine?.ok !== false;
-  if (!ok) {
-    return {
-      ok: false,
-      error: {
-        code: envelope.machine?.error?.code || envelope.error?.code || 'BRIDGE_APPLY_FAILED',
-        message: redactPaths(envelope.machine?.error?.message || envelope.humanSummary || 'upgrade-apply 被拒绝', root, home)
-      }
-    };
-  }
-  return { ok: true, envelope, status: typeof envelope.machine?.status === 'string' ? envelope.machine.status : 'in-sync' };
 }
 
 function validateWithPython(root, home, pythonBin, state, { workspaceMode = 'unknown' } = {}) {
@@ -2025,16 +1022,6 @@ function smokeSelect(root, home, pythonBin, platformId) {
   };
 }
 
-function uniqueBackupDir(root, platformId, stamp) {
-  let candidate = `inbox/backup/bootstrap/${platformId}-${stamp}`;
-  let suffix = 1;
-  while (existsSync(join(root, ...candidate.split('/')))) {
-    candidate = `inbox/backup/bootstrap/${platformId}-${stamp}-${suffix}`;
-    suffix += 1;
-  }
-  return candidate;
-}
-
 export function applyLocalBootstrapPlan(plan, options = {}) {
   if (!options || typeof options !== 'object' || Array.isArray(options)) {
     throw fail('INVALID_REQUEST', 'options 必须是对象');
@@ -2086,7 +1073,7 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
   if (plan.starterShell && plan.starterShell.manifestSha256 !== starter.manifestSha256) {
     throw fail('STARTER_SHELL_INVALID', '标准壳版本已变化，请重新预览');
   }
-  const currentHashes = computeBaseHashes(root, platformId);
+  const currentHashes = computeLocalBootstrapBaseHashes(root, platformId);
   if (stableStringify(currentHashes) !== stableStringify(plan.baseHashes)) {
     throw fail('PLAN_PAYLOAD_MISMATCH', '工作区基础文件已变化，请重新预览');
   }
@@ -2120,8 +1107,14 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
     // No-op: flag still bound in plan; projector will simply not retire anything.
   }
 
+  const rollbackBase = rollbackBaseFromHost(JSON.parse(starterText(starter, 'hosts/local.json')));
+  const rollbackParents = rollbackBase.split('/').map((_, index, parts) => parts.slice(0, index + 1).join('/'));
+  const preExistingRollbackParents = Object.fromEntries(
+    rollbackParents.map((rel) => [rel, existsSync(join(root, ...rel.split('/')))])
+  );
+
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const backupDir = uniqueBackupDir(root, platformId, stamp);
+  const backupDir = uniqueBackupDir(root, 'bootstrap', platformId, stamp);
   const backupAbs = join(root, ...backupDir.split('/'));
   const backupFiles = {};
   let backedUpShadows = [];
@@ -2149,11 +1142,12 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
     }
     // QA-BOOT-01: verify a byte-exact backup of every home shadow before any
     // bridge --retire-shadows call can delete it.
-    const shadowBackup = backupBlockingShadows({
+    const shadowBackup = backupHomeShadows({
       root,
       home,
       backupAbs,
-      shadows: detectBlockingShadows(home, [platformId, ...selectedClientIds])
+      shadows: detectBlockingShadows(home, [platformId, ...selectedClientIds]),
+      includeClientId: true
     });
     backedUpShadows = shadowBackup.entries;
     skippedShadowBackups = shadowBackup.skipped;
@@ -2162,7 +1156,7 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
     if (error?.code === 'SHADOW_BACKUP_FAILED' || error?.code === 'WORKSPACE_PATH_UNSAFE') throw error;
     throw fail('SHADOW_BACKUP_FAILED', redactPaths(String(error?.message || error), root, home));
   }
-  const tx = createTransaction(root);
+  const tx = createWorkspaceTransaction(root);
   const steps = {
     platform: { ok: false },
     clientMap: { ok: false },
@@ -2181,17 +1175,19 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
   const preShellDirs = {};
   let bridgeTracked = false;
   const cleanupBridgeDirs = () => {
-    if (!bridgeTracked) return;
+    const errors = [];
+    if (!bridgeTracked) return errors;
     for (const shellId of shellIds) {
       try {
         const receiptDir = trackedReceiptDirs[shellId];
         if (preReceiptDirs[shellId] === false && existsSync(receiptDir) && readdirSync(receiptDir).length === 0) rmdirSync(receiptDir);
         const shellDir = trackedShellDirs[shellId];
         if (shellDir && preShellDirs[shellId] === false && existsSync(shellDir) && readdirSync(shellDir).length === 0) rmdirSync(shellDir);
-      } catch {
-        // best effort
+      } catch (error) {
+        errors.push(`bridge-dir ${shellId}: ${error?.message || error}`);
       }
     }
+    return errors;
   };
 
   const backupMeta = {
@@ -2281,7 +1277,24 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
 
   const failResult = (code, message, extra = {}) => {
     const problems = tx.rollback();
-    cleanupBridgeDirs();
+    if (backedUpShadows.length) {
+      const shadowRestore = restoreShadowBackups({ home, backupAbs, entries: backedUpShadows });
+      for (const failure of shadowRestore.rollbackErrors) {
+        problems.push(redactPaths(`home-shadows ${failure.path || ''}: ${failure.message}`, root, home));
+      }
+    }
+    for (const cleanupError of cleanupBridgeDirs()) {
+      problems.push(redactPaths(cleanupError, root, home));
+    }
+    for (const rel of [...rollbackParents].reverse()) {
+      if (preExistingRollbackParents[rel]) continue;
+      const abs = join(root, ...rel.split('/'));
+      try {
+        if (existsSync(abs) && statSync(abs).isDirectory() && readdirSync(abs).length === 0) rmdirSync(abs);
+      } catch (cleanupError) {
+        problems.push(redactPaths(`${rel}: ${cleanupError?.message || cleanupError}`, root, home));
+      }
+    }
     return buildResult(false, {
       code,
       message: redactPaths(String(message), root, home),
@@ -2409,6 +1422,8 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
       const written = [];
       for (const target of state.skillTargets) {
         const descriptor = state.descriptors[target.shellId];
+        if (!descriptor) throw fail('INTERNAL_ERROR', `缺少 ${target.shellId} 描述符`);
+        const descriptorSha = sha256Hex(Buffer.from(stableStringify(descriptor), 'utf8'));
         for (const entry of ENTRY_NAMES) {
           const text = renderSkill(entry, {
             platform: platformId,
@@ -2416,13 +1431,13 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
             dispatch: target.dispatch,
             sourceText: identity.rules,
             sourceSha: identity.sourceSha256,
-            rendererSha: identity.rendererSha256
+            rendererSha: identity.rendererSha256,
+            descriptorSha
           });
           const rel = `${target.targetPath}/${entry}/SKILL.md`;
           tx.write(join(root, ...rel.split('/')), Buffer.from(text, 'utf8'));
           written.push(rel);
         }
-        if (!descriptor) throw fail('INTERNAL_ERROR', `缺少 ${target.shellId} 描述符`);
       }
       steps.skills = { ok: true, ...renderedIdentity, written };
     } catch (error) {
@@ -2457,7 +1472,10 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
     bridgeTracked = true;
     try {
       for (const shellId of shellIds) {
-        tx.capture(join(root, 'inbox', 'backup', 'harness-shell-vault', shellId));
+        const slot = state.descriptors[shellId]?.rollbackSlot;
+        if (slot?.root === 'repo' && typeof slot.path === 'string') {
+          tx.capture(join(root, ...slot.path.split('/')));
+        }
         const profile = PROFILE_BY_ID.get(shellId);
         for (const shadow of profile?.shadows || []) {
           if (shadow.root === 'user-home') tx.capture(join(home, ...shadow.path.split('/')));

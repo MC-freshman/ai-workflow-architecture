@@ -6,7 +6,7 @@ import {join,relative} from 'node:path';
 import {readAuditEvents} from '../src/domains/audit/audit.mjs';
 import {writeAudit,saveCheckpoint} from '../src/transactions/kernel.mjs';
 import {auditPlanOperation} from '../src/transactions/operation-audit.mjs';
-import {applyPlan} from '../src/transactions/router.mjs';
+import {applyPlan} from '../src/app/command-api.mjs';
 import {auditEventHash} from '../src/transactions/audit-content.mjs';
 
 function fixture(t) {

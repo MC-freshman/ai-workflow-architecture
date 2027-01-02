@@ -352,7 +352,9 @@ test('full antigravity onboarding in an isolated fixture retires shadows and syn
   installShell(workspace, home, 'codex');
   const codexSkillBefore = readFileSync(join(workspace, 'codex/chatgpt/userdata/codex-home/skills/wf/SKILL.md'), 'utf8');
   const oldRenderer = /rendererSha256: ([0-9a-f]{64})/.exec(codexSkillBefore)[1];
-  assert.equal(oldRenderer, sha256(sumsBefore));
+  assert.equal(oldRenderer, /coreRendererSha256: ([0-9a-f]{64})/.exec(codexSkillBefore)[1]);
+  assert.notEqual(oldRenderer, sha256(sumsBefore));
+  const oldDescriptor = /descriptorSha256: ([0-9a-f]{64})/.exec(codexSkillBefore)[1];
 
   // Old borrowed shadows exist only in the fake home.
   for (const entry of ['wf', 'wfa', 'wfat']) {
@@ -419,14 +421,17 @@ test('full antigravity onboarding in an isolated fixture retires shadows and syn
   }
   assert.equal(readFileSync(join(home, '.gemini/config/skills/unrelated/keep.md'), 'utf8'), 'keep');
 
-  // Existing codex shell was refreshed without any risk flag; other absent shells were skipped cleanly.
-  assert.deepEqual(result.steps.existingShellsSync.applied.map((item) => item.shellId), ['codex']);
+  // Adding a new host descriptor changes the package seal only: existing codex
+  // stays in-sync (core renderer + codex descriptor unchanged) and is skipped.
+  assert.deepEqual(result.steps.existingShellsSync.applied, []);
   assert.equal(result.steps.existingShellsSync.failed.length, 0);
   const skippedIds = result.steps.existingShellsSync.skipped.map((item) => item.shellId);
+  assert.ok(skippedIds.includes('codex'));
   assert.ok(skippedIds.includes('workbuddy'));
   assert.ok(skippedIds.includes('qoder'));
   const codexSkillAfter = readFileSync(join(workspace, 'codex/chatgpt/userdata/codex-home/skills/wf/SKILL.md'), 'utf8');
-  assert.notEqual(/rendererSha256: ([0-9a-f]{64})/.exec(codexSkillAfter)[1], oldRenderer);
+  assert.equal(/rendererSha256: ([0-9a-f]{64})/.exec(codexSkillAfter)[1], oldRenderer);
+  assert.equal(/descriptorSha256: ([0-9a-f]{64})/.exec(codexSkillAfter)[1], oldDescriptor);
 
   // Honest activation card: never verified before a real activation run.
   assert.equal(result.activationCard.client, 'antigravity');

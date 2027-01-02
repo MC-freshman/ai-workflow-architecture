@@ -28,6 +28,8 @@
     "plannedFiles",
     "prepareRecovery",
     "redactAuditText",
+    "registerPlanHandler",
+    "registerPlanHandlers",
     "removeOwnedDirectory",
     "requirePlan",
     "restoreOwnedFiles",
@@ -74,17 +76,7 @@
   "dependsOn": [
     "mech-core"
   ],
-  "runtimeCoupling": [
-    "domain-audit",
-    "domain-certification",
-    "domain-git",
-    "domain-intake",
-    "domain-onboarding",
-    "domain-plans",
-    "domain-platforms",
-    "domain-resources",
-    "domain-software"
-  ],
+  "runtimeCoupling": [],
   "replacement": {
     "replaceable": false,
     "contract": null,

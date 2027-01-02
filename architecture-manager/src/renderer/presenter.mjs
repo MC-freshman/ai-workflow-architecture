@@ -1,4 +1,4 @@
-import declarations from '../app/operations.json' with { type: 'json' };
+import declarations from '../core/operations.json' with { type: 'json' };
 export const PLAN_WRITE_KINDS = Object.freeze(declarations.planKinds);
 
 export function friendlyError(error) {

@@ -1,249 +1,34 @@
-# E:\ai 治理文本层仓库 — 白名单式忽略（默认全排除）
-#
-# 为什么是白名单而不是"列出要排除的"：E:\ai 实测约 36.9 GB，里面是各运行平台的
-# 客户端二进制、runtime 产物、凭据、缓存、日志、密封脚本环境与软件本体。
-# 这些**一律不进版本历史**（BP-1：仓内只放可冻结、可跨平台共享的文本）。
-# 新增目录默认被排除，只有下面显式放行的路径才纳入历史。
+# Dependencies and build output
+node_modules/
+architecture-manager/node_modules/
+architecture-manager/dist/
+architecture-manager/release/
+architecture-manager/release-*/
+architecture-manager/seed/
+architecture-manager/runtime/
+seed/
+dist/
+release/
 
-/*
-
-!/.gitignore
-!/.gitattributes
-
-# ── 根级治理文档（README 人读说明书 / AGENTS 启动包 / 调用适配规范）
-#    系统提示词 / 总手册 / HANDOFF / 赛后台账已归档（inbox/archive/root-docs-20261213），不再白名单
-!/README.md
-!/AGENTS.md
-!/invocation-adapters-spec.md
-
-# ── 架构版本文档区（含 架构基本原则.md = BP-1~BP-4 权威文本）
-!/versions/
-
-# ── 方案与报告区（2026-12-06 经用户裁定纳入）：只放方案/报告 Markdown，
-#    不放运行产物、凭据与项目正文；本轮只改本文件，未做任何提交
-!/docs/
-
-# ── 客户端→运行平台映射唯一源（Map 67 P1，2026-12-18）：纯数据配置目录
-!/config/
-
-# ── 三共享仓库（tool 工作流 / agent 专家 / software 软件配方）
-!/tool/
-!/agent/
-!/software/
-
-# ── 测试集（2026-11-30 经用户授权设立）：架构相关测试脚本与说明，只放文本；
-#    二进制仍被下方全局规则（__pycache__ / *.pyc / *.exe 等）排除
-!/测试集/
-!/测试集/**
-
-# ── 六个运行平台目录：runtime 与本体仍整体排除，bridge/ 接入面文本层自 2026-09-19 起放行
-#    理由 1：平台配置、凭据、缓存、日志、运行产物按 BP-4 划界属于"归平台"的内容（runtime/ 不入仓）；
-#    理由 2：本仓在根级，任何平台都不得用 git 操作回滚**别的平台**的文件（红线 8 不变）——
-#            本仓由用户与治理会话管理，是用户层的灾备保险，不是平台间互改通道。
-#    变更缘由（2.0-R 教训）：平台客户端本体装在 E:\ai\<平台>\ 内，客户端升级/重装会清空
-#    安装目录，bridge/（接入面）随之灭失（qoder 2026-09-19 事故，先例 E:\ai\qoder\.git 同殁）。
-#    经用户授权，各平台 bridge/（纯文本：配置/能力声明/运维脚本，审扫无凭据无产物）
-#    与顶层 bridge.json 纳入本仓——再灭失即 git checkout 可恢复。
-!/zcode/
-/zcode/*
-!/zcode/bridge/
-!/zcode/bridge.json
-!/qoder/
-/qoder/*
-!/qoder/bridge/
-!/qoder/bridge.json
-!/codex/
-/codex/*
-!/codex/bridge/
-!/codex/bridge.json
-!/doubao/
-/doubao/*
-!/doubao/bridge/
-!/doubao/bridge.json
-!/workbuddy/
-/workbuddy/*
-!/workbuddy/bridge/
-!/workbuddy/bridge.json
-!/dsh/
-/dsh/*
-!/dsh/bridge/
-!/dsh/bridge.json
-
-# 2026-10-09 P8：runtime 运行位代码以所属平台备份恢复，不再入根仓索引。
-
-# ── 静态文档站（Docusaurus 3.10；2026-09-27 经用户批准放行，只放文本与配置）
-#    依赖、缓存与生成物由 docs-site/.gitignore 自行排除（node_modules、.docusaurus、
-#    build、/docs/、/generated/、/static/img/synced/），此处只解除顶层目录级排除。
-!/docs-site/
-
-# ── inbox 与用户内容区同样排除：/inbox/  /ai学习笔记/  /.zcode/
-
-# ── 放行路径内部的例外（这些目录被显式放行，但其中的非共享文本仍须排除）
-
-# 软件本体：phpStudy_64（曾 546 MiB / 1178 文件，含真机 MySQL datadir 与在用账号记录）
-# 已于 2026-09-19 实勘灭失、09-22 二次确认（见 架构3.0.0-文件地图.md 附2 KNOWN_ABSENT）；
-# 规则保留仅为防止旧副本回流进版本历史——绝不入库。
-software/phpStudy_64/
-
-# 第三方软件本体不进共享仓；只留配方、快照与来源文本
-software/PacketTracer 8.0/
-
-# 任何位置的字节码缓存与临时产物
+# Runtime state and caches
+/local/runtime/
+**/runtime/
 **/__pycache__/
 **/*.pyc
-*.tmp
-*.bak~
+*.log
+.DS_Store
+inbox/
 
-# 兜底：即便将来放行了新目录，这些扩展名也不该进来
-*.exe
-*.dll
-*.so
-*.pyd
-*.msi
-*.zip
-*.7z
-*.rar
-*.iso
-*.sqlite
-*.db
+# Local backups and environment files
+.env
+.env.*
+*.local
 
-# architecture-manager platform codex
-!/codex/
-/codex/*
-!/codex/bridge.json
-!/codex/bridge/
-/codex/bridge/**
-!/codex/bridge/**/
-!/codex/bridge/**/*.json
-!/codex/bridge/**/*.md
-!/codex/bridge/**/*.py
-!/codex/bridge/**/*.mjs
-/codex/bridge/**/credentials*
-/codex/bridge/**/secrets*
-/codex/bridge/**/.env*
-
-# architecture-manager platform dsh
-!/dsh/
-/dsh/*
-!/dsh/bridge.json
-!/dsh/bridge/
-/dsh/bridge/**
-!/dsh/bridge/**/
-!/dsh/bridge/**/*.json
-!/dsh/bridge/**/*.md
-!/dsh/bridge/**/*.py
-!/dsh/bridge/**/*.mjs
-/dsh/bridge/**/credentials*
-/dsh/bridge/**/secrets*
-/dsh/bridge/**/.env*
-
-# architecture-manager platform qoder
-!/qoder/
-/qoder/*
-!/qoder/bridge.json
-!/qoder/bridge/
-/qoder/bridge/**
-!/qoder/bridge/**/
-!/qoder/bridge/**/*.json
-!/qoder/bridge/**/*.md
-!/qoder/bridge/**/*.py
-!/qoder/bridge/**/*.mjs
-/qoder/bridge/**/credentials*
-/qoder/bridge/**/secrets*
-/qoder/bridge/**/.env*
-
-# architecture-manager platform zcode
-!/zcode/
-/zcode/*
-!/zcode/bridge.json
-!/zcode/bridge/
-/zcode/bridge/**
-!/zcode/bridge/**/
-!/zcode/bridge/**/*.json
-!/zcode/bridge/**/*.md
-!/zcode/bridge/**/*.py
-!/zcode/bridge/**/*.mjs
-/zcode/bridge/**/credentials*
-/zcode/bridge/**/secrets*
-/zcode/bridge/**/.env*
-
-# architecture-manager platform workbuddy
-!/workbuddy/
-/workbuddy/*
-!/workbuddy/bridge.json
-!/workbuddy/bridge/
-/workbuddy/bridge/**
-!/workbuddy/bridge/**/
-!/workbuddy/bridge/**/*.json
-!/workbuddy/bridge/**/*.md
-!/workbuddy/bridge/**/*.py
-!/workbuddy/bridge/**/*.mjs
-/workbuddy/bridge/**/credentials*
-/workbuddy/bridge/**/secrets*
-/workbuddy/bridge/**/.env*
-
-# Approved unified P8: private runtime never re-enters the root index
-/codex/runtime/
-/qoder/runtime/
-/zcode/runtime/
-/dsh/runtime/
-/doubao/runtime/
-/workbuddy/runtime/
-
-# 2026-10-09: Architecture Manager source is maintained in the root governance repository
-!/architecture-manager/
-/architecture-manager/node_modules/
-/architecture-manager/dist/
-/architecture-manager/release/
-/architecture-manager/release-final/
-/architecture-manager/runtime/
-/architecture-manager/Architecture Manager/
-/architecture-manager/.git/
-/architecture-manager/*.log
-
-# architecture-manager platform qoder-cn
-# 方案Q（2026-11-27）：qoder-cn 为客户端安装位；仅跟踪客户端 agents/plugins 与历史 bridge 文本，runtime 仍不入库。
-!/qoder-cn/
-/qoder-cn/*
-!/qoder-cn/bridge/
-/qoder-cn/bridge/**
-!/qoder-cn/bridge/**/
-!/qoder-cn/bridge/**/*.json
-!/qoder-cn/bridge/**/*.md
-!/qoder-cn/bridge/**/*.py
-!/qoder-cn/bridge/**/*.mjs
-/qoder-cn/bridge/**/credentials*
-/qoder-cn/bridge/**/secrets*
-/qoder-cn/bridge/**/.env*
-!/qoder-cn/agents/
-/qoder-cn/agents/**
-!/qoder-cn/agents/**/
-!/qoder-cn/agents/**/*.json
-!/qoder-cn/agents/**/*.md
-!/qoder-cn/plugins/
-/qoder-cn/plugins/**
-!/qoder-cn/plugins/**/
-!/qoder-cn/plugins/**/*.json
-!/qoder-cn/plugins/**/*.md
-
-# architecture-manager platform doubao
-!/doubao/
-/doubao/*
-!/doubao/bridge.json
-!/doubao/bridge/
-/doubao/bridge/**
-!/doubao/bridge/**/
-!/doubao/bridge/**/*.json
-!/doubao/bridge/**/*.md
-!/doubao/bridge/**/*.py
-!/doubao/bridge/**/*.mjs
-/doubao/bridge/**/credentials*
-/doubao/bridge/**/secrets*
-/doubao/bridge/**/.env*
-
-# Public export metadata
+# Public export metadata (tracked intentionally)
 !/LICENSE
+!/LICENSE-DOCS
 !/README.md
+!/AGENTS.md
 !/CONTRIBUTING.md
 !/SECURITY.md
 !/CODE_OF_CONDUCT.md
@@ -251,5 +36,3 @@ software/PacketTracer 8.0/
 !/PUBLICATION-BOUNDARY.md
 !/REPOSITORY-SHA256SUMS
 !/EXPORT-MANIFEST.json
-!/PUBLIC-RELEASE-PROVENANCE.json
-!/GITHUB-REPOSITORIES.md

@@ -1,12 +1,14 @@
-// V3 pilot adapters. These are real implementations, not fixtures: a renderer-safe run-lock
-// reader, the already-registered panel-runs-alt lazy loader, and a real local git write probe
-// that commits and reverts its own temporary repository. They are only activated when the
-// caller supplies them explicitly; app/module-overrides.json stays empty.
+// V3 pilot adapters. These are real implementations, not fixtures: a run-lock reader supplied
+// by the composition caller, the already-registered panel-runs-alt lazy loader, and a real local
+// git write probe that commits and reverts its own temporary repository. They are only activated
+// when the caller supplies them explicitly; app/module-overrides.json stays empty.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { summarizeRunLockAlt } from '../renderer/features/workspace/pilot/runs-alt-core.mjs';
-import { replacementLoaders } from '../renderer/features/workspace/panel-loaders.mjs';
+
+function coded(code, message) {
+  return Object.assign(new Error(message ? `${code}: ${message}` : code), { code });
+}
 
 function gitExecutable() {
   const candidates = [
@@ -27,9 +29,11 @@ function git(gitBinary, cwd, args, env = {}) {
   }).trim();
 }
 
-export function createPilotAdapters({ runLockPath, writeRoot, gitBinary = gitExecutable() } = {}) {
+export function createPilotAdapters({ runLockPath, writeRoot, gitBinary = gitExecutable(), summarizeRunLock, panelLoaders } = {}) {
   if (typeof runLockPath !== 'string' || !existsSync(runLockPath)) throw new Error('PILOT_RUN_LOCK_MISSING');
   if (typeof writeRoot !== 'string' || !writeRoot) throw new Error('PILOT_WRITE_ROOT_REQUIRED');
+  if (typeof summarizeRunLock !== 'function') throw coded('PILOT_RUN_LOCK_READER_REQUIRED', 'summarizeRunLock must be supplied by the app composition');
+  if (!panelLoaders || typeof panelLoaders !== 'object') throw coded('PILOT_PANEL_LOADERS_REQUIRED', 'panelLoaders must be supplied by the app composition');
   let runReads = 0;
   let panelReady = false;
   let writeReady = false;
@@ -38,14 +42,14 @@ export function createPilotAdapters({ runLockPath, writeRoot, gitBinary = gitExe
   const runsAltRead = {
     activate: () => { runReads += 1; },
     health: () => ({ ok: existsSync(runLockPath), code: 'runs-alt-read', reads: runReads }),
-    read: () => summarizeRunLockAlt(JSON.parse(readFileSync(runLockPath, 'utf8'))),
+    read: () => summarizeRunLock(JSON.parse(readFileSync(runLockPath, 'utf8'))),
     deactivate: () => { runReads = 0; },
     dispose: () => {}
   };
 
   const panelRunsAlt = {
     activate: () => {
-      panelReady = Boolean(replacementLoaders['panel-runs-alt']?.load);
+      panelReady = Boolean(panelLoaders['panel-runs-alt']?.load);
       if (!panelReady) throw new Error('PILOT_PANEL_LOADER_MISSING');
     },
     health: () => ({ ok: panelReady, code: 'panel-runs-alt-registered' }),

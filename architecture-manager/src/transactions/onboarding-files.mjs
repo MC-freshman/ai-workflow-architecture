@@ -13,7 +13,7 @@ export function verifyFiles(plan) {
   return { schema: 'architecture-manager-verification/v1', ok: files.length > 0 && files.every((file) => file.ok), files, writePerformed: false };
 }
 
-export function applyGeneratedFiles(plan, rebuild, { actor = 'local-user', auditRoot = defaultAuditRoot(), now = new Date().toISOString(), failAfterFiles = null } = {}) {
+export function applyGeneratedFiles(plan, rebuild, { actor = 'local-user', auditRoot = defaultAuditRoot(), now = new Date().toISOString(), failAfterFiles = null, atomicWriter = atomicWrite } = {}) {
   requirePlan(plan);
   const expected = rebuild();
   if(expected.kind!==plan.kind || expected.target.platformId!==plan.target.platformId)throw Error('PLAN_PAYLOAD_MISMATCH');
@@ -29,19 +29,42 @@ export function applyGeneratedFiles(plan, rebuild, { actor = 'local-user', audit
   try {
     for (const file of before) {
       const path = targetPath(plan.workspaceRoot, file.path);
-      mkdirSync(dirname(path), { recursive: true }); atomicWrite(path, file.content, transactionId); written.push(file);
+      mkdirSync(dirname(path), { recursive: true }); atomicWriter(path, file.content, transactionId); written.push(file);
       if (written.length === failAfterFiles) throw new Error('SIMULATED_INTERRUPT');
     }
     if (!verifyFiles(plan).ok) throw new Error('ONBOARDING_READBACK_FAILED');
     return output(writeAudit({ actor, auditRoot, now, transactionId, plan, action: plan.kind, status: 'applied', target: plan.target.platformId, checkpointPath: checkpoint.path, checkpointSha256: checkpoint.sha256, newSha256: sha256(JSON.stringify(plan.steps)), writePerformed: true }), checkpoint.path);
   } catch (error) {
     let drift = false;
+    const rollbackErrors = [];
     for (const file of written.reverse()) {
-      const path = targetPath(plan.workspaceRoot, file.path);
-      if (!existsSync(path) || sha256(readFileSync(path)) !== file.newSha256) { drift = true; continue; }
-      if (file.before === null) unlinkSync(path); else atomicWrite(path, file.before, transactionId);
+      try {
+        const path = targetPath(plan.workspaceRoot, file.path);
+        if (!existsSync(path) || sha256(readFileSync(path)) !== file.newSha256) { drift = true; continue; }
+        if (file.before === null) unlinkSync(path); else atomicWriter(path, file.before, transactionId);
+      } catch (rollbackError) {
+        rollbackErrors.push({
+          path: file.path,
+          code: rollbackError?.code || 'ROLLBACK_FAILED',
+          error: String(rollbackError?.message ?? rollbackError)
+        });
+      }
     }
-    writeAudit({ actor, auditRoot, now, transactionId, plan, action: plan.kind, status: drift ? 'failed-external-change' : 'failed-restored', target: plan.target.platformId, checkpointPath: checkpoint.path, checkpointSha256: checkpoint.sha256, error: String(error.message) });
+    const rollbackIncomplete = rollbackErrors.length > 0;
+    const message = String(error?.message ?? error);
+    writeAudit({
+      actor, auditRoot, now, transactionId, plan, action: plan.kind,
+      status: rollbackIncomplete ? 'failed-rollback-incomplete' : drift ? 'failed-external-change' : 'failed-restored',
+      target: plan.target.platformId, checkpointPath: checkpoint.path, checkpointSha256: checkpoint.sha256,
+      error: rollbackIncomplete ? `${message}; ROLLBACK_INCOMPLETE: ${JSON.stringify(rollbackErrors)}` : message
+    });
+    if (rollbackIncomplete) {
+      const failure = new Error(`${message} [ROLLBACK_INCOMPLETE]`);
+      failure.cause = error;
+      failure.rollbackErrors = rollbackErrors;
+      failure.transactionId = transactionId;
+      throw failure;
+    }
     throw error;
   }
 }

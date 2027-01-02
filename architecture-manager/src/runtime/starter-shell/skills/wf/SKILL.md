@@ -11,7 +11,9 @@ platform: local
 client: local
 dispatch: runnable
 sourceSha256: 5f60d6b0592e61523dec0f1c4f970fb530a966db635280e21b8d081f300e3266
-rendererSha256: 359b6ea27af09925de41a1f741bc41a4bd11bb7e8e4f233c4d41c68cc1ef875e
+coreRendererSha256: 4d87a2023b67254377be44c2e690c9ba4105f1269077cde08b287b592dcfeb51
+descriptorSha256: adc8fc0060239d0a23adb8bdc3755cfbd36f5c8494105f0b9bd576bb1f73f810
+rendererSha256: 4d87a2023b67254377be44c2e690c9ba4105f1269077cde08b287b592dcfeb51
 
 来源标记：`[client:local]`
 

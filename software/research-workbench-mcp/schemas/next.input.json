@@ -1,8 +1,0 @@
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai:research-workbench-mcp:next.input:v1",
-  "title": "research_next_task input",
-  "type": "object",
-  "properties": {},
-  "additionalProperties": false
-}

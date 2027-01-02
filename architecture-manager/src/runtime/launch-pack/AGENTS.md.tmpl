@@ -1,5 +1,6 @@
 # 启动包 · 架构工作区（模板导出，勿手改）
 本文件由 `architecture-manager` 的启动包模板确定性导出：改动只改 `architecture-manager/src/runtime/launch-pack/AGENTS.md.tmpl` 与 `docs/doc-registry.json`，再重跑导出器。本文件是唯一启动入口；本会话只是六个客户端之一，不是整仓权威。
+- **最高原则**（详 `docs/最高原则.md`）：①关注点分离②模板实例分离③单向依赖④可移植可安装⑤可验证快失败⑥最小低认知⑦易演进｜**开源次高**：①5分钟跑通②五件套许可③协作模板④CI门禁⑤供应链安全⑥版本透明。
 ## 1 身份与根
 - 仓根 = 架构工作区根：`AI_ROOT`，或由当前目录向上 ≤6 层找同时含 `tool/`、`agent/`、`software/` 的目录；下文路径一律仓内相对。
 - 六个运行平台目录：`codex` `dsh` `workbuddy` `zcode` `doubao` `qoder`——相互隔离；平台配置、凭据、缓存、日志与运行输出只写所属平台目录。

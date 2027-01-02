@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/MC-freshman/ai-workflow-architecture/security/advisories
+    about: Report vulnerabilities, credential exposure, and path-escape bugs privately through GitHub Security Advisories.
+  - name: README quickstart and usage
+    url: https://github.com/MC-freshman/ai-workflow-architecture/blob/main/README.md
+    about: Check the quickstart, architecture overview, and troubleshooting steps before opening an issue.

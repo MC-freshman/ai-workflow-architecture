@@ -395,7 +395,7 @@ test('buildLocalBootstrapPlan binds hashes, stays read-only and rejects unsafe i
     '.codebuddy/skills/wf/SKILL.md', '.codebuddy/skills/wfa/SKILL.md', '.codebuddy/skills/wfat/SKILL.md'
   ]);
   assert.equal(descriptor.activation.status, 'unverified');
-  assert.equal(descriptor.rollbackSlot.path, 'inbox/backup/harness-shell-vault/codebuddy');
+  assert.equal(descriptor.rollbackSlot.path, '.sunmao/backup/harness-shell-vault/codebuddy');
   assert.deepEqual(descriptor.shadowPaths.map((item) => item.path),
     ['.codebuddy/skills/wf', '.codebuddy/skills/wfa', '.codebuddy/skills/wfat']);
   assert.equal(plan.descriptors.local.activation.status, 'unverified');
@@ -615,6 +615,11 @@ test('apply completes seven steps for local + codebuddy, retires old shadows and
   assert.ok(capabilities.declaredAbsent.includes('software-recipe-binding'));
   const localDescriptor = JSON.parse(readFileSync(join(f.root, 'tool/harness-adapters/hosts/local.json'), 'utf8'));
   assert.equal(localDescriptor.activation.status, 'unverified');
+  const codebuddyDescriptor = JSON.parse(readFileSync(join(f.root, 'tool/harness-adapters/hosts/codebuddy.json'), 'utf8'));
+  assert.deepEqual(localDescriptor.rollbackSlot, { root: 'repo', path: '.sunmao/backup/harness-shell-vault/local' });
+  assert.deepEqual(codebuddyDescriptor.rollbackSlot, { root: 'repo', path: '.sunmao/backup/harness-shell-vault/codebuddy' });
+  assert.equal(JSON.stringify(localDescriptor).includes('inbox/'), false);
+  assert.equal(JSON.stringify(codebuddyDescriptor).includes('inbox/'), false);
   const skillText = readFileSync(join(f.root, '.codebuddy/skills/wf/SKILL.md'), 'utf8');
   assert.match(skillText, /client: codebuddy/);
   assert.match(skillText, /\[client:codebuddy\]/);
@@ -641,6 +646,28 @@ test('apply completes seven steps for local + codebuddy, retires old shadows and
     const rows = doc.rows.filter((row) => row.shellId === shellId);
     assert.ok(rows.length > 0, shellId);
     assert.equal(rows.every((row) => row.present === true && row.status === 'in-sync'), true, shellId);
+  }
+});
+
+test('F1: bootstrap materializes .sunmao rollback slots and leaks no inbox/ harness-shell-vault', (t) => {
+  const f = fixture(t);
+  const plan = buildLocalBootstrapPlan({
+    workspaceRoot: f.root, homeDir: f.home, env: f.env,
+    pythonExecutable: PYTHON, selectedClients: ['codebuddy']
+  });
+  assert.deepEqual(plan.descriptors.local.rollbackSlot, { root: 'repo', path: '.sunmao/backup/harness-shell-vault/local' });
+  assert.deepEqual(plan.descriptors.codebuddy.rollbackSlot, { root: 'repo', path: '.sunmao/backup/harness-shell-vault/codebuddy' });
+  const result = applyLocalBootstrapPlan(plan, { confirmed: true, homeDir: f.home });
+  assert.equal(result.ok, true, JSON.stringify(result.error));
+  for (const [shellId, expected] of [
+    ['local', '.sunmao/backup/harness-shell-vault/local'],
+    ['codebuddy', '.sunmao/backup/harness-shell-vault/codebuddy']
+  ]) {
+    const abs = join(f.root, 'tool', 'harness-adapters', 'hosts', `${shellId}.json`);
+    const raw = readFileSync(abs, 'utf8');
+    const descriptor = JSON.parse(raw);
+    assert.deepEqual(descriptor.rollbackSlot, { root: 'repo', path: expected }, shellId);
+    assert.equal(raw.includes('inbox/'), false, `${shellId} descriptor must not leak inbox/ rollbackSlot`);
   }
 });
 

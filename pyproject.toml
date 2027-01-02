@@ -1,0 +1,35 @@
+# Metadata-only project manifest for the 榫卯（Sunmao） workspace.
+# Intentionally no [build-system]: this repository is a workspace/resource tree
+# (tool/, agent/, software/ contain thousands of sealed files) and must not be
+# installed as a Python distribution. Run Python tools directly from the workspace.
+#
+# Authoritative per-tool lockfiles pin exact versions, transitive dependencies,
+# and real PyPI JSON API SHA-256 hashes (all release wheels + sdists):
+#   - tool/wf-runner/requirements.lock.txt
+#   - tool/repo-lint/requirements.lock.txt
+# Install reproducibly with:
+#   python -m pip install --require-hashes -r tool/wf-runner/requirements.lock.txt
+
+[project]
+name = "sunmao"
+version = "1.0.1"
+description = "榫卯（Sunmao）AI workflow architecture workspace"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+  { name = "MC-freshman" },
+]
+
+# Verified third-party imports in core tool/ packages (jsonschema, referencing,
+# yaml/PyYAML, packaging). Ranges mirror the pinned lockfiles above.
+[project.optional-dependencies]
+core = [
+  "jsonschema>=4.25,<5",
+  "referencing>=0.36,<1",
+  "PyYAML>=6.0,<7",
+  "packaging>=24",
+]
+test = [
+  "pytest>=8.0,<9",
+]

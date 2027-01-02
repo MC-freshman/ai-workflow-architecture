@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {sha256} from '../src/core/hash.mjs';
 import {prepareRecovery,completeRecovery,resumeRecovery,resumePendingRecoveries} from '../src/transactions/recovery-journal.mjs';
-import {applyPlan} from '../src/transactions/router.mjs';
+import {applyPlan} from '../src/app/command-api.mjs';
 import {buildIntegrationPlan} from '../src/domains/platforms/integration.mjs';
 import {writeClientMap} from './support/client-map-fixture.mjs';
 

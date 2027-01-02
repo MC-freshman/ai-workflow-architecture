@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {sha256} from '../src/core/hash.mjs';
 import {seedRelease,seedPointer,seedRuntimeReleases} from './support/resources.mjs';
-import {applyPlan,verifyPlanTarget} from '../src/transactions/router.mjs';
+import {applyPlan,verifyPlanTarget} from '../src/app/command-api.mjs';
 import {buildAnchorMaterialisationPlan,buildAnchorAlignmentPlan} from '../src/domains/certification/anchor-plans.mjs';
 import {anchorAlignment} from '../src/domains/certification/anchor.mjs';
 

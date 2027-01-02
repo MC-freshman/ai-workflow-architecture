@@ -201,7 +201,7 @@ export function manifestForModule(model, edges, phases, nodeEngine) {
 
 export function generateManifests(registry = generateRegistry()) {
   const nodeEngine = JSON.parse(read('package.json')).engines.node;
-  const phases = new Map(Object.values(JSON.parse(read('src/app/operations.json')).operations).map((op) => [op.channel, op.phase]));
+  const phases = new Map(Object.values(JSON.parse(read('src/core/operations.json')).operations).map((op) => [op.channel, op.phase]));
   const edges = classifyImportEdges(collectImportEdges(registry), registry);
   return registry.modules
     .map((model) => manifestForModule(model, edges, phases, nodeEngine))

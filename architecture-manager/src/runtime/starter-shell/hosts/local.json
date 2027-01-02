@@ -44,7 +44,7 @@
   "shadowPaths": [],
   "rollbackSlot": {
     "root": "repo",
-    "path": "inbox/backup/harness-shell-vault/local"
+    "path": ".sunmao/backup/harness-shell-vault/local"
   },
   "reload": {
     "kind": "new-session",

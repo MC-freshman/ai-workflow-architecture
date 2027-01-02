@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /architecture-manager
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /tool/wf-runner
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /tool/repo-lint
+    schedule:
+      interval: weekly

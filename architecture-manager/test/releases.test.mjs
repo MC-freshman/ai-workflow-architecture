@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { sha256 } from '../src/core/hash.mjs';
 import { buildRegistryPlan } from '../src/domains/resources/catalog.mjs';
 import { buildReleasePlan, listResourceReferences, readRegistryBaseline, verifyRelease } from '../src/domains/intake/releases.mjs';
-import { applyPlan } from '../src/transactions/router.mjs';
+import { applyPlan } from '../src/app/command-api.mjs';
 import {execFileSync} from 'node:child_process';
 
 function makeWorkspace() {

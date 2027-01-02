@@ -18,8 +18,8 @@ test('legacy bridge conflict follows the actual configuration reference and refu
 });
 
 test('only identifiable legacy string expansion is removed; legitimate numeric custom data remains',()=>{
-  const value={...'<workspace-root>/tool/wf-runner',enabled:true,python:'keep',custom:17};assert.deepEqual(normaliseRunner(value),{enabled:true,python:'keep',custom:17});
+  const value={...'C:/workspace/tool/wf-runner',enabled:true,python:'keep',custom:17};assert.deepEqual(normaliseRunner(value),{enabled:true,python:'keep',custom:17});
   assert.deepEqual(normaliseRunner({'0':17,'1':18,custom:'preserve'}),{'0':17,'1':18,custom:'preserve'});
   assert.deepEqual(normaliseRunner({'0':'a','1':'b',enabled:true}),{'0':'a','1':'b',enabled:true});
-  assert.deepEqual(normaliseRunner('<workspace-root>/tool/wf-runner'),{});
+  assert.deepEqual(normaliseRunner('C:/workspace/tool/wf-runner'),{});
 });

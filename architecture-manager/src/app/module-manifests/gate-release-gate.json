@@ -6,7 +6,12 @@
   "files": [
     "scripts/release-gate.mjs"
   ],
-  "exports": [],
+  "exports": [
+    "DOCS_PROFILES",
+    "gateExitCode",
+    "readDocsProfiles",
+    "readJsonFile"
+  ],
   "engines": {
     "node": ">=24"
   },

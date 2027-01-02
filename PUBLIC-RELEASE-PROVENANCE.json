@@ -1,6 +1,0 @@
-{
-  "schema": "public-release-provenance/v1",
-  "frozenRedactedNote": "New frozen releases that contained personal-home paths were redacted at export time; private canonical bytes differ from public export for these files.",
-  "note": "Earlier public exports redacted some frozen software recipes. This consolidation preserves their existing public bytes and records that they differ from canonical private releases; it does not silently rewrite their seals.",
-  "releases": []
-}

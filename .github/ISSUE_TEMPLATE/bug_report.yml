@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a reproducible defect in 榫卯（Sunmao）.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please redact personal paths, tokens, and private run history before posting.
+        Security issues belong in GitHub Private Vulnerability Reporting, not public issues.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - architecture-manager
+        - tool/wf-kernel
+        - tool/wf-runner
+        - tool/harness-adapters
+        - tool/environment-bridge
+        - tool/repo-lint
+        - tool or agent resource
+        - software recipe or connector
+        - docs or public export
+        - other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit SHA
+      description: Release version, snapshot date, or full git commit SHA.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Operating system, Node.js, and Python versions
+      placeholder: |
+        OS: Windows 11 / Ubuntu 24.04 / macOS 15
+        Node: v24.x
+        Python: 3.11.x
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal isolated reproduction
+      description: Exact commands using an isolated `--home <temp-dir>` and a disposable workspace root; never paste your live profile.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Expected vs. actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: error-output
+    attributes:
+      label: Redacted error output
+      description: Paste the structured error code and message with personal paths, tokens, and private data removed.
+      render: text
+    validations:
+      required: true

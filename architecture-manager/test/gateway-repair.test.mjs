@@ -6,7 +6,7 @@ import {buildOnboardingProvidersPlan,applyOnboardingProviders} from '../src/doma
 import {platformPath} from '../src/core/platform-path.mjs';
 import {reconcileAutomaticJournal,invalidateRuntimePlan,inputInvalidations} from '../src/domains/platforms/onboarding-resume.mjs';
 import {seedRuntimeReleases} from './support/resources.mjs';
-import {applyPlan,verifyPlanTarget} from '../src/transactions/router.mjs';
+import {applyPlan,verifyPlanTarget} from '../src/app/command-api.mjs';
 import {applyGeneratedFiles} from '../src/transactions/onboarding-files.mjs';
 function fixture(t){const root=fs.mkdtempSync(join(tmpdir(),'gateway-repair-')),id='local-client',auditRoot=join(root,'audit'),put=(p,v)=>{fs.mkdirSync(dirname(join(root,p)),{recursive:true});fs.writeFileSync(join(root,p),typeof v==='string'?v:JSON.stringify(v,null,2)+'\n');};t.after(()=>fs.rmSync(root,{recursive:true,force:true}));seedRuntimeReleases(root,{flat:true});put('software/registry.json',{software:[{id:'app-one'},{id:'app-two'}]});for(const repo of ['tool','agent'])put(repo+'/registry.json',{});const bundled=join(root,id,'runtime','tools','python.exe');put(id+'/runtime/tools/python.exe','fixture');applyOnboardingConfig(buildOnboardingConfigPlan({workspaceRoot:root,platformId:id,confirmed:true,fields:{pythonExecutable:bundled}}),{auditRoot});const current=id+'/bridge/software-gateway-config.json',legacy=id+'/bridge/software-gateway.json',input={workspaceRoot:root,platformId:id};return {root,id,auditRoot,put,current,legacy,input,bundled,relative:id+'/runtime/tools/python.exe'};}
 test('active gateway stays authoritative after Python changes; malformed historic file never blocks reads',t=>{

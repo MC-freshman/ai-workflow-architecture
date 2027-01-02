@@ -8,15 +8,22 @@ import {performance} from 'node:perf_hooks';
 import {parseTestEvidence,sourceSnapshot} from './conform-proof.mjs';
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const workspaceRoot=path.dirname(root);
+const skipPortability=process.argv.includes('--skip-portability');
 const outIndex=process.argv.indexOf('--out');
 const out=outIndex>=0?path.resolve(process.argv[outIndex+1]):path.join(os.tmpdir(),'architecture-manager-conform');
 fs.mkdirSync(out,{recursive:true});
+const portabilitySteps=skipPortability?[]:[
+  ['starter-shell',[path.join(root,'scripts/generate-starter-shell.mjs'),'--root',workspaceRoot,'--out',path.join(root,'src','runtime','starter-shell'),'--check']],
+  ['portability',[path.join(root,'scripts/check-portability.mjs'),'--root',workspaceRoot,'--strict-seals']]
+];
 const steps=[
   ['lint',[path.join(root,'node_modules/eslint/bin/eslint.js'),'src','scripts']],
   ['preload',[path.join(root,'scripts/generate-preload.mjs'),'--check']],
   // P4: fail on runtime component drift or a stale runtimeComponentVersion pin.
-  ['runtime-drift',[path.join(root,'scripts/check-runtime-drift.mjs'),'--root',path.dirname(root)]],
-  ['governance-drift',[path.join(root,'scripts/check-governance-drift.mjs'),'--root',path.dirname(root)]],
+  ['runtime-drift',[path.join(root,'scripts/check-runtime-drift.mjs'),'--root',workspaceRoot]],
+  ['governance-drift',[path.join(root,'scripts/check-governance-drift.mjs'),'--root',workspaceRoot]],
+  ...portabilitySteps,
   ['tests',['--test','--test-reporter=tap','--test-concurrency=1','test/*.test.mjs']]
 ];
 const proofIndex=process.argv.indexOf('--release-proof');

@@ -6,7 +6,10 @@
   "files": [
     "scripts/release-proof.mjs"
   ],
-  "exports": [],
+  "exports": [
+    "resolveResourceDirectory",
+    "verifyBaselineOrigins"
+  ],
   "engines": {
     "node": ">=24"
   },

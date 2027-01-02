@@ -196,7 +196,7 @@ def _gate_entries_for(run_root, run_id, sid, attempt, task, outputs, workflow_ro
         if stage_row.get('id') == sid:
             stage_gates = stage_row.get('gates') or []
             break
-    target_end = end or platform_paths.ENDS_CURRENT[0]
+    target_end = end or platform_paths._default_end()
     spec = platform_paths.ENDS[target_end]
     platform_paths._prepare_runtime(target_end)
     contracts_obj = platform_paths.Contracts(spec['contracts'], spec['scanner'])

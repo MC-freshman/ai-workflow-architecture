@@ -3,11 +3,12 @@ import { resolve } from 'node:path';
 import { safeRelative, targetPath } from '../core/paths.mjs';
 import { sha256 } from '../core/hash.mjs';
 import { parseJson } from '../core/json.mjs';
-import { buildIntegrationPlan } from '../domains/platforms/integration.mjs';
 import { atomicWrite, makeId, output, saveCheckpoint, writeAudit } from './kernel.mjs';
 import { prepareRecovery, completeRecovery, resumeRecovery, resumePendingRecoveries } from './recovery-journal.mjs';
 
-export function applyIntegration(plan, afterText, context) {
+export function applyIntegration(plan, afterText, context, dependencies = {}) {
+  const {buildIntegrationPlan} = dependencies;
+  if (typeof buildIntegrationPlan !== 'function') throw Object.assign(new Error('TRANSACTION_HANDLER_MISSING'), {code: 'TRANSACTION_HANDLER_MISSING'});
   const targetRelative = safeRelative(plan.target?.path);
   const target = targetPath(plan.workspaceRoot, targetRelative);
   const recoveryTargets=[target,...plan.steps.filter(step=>['update-runner-bridge-reference','sync-bridge-mirror'].includes(step.operation)).map(step=>targetPath(plan.workspaceRoot,step.target))];

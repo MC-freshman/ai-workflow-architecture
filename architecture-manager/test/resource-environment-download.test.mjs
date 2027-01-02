@@ -19,7 +19,7 @@ import { dirname, join } from 'node:path';
 import { runtimeFile } from '../src/core/runtime-path.mjs';
 import { RESOURCE_DOWNLOAD_SPEC_KEYS, resourceEnvironmentSpec, specDiffersOnlyInDownloadSource } from '../src/domains/platforms/resource-environment.mjs';
 
-const PYTHON = '<local-user-path>';
+const PYTHON = process.env.ARCHITECTURE_MANAGER_TEST_PYTHON || 'python';
 
 function scratch(t, label) {
   const root = mkdtempSync(join(tmpdir(), `resource-download-${label}-`));

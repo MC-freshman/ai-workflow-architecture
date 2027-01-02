@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createCompositionRoot } from '../src/app/composition-root.mjs';
 import { createPilotAdapters } from '../src/app/pilot-adapters.mjs';
 import { summarizeRunLock } from '../src/domains/runs/runs.mjs';
+import { replacementLoaders } from '../src/renderer/features/workspace/panel-loaders.mjs';
 
 const REGISTRY = JSON.parse(fs.readFileSync('src/app/module-registry.json', 'utf8'));
 const MANIFESTS = fs.readdirSync('src/app/module-manifests')
@@ -33,7 +34,7 @@ function tempRoot() {
 test('pilot adapters activate one domain, one UI loader and one write domain', async () => {
   const { root, lock } = tempRoot();
   const writeRoot = path.join(root, 'git');
-  const pilot = createPilotAdapters({ runLockPath: path.join(root, 'run-lock.json'), writeRoot });
+  const pilot = createPilotAdapters({ runLockPath: path.join(root, 'run-lock.json'), writeRoot, summarizeRunLock, panelLoaders: replacementLoaders });
   const modules = REGISTRY.modules.map((module) => ({ ...module, replacement: REPLACEMENT[module.id] ?? null }));
   const composition = createCompositionRoot({ modules, manifests: MANIFESTS, adapters: pilot.adapters });
   const plan = composition.plan();
@@ -53,7 +54,7 @@ test('pilot adapters activate one domain, one UI loader and one write domain', a
 
 test('pilot fails closed when a replacement adapter is absent', () => {
   const { root } = tempRoot();
-  const pilot = createPilotAdapters({ runLockPath: path.join(root, 'run-lock.json'), writeRoot: path.join(root, 'git') });
+  const pilot = createPilotAdapters({ runLockPath: path.join(root, 'run-lock.json'), writeRoot: path.join(root, 'git'), summarizeRunLock, panelLoaders: replacementLoaders });
   const modules = REGISTRY.modules.map((module) => ({ ...module, replacement: module.id === 'domain-runs' ? 'missing-adapter' : null }));
   const plan = createCompositionRoot({ modules, manifests: MANIFESTS, adapters: pilot.adapters }).plan();
   assert.equal(plan.ok, false);

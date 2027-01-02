@@ -165,6 +165,13 @@ def _client_map():
     _CLIENT_MAP_CACHE = doc
     return doc
 
+def _default_end():
+    """Omitted --end: auto-select single platform only; multi-platform workspace rejects."""
+    platforms = _client_map()['platforms']
+    if len(platforms) != 1:
+        raise CliError('CLIENT_MAP_INVALID', '--end is required: config/client-map.json lists %d platforms (%s)' % (len(platforms), ', '.join(platforms)))
+    return platforms[0]
+
 def _validate_platform(end):
     platforms = _client_map()['platforms']
     if end not in platforms:

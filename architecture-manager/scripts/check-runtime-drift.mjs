@@ -46,19 +46,28 @@ const rows = platforms.map(id => {
     return {path: c.rel, status: installed === canonical[c.name] ? 'current' : 'drift', installedSha256: installed};
   });
   let pinned = null;
+  let pinError = null;
   // The root-level bridge.json is the governance config entry point and takes
   // precedence; the laid-out bridge/ copy is only a fallback for platforms that
   // do not keep a root-level descriptor.
   for (const candidate of [path.join(root, id, 'bridge.json'), path.join(root, id, 'bridge', 'bridge.json')]) {
+    if (!fs.existsSync(candidate)) continue;
     try {
       const value = JSON.parse(fs.readFileSync(candidate, 'utf8')).runtimeComponentVersion ?? null;
       if (value !== null) { pinned = value; break; }
-    } catch { /* absent or unreadable: try the next candidate */ }
+    } catch (error) {
+      pinError = {
+        code: 'UNPARSEABLE_BRIDGE_JSON',
+        path: path.relative(root, candidate).split(path.sep).join('/'),
+        message: String(error?.message ?? error)
+      };
+      break;
+    }
   }
-  const pinStatus = pinned === null ? 'unpinned' : pinned === managerVersion ? 'current' : 'stale';
+  const pinStatus = pinError ? 'corrupt' : pinned === null ? 'unpinned' : pinned === managerVersion ? 'current' : 'stale';
   const drift = components.filter(row => row.status === 'drift');
-  const ok = drift.length === 0 && pinStatus !== 'stale';
-  return {platformId: id, ok, pinStatus, pinned, expectedVersion: managerVersion, drifted: drift.map(row => row.path), components};
+  const ok = drift.length === 0 && pinStatus !== 'stale' && pinStatus !== 'corrupt';
+  return {platformId: id, ok, pinStatus, pinned, expectedVersion: managerVersion, ...(pinError ? {pinError} : {}), drifted: drift.map(row => row.path), components};
 });
 
 const report = {
@@ -68,10 +77,12 @@ const report = {
   checkedAt: new Date().toISOString(),
   platforms: rows,
   drifted: rows.filter(row => !row.ok).map(row => row.platformId),
+  corrupt: rows.filter(row => row.pinStatus === 'corrupt').map(row => row.platformId),
   ok: rows.every(row => row.ok)
 };
 console.log(JSON.stringify(report, null, 2));
 if (!report.ok && !warn) {
-  console.error(`RUNTIME_COMPONENT_DRIFT: ${report.drifted.length} platform(s) need re-layout: ${report.drifted.join(', ')}`);
+  const corrupt = rows.filter(row => row.pinStatus === 'corrupt').map(row => `${row.platformId}(${row.pinError.path})`);
+  console.error(`RUNTIME_COMPONENT_DRIFT: ${report.drifted.length} platform(s) need re-layout: ${report.drifted.join(', ')}${corrupt.length ? `; corrupt: ${corrupt.join(', ')}` : ''}`);
   process.exitCode = 1;
 }

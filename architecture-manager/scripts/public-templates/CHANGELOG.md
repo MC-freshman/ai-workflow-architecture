@@ -2,10 +2,21 @@
 
 All notable changes to the public **榫卯（Sunmao）** snapshot are documented in this file.
 
+## Starter Public Export (2027-01-02, lean layout)
+
+### Changed
+- Public export now uses the `starter` profile by default: the repository starts as a clean `local`-only workspace plus the product core (`architecture-manager/`), engine packages, and three minimal demos (`/wf game-scope-check`, `/wfa data-analyst`, `/wfat team-research`).
+- Removed author-specific platform directories, `versions/`, `测试集/`, `docs-site/`, personal software recipes, market skill dump, and author process docs from the public tree.
+- Added clean `AGENTS.md` and `README.md` starter templates and a slimmed `docs/doc-registry.json` covering only files present in the repo.
+- Moved author host descriptors into the read-only reference directory `tool/harness-adapters/presets/`; active `hosts/` ships only `local.json` and `SHA256SUMS` is resealed over the final tree.
+- Filtered `tool/registry.json`, `tool/team-group/registry.json`, `agent/registry.json`, and `software/registry.json` to exported resources only, with hashes recomputed from sealed `SHA256SUMS` bytes.
+- `cli.mjs onboard-client` now accepts `--home <dir>` for isolated user-home testing/preview/apply (matching `bootstrap-detect` / `bootstrap-local`).
+- `doctor` report now includes `localShell` (shell state of the `local` client) and the same value under `summary.localShell`.
+
 ## 1.0.1 / 2027-01-02 (Junction & Receipt Portability Hotfix)
 
 ### Fixed
-- Fixed `BOOTSTRAP_VALIDATE_FAILED: VERSION_CONFLICT: invalid receipt root` during one-click local bootstrap (`projector.py validate`) on machines where `~/.codex` is a Junction/symlink pointing to another workspace (e.g. an existing `<workspace-root>` checkout).
+- Fixed `BOOTSTRAP_VALIDATE_FAILED: VERSION_CONFLICT: invalid receipt root` during one-click local bootstrap (`projector.py validate`) on machines where `~/.codex` is a Junction/symlink pointing to another workspace checkout.
 - `codex` receipts now resolve to `~/.codex/harness-adapters/receipt.json` only when `~/.codex` is a plain directory or an alias to the current workspace's `codex-home`; when `~/.codex` is a foreign Junction, receipts stay inside the current workspace's `codex-home` (`<workspace>/codex/chatgpt/userdata/codex-home/harness-adapters/receipt.json`) so bootstrap and bridge never read from or write into another workspace.
 - Aligned `workspace-bootstrap-local.mjs` transaction receipt capture and bridge cleanup with `projector.py` so rollback never restores or deletes through a foreign `~/.codex` Junction.
 - Resealed `tool/harness-adapters` `SHA256SUMS` (`rendererSha256`), synchronized `tool/registry.json` and refreshed `starter-shell` plus entry skills; added foreign-Junction regression tests (full bootstrap + late-failure rollback).

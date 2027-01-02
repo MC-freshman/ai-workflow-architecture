@@ -7,7 +7,7 @@ import {seedRelease,seedPointer} from './support/resources.mjs';
 import {sha256} from '../src/core/hash.mjs';
 import {readJson} from '../src/core/json.mjs';
 import {assertPublishedVersion,buildResourcePointerPlan} from '../src/domains/plans/plans.mjs';
-import {applyPlan,verifyPlanTarget} from '../src/transactions/router.mjs';
+import {applyPlan,verifyPlanTarget} from '../src/app/command-api.mjs';
 import {buildIntegrationPlan} from '../src/domains/platforms/integration.mjs';
 import {buildReleasePlan} from '../src/domains/intake/releases.mjs';
 import {validateResourceContent} from '../src/domains/resources/contracts.mjs';

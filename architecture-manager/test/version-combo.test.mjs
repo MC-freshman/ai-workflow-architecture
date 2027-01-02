@@ -4,6 +4,7 @@
 // version switch).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +13,7 @@ import { buildMatrixArgs } from '../src/domains/platforms/platform-check.mjs';
 import { parseVersionTargets, previewVersionCombo, runVersionComboProbe, verifyResumeVersionConsistency } from '../src/domains/platforms/version-combo.mjs';
 import { seedRuntimeReleases, seedRelease } from './support/resources.mjs';
 
-const PYTHON = '<local-user-path>';
+const PYTHON = execFileSync(process.env.ARCHITECTURE_MANAGER_TEST_PYTHON || 'python', ['-B', '-c', 'import sys;print(sys.executable)'], { encoding: 'utf8', windowsHide: true }).trim();
 
 function scratch(t, label) {
   const root = mkdtempSync(join(tmpdir(), `version-combo-${label}-`));

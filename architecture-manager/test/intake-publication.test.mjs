@@ -11,7 +11,7 @@ import {withProcessScope} from '../src/infrastructure/process-scope.mjs';
 import {seedRelease} from './support/resources.mjs';
 import {buildSoftwareImportPlan} from '../src/domains/software/software-intake.mjs';
 import {listIntakeJournals,readIntakeJournal,buildIntakeRevertPlan} from '../src/domains/intake/journals.mjs';
-import {applyPlan,verifyPlanTarget} from '../src/transactions/router.mjs';
+import {applyPlan,verifyPlanTarget} from '../src/app/command-api.mjs';
 import {writeClientMap} from './support/client-map-fixture.mjs';
 const json=value=>JSON.stringify(value,null,2)+'\n';
 async function fixture(t) {

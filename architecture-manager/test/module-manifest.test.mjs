@@ -93,12 +93,12 @@ function loadCommittedManifests() {
   return files.map((name) => ({ name, manifest: JSON.parse(fs.readFileSync(path.join(manifestsDir, name), 'utf8')) }));
 }
 
-test('90 independent manifests exist and each satisfies the manifest schema', () => {
+test('independent manifests exist for every registry module and each satisfies the manifest schema', () => {
   const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
   const validate = new Ajv({ strict: false }).compile(schema);
   const entries = loadCommittedManifests();
+  assert.ok(registry.modules.length > 0, 'registry must declare modules');
   assert.equal(entries.length, registry.modules.length);
-  assert.equal(entries.length, 90);
   assert.equal(new Set(entries.map((e) => e.name)).size, entries.length, 'duplicate manifest filename');
   const registryIds = new Set(registry.modules.map((m) => m.id));
   assert.deepEqual([...new Set(entries.map((e) => e.manifest.id))].sort(), [...registryIds].sort());
@@ -127,7 +127,7 @@ test('90 independent manifests exist and each satisfies the manifest schema', ()
 
 test('manifest query/command split exactly covers every registered channel', () => {
   const entries = loadCommittedManifests().map((e) => e.manifest);
-  const ops = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/app/operations.json'), 'utf8'));
+  const ops = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/operations.json'), 'utf8'));
   const phaseByChannel = new Map(Object.values(ops.operations).map((op) => [op.channel, op.phase]));
   const registered = entries.flatMap((m) => m.permissions.channels).sort();
   const declared = [...phaseByChannel.keys()].sort();
@@ -183,11 +183,17 @@ test('detachment closure covers load and runtime dependents and refuses protecte
 test('panel, view and channel counts derive from manifests rather than hardcoded prose', () => {
   const entries = loadCommittedManifests().map((e) => e.manifest);
   const counts = deriveCounts(entries);
-  assert.equal(counts.moduleCount, 90);
-  assert.equal(counts.domainCount, 12);
-  assert.equal(counts.panelCount, 30);
-  assert.equal(counts.viewCount, 13);
-  assert.equal(counts.channelCount, 140);
+  const independent = {
+    moduleCount: entries.length,
+    domainCount: entries.filter((manifest) => manifest.kind === 'domain').length,
+    panelCount: entries.filter((manifest) => manifest.kind === 'panel').length,
+    viewCount: entries.filter((manifest) => manifest.kind === 'view').length,
+    channelCount: new Set(entries.flatMap((manifest) => manifest.permissions.channels)).size
+  };
+  const operations = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/operations.json'), 'utf8'));
+  assert.ok(independent.moduleCount > 0, 'manifests must declare modules');
+  assert.deepEqual(counts, independent);
+  assert.equal(independent.channelCount, Object.keys(operations.operations).length);
   assert.deepEqual(counts, {
     moduleCount: registry.summary.moduleCount,
     domainCount: registry.summary.domainCount,

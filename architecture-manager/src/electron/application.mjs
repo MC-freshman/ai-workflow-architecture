@@ -6,7 +6,7 @@ import { taskLifecycle } from '../core/task-lifecycle.mjs';
 import { loadRuntimeComposition } from '../app/composition-root.mjs';
 import { productionAdapters } from '../app/production-adapters.mjs';
 import { cancelAllOnboardingJobs } from '../core/onboarding-jobs.mjs';
-import { cancelAllOnboardingChecks } from '../domains/onboarding/onboarding-state.mjs';
+import { cancelAllOnboardingChecks } from '../app/electron-services.mjs';
 import { cancelAllDomainTasks } from '../infrastructure/tasks.mjs';
 import { registerOperations } from './register-operations.mjs';
 import { workspacePreferences } from './workspace-preferences.mjs';

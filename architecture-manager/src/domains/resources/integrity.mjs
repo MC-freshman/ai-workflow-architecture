@@ -1,15 +1,11 @@
-import {existsSync,lstatSync,readdirSync,readFileSync} from 'node:fs';
+import {existsSync,lstatSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {safeRelative} from '../../core/paths.mjs';
 import {sha256} from '../../core/hash.mjs';
+import {releaseFiles} from '../../core/release-files.mjs';
 
-export function releaseFiles(directory,prefix='') {
-  return readdirSync(directory,{withFileTypes:true}).flatMap(entry=>{
-    const name=prefix+entry.name;
-    if(entry.isSymbolicLink() || lstatSync(join(directory,entry.name)).isSymbolicLink()) throw Error('RELEASE_SYMBOLIC_LINK');
-    return entry.isDirectory()?releaseFiles(join(directory,entry.name),name+'/'):[name];
-  }).sort();
-}
+export { releaseFiles } from '../../core/release-files.mjs';
+
 export function verifyFrozenDirectory(directory,{hashFile=path=>sha256(readFileSync(path))}={}) {
   if(!existsSync(directory) || !existsSync(join(directory,'SHA256SUMS'))) throw Error('TARGET_VERSION_NOT_FROZEN');
   if(lstatSync(directory).isSymbolicLink()) throw Error('RELEASE_SYMBOLIC_LINK');

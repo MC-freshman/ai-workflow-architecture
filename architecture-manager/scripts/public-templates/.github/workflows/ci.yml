@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  portability:
+    name: Portability and seals
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Check portability and strict seals
+        run: node architecture-manager/scripts/check-portability.mjs --root . --strict-seals
+      - name: Check starter shell
+        run: node architecture-manager/scripts/generate-starter-shell.mjs --check
+      - name: Verify repository checksums when present
+        run: |
+          if [ -f REPOSITORY-SHA256SUMS ]; then
+            sha256sum -c REPOSITORY-SHA256SUMS
+          fi
+
+  manager:
+    name: Architecture manager lint and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: architecture-manager
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Run tests
+        run: npm test
+        # Windows-only cases and packaged-Electron smoke stay skipped on Linux:
+        # electron-smoke only runs when MANAGER_ELECTRON_SMOKE=1 is set explicitly.
+
+  python:
+    name: Python tool tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Install locked Python test dependencies
+        run: |
+          if [ -f tool/wf-runner/requirements.lock.txt ]; then
+            python -m pip install -r tool/wf-runner/requirements.lock.txt
+          fi
+          if [ -f tool/repo-lint/requirements.lock.txt ]; then
+            python -m pip install -r tool/repo-lint/requirements.lock.txt
+          fi
+      - name: Run harness-adapters tests
+        run: |
+          if [ -d tool/harness-adapters/tests ]; then
+            python -B -m unittest discover -s tool/harness-adapters/tests -t tool/harness-adapters -p "test_*.py"
+          fi
+      - name: Run wf-kernel tests
+        run: |
+          if [ -d tool/wf-kernel/tests ]; then
+            python -B -m unittest discover -s tool/wf-kernel/tests -t tool/wf-kernel -p "test_*.py"
+          fi
+      - name: Run wf-runner tests
+        run: |
+          if [ -d tool/wf-runner/tests ]; then
+            python -B -m unittest discover -s tool/wf-runner/tests -t tool/wf-runner -p "test_*.py"
+          fi

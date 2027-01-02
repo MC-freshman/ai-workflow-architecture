@@ -3,7 +3,7 @@ import test from 'node:test';
 import {writeFileSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {certificationFixture} from './support/certification.mjs';
-import {patchCertificationSelection} from '../src/core/certification-scope.mjs';
+import {patchCertificationSelection} from '../src/domains/certification/scope.mjs';
 import {seedRelease} from './support/resources.mjs';
 test('the legacy selection export delegates to validated resource and evidence rules',t=>{
   const f=certificationFixture(t),base=f.baseline(),proof={matrixPath:base.actual,matrixSha256:f.hash(base.actual),conformPath:base.conform,conformSha256:f.hash(base.conform)};

@@ -175,9 +175,22 @@ function processDocText(text, facts) {
   return { out, blocks, error };
 }
 
+function defaultAtomicWrite(target, content) {
+  const dir = path.dirname(target);
+  const temp = path.join(dir, `.${path.basename(target)}.derive-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}.tmp`);
+  try {
+    fs.writeFileSync(temp, content);
+    fs.renameSync(temp, target);
+  } catch (error) {
+    try { fs.rmSync(temp, { force: true }); } catch { /* temp cleanup must not mask the write error */ }
+    throw error;
+  }
+}
+
 export function runDeriveDocs(root, opts = {}) {
   const mode = opts.mode === 'write' ? 'write' : 'check';
   const absRoot = path.resolve(root);
+  const writeAtomic = typeof opts.atomicWrite === 'function' ? opts.atomicWrite : defaultAtomicWrite;
   const checks = [];
   const add = (id, ok, detail) => checks.push({ id, ok: !!ok, detail });
 
@@ -201,40 +214,94 @@ export function runDeriveDocs(root, opts = {}) {
       checks,
       failed: checks.filter((c) => !c.ok).map((c) => c.id),
       updated: [],
+      rollbackErrors: [],
     };
   }
 
-  const updated = [];
   const targets = Array.isArray(opts.targets) ? opts.targets : TARGET_DOCS;
+  // Stage every rendered document in memory before touching the filesystem.
+  const items = [];
   for (const rel of targets) {
     const abs = path.join(absRoot, rel);
     if (!fs.existsSync(abs)) {
-      add(`derive:${rel}`, false, 'target file missing');
+      items.push({ rel, abs, error: 'target file missing' });
       continue;
     }
-    const raw = fs.readFileSync(abs, 'utf8');
+    const rawBytes = fs.readFileSync(abs);
+    const raw = rawBytes.toString('utf8');
     const res = processDocText(raw, facts);
     if (res.error) {
-      add(`derive:${rel}`, false, res.error);
+      items.push({ rel, abs, rawBytes, error: res.error });
       continue;
     }
     if (res.blocks.length === 0) {
-      add(`derive:${rel}`, false, 'no derive markers found');
+      items.push({ rel, abs, rawBytes, error: 'no derive markers found' });
       continue;
     }
-    if (mode === 'write') {
-      if (res.out !== raw) {
-        fs.writeFileSync(abs, Buffer.from(res.out, 'utf8'));
-        updated.push(rel);
+    items.push({ rel, abs, raw, rawBytes, res });
+  }
+
+  const updated = [];
+  const rollbackErrors = [];
+  if (mode === 'write') {
+    const pending = items.filter((item) => !item.error && item.res.out !== item.raw);
+    const written = [];
+    const failedWrites = new Map();
+    let writeError = null;
+    for (const item of pending) {
+      try {
+        writeAtomic(item.abs, Buffer.from(item.res.out, 'utf8'));
+        written.push(item);
+      } catch (error) {
+        writeError = { item, error };
+        break;
       }
-      add(`derive:${rel}`, true, `synced ${res.blocks.map((b) => b.kind).join(',')}`);
+    }
+    if (writeError) {
+      for (const item of [...written].reverse()) {
+        try {
+          writeAtomic(item.abs, item.rawBytes);
+        } catch (rollbackError) {
+          rollbackErrors.push({
+            rel: item.rel,
+            code: rollbackError?.code || 'ROLLBACK_FAILED',
+            message: String(rollbackError?.message ?? rollbackError),
+          });
+        }
+      }
+      for (const item of written) {
+        const rollbackFailed = rollbackErrors.some((row) => row.rel === item.rel);
+        failedWrites.set(item.rel, rollbackFailed
+          ? 'write failed; rollback failed, original bytes NOT restored'
+          : 'write failed; original bytes restored');
+      }
+      for (const item of pending) {
+        if (item === writeError.item || written.includes(item)) continue;
+        failedWrites.set(item.rel, `not written (aborted after failure on ${writeError.item.rel})`);
+      }
+      failedWrites.set(writeError.item.rel, `write failed: ${String(writeError.error?.message ?? writeError.error)}`);
+      const rollbackSummary = rollbackErrors.length
+        ? `; rollback errors: ${rollbackErrors.map((row) => `${row.rel}:${row.code}`).join(', ')}`
+        : '; all written files restored';
+      add('derive:write', false, `${writeError.item.rel}: ${String(writeError.error?.message ?? writeError.error)}${rollbackSummary}`);
+      for (const row of rollbackErrors) add(`derive:rollback:${row.rel}`, false, `${row.code}: ${row.message}`);
     } else {
-      const bad = res.blocks.filter((b) => !b.match).map((b) => b.kind);
+      for (const item of written) updated.push(item.rel);
+    }
+    for (const item of items) {
+      if (item.error) { add(`derive:${item.rel}`, false, item.error); continue; }
+      if (failedWrites.has(item.rel)) { add(`derive:${item.rel}`, false, failedWrites.get(item.rel)); continue; }
+      add(`derive:${item.rel}`, true, `synced ${item.res.blocks.map((b) => b.kind).join(',')}`);
+    }
+  } else {
+    for (const item of items) {
+      if (item.error) { add(`derive:${item.rel}`, false, item.error); continue; }
+      const bad = item.res.blocks.filter((b) => !b.match).map((b) => b.kind);
       add(
-        `derive:${rel}`,
+        `derive:${item.rel}`,
         bad.length === 0,
         bad.length === 0
-          ? `ok (${res.blocks.map((b) => b.kind).join(',')})`
+          ? `ok (${item.res.blocks.map((b) => b.kind).join(',')})`
           : `drift in block(s): ${bad.join(',')}; run derive-docs.mjs --write`,
       );
     }
@@ -249,6 +316,7 @@ export function runDeriveDocs(root, opts = {}) {
     checks,
     failed,
     updated,
+    rollbackErrors,
   };
 }
 

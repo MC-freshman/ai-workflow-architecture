@@ -1,4 +1,4 @@
-import declarations from '../app/operations.json' with { type: 'json' };
+import declarations from '../core/operations.json' with { type: 'json' };
 const operationsByChannel = new Map(Object.entries(declarations.operations).map(([method, declaration]) =>
   [declaration.channel, {method, declaration}]));
 export function operationRegistrar(ipcMain,{dispatch=null,guard=null,onGuardFailure=()=>{}}={}) {

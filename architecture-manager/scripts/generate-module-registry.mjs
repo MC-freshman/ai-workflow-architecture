@@ -1,5 +1,5 @@
 // Generates src/app/module-registry.json — a DERIVED view, never hand-edit.
-// Sources: app/operations.json (channels), src/domains/* (exports), renderer panels/views.
+// Sources: core/operations.json (channels), src/domains/* (exports), renderer panels/views.
 // Replacement metadata comes from the approved P-table matrix (versions/架构与管理台模块化更新P表-20261111.md §4).
 // Usage: node scripts/generate-module-registry.mjs [--check]
 import fs from 'node:fs';
@@ -114,7 +114,7 @@ function moduleEntry(id, kind, entry, matrixRef, extra = {}) {
 }
 
 export function generateRegistry() {
-  const ops = JSON.parse(read('src/app/operations.json'));
+  const ops = JSON.parse(read('src/core/operations.json'));
   const channels = Object.values(ops.operations).map((o) => o.channel).sort();
   const channelsByModule = {};
   for (const ch of channels) {
@@ -209,7 +209,7 @@ export function generateRegistry() {
     schema: 'ai-manager-module/v1',
     generatedAt: new Date().toISOString(),
     generatedFrom: {
-      operations: 'src/app/operations.json',
+      operations: 'src/core/operations.json',
       domains: 'src/domains/',
       panels: 'src/renderer/panels/',
       views: 'src/app/view-definitions.json'

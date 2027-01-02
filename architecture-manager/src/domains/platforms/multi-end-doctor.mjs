@@ -812,6 +812,7 @@ export function diagnoseMultiEnd({ workspaceRoot, harnessLoader, fast = true } =
     tamperCount: clients.filter((row) => row.shellState === 'local-tamper').length,
     probeFailCount: clients.filter((row) => row.shellState === 'probe-failed').length,
     shadowWarningCount: clients.filter((row) => row.cells.noShadow.state === 'warn').length,
+    localShell: clients.find((row) => row.client === 'local')?.shellState ?? null,
     needsAttentionCount: clients.filter((row) => CELL_KEYS.some((key) => ['warn', 'fail'].includes(row.cells[key].state))).length,
     unverifiedCount: clients.filter((row) => CELL_KEYS.some((key) => row.cells[key].state === 'unverified')).length,
     cellStates: (() => {
@@ -825,6 +826,7 @@ export function diagnoseMultiEnd({ workspaceRoot, harnessLoader, fast = true } =
     schema: 'ai-multi-end-doctor/v1',
     generatedAt: new Date().toISOString(),
     fast: quick,
+    localShell: clients.find((row) => row.client === 'local')?.shellState ?? null,
     probe: {
       ok: probe.ok,
       errorCode: probe.error?.code || null,

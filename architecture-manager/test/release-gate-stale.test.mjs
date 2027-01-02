@@ -18,7 +18,7 @@ function runGate(evidence) {
   const evidenceFile = path.join(tmp, 'evidence-' + Math.random().toString(36).slice(2) + '.json');
   fs.writeFileSync(evidenceFile, JSON.stringify(evidence));
   const outFile = path.join(tmp, 'draft-' + Math.random().toString(36).slice(2) + '.json');
-  const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/release-gate.mjs'), '--evidence', evidenceFile, '--out', outFile], { encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/release-gate.mjs'), '--evidence', evidenceFile, '--synthetic', '--out', outFile], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   return JSON.parse(fs.readFileSync(outFile, 'utf8'));
 }

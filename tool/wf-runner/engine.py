@@ -3732,11 +3732,14 @@ class Engine(_EngineSoftwareMixin, _EngineViewsMixin, _EnginePrepareVerifyMixin,
             from cli import _resolve_config_paths
             config = _resolve_config_paths(config)
         self.config = config
-        self.platform = self.config.get('platform', 'codex')
-        self.c = Contracts(config['contracts'], config.get('scannerRelease'))
         self.runs = unlinked(config['runsRoot'])
         platform = unlinked(config['platformRoot'])
         self.runs.relative_to(platform)
+        platform_name = self.config.get('platform')
+        if not isinstance(platform_name, str) or not platform_name:
+            platform_name = platform.name
+        self.platform = platform_name
+        self.c = Contracts(config['contracts'], config.get('scannerRelease'))
         self.fault = fault
         if config.get('capabilities') and Path(str(config['capabilities'])).is_file():
             try:

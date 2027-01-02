@@ -61,6 +61,14 @@ function requirePlan(envelope, shellId) {
   if (envelope.command !== 'upgrade-check' || plan.shellId !== shellId || plan.verb !== 'upgrade-apply'
       || !validHash(plan.to?.sourceSha256) || !validHash(plan.to?.rendererSha256) ||
       !Array.isArray(plan.diff) || !Array.isArray(plan.writeSet)) throw Error('HARNESS_PREVIEW_INVALID');
+  // Integrity axes: rendererSha256 stays the core renderer for compatibility;
+  // descriptorSha256 pins only this shell's host descriptor.
+  for (const field of ['coreRendererSha256', 'descriptorSha256', 'packageSha256']) {
+    if (plan[field] !== undefined && !validHash(plan[field])) throw Error('HARNESS_PREVIEW_INVALID');
+  }
+  if (plan.coreRendererSha256 !== undefined && plan.coreRendererSha256 !== plan.to.rendererSha256) {
+    throw Error('HARNESS_PREVIEW_INVALID');
+  }
   return plan;
 }
 
@@ -84,7 +92,11 @@ export async function readHarnessSync(input) {
   const response = await call(workspaceRoot, ['validate'], { validation: true });
   const { descriptors, receipts, ...validation } = response;
   const expectedDescriptorKeys = [...shells, 'architecture-manager'].sort().join(',');
+  const axisValid = (value) => value === undefined || validHash(value);
   if (!validHash(validation.sourceSha256) || !validHash(validation.rendererSha256) ||
+      !axisValid(validation.coreRendererSha256) || !axisValid(validation.packageSha256) ||
+      (validation.coreRendererSha256 !== undefined
+        && validation.coreRendererSha256 !== validation.rendererSha256) ||
       !Array.isArray(validation.rows) || !Array.isArray(validation.shadows) ||
       !object(descriptors) || !object(receipts) || Object.keys(receipts).length !== shells.length ||
       Object.keys(receipts).some((id) => !shells.includes(id)) ||

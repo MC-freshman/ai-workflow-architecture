@@ -13,7 +13,7 @@ import { buildRegistryPlan, readCatalogEntry } from '../src/domains/resources/ca
 import { buildDocumentPlan, readDocument } from '../src/domains/docs/documents.mjs';
 import { buildSoftwareLaunchPlan, listSoftware } from '../src/domains/software/software.mjs';
 import { buildGitPlan, scanSensitiveFiles } from '../src/domains/git/git.mjs';
-import { applyPlan, verifyPlanTarget } from '../src/transactions/router.mjs';
+import { applyPlan, verifyPlanTarget } from '../src/app/command-api.mjs';
 import { buildIntegrationPlan, listIntegrationTargets, readIntegrationTarget, suggestPlatformBridge } from '../src/domains/platforms/integration.mjs';
 import { inspectPlatformConnection, runPlatformCheck } from '../src/domains/platforms/platform-check.mjs';
 import { latestStableVersion } from '../src/core/versions.mjs';

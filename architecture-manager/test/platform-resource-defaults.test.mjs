@@ -7,7 +7,7 @@ import {execFileSync,spawnSync} from 'node:child_process';
 import {seedRelease,seedPointer} from './support/resources.mjs';
 import {sha256File} from '../src/core/hash.mjs';
 import {readPlatformResourceVersions,buildPlatformResourceDefaultPlan,applyPlatformResourceDefault} from '../src/domains/platforms/resource-defaults.mjs';
-import {applyPlan,verifyPlanTarget} from '../src/transactions/router.mjs';
+import {applyPlan,verifyPlanTarget} from '../src/app/command-api.mjs';
 import {readAuditEvents} from '../src/domains/audit/audit.mjs';
 
 function fixture(t){

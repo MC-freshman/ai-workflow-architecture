@@ -1,5 +1,6 @@
+import { PLATFORM_IDS } from '../../core/platform-ids.mjs';
 export const PLAN_CENTER_PREFERENCE_KEY='am-plan-center-v1';
-export const PLAN_PLATFORMS=['codex','dsh','workbuddy','zcode','qoder','doubao'];
+export const PLAN_PLATFORMS=[...PLATFORM_IDS];
 const stepText=step=>[step.name,step.duration,step.blocks,step.artifacts,step.criteria,step.status].filter(Boolean).join('\n');
 export function planStepPlatforms(step){
   const text=stepText(step).toLowerCase(),found=PLAN_PLATFORMS.filter(id=>new RegExp(`(?<![a-z0-9-])${id}(?![a-z0-9-])`,'i').test(text));

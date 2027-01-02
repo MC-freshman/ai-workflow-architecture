@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {parseSync} from 'vite';
-import declarations from '../src/app/operations.json' with {type:'json'};
+import declarations from '../src/core/operations.json' with {type:'json'};
 import * as queries from '../src/app/query-api.mjs';
 import {operationRegistrar} from '../src/electron/operation-registry.mjs';
 

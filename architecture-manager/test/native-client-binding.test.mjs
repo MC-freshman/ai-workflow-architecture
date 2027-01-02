@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {sha256} from '../src/core/hash.mjs';
 import {assertNativeClientBinding} from '../src/domains/platforms/native-client.mjs';
 
-const baseProfile={kind:'workbuddy-cli',label:'WorkBuddy 原生 CLI',bodyPath:'<workspace-root>\\workbuddy\\workbuddy\\WorkBuddy.exe',bodySha256:'a'.repeat(64),executable:'<workspace-root>\\workbuddy\\workbuddy\\WorkBuddy.exe',executableSha256:'a'.repeat(64),cli:'<workspace-root>\\workbuddy\\workbuddy\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy',cliSha256:'b'.repeat(64),productPath:'<workspace-root>\\workbuddy\\workbuddy\\resources\\app.asar.unpacked\\cli\\product.json',project:'<workspace-root>\\workbuddy\\workspaces\\architecture-native',configPath:'<workspace-root>\\workbuddy\\workspaces\\architecture-native\\.mcp.json',supportsRegistration:true,supportsDirectProbe:false};
+const baseProfile={kind:'workbuddy-cli',label:'WorkBuddy 原生 CLI',bodyPath:'C:\\workspace\\workbuddy\\workbuddy\\WorkBuddy.exe',bodySha256:'a'.repeat(64),executable:'C:\\workspace\\workbuddy\\workbuddy\\WorkBuddy.exe',executableSha256:'a'.repeat(64),cli:'C:\\workspace\\workbuddy\\workbuddy\\resources\\app.asar.unpacked\\cli\\bin\\codebuddy',cliSha256:'b'.repeat(64),productPath:'C:\\workspace\\workbuddy\\workbuddy\\resources\\app.asar.unpacked\\cli\\product.json',project:'C:\\workspace\\workbuddy\\workspaces\\architecture-native',configPath:'C:\\workspace\\workbuddy\\workspaces\\architecture-native\\.mcp.json',supportsRegistration:true,supportsDirectProbe:false};
 
 // A workspace fixture whose registered record and on-disk profile agree byte-for-byte.
 const boundFixture=(overrides={})=>{

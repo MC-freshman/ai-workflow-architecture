@@ -91,9 +91,11 @@ def _snapshot_pick(project):
     pins = env.get('pins') or []
     return pins[0] if pins else None
 
-def _call(op, run_id, payload, expected_rev=None, end='workbuddy', runs_root=None, memory_recall_text=None):
+def _call(op, run_id, payload, expected_rev=None, end=None, runs_root=None, memory_recall_text=None):
     import subprocess
     import uuid
+    if end is None:
+        end = platform_paths._default_end()
     body = {'schemaVersion': 'ai-run-protocol/v1.2', 'kind': 'request', 'operation': op, 'runId': run_id, 'requestId': op + '-' + run_id + '-' + uuid.uuid4().hex[:10], 'idempotencyKey': op + '-' + run_id + '-' + uuid.uuid4().hex[:10], 'payload': payload}
     if op == 'status':
         del body['idempotencyKey']

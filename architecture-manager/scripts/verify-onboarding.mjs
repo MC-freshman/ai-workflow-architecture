@@ -1,6 +1,6 @@
 // Read back one target's actual onboarding evidence; never starts a business run.
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { resolve, join, relative, isAbsolute, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readOnboardingConfig } from '../src/domains/onboarding/onboarding-config.mjs';
@@ -13,8 +13,12 @@ const read=path=>JSON.parse(readFileSync(path,'utf8'));
 const hash=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 const statePath=join(root,id,'runtime/maintenance/manager-onboarding/state.json');
 const state=read(statePath); const snapshot=readOnboardingConfig({workspaceRoot:root,platformId:id});
-const binding=clientBinding(root,id); const scope=join(root,id,'runtime').toLowerCase()+'\\';
-const own=path=>typeof path==='string' && resolve(path).toLowerCase().startsWith(scope);
+const binding=clientBinding(root,id); const scope=join(root,id,'runtime');
+const own=path=>{
+  if(typeof path!=='string') return false;
+  const rel=relative(scope,resolve(path));
+  return !!rel && rel!=='..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+};
 const first=state.firstCertification;
 const certified=first && ['matrix','conform'].every(name=>own(first[name+'Path']) && hash(first[name+'Path'])===first[name+'Sha256']);
 const matrix=certified ? read(first.matrixPath) : null; const floor=certified ? read(first.conformPath) : null;

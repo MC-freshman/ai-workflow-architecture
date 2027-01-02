@@ -169,8 +169,12 @@ try {
 } finally {
   try { socket?.close(); } catch { /* ignore */ }
   if (child?.pid) {
-    try { spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { encoding: 'utf8', windowsHide: true }); } catch { /* ignore */ }
-    try { child.kill(); } catch { /* ignore */ }
+    if (process.platform === 'win32') {
+      try { spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { encoding: 'utf8', windowsHide: true }); } catch { /* ignore */ }
+    } else {
+      try { process.kill(child.pid, 'SIGTERM'); } catch { /* ignore */ }
+    }
+    try { child.kill('SIGTERM'); } catch { /* ignore */ }
   }
   await sleep(500);
   if (userData) { try { fs.rmSync(userData, { recursive: true, force: true }); } catch { /* ignore */ } }

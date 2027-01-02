@@ -35,8 +35,8 @@
     "channels": []
   },
   "dependsOn": [
-    "domain-audit",
-    "mech-app"
+    "mech-app",
+    "mech-core"
   ],
   "runtimeCoupling": [],
   "replacement": {

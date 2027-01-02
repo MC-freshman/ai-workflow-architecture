@@ -1,4 +1,4 @@
-import declarations from '../../app/operations.json' with {type:'json'};
+import declarations from '../../core/operations.json' with {type:'json'};
 
 export function taskClient(api,workspaceSession,isCurrent=()=>true) {
   // Electron contextBridge freezes its public methods. Copy them before wrapping:

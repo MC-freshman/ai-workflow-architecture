@@ -30,7 +30,7 @@ test('runs:start backend dispatch is traced with runId/stageId/stageStatus', asy
   const handler = handlers.get('runs:start');
   assert.equal(typeof handler, 'function');
   const result = await handler({ sender: { send: () => {} } }, {
-    workspaceRoot: '<workspace-root>',
+    workspaceRoot: 'C:/workspace/root',
     platformId: 'doubao',
     runId: 'v7-test-run',
     target: { mode: 'workflow', id: 'repo-lint', version: '0.7.0' }

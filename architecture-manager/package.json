@@ -2,9 +2,20 @@
   "name": "architecture-manager",
   "version": "1.0.1",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "main": "src/main.mjs",
   "description": "Standalone local architecture workspace manager",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MC-freshman/ai-workflow-architecture.git",
+    "directory": "architecture-manager"
+  },
+  "bugs": {
+    "url": "https://github.com/MC-freshman/ai-workflow-architecture/issues"
+  },
+  "homepage": "https://github.com/MC-freshman/ai-workflow-architecture#readme",
+  "author": "MC-freshman",
   "engines": {
     "node": ">=24"
   },
@@ -35,6 +46,7 @@
     "electron": "^44.5.0",
     "electron-builder": "^26.15.3",
     "eslint": "10.12.0",
+    "rolldown": "1.2.11",
     "vite": "^8.3.1"
   },
   "build": {

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { diffRuns } from '../../domains/runs/run-diff.mjs';
+import { diffRuns } from '../../core/run-diff.mjs';
 
 const LOCK_BADGE = { ok: 'pill good', missing: 'pill warn', corrupt: 'pill warn', 'unknown-schema': 'pill warn' };
 const LOCK_TEXT = { ok: '锁可读', missing: '无锁文件', corrupt: '锁损坏', 'unknown-schema': '未知锁形态' };

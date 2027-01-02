@@ -5,7 +5,7 @@ import {join,dirname,relative} from 'node:path';
 import {mkdtempSync,readFileSync,writeFileSync,mkdirSync,existsSync,rmSync,copyFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {seedRuntimeReleases} from './support/resources.mjs';
-import {applyPlan,verifyPlanTarget} from '../src/transactions/router.mjs';
+import {applyPlan,verifyPlanTarget} from '../src/app/command-api.mjs';
 import {buildMachineLocalPlan,readMachineLocal,resolveMachineTool,applyMachineLocal} from '../src/domains/platforms/machine-local.mjs';
 import {platformPython} from '../src/domains/platforms/runtime-binding.mjs';
 import {readOnboardingConfig,buildOnboardingConfigPlan,applyOnboardingConfig} from '../src/domains/onboarding/onboarding-config.mjs';

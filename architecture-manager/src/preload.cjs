@@ -1,4 +1,4 @@
-// Generated from app/operations.json; sandbox preload must remain standalone.
+// Generated from core/operations.json; sandbox preload must remain standalone.
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('architectureManager', Object.freeze({
   suggestBodyImport: (...args) => ipcRenderer.invoke("intake:automatic-suggestions", ...args),

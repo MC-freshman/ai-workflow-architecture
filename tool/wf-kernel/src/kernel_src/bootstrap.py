@@ -1,7 +1,7 @@
 """K1：统一内核最小入口——选版 → 状态 → 交接，一条命令完成。
 
 用法：
-  kernel.py run    --project <pid> --ident <workflow> [--end workbuddy]
+  kernel.py run    --project <pid> --ident <workflow> [--end <platform>]
   kernel.py verify --project <pid>
 """
 

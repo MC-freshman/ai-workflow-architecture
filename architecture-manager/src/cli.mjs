@@ -152,6 +152,9 @@ function onboardClient(args) {
   const shadowPaths = shadowArgs.length ? shadowArgs : (preset?.shadowPaths || []).map((item) => ({ root: item.root, path: item.path }));
   const retireBlockingShadows = args.includes('--retire-shadows');
   const syncExistingShells = args.includes('--sync-existing');
+  const homeFlag = flagOf(args, '--home', '');
+  if (args.includes('--home') && !homeFlag) throw Error('MISSING_INPUT: --home 需要目录路径');
+  const homeDir = homeFlag || undefined;
   const plan = buildNewClientOnboardingPlan({
     workspaceRoot: root,
     clientId: id,
@@ -162,11 +165,12 @@ function onboardClient(args) {
     shadowPaths,
     retireBlockingShadows,
     syncExistingShells,
-    reloadHint: preset?.reloadHint || undefined
+    reloadHint: preset?.reloadHint || undefined,
+    ...(homeDir ? { homeDir } : {})
   });
   const apply = args.includes('--apply');
   const result = apply
-    ? applyNewClientOnboardingPlan(plan, { confirmed: true, retireBlockingShadows, syncExistingShells })
+    ? applyNewClientOnboardingPlan(plan, { confirmed: true, retireBlockingShadows, syncExistingShells, ...(homeDir ? { homeDir } : {}) })
     : plan;
   if (asJson) {
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
@@ -393,7 +397,7 @@ if (argv[0] === 'relayout') {
 } else {
   const root = argv[0];
   if (!root) {
-    console.error('usage: npm run scan -- <workspace-root> | node src/cli.mjs relayout [--dry-run] [--root <workspace-root>] | node src/cli.mjs modules [--json] | node src/cli.mjs doctor [--root <workspace-root>] [--json] | node src/cli.mjs t3-graph --file <path> [--root <workspace-root>] [--json] | node src/cli.mjs client-presets [--json] | node src/cli.mjs onboard-client --id <id> --platform <p> [--preset <key>] [--target <root:path>] [--shadow <root:path>]... [--retire-shadows] [--sync-existing] [--apply] [--root <workspace-root>] [--json] | node src/cli.mjs bootstrap-detect [--root <workspace-root>] [--home <dir>] [--json] | node src/cli.mjs bootstrap-local [--platform <id>] [--display-name <name>] [--clients a,b] [--python <path>] [--home <dir>] [--reset-missing] [--retire-shadows] [--apply] [--root <workspace-root>] [--json]');
+    console.error('usage: npm run scan -- <workspace-root> | node src/cli.mjs relayout [--dry-run] [--root <workspace-root>] | node src/cli.mjs modules [--json] | node src/cli.mjs doctor [--root <workspace-root>] [--json] | node src/cli.mjs t3-graph --file <path> [--root <workspace-root>] [--json] | node src/cli.mjs client-presets [--json] | node src/cli.mjs onboard-client --id <id> --platform <p> [--preset <key>] [--target <root:path>] [--shadow <root:path>]... [--home <dir>] [--retire-shadows] [--sync-existing] [--apply] [--root <workspace-root>] [--json] | node src/cli.mjs bootstrap-detect [--root <workspace-root>] [--home <dir>] [--json] | node src/cli.mjs bootstrap-local [--platform <id>] [--display-name <name>] [--clients a,b] [--python <path>] [--home <dir>] [--reset-missing] [--retire-shadows] [--apply] [--root <workspace-root>] [--json]');
     process.exitCode = 2;
   } else {
     try { process.stdout.write(`${JSON.stringify(scanWorkspace(root), null, 2)}\n`); }

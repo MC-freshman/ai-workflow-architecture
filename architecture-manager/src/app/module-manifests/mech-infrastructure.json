@@ -51,9 +51,7 @@
   "dependsOn": [
     "mech-core"
   ],
-  "runtimeCoupling": [
-    "domain-platforms"
-  ],
+  "runtimeCoupling": [],
   "replacement": {
     "replaceable": false,
     "contract": null,

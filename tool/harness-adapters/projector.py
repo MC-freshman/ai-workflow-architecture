@@ -47,6 +47,8 @@ AM_CONTROL = {
     "path": "architecture-manager/src/runtime/entry-skills",
     "artifacts": ["wf/SKILL.md", "wfa/SKILL.md", "wfat/SKILL.md"],
 }
+CORE_RENDERER_FILES = ("projector.py", "install_transaction.py", "manifest.json")
+HARNESS_CONTROL_REL = "config/harness-control.json"
 ENTRIES = {
     "wf": {
         "description": "调用共享工作流（/wf）。",
@@ -243,6 +245,24 @@ def _parse_sums():
     return listed
 
 
+def _am_control():
+    path = BASE / HARNESS_CONTROL_REL
+    if not path.is_file():
+        return AM_CONTROL
+    doc = _read_obj(path.read_bytes(), "harness control config")
+    artifacts = doc.get("artifacts")
+    _require(set(doc) == set(AM_CONTROL)
+             and isinstance(doc.get("shellId"), str) and bool(doc["shellId"])
+             and isinstance(doc.get("platform"), str) and bool(doc["platform"])
+             and doc.get("dispatch") == "control-only" and doc.get("root") == "repo"
+             and isinstance(doc.get("path"), str) and bool(doc["path"])
+             and isinstance(artifacts, list) and len(artifacts) == len(ENTRIES)
+             and all(isinstance(name, str) and name.endswith("/SKILL.md") for name in artifacts)
+             and sorted(_entry_of(name) or "" for name in artifacts) == sorted(ENTRIES),
+             "invalid harness control config")
+    return doc
+
+
 def _identity():
     _parse_sums()
     manifest = _read_obj(MANIFEST_PATH.read_bytes(), "adapter manifest")
@@ -252,15 +272,48 @@ def _identity():
              "invalid adapter manifest")
     source_map = {}
     for path in sorted(SOURCE_DIR.rglob("*")):
-        if path.is_file():
+        if path.is_file() and "__pycache__" not in path.parts:
             source_map[path.relative_to(SOURCE_DIR).as_posix()] = _sha256_file(path)
     if not source_map:
         raise ProjectorError("VERSION_CONFLICT", "source/ is empty")
     canonical = json.dumps(source_map, ensure_ascii=False, sort_keys=True,
                            separators=(",", ":")).encode("utf-8")
     source_sha = _sha256_bytes(canonical)
-    renderer_sha = _sha256_file(SUMS_PATH)
-    return source_sha, renderer_sha
+    core_sha = _core_renderer_sha(source_map)
+    package_sha = _sha256_file(SUMS_PATH)
+    return {"sourceSha256": source_sha, "rendererSha256": core_sha,
+            "coreRendererSha256": core_sha, "packageSha256": package_sha}
+
+
+def _core_renderer_sha(source_map=None):
+    """Canonical engine manifest: adapter engine files + source/** only.
+
+    hosts/*.json descriptors and tests/** are deliberately excluded so a
+    per-shell descriptor edit or a test edit never changes the global renderer
+    identity shared by unrelated shells.
+    """
+    if source_map is None:
+        source_map = {}
+        for path in sorted(SOURCE_DIR.rglob("*")):
+            if path.is_file() and "__pycache__" not in path.parts:
+                source_map[path.relative_to(SOURCE_DIR).as_posix()] = _sha256_file(path)
+    manifest = {}
+    for name in CORE_RENDERER_FILES:
+        path = ADAPTER_DIR / name
+        _require(path.is_file(), "missing core adapter file: " + name)
+        manifest[name] = _sha256_file(path)
+    for rel, digest in source_map.items():
+        manifest["source/" + rel] = digest
+    _require(bool(source_map), "source/ is empty")
+    canonical = json.dumps(manifest, ensure_ascii=False, sort_keys=True,
+                           separators=(",", ":")).encode("utf-8")
+    return _sha256_bytes(canonical)
+
+
+def _descriptor_sha(desc):
+    canonical = json.dumps(desc, ensure_ascii=False, sort_keys=True,
+                           separators=(",", ":")).encode("utf-8")
+    return _sha256_bytes(canonical)
 
 
 def _require(accepted, message):
@@ -369,8 +422,11 @@ def _validate_descriptor(desc, expected_id, doc=None):
         writes.append(key)
     _require(sorted(_loc(t) for t in desc.get("writeSet", [])) == sorted(writes),
              "writeSet does not exactly match managed artifacts")
-    _require(_loc(desc.get("rollbackSlot")) == ("repo", "inbox/backup/harness-shell-vault/" + expected_id),
-             "invalid rollback slot")
+    rollback_ok = _loc(desc.get("rollbackSlot")) in {
+        ("repo", "inbox/backup/harness-shell-vault/" + expected_id),
+        ("repo", ".sunmao/backup/harness-shell-vault/" + expected_id),
+    }
+    _require(rollback_ok, "invalid rollback slot")
     allowed_shadow_prefixes = (namespace, expected_id + "/", ".trae-cn/") + tuple(
         "." + name + "/" for name in mapping)
     shadows = set()
@@ -476,7 +532,8 @@ def _artifact_kind(path):
     raise ProjectorError("VERSION_CONFLICT", "unknown artifact kind: " + path)
 
 
-def _render_skill(entry, platform, client, dispatch, source_text, source_sha, renderer_sha):
+def _render_skill(entry, platform, client, dispatch, source_text, source_sha,
+                  renderer_sha, descriptor_sha):
     meta = ENTRIES[entry]
     lines = [
         "---",
@@ -495,6 +552,8 @@ def _render_skill(entry, platform, client, dispatch, source_text, source_sha, re
     lines.extend([
         "dispatch: " + dispatch,
         "sourceSha256: " + source_sha,
+        "coreRendererSha256: " + renderer_sha,
+        "descriptorSha256: " + descriptor_sha,
         "rendererSha256: " + renderer_sha,
         "",
     ])
@@ -543,7 +602,8 @@ def _render_artifact(desc_like, artifact, source_text, source_sha, renderer_sha)
         raise ProjectorError("VERSION_CONFLICT", "artifact path lacks entry: " + artifact)
     if kind == "skill":
         text = _render_skill(entry, desc_like["platform"], desc_like.get("client"),
-                             desc_like["dispatch"], source_text, source_sha, renderer_sha)
+                             desc_like["dispatch"], source_text, source_sha, renderer_sha,
+                             _descriptor_sha(desc_like))
         return text.encode("utf-8")
     return _render_openai(entry).encode("utf-8")
 
@@ -608,7 +668,7 @@ def _split_frontmatter(text):
     return "", text
 
 
-def _budget_report(descriptors, source_text, source_sha, renderer_sha):
+def _budget_report(descriptors, source_text, source_sha, renderer_sha, include_am=True):
     agents = BASE / "AGENTS.md"
     _require(agents.is_file(), "AGENTS.md required to calculate resident context")
     agents_text = agents.read_text(encoding="utf-8-sig")
@@ -626,7 +686,7 @@ def _budget_report(descriptors, source_text, source_sha, renderer_sha):
             if artifact is None:
                 raise ProjectorError("VERSION_CONFLICT", "missing skill artifact for " + desc["shellId"])
             text = _render_skill(entry, desc["platform"], desc.get("client"), desc["dispatch"],
-                                 source_text, source_sha, renderer_sha)
+                                 source_text, source_sha, renderer_sha, _descriptor_sha(desc))
             front, body = _split_frontmatter(text)
             front_tokens = _estimate(front)
             body_tokens = _estimate(body)
@@ -642,22 +702,24 @@ def _budget_report(descriptors, source_text, source_sha, renderer_sha):
                        "residentHard": 1250, "residentSoftExcess": max(0, resident - 1000),
                        "skills": bodies})
     am_artifacts = []
-    for entry in ("wf", "wfa", "wfat"):
-        text = _render_skill(entry, "architecture-manager", None, "control-only",
-                             source_text, source_sha, renderer_sha)
-        _front, body = _split_frontmatter(text)
-        tokens = _estimate(body)
-        am_artifacts.append({"entry": entry, "bodyTokens": tokens, "target": 400, "hard": 600,
-                             "softExcess": max(0, tokens - 400)})
-        if tokens > 600:
-            hard_failures.append("architecture-manager:" + entry + ":body-hard-cap")
+    if include_am:
+        am = _am_control()
+        for entry in ("wf", "wfa", "wfat"):
+            text = _render_skill(entry, am["platform"], None, "control-only",
+                                 source_text, source_sha, renderer_sha, _descriptor_sha(am))
+            _front, body = _split_frontmatter(text)
+            tokens = _estimate(body)
+            am_artifacts.append({"entry": entry, "bodyTokens": tokens, "target": 400, "hard": 600,
+                                 "softExcess": max(0, tokens - 400)})
+            if tokens > 600:
+                hard_failures.append(am["shellId"] + ":" + entry + ":body-hard-cap")
     return {"schema": "harness-adapter-budget/v1", "estimator": "cjk-1.1-other-3.6-v1",
             "shells": shells, "architectureManager": am_artifacts,
             "failures": hard_failures, "pass": not hard_failures}
 
 
-def _check_budget(descriptors, source_text, source_sha, renderer_sha):
-    report = _budget_report(descriptors, source_text, source_sha, renderer_sha)
+def _check_budget(descriptors, source_text, source_sha, renderer_sha, include_am=True):
+    report = _budget_report(descriptors, source_text, source_sha, renderer_sha, include_am)
     if not report["pass"]:
         raise ProjectorError("CONTEXT_BUDGET_EXCEEDED", "budget hard cap exceeded: " + ",".join(report["failures"]))
     return report
@@ -795,8 +857,7 @@ def _known_previous(desc, actual, receipt, expected):
     """标签不能给自身背书。合法旧版必须与校验过的槽位逐字节一致。"""
     if not receipt or not all(actual.values()):
         return False
-    if _id_pair(receipt) == expected:
-        return False
+    del expected  # descriptor edits legitimately keep the core identity pair.
     for key in ("current", "previous"):
         try:
             snapshot = _read_slot(desc, key)
@@ -807,8 +868,57 @@ def _known_previous(desc, actual, receipt, expected):
     return False
 
 
-def _inspect(desc, source_text, source_sha, renderer_sha):
-    control = desc is AM_CONTROL
+def _coherent_legacy(actual, receipt, expected_identity):
+    """已安装字节自洽地携带旧回执身份（含整包旧 rendererSha256）时按旧版处理。"""
+    if not receipt:
+        return False
+    receipt_pair = _id_pair(receipt)
+    if receipt_pair == expected_identity:
+        return False
+    skills = [name for name in actual if _artifact_kind(name) == "skill"]
+    if not skills or any(actual[name] is None for name in skills):
+        return False
+    for name in skills:
+        try:
+            lines = actual[name].decode("utf-8").splitlines()
+        except UnicodeError:
+            return False
+        if any(line.startswith("coreRendererSha256: ") or line.startswith("descriptorSha256: ")
+               for line in lines):
+            return False
+        for field, value in receipt_pair.items():
+            if not isinstance(value, str) or field + ": " + value not in lines:
+                return False
+    return True
+
+
+def _legacy_rendered(actual, expected_identity):
+    """旧投射格式（无 coreRendererSha256/descriptorSha256 行）一律按旧版处理。"""
+    skills = [name for name in actual if _artifact_kind(name) == "skill"]
+    if not skills:
+        return False
+    for name in skills:
+        data = actual[name]
+        if data is None:
+            return False
+        try:
+            lines = data.decode("utf-8").splitlines()
+        except UnicodeError:
+            return False
+        if any(line.startswith("coreRendererSha256: ") or line.startswith("descriptorSha256: ")
+               for line in lines):
+            return False
+        renderers = [line for line in lines if line.startswith("rendererSha256: ")]
+        sources = [line for line in lines if line.startswith("sourceSha256: ")]
+        if len(renderers) != 1 or len(sources) != 1:
+            return False
+        if renderers[0].split(": ", 1)[1] == expected_identity["rendererSha256"]:
+            return False
+    return True
+
+
+def _inspect(desc, source_text, source_sha, renderer_sha, package_sha=None):
+    control = desc.get("dispatch") == "control-only"
     shell = desc["shellId"]
     primary = desc if control else _primary_target(desc)
     registry = [] if control else _registry_targets(desc)
@@ -817,17 +927,21 @@ def _inspect(desc, source_text, source_sha, renderer_sha):
     location = _target_path(primary)
     actual = {name: _read_bytes(_within(location, name)) for name in expected}
     identity = dict(sourceSha256=source_sha, rendererSha256=renderer_sha)
+    descriptor_sha = _descriptor_sha(desc)
     present = any(data is not None for data in actual.values())
     status = None
     if present:
         if actual == expected:
             status = "in-sync"
-        elif _known_previous(desc, actual, receipt, identity):
+        elif (_known_previous(desc, actual, receipt, identity)
+              or _coherent_legacy(actual, receipt, identity)
+              or _legacy_rendered(actual, identity)):
             status = "stale-upstream"
         else:
             status = "local-tamper"
     row = dict(shellId=shell, root=primary["root"], path=primary["path"],
-               role="control-only" if control else "primary", present=present)
+               role="control-only" if control else "primary", present=present,
+               descriptorSha256=descriptor_sha)
     if status:
         row["status"] = status
     rows, diff = [row], []
@@ -868,6 +982,8 @@ def _inspect(desc, source_text, source_sha, renderer_sha):
         overall = "stale-upstream" if "stale-upstream" in statuses else "in-sync"
     preflight = _preflight(desc, shadows)
     preview = {"verb": "upgrade-apply", "shellId": shell, "to": identity,
+               "coreRendererSha256": renderer_sha, "descriptorSha256": descriptor_sha,
+               "packageSha256": package_sha,
                "from": dict(_id_pair(receipt or {}), status=overall, receiptSha256=receipt_sha),
                "targets": desc["targets"], "writeSet": desc["writeSet"], "diff": diff,
                "preflight": preflight, "shadows": [r for r in shadows if r["present"]],
@@ -877,37 +993,82 @@ def _inspect(desc, source_text, source_sha, renderer_sha):
     return rows, shadows, receipt, preview
 
 
-def _descriptor(shell_id):
-    for desc in _descriptors():
-        if desc["shellId"] == shell_id:
-            return desc
-    raise ProjectorError("INVALID_REQUEST", "unknown shell: " + str(shell_id))
+def _descriptor(shell_id, doc=None):
+    doc = doc or _client_map()
+    if shell_id not in _shell_order(doc):
+        raise ProjectorError("INVALID_REQUEST", "unknown shell: " + str(shell_id))
+    path = HOSTS_DIR / (shell_id + ".json")
+    if not path.is_file():
+        raise ProjectorError("VERSION_CONFLICT", "descriptor missing: " + shell_id)
+    try:
+        desc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ProjectorError("VERSION_CONFLICT", "descriptor unreadable: " + shell_id + ": " + str(exc))
+    _validate_descriptor(desc, shell_id, doc)
+    return desc
 
 
-def validate():
-    source_sha, renderer_sha = _identity()
-    descriptors = _descriptors()
-    source_text = _source_text()
-    budget = _check_budget(descriptors, source_text, source_sha, renderer_sha)
+def _normalize_only(only):
+    if isinstance(only, str):
+        only = [only]
+    ids = []
+    for item in only or []:
+        for part in str(item).split(","):
+            part = part.strip()
+            if part and part not in ids:
+                ids.append(part)
+    if not ids:
+        raise ProjectorError("INVALID_REQUEST", "--only requires at least one shell id")
+    return ids
+
+
+def validate(only=None):
+    identity = _identity()
+    source_sha, renderer_sha, package_sha = (identity["sourceSha256"], identity["rendererSha256"],
+                                             identity["packageSha256"])
+    text = _source_text()
+    am = _am_control()
+    if only is None:
+        descriptors = _descriptors()
+        targets = descriptors + [am]
+        budget = _check_budget(descriptors, text, source_sha, renderer_sha)
+        scope = [d["shellId"] for d in targets]
+    else:
+        scope = _normalize_only(only)
+        doc = _client_map()
+        descriptors = []
+        include_am = False
+        for shell_id in scope:
+            if shell_id == am["shellId"]:
+                include_am = True
+                continue
+            descriptors.append(_descriptor(shell_id, doc))
+        if len(descriptors) > 1:
+            _check_cross_shell({d["shellId"]: d for d in descriptors})
+        budget = _check_budget(descriptors, text, source_sha, renderer_sha, include_am=include_am)
+        targets = descriptors + ([am] if include_am else [])
     rows, shadows, receipts = [], [], {}
-    for desc in descriptors + [AM_CONTROL]:
-        observed, hits, receipt, _ = _inspect(desc, source_text, source_sha, renderer_sha)
+    for desc in targets:
+        observed, hits, receipt, _ = _inspect(desc, text, source_sha, renderer_sha, package_sha)
         rows.extend(observed)
         shadows.extend(hits)
-        if desc is not AM_CONTROL:
+        if desc.get("dispatch") != "control-only":
             receipts[desc["shellId"]] = receipt
     ok = all(r.get("status") == "in-sync" if r["present"] else r["root"] != "repo" for r in rows)
     return {"ok": ok, "sourceSha256": source_sha, "rendererSha256": renderer_sha,
+            "coreRendererSha256": renderer_sha, "packageSha256": package_sha, "scope": scope,
             "rows": rows, "shadows": shadows, "budget": budget,
-            "descriptors": {d["shellId"]: d for d in descriptors + [AM_CONTROL]}, "receipts": receipts}
+            "descriptors": {d["shellId"]: d for d in targets}, "receipts": receipts}
 
 
 def plan(shell_id):
-    source_sha, renderer_sha = _identity()
+    identity = _identity()
+    source_sha, renderer_sha, package_sha = (identity["sourceSha256"], identity["rendererSha256"],
+                                             identity["packageSha256"])
     desc = _descriptor(shell_id)
     text = _source_text()
-    _check_budget(_descriptors(), text, source_sha, renderer_sha)
-    return _inspect(desc, text, source_sha, renderer_sha)[-1]
+    _check_budget([desc], text, source_sha, renderer_sha, include_am=False)
+    return _inspect(desc, text, source_sha, renderer_sha, package_sha)[-1]
 
 
 def _now():
@@ -927,7 +1088,10 @@ def _read_slot(desc, key):
     names = set(desc["projection"]["artifacts"])
     _require(meta.get("shellId") == desc["shellId"] and _has_identity(meta)
              and meta.get("installedAt") and meta.get("restoreHint")
-             and isinstance(meta.get("artifacts"), dict) and set(meta["artifacts"]) == names,
+             and isinstance(meta.get("artifacts"), dict) and set(meta["artifacts"]) == names
+             and ("descriptorSha256" not in meta
+                  or (isinstance(meta["descriptorSha256"], str)
+                      and re.fullmatch("[a-f0-9]{64}", meta["descriptorSha256"]))),
              "incomplete vault slot: " + key)
     expected = {"artifacts/" + name for name in names} | {"slot.json"}
     _require({p.relative_to(root).as_posix() for p in tree_files(root)} == expected,
@@ -938,9 +1102,12 @@ def _read_slot(desc, key):
         _require(_digest(data) == meta["artifacts"][name], "slot digest mismatch: " + name)
         if _artifact_kind(name) == "skill":
             body = data.decode("utf-8").splitlines()
-            for field, value in dict(_id_pair(meta), platform=desc["platform"],
-                                     dispatch=desc["dispatch"], adapterSourceId=ADAPTER_ID,
-                                     generated="true").items():
+            fields = dict(_id_pair(meta), platform=desc["platform"],
+                          dispatch=desc["dispatch"], adapterSourceId=ADAPTER_ID,
+                          generated="true")
+            if "descriptorSha256" in meta:
+                fields["descriptorSha256"] = meta["descriptorSha256"]
+            for field, value in fields.items():
                 _require(field + ": " + value in body, "slot identity mismatch: " + name)
             has_client_line = any(line.startswith("client: ") for line in body)
             _require("name: " + _entry_of(name) in body and
@@ -964,6 +1131,7 @@ def _metadata(desc, identity, artifacts):
     if entry:
         entry["key"] = _registry_targets(desc)[0]["pluginKey"]
     return dict(identity, shellId=desc["shellId"], installedAt=_now(), registryEntry=entry,
+                descriptorSha256=_descriptor_sha(desc),
                 restoreHint="按原字节还原本壳产物，注册表只合并受管条目。",
                 artifacts={name: _digest(data) for name, data in artifacts.items()})
 
@@ -1157,6 +1325,7 @@ def _install(args):
     else:
         preview = _approved_preview(args)
         identity = preview["to"]
+        preview_descriptor = preview.get("descriptorSha256")
         prior_sha = preview["from"]["receiptSha256"]
         expected = _expected_map(desc, _source_text(), identity["sourceSha256"], identity["rendererSha256"])
         artifacts = expected
@@ -1178,7 +1347,11 @@ def _install(args):
         if not args.rollback:
             _require(not any(not r["ok"] and r["blocking"] for r in _preflight(desc, _shadows(desc))),
                      "blocking shadow reappeared")
-            _require(_identity() == (args.source, args.renderer), "adapter changed during apply")
+            now = _identity()
+            _require(now["sourceSha256"] == args.source and now["rendererSha256"] == args.renderer,
+                     "adapter changed during apply")
+            _require(preview_descriptor in (None, _descriptor_sha(desc)),
+                     "descriptor changed during apply")
             _require(_read_slot(desc, "current") == current and _read_slot(desc, "previous") == previous,
                      "vault changed during apply")
             if current is None or _id_pair(current[0]) != identity or current[1] != artifacts:
@@ -1190,7 +1363,16 @@ def _install(args):
             _require(_read_slot(desc, "previous") == snapshot, "rollback slot changed during restore")
         receipt = _write_receipt(tx, desc, identity, previous is not None, prior_sha)
         _verify_installed(desc, artifacts)
-        status = "in-sync" if _identity() == tuple(identity[k] for k in IDENTITY_KEYS) else "stale-upstream"
+        now = _identity()
+        same = (now["sourceSha256"] == identity["sourceSha256"]
+                and now["rendererSha256"] == identity["rendererSha256"])
+        if same and args.rollback:
+            meta_descriptor = snapshot[0].get("descriptorSha256")
+            if meta_descriptor is not None and meta_descriptor != _descriptor_sha(desc):
+                same = False
+        elif same and preview_descriptor is not None and preview_descriptor != _descriptor_sha(desc):
+            same = False
+        status = "in-sync" if same else "stale-upstream"
         _require(args.rollback or status == "in-sync", "adapter changed before completion")
     return {"ok": True, "shellId": args.shell, "rollback": args.rollback, "receipt": receipt,
             "appliedTargets": receipt["appliedTargets"], "reload": desc["reload"],
@@ -1198,33 +1380,41 @@ def _install(args):
 
 
 def render(shell_id):
-    source_sha, renderer_sha = _identity()
-    descriptors = _descriptors()
+    identity = _identity()
+    source_sha, renderer_sha, package_sha = (identity["sourceSha256"], identity["rendererSha256"],
+                                             identity["packageSha256"])
+    am = _am_control()
     source_text = _source_text()
-    _check_budget(descriptors, source_text, source_sha, renderer_sha)
-    if shell_id == "architecture-manager":
-        desc = AM_CONTROL
-        expected = _expected_map(desc, source_text, source_sha, renderer_sha)
-        target_info = {"root": "repo", "path": AM_CONTROL["path"]}
-    elif shell_id in [d["shellId"] for d in descriptors]:
-        desc = next(d for d in descriptors if d["shellId"] == shell_id)
-        expected = _expected_map(desc, source_text, source_sha, renderer_sha)
+    if shell_id == am["shellId"]:
+        desc = am
+        descriptors = []
+        include_am = True
+    else:
+        desc = _descriptor(shell_id)
+        descriptors = [desc]
+        include_am = False
+    _check_budget(descriptors, source_text, source_sha, renderer_sha, include_am=include_am)
+    expected = _expected_map(desc, source_text, source_sha, renderer_sha)
+    if shell_id == am["shellId"]:
+        target_info = {"root": am["root"], "path": am["path"]}
+    else:
         primary = _primary_target(desc)
         target_info = {"root": primary["root"], "path": primary["path"]}
-    else:
-        raise ProjectorError("INVALID_REQUEST", "unknown shell: " + str(shell_id))
     rows = []
     for name, data in expected.items():
         rows.append({"path": name, "sha256": _sha256_bytes(data), "bytes": len(data),
                      "content": data.decode("utf-8")})
     return {"ok": True, "shellId": shell_id, "sourceSha256": source_sha,
-            "rendererSha256": renderer_sha, "target": target_info, "artifacts": rows}
+            "rendererSha256": renderer_sha, "coreRendererSha256": renderer_sha,
+            "descriptorSha256": _descriptor_sha(desc), "packageSha256": package_sha,
+            "target": target_info, "artifacts": rows}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="projector.py")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("validate")
+    validate_p = sub.add_parser("validate")
+    validate_p.add_argument("--only", action="append", default=None)
     budget_p = sub.add_parser("budget")
     budget_p.set_defaults(command="budget")
     plan_p = sub.add_parser("plan")
@@ -1241,11 +1431,12 @@ def main(argv=None):
     try:
         args = parser.parse_args(argv)
         if args.command == "validate":
-            result = validate()
+            result = validate(args.only)
         elif args.command == "budget":
-            source_sha, renderer_sha = _identity()
+            identity = _identity()
             descriptors = _descriptors()
-            result = _budget_report(descriptors, _source_text(), source_sha, renderer_sha)
+            result = _budget_report(descriptors, _source_text(), identity["sourceSha256"],
+                                    identity["rendererSha256"])
         elif args.command == "plan":
             result = plan(args.shell)
         elif args.command == "render":

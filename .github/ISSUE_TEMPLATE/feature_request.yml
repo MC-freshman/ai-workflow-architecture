@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose a new capability or improvement for 榫卯（Sunmao）.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Please search existing issues and explain the problem before proposing an implementation.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user-visible problem or gap are you hitting? Include the current workaround if any.
+    validations:
+      required: true
+  - type: dropdown
+    id: plane
+    attributes:
+      label: Affected architecture plane or scope
+      multiple: true
+      options:
+        - control plane
+        - executor plane
+        - contract plane
+        - governance plane
+        - shared resource (tool/agent/software)
+        - architecture-manager workbench
+        - public starter or docs
+    validations:
+      required: true
+  - type: textarea
+    id: portability
+    attributes:
+      label: Portability impact
+      description: How should this behave across Windows, macOS, Linux, different workspace roots, and the flat starter export?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List concrete, verifiable conditions that make the request done.
+    validations:
+      required: true

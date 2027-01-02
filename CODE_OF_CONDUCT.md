@@ -19,4 +19,10 @@ We are committed to providing a welcoming, respectful, and harassment-free envir
 
 ## Enforcement
 
-Maintainers may edit, lock, or remove comments, issues, or pull requests that violate this Code of Conduct, and may restrict repeat offenders from repository participation. Concerns may be raised with the repository maintainers via GitHub moderation/reporting tools on `MC-freshman/ai-workflow-architecture`.
+Maintainers may edit, lock, or remove comments, issues, or pull requests that violate this Code of Conduct, and may restrict repeat offenders from repository participation.
+
+## Reporting and Moderation Contact
+
+- For **conduct, harassment, or abuse** concerns, use GitHub's report and moderation tools on the repository (`https://github.com/MC-freshman/ai-workflow-architecture`) — for example, report the specific comment, issue, pull request, or profile, or contact the maintainers through the repository's GitHub profile/contact links. Include links or screenshots where possible, and avoid reposting private or personal data in public threads.
+- For **security vulnerabilities** or accidental exposure of credentials/personal paths, do **not** open a public issue; use GitHub Private Vulnerability Reporting at `https://github.com/MC-freshman/ai-workflow-architecture/security/advisories`.
+- Reports are reviewed by the repository maintainers, who will keep reporter identity and details as private as GitHub's moderation tooling allows.

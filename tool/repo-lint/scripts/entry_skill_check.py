@@ -1,6 +1,6 @@
 """O8 检查器：入口技能不得硬编码共享资源版本号（示例：wfat 驱动路径）。
 
-用法：python -B scripts/entry_skill_check.py --root <仓根> [--root C:\\Users\\wk\\.codebuddy]
+用法：python -B scripts/entry_skill_check.py --root <仓根> [--root <home>\\.codebuddy]
 退出码 0 = 无硬编码，1 = 有（JSON 列出）。
 """
 import argparse

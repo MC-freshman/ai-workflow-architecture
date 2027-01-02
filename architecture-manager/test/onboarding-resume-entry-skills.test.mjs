@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { automaticJournalPath, onboardingResumePreview } from '../src/domains/platforms/onboarding-resume.mjs';
 
-const PYTHON = '<local-user-path>';
+const PYTHON = 'C:/Users/example/.workbuddy/binaries/python/versions/3.13.12/python.exe';
 const PLATFORM = 'doubao';
 
 function journalFixture(t, label) {

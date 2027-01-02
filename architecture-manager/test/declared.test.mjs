@@ -15,17 +15,17 @@ function seedPlatform(root,platformId,{workflowVersions={},agentVersions=null}={
 
 test('a declared version is read from either a bare version or a release path',()=>{
   assert.equal(declaredVersion('0.6.5'),'0.6.5');
-  assert.equal(declaredVersion('<workspace-root>\\tool\\repo-lint\\versions\\0.6.5'),'0.6.5');
-  assert.equal(declaredVersion('<workspace-root>/tool/repo-lint/versions/0.6.5'),'0.6.5');
+  assert.equal(declaredVersion('C:\\workspace\\tool\\repo-lint\\versions\\0.6.5'),'0.6.5');
+  assert.equal(declaredVersion('C:/workspace/tool/repo-lint/versions/0.6.5'),'0.6.5');
   assert.equal(declaredVersion(''),null);
   assert.equal(declaredVersion(null),null);
   assert.equal(declaredVersion('not-a-version'),null);
-  assert.equal(declaredVersion('<workspace-root>/tool/repo-lint/versions/current'),null,'a moving pointer is not an exact version');
+  assert.equal(declaredVersion('C:/workspace/tool/repo-lint/versions/current'),null,'a moving pointer is not an exact version');
 });
 
 test('only the cells whose version the platform declares are overridden',(t)=>{
   const root=mkdtempSync(join(tmpdir(),'declared-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
-  seedPlatform(root,'one-client',{workflowVersions:{'repo-lint':'<workspace-root>/tool/repo-lint/versions/0.6.5','novel-writer':'2.1.1'},agentVersions:{'novel-writer':'4.0.1'}});
+  seedPlatform(root,'one-client',{workflowVersions:{'repo-lint':'C:/workspace/tool/repo-lint/versions/0.6.5','novel-writer':'2.1.1'},agentVersions:{'novel-writer':'4.0.1'}});
   const defaults=declaredDefaults({workspaceRoot:root,platformId:'one-client'});
   assert.deepEqual(defaults.workflow,{'repo-lint':'0.6.5','novel-writer':'2.1.1'});
   assert.deepEqual(defaults.agent,{'novel-writer':'4.0.1'});
@@ -48,12 +48,12 @@ test('a platform without a bridge declaration overrides nothing',(t)=>{
 // The judge command line is the contract that broke: the matrix used the shared pointer for a cell
 // whose platform declares another version. This asserts the command actually carries the override.
 function matrixArgsFor(root,platformId,{selection,only=null}={}) {
-  return buildMatrixArgs({configPath:join(root,platformId,'bridge','runner-config.json'),out:join(root,platformId,'runtime','manager-check','fixture'),matrixPath:join(root,platformId,'runtime','manager-check','fixture','matrix.json'),matrix:'<workspace-root>/tool/architecture-ops/versions/1.5.2/architecture_ops/invocation_matrix.py',exceptionsPath:null,selection,only,platformId,workspaceRoot:root});
+  return buildMatrixArgs({configPath:join(root,platformId,'bridge','runner-config.json'),out:join(root,platformId,'runtime','manager-check','fixture'),matrixPath:join(root,platformId,'runtime','manager-check','fixture','matrix.json'),matrix:'C:/workspace/tool/architecture-ops/versions/1.5.2/architecture_ops/invocation_matrix.py',exceptionsPath:null,selection,only,platformId,workspaceRoot:root});
 }
 
 test('the judge command line carries the platform declaration instead of the shared pointer',(t)=>{
   const root=mkdtempSync(join(tmpdir(),'declared-args-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
-  seedPlatform(root,'dsh-like',{workflowVersions:{'repo-lint':'<workspace-root>/tool/repo-lint/versions/0.6.5'}});
+  seedPlatform(root,'dsh-like',{workflowVersions:{'repo-lint':'C:/workspace/tool/repo-lint/versions/0.6.5'}});
   const full={kind:'full',selected:['workflow:repo-lint','workflow:expert-task','agent:novel-writer']};
   const args=matrixArgsFor(root,'dsh-like',{selection:full});
   const at=args.indexOf('--targets');
