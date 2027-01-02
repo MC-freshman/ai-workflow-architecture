@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import nodeFs, { appendFileSync, closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, relative, resolve, sep } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { tmpdir } from "node:os";
+import { homedir } from "node:os";
 import { AsyncLocalStorage } from "node:async_hooks";
 //#region \0rolldown/runtime.js
 var __create = Object.create;
@@ -83,8 +83,13 @@ function targetPath(workspaceRoot, relativePath) {
 	if (rel.startsWith(`..${sep}`) || rel === ".." || /^[A-Za-z]:/i.test(rel)) throw new Error("TRANSACTION_TARGET_OUTSIDE_WORKSPACE");
 	return target;
 }
-function defaultAuditRoot() {
-	return join(process.env.LOCALAPPDATA || tmpdir(), "ArchitectureManager", "audit");
+function appDataRoot({ platform = process.platform, env = process.env, home = homedir() } = {}) {
+	if (platform === "win32") return env.LOCALAPPDATA || join(home, "AppData", "Local");
+	if (platform === "darwin") return join(home, "Library", "Application Support");
+	return env.XDG_DATA_HOME || join(home, ".local", "share");
+}
+function defaultAuditRoot(options = {}) {
+	return join(appDataRoot(options), "ArchitectureManager", "audit");
 }
 //#endregion
 //#region src/core/json.mjs
@@ -95,7 +100,7 @@ function parseJson(text) {
 	return JSON.parse(String(text).replace(/^\uFEFF/, ""));
 }
 //#endregion
-//#region src/domains/resources/integrity.mjs
+//#region src/core/release-files.mjs
 function releaseFiles(directory, prefix = "") {
 	return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
 		const name = prefix + entry.name;
@@ -103,6 +108,8 @@ function releaseFiles(directory, prefix = "") {
 		return entry.isDirectory() ? releaseFiles(join(directory, entry.name), name + "/") : [name];
 	}).sort();
 }
+//#endregion
+//#region src/domains/resources/integrity.mjs
 function verifyFrozenDirectory(directory, { hashFile = (path) => sha256(readFileSync(path)) } = {}) {
 	if (!existsSync(directory) || !existsSync(join(directory, "SHA256SUMS"))) throw Error("TARGET_VERSION_NOT_FROZEN");
 	if (lstatSync(directory).isSymbolicLink()) throw Error("RELEASE_SYMBOLIC_LINK");

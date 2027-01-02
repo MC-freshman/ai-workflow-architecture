@@ -84,7 +84,19 @@ class ProjectorError(RuntimeError):
         self.message = message
 
 
+def _find_workspace_root(start):
+    here = Path(start).resolve()
+    for _ in range(ROOT_MAX_UP + 1):
+        if all((here / marker).is_dir() for marker in ROOT_MARKERS):
+            return here
+        if here.parent == here:
+            break
+        here = here.parent
+    return None
+
+
 def _repo_root():
+    script_root = _find_workspace_root(Path(__file__).resolve().parent)
     env_root = os.environ.get("AI_ROOT")
     if env_root:
         candidate = Path(env_root).expanduser()
@@ -92,20 +104,28 @@ def _repo_root():
             resolved = candidate.resolve()
         except OSError:
             resolved = candidate
-        if all((resolved / marker).is_dir() for marker in ROOT_MARKERS):
-            return resolved
-        raise ProjectorError("ROOT_NOT_FOUND", "AI_ROOT does not contain tool/, agent/ and software/")
-    here = Path(__file__).resolve().parent
-    for _ in range(ROOT_MAX_UP + 1):
-        if all((here / marker).is_dir() for marker in ROOT_MARKERS):
-            return here
-        if here.parent == here:
-            break
-        here = here.parent
+        if not all((resolved / marker).is_dir() for marker in ROOT_MARKERS):
+            raise ProjectorError("ROOT_NOT_FOUND", "AI_ROOT does not contain tool/, agent/ and software/")
+        if script_root is not None and os.path.normcase(str(resolved)) != os.path.normcase(str(script_root)):
+            raise ProjectorError(
+                "ROOT_CONFLICT",
+                "AI_ROOT (%s) does not match script workspace root (%s); "
+                "refusing cross-workspace access. Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) "
+                "or run the script inside AI_ROOT." % (resolved, script_root),
+            )
+        return resolved
+    if script_root is not None:
+        return script_root
     raise ProjectorError("ROOT_NOT_FOUND", "cannot locate repo root containing tool/, agent/ and software/")
 
 
-BASE = _repo_root()
+try:
+    BASE = _repo_root()
+except ProjectorError as _root_error:
+    if __name__ == "__main__":
+        print(json.dumps({"ok": False, "error": {"code": _root_error.code, "message": _root_error.message}}, ensure_ascii=False))
+        raise SystemExit(2)
+    raise
 
 
 def _validate_client_map_doc(doc):

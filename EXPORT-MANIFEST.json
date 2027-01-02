@@ -1,7 +1,7 @@
 {
   "schema": "ai-public-export-manifest/v2",
   "profile": "starter",
-  "generatedAt": "2027-01-02T08:01:19.815Z",
+  "generatedAt": "2027-01-02T08:33:18.343Z",
   "sourceHead": "0388612ec15d5c9fa45b3accfd1e0c42fc372a2e",
   "privateHistoryImported": false,
   "removedPrefixes": [
@@ -147,6 +147,7 @@
     "architecture-manager/src/runtime/entry-skills/wfa/SKILL.md",
     "architecture-manager/src/runtime/entry-skills/wfat/SKILL.md",
     "architecture-manager/src/runtime/launch-pack/AGENTS.md.tmpl",
+    "architecture-manager/src/runtime/platform_defaults.mjs",
     "architecture-manager/src/runtime/starter-shell/hosts/local.json",
     "architecture-manager/src/runtime/starter-shell/local/bridge.json",
     "architecture-manager/src/runtime/starter-shell/manifest.json",

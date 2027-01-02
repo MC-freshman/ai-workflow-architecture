@@ -96,7 +96,7 @@
     {
       "id": "wf-kernel",
       "path": "wf-kernel",
-      "sha256": "df4f2be46c3e",
+      "sha256": "4d38b7614f09",
       "state": "active",
       "kind": "tool",
       "enabled": true
@@ -104,7 +104,7 @@
     {
       "id": "harness-adapters",
       "path": "harness-adapters",
-      "sha256": "97733f690a86",
+      "sha256": "d88df39b30d6",
       "state": "active",
       "kind": "tool",
       "enabled": true
@@ -112,7 +112,7 @@
     {
       "id": "environment-bridge",
       "path": "environment-bridge",
-      "sha256": "e7fa63a8a2fd",
+      "sha256": "4bb896a54da9",
       "state": "active",
       "kind": "tool",
       "enabled": true

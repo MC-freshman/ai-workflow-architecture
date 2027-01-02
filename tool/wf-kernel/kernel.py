@@ -50,9 +50,34 @@ class ConfigPathError(RuntimeError):
     def as_dict(self):
         return {'ok': False, 'code': self.code, 'message': self.reason, 'value': self.value}
 
+def _find_workspace_root(start):
+    current = Path(start).resolve()
+    searched = []
+    for _ in range(ROOT_MAX_UP + 1):
+        searched.append(current)
+        if all(((current / marker).is_dir() for marker in ROOT_MARKERS)):
+            return (current, searched)
+        if current.parent == current:
+            break
+        current = current.parent
+    return (None, searched)
+
+class RootConflict(RootUnresolved):
+    code = 'ROOT_CONFLICT'
+
+    def __init__(self, env_root, script_root):
+        Exception.__init__(self, f'AI_ROOT ({env_root}) does not match script workspace root ({script_root}); refusing cross-workspace access. Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) or run the script inside AI_ROOT.')
+        self.env_root = str(env_root)
+        self.script_root = str(script_root)
+
+    def as_dict(self):
+        return {'ok': False, 'code': self.code, 'message': str(self), 'envRoot': self.env_root, 'scriptRoot': self.script_root}
+
 def _resolve_root(start=None):
-    """#41 根推导：AI_ROOT 若设用它且必须是有效三仓根；否则从当前文件向上（本层 + 最多 6 层）
-    找同时含 tool/、agent/、software/ 的目录作为仓根；找不到抛结构化错误。"""
+    """#41 根推导：脚本所在三仓根优先校验，AI_ROOT 若设且与脚本所在仓根冲突则快速失败（ROOT_CONFLICT），
+    防止跨工作区静默劫持；找不到抛结构化错误。"""
+    anchor = Path(start) if start is not None else Path(__file__).resolve().parent
+    (script_root, searched) = _find_workspace_root(anchor)
     env_root = os.environ.get('AI_ROOT')
     if env_root:
         candidate = Path(env_root).expanduser()
@@ -60,18 +85,13 @@ def _resolve_root(start=None):
             resolved = candidate.resolve()
         except OSError:
             resolved = candidate
-        if all(((resolved / marker).is_dir() for marker in ROOT_MARKERS)):
-            return resolved
-        raise RootUnresolved(candidate, [candidate])
-    current = Path(start) if start is not None else Path(__file__).resolve().parent
-    searched = []
-    for _ in range(ROOT_MAX_UP + 1):
-        searched.append(current)
-        if all(((current / marker).is_dir() for marker in ROOT_MARKERS)):
-            return current
-        if current.parent == current:
-            break
-        current = current.parent
+        if not all(((resolved / marker).is_dir() for marker in ROOT_MARKERS)):
+            raise RootUnresolved(candidate, [candidate])
+        if script_root is not None and os.path.normcase(str(resolved)) != os.path.normcase(str(script_root)):
+            raise RootConflict(resolved, script_root)
+        return resolved
+    if script_root is not None:
+        return script_root
     raise RootUnresolved(searched[0], searched)
 
 def _init_base():

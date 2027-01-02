@@ -5,8 +5,8 @@
   "generatedBy": "architecture-manager/scripts/generate-starter-shell.mjs",
   "runtimeComponentVersion": "1.0.1",
   "adapterSourceSha256": "5f60d6b0592e61523dec0f1c4f970fb530a966db635280e21b8d081f300e3266",
-  "adapterRendererSha256": "4d87a2023b67254377be44c2e690c9ba4105f1269077cde08b287b592dcfeb51",
-  "adapterPackageSha256": "97733f690a86d5d49ae18a117012ceef1a461edebddbbd461f8ee980a57cc78a",
+  "adapterRendererSha256": "4693abcd997135925712948b0b89223a36d1512c0b057936b2783fb2f571d253",
+  "adapterPackageSha256": "d88df39b30d6a29a21ad1bcf94a00df88dc6d3822424f56382c1283be32ca8ba",
   "files": {
     "README.md": "31023757773f6a2ff3a9c928b0d82d91ba75090f36821c0a34ac19290a2d21e9",
     "config/client-map.json": "9112c039ffc12c42a2e46fd7d2d84e93d598695c911ab9923c643c8e6d3745b9",
@@ -14,8 +14,8 @@
     "local/bridge.json": "b9eda603e99b47f1b5757a117ac080871100b7fb62a9b78a7273cf3cdc3b3227",
     "local/bridge/capabilities.json": "008bc22b4c4bba348da739cdc97a8490f6a1ffc0282e0164f3196317d2b6b422",
     "local/bridge/runner-config.json": "1ac07f9862c0f25e3da4338b1139a3ebab2d7bcf910e48c3da7720158f680dad",
-    "skills/wf/SKILL.md": "82b405a2b9c3be6b49980465700bec65aa6ca9812ac616acc4d599e88f41aaa5",
-    "skills/wfa/SKILL.md": "f4383403a4da4edefb189a1131999c3b9f94ed44e33743bf6f2c4e72125b7fc4",
-    "skills/wfat/SKILL.md": "85ca7e9f174b689545a300279b7f1c88d6f716c0df5519820345e2641b89a52c"
+    "skills/wf/SKILL.md": "95536f13e3a7b03b1c8d28f63c8ca0f06c19552e46d37f4799c06e3b397b14df",
+    "skills/wfa/SKILL.md": "3b66c6771addb2e8303d79d935477b36a5ea25f500647de39af431518751ff6d",
+    "skills/wfat/SKILL.md": "e78142497292a57c7f4114ff89fdf4fe976b0e6af8ce7afe82181479ddca2e62"
   }
 }
