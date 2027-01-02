@@ -7,10 +7,20 @@
     "scripts/export-governance-public.mjs"
   ],
   "exports": [
+    "STARTER_AGENT_PACKAGES",
     "STARTER_DOCS",
     "STARTER_DOC_METADATA",
+    "STARTER_SOFTWARE_PACKAGES",
     "STARTER_TEMPLATE_DIRS",
     "STARTER_TEMPLATE_FILES",
+    "STARTER_TOOL_PACKAGES",
+    "assertNoSecretContent",
+    "assertStarterShellInSync",
+    "buildStarterExportManifest",
+    "isBannedExportPath",
+    "isStarterAllowedPath",
+    "listStarterWorkingTreeChanges",
+    "summarizeFiles",
     "summarizeRemovedFiles"
   ],
   "engines": {
@@ -38,7 +48,9 @@
     "write": [],
     "channels": []
   },
-  "dependsOn": [],
+  "dependsOn": [
+    "gate-check-public-tree"
+  ],
   "runtimeCoupling": [],
   "replacement": {
     "replaceable": true,

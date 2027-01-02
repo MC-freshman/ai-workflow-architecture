@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 import {
   applyLocalBootstrapPlan, buildLocalBootstrapPlan, detectLocalBootstrapState, verifyStarterShell
 } from '../src/domains/platforms/workspace-bootstrap-local.mjs';
+import {
+  applyNewClientOnboardingPlan, buildNewClientOnboardingPlan
+} from '../src/domains/platforms/client-onboarding.mjs';
 import { validateClientMap } from '../src/core/client-map.mjs';
 
 const MANAGER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -87,6 +90,26 @@ function copyInto(root, rel, { skipTests = false } = {}) {
   });
 }
 
+function resealFixtureAdapter(adapterDir) {
+  const sumsPath = join(adapterDir, 'SHA256SUMS');
+  const entries = [];
+  const walk = (dir) => {
+    for (const item of readdirSync(dir, { withFileTypes: true })) {
+      if (item.name === '__pycache__' || item.name === '.pytest_cache' || item.name === '.mypy_cache' || item.name === '.ruff_cache') continue;
+      const abs = join(dir, item.name);
+      if (item.isDirectory()) {
+        walk(abs);
+      } else if (item.isFile() && abs !== sumsPath) {
+        const rel = abs.slice(adapterDir.length + 1).replace(/\\/g, '/');
+        entries.push({ rel, digest: sha256(readFileSync(abs)) });
+      }
+    }
+  };
+  walk(adapterDir);
+  entries.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+  writeFileSync(sumsPath, entries.map((entry) => `${entry.digest}  ${entry.rel}\n`).join(''));
+}
+
 // Minimal cloned workspace: kernel packages, adapters and analyzer agent only.
 // Host descriptors are emptied so every scenario starts from a known state.
 function fixture(t, { homeDirs = [], workspaceDirs = [] } = {}) {
@@ -107,6 +130,9 @@ function fixture(t, { homeDirs = [], workspaceDirs = [] } = {}) {
     'tool/repo-lint', 'tool/runtime-contracts', 'tool/team-group', 'tool/registry.json',
     'agent/registry.json', 'agent/data-analyst', 'software/registry.json'
   ]) copyInto(root, rel);
+  // Hermetic fixture: hosts were stripped and tests skipped above, so re-seal
+  // the cloned package to keep its own SHA256SUMS self-consistent.
+  resealFixtureAdapter(join(root, 'tool', 'harness-adapters'));
   for (const dir of homeDirs) mkdirSync(join(home, ...dir.split('/')), { recursive: true });
   for (const dir of workspaceDirs) mkdirSync(join(root, ...dir.split('/')), { recursive: true });
   const env = {
@@ -366,12 +392,12 @@ test('buildLocalBootstrapPlan binds hashes, stays read-only and rejects unsafe i
   assert.equal(plan.starterShell.adapterRendererSha256, starter.manifest.adapterRendererSha256);
   assert.equal(plan.starterShell.platformId, 'local');
   assert.equal(plan.impact.mode, 'reset');
-  assert.equal(plan.impact.willResealAdapter, true);
+  assert.equal(plan.impact.willResealAdapter, false);
   assert.deepEqual(plan.steps, [
     '写入本地平台配置与运行时目录',
     '写入客户端映射',
     '写入宿主描述符',
-    '重封 harness-adapters SHA256SUMS',
+    '保留 harness-adapters SHA256SUMS 字节原样',
     '渲染入口技能并校验',
     '经环境桥应用本地壳',
     'kernel.py select 冒烟'
@@ -408,12 +434,13 @@ test('buildLocalBootstrapPlan binds hashes, stays read-only and rejects unsafe i
   ]);
   for (const rel of [
     'local/bridge.json', 'local/bridge/runner-config.json', 'local/bridge/capabilities.json',
-    'config/client-map.json', 'tool/harness-adapters/hosts/local.json',
-    'tool/harness-adapters/hosts/codebuddy.json', 'tool/harness-adapters/SHA256SUMS',
+    'config/client-map.json', 'hosts/local.json', 'hosts/codebuddy.json',
     'local/skills/wf/SKILL.md', 'local/skills/wfa/SKILL.md', 'local/skills/wfat/SKILL.md',
     '.codebuddy/skills/wf/SKILL.md', '.codebuddy/skills/wfa/SKILL.md', '.codebuddy/skills/wfat/SKILL.md'
   ]) assert.ok(plan.filesToWrite.includes(rel), rel);
-  assert.equal(plan.filesToWrite.length, 13);
+  assert.equal(plan.filesToWrite.includes('tool/harness-adapters/SHA256SUMS'), false);
+  assert.equal(plan.filesToWrite.some((rel) => rel.startsWith('tool/harness-adapters/hosts/')), false);
+  assert.equal(plan.filesToWrite.length, 12);
   assert.deepEqual(treeDigest(f.root), before);
 
   assertCode(() => buildLocalBootstrapPlan({ ...base, platformId: 'x' }), 'INVALID_PLATFORM_ID');
@@ -451,10 +478,14 @@ test('buildLocalBootstrapPlan binds hashes, stays read-only and rejects unsafe i
 
 test('missing declared platforms stay blocked until reset, then reset removes stale host descriptors', (t) => {
   const f = fixture(t);
-  const hostsDir = join(f.root, 'tool/harness-adapters/hosts');
+  const engineHostsDir = join(f.root, 'tool/harness-adapters/hosts');
+  const hostsDir = join(f.root, 'hosts');
+  mkdirSync(hostsDir, { recursive: true });
   writeFileSync(join(hostsDir, 'codex.json'), JSON.stringify({
     shellId: 'codex', targets: [{ root: 'repo', path: '.codex/skills' }], writeSet: []
   }, null, 2));
+  const sumsPath = join(f.root, 'tool/harness-adapters/SHA256SUMS');
+  const sumsBefore = readFileSync(sumsPath);
   mkdirSync(join(f.root, 'config'), { recursive: true });
   writeFileSync(join(f.root, 'config', 'client-map.json'), JSON.stringify({
     schema: 'ai-client-map/v1',
@@ -504,6 +535,10 @@ test('missing declared platforms stay blocked until reset, then reset removes st
   assert.equal(existsSync(join(hostsDir, 'codex.json')), false);
   assert.equal(existsSync(join(hostsDir, 'local.json')), true);
   assert.equal(existsSync(join(hostsDir, 'codebuddy.json')), true);
+  assert.equal(existsSync(join(engineHostsDir, 'codex.json')), false);
+  assert.equal(existsSync(join(engineHostsDir, 'local.json')), false);
+  assert.equal(existsSync(join(engineHostsDir, 'codebuddy.json')), false);
+  assert.equal(readFileSync(sumsPath).equals(sumsBefore), true);
   assert.equal(existsSync(join(f.root, 'codex')), false);
   const map = JSON.parse(readFileSync(join(f.root, 'config', 'client-map.json'), 'utf8'));
   assert.deepEqual(map, plan.finalClientMap);
@@ -513,17 +548,19 @@ test('missing declared platforms stay blocked until reset, then reset removes st
   const backupMeta = JSON.parse(readFileSync(join(backupAbs, 'backup.json'), 'utf8'));
   assert.equal(backupMeta.schema, 'ai-local-bootstrap-backup/v1');
   assert.ok(Object.keys(backupMeta.files).includes('config/client-map.json'));
-  assert.ok(Object.keys(backupMeta.files).includes('tool/harness-adapters/hosts/codex.json'));
+  assert.ok(Object.keys(backupMeta.files).includes('hosts/codex.json'));
   assert.equal(readFileSync(join(backupAbs, 'config', 'client-map.json'), 'utf8'), JSON.stringify({
     schema: 'ai-client-map/v1',
     platforms: ['codex'],
     clients: [{ client: 'codex', platform: 'codex', dispatch: 'runnable', status: 'active', displayName: 'Codex' }]
   }, null, 2));
-  assert.equal(existsSync(join(backupAbs, 'tool', 'harness-adapters', 'hosts', 'codex.json')), true);
+  assert.equal(existsSync(join(backupAbs, 'hosts', 'codex.json')), true);
 });
 
 test('apply completes seven steps for local + codebuddy, retires old shadows and keeps activation unverified', (t) => {
   const f = fixture(t, { homeDirs: ['.codebuddy/skills/wf'] });
+  const sumsPath = join(f.root, 'tool/harness-adapters/SHA256SUMS');
+  const sumsBefore = readFileSync(sumsPath);
   writeFileSync(join(f.home, '.codebuddy', 'skills', 'wf', 'SKILL.md'), '# old shadow [client:codebuddy]\n');
   const base = {
     workspaceRoot: f.root, homeDir: f.home, env: f.env,
@@ -592,11 +629,19 @@ test('apply completes seven steps for local + codebuddy, retires old shadows and
   const required = [
     'local/bridge.json', 'local/bridge/runner-config.json', 'local/bridge/capabilities.json',
     'local/runtime/runs', 'local/runtime/tmp', 'local/runtime/logs',
-    'tool/harness-adapters/hosts/local.json', 'tool/harness-adapters/hosts/codebuddy.json',
+    'hosts/local.json', 'hosts/codebuddy.json',
     'local/skills/wf/SKILL.md', 'local/skills/wfa/SKILL.md', 'local/skills/wfat/SKILL.md',
     '.codebuddy/skills/wf/SKILL.md', '.codebuddy/skills/wfa/SKILL.md', '.codebuddy/skills/wfat/SKILL.md'
   ];
   for (const rel of required) assert.ok(existsSync(join(f.root, ...rel.split('/'))), rel);
+  // S1A-HOSTS-01: the sealed engine package must stay byte-identical.
+  assert.equal(result.steps.reseal.ok, true);
+  assert.equal(result.steps.reseal.skipped, true);
+  assert.equal(result.steps.reseal.sha256, sha256(sumsBefore));
+  assert.equal(readFileSync(sumsPath).equals(sumsBefore), true);
+  for (const name of ['local.json', 'codebuddy.json']) {
+    assert.equal(existsSync(join(f.root, 'tool/harness-adapters/hosts', name)), false, name);
+  }
   const bridge = JSON.parse(readFileSync(join(f.root, 'local/bridge.json'), 'utf8'));
   assert.equal(bridge.platform, 'local');
   assert.equal(bridge.displayName, 'Local Default');
@@ -613,9 +658,9 @@ test('apply completes seven steps for local + codebuddy, retires old shadows and
   assert.deepEqual(capabilities.checks, {});
   assert.ok(capabilities.declaredAbsent.includes('wsl-backend'));
   assert.ok(capabilities.declaredAbsent.includes('software-recipe-binding'));
-  const localDescriptor = JSON.parse(readFileSync(join(f.root, 'tool/harness-adapters/hosts/local.json'), 'utf8'));
+  const localDescriptor = JSON.parse(readFileSync(join(f.root, 'hosts/local.json'), 'utf8'));
   assert.equal(localDescriptor.activation.status, 'unverified');
-  const codebuddyDescriptor = JSON.parse(readFileSync(join(f.root, 'tool/harness-adapters/hosts/codebuddy.json'), 'utf8'));
+  const codebuddyDescriptor = JSON.parse(readFileSync(join(f.root, 'hosts/codebuddy.json'), 'utf8'));
   assert.deepEqual(localDescriptor.rollbackSlot, { root: 'repo', path: '.sunmao/backup/harness-shell-vault/local' });
   assert.deepEqual(codebuddyDescriptor.rollbackSlot, { root: 'repo', path: '.sunmao/backup/harness-shell-vault/codebuddy' });
   assert.equal(JSON.stringify(localDescriptor).includes('inbox/'), false);
@@ -663,7 +708,7 @@ test('F1: bootstrap materializes .sunmao rollback slots and leaks no inbox/ harn
     ['local', '.sunmao/backup/harness-shell-vault/local'],
     ['codebuddy', '.sunmao/backup/harness-shell-vault/codebuddy']
   ]) {
-    const abs = join(f.root, 'tool', 'harness-adapters', 'hosts', `${shellId}.json`);
+    const abs = join(f.root, 'hosts', `${shellId}.json`);
     const raw = readFileSync(abs, 'utf8');
     const descriptor = JSON.parse(raw);
     assert.deepEqual(descriptor.rollbackSlot, { root: 'repo', path: expected }, shellId);
@@ -736,10 +781,12 @@ test('apply fails closed on unconfirmed, tampered or stale plans and rolls back 
   assert.equal(existsSync(join(f.root, 'config', 'client-map.json')), false);
   assert.equal(existsSync(join(f.root, 'local')), false);
   assert.deepEqual(readdirSync(join(f.root, 'tool', 'harness-adapters', 'hosts')), []);
+  assert.equal(existsSync(join(f.root, 'hosts')), false);
   assert.equal(existsSync(join(f.root, '.codebuddy')), false);
   assert.equal(readFileSync(join(f.root, 'tool', 'harness-adapters', 'SHA256SUMS')).equals(sumsBefore), true);
-  // Home receipt files created during bridge apply are rolled back as well.
+  // Workspace-scoped receipts created during bridge apply are rolled back as well.
   for (const shellId of ['local', 'codebuddy']) {
+    assert.equal(existsSync(join(f.root, '.sunmao', 'receipts', `${shellId}.json`)), false, shellId);
     assert.equal(existsSync(join(f.home, `.${shellId}`, 'harness-adapters', 'receipt.json')), false, shellId);
   }
   assert.deepEqual(treeDigest(f.home), beforeHome);
@@ -821,8 +868,9 @@ function codexJunctionFixture(t) {
   writeFileSync(join(f.root, 'codex', 'bridge.json'), '{"platform":"codex"}\n');
   writeFileSync(join(f.root, 'codex', 'bridge', 'runner-config.json'), '{}\n');
   copyInto(f.root, 'config/client-map.json');
+  mkdirSync(join(f.root, 'hosts'), { recursive: true });
   cpSync(join(WORKSPACE_ROOT, 'tool', 'harness-adapters', 'hosts'),
-    join(f.root, 'tool', 'harness-adapters', 'hosts'), { recursive: true });
+    join(f.root, 'hosts'), { recursive: true });
 
   const foreignHome = join(f.temp, 'foreign-codex-home');
   mkdirSync(join(foreignHome, 'harness-adapters'), { recursive: true });
@@ -927,6 +975,7 @@ test('QA-BOOT-03: apply rejects forged self-hashed plans with reserved client ID
   assert.deepEqual(treeDigest(f.home), beforeHome);
   assert.equal(existsSync(join(f.root, 'tool', 'skills')), false);
   assert.equal(existsSync(join(f.root, 'tool', 'harness-adapters', 'hosts', 'tool.json')), false);
+  assert.equal(existsSync(join(f.root, 'hosts', 'tool.json')), false);
 });
 
 test('QA-BOOT-05: CLI --home routes detect/preview/apply to fake home and leaves USERPROFILE untouched', (t) => {
@@ -954,8 +1003,8 @@ test('QA-BOOT-05: CLI --home routes detect/preview/apply to fake home and leaves
   assert.equal(applied.status, 0, applied.stderr || applied.stdout);
   const result = JSON.parse(applied.stdout);
   assert.equal(result.ok, true, JSON.stringify(result.error));
-  assert.equal(existsSync(join(f.home, '.local', 'harness-adapters', 'receipt.json')), true);
-  assert.equal(existsSync(join(f.home, '.codebuddy', 'harness-adapters', 'receipt.json')), true);
+  assert.equal(existsSync(join(f.root, '.sunmao', 'receipts', 'local.json')), true);
+  assert.equal(existsSync(join(f.root, '.sunmao', 'receipts', 'codebuddy.json')), true);
   assert.deepEqual(treeDigest(otherHome), {});
   assert.equal(JSON.stringify(result).includes(f.home), false, 'result must not leak absolute home path');
 });
@@ -1028,7 +1077,8 @@ test('WindowsApps Store python aliases are rejected and a real PATH Python is se
 
 function readyWorkspaceFixture(t, { tamperWorkbuddy = false } = {}) {
   const f = fixture(t, { homeDirs: ['.codebuddy'] });
-  const hostsDir = join(f.root, 'tool', 'harness-adapters', 'hosts');
+  const hostsDir = join(f.root, 'hosts');
+  mkdirSync(hostsDir, { recursive: true });
   for (const id of ['workbuddy', 'codebuddy', 'codex', 'antigravity']) {
     writeFileSync(join(hostsDir, `${id}.json`), readFileSync(join(WORKSPACE_ROOT, 'tool', 'harness-adapters', 'hosts', `${id}.json`)));
   }
@@ -1116,4 +1166,99 @@ test('workspaceMode=ready still fails closed and rolls back when a sibling shell
   assert.equal(readFileSync(join(f.root, 'config', 'client-map.json')).equals(beforeMap), true);
   assert.equal(readFileSync(join(f.root, 'tool', 'harness-adapters', 'SHA256SUMS')).equals(beforeSums), true);
   assert.equal(readFileSync(join(f.root, '.workbuddy', 'skills', 'wf', 'SKILL.md'), 'utf8'), 'local sibling tamper\n');
+});
+
+test('S1A-HOSTS-01: merged workspace hosts are visible to detect/plan/apply including client-onboarding descriptors', (t) => {
+  const f = fixture(t);
+  const sumsPath = join(f.root, 'tool', 'harness-adapters', 'SHA256SUMS');
+  const engineHostsDir = join(f.root, 'tool', 'harness-adapters', 'hosts');
+  const sumsBefore = readFileSync(sumsPath);
+
+  const firstPlan = buildLocalBootstrapPlan({
+    workspaceRoot: f.root, homeDir: f.home, env: f.env,
+    pythonExecutable: PYTHON, selectedClients: ['codebuddy']
+  });
+  const first = applyLocalBootstrapPlan(firstPlan, { confirmed: true, homeDir: f.home });
+  assert.equal(first.ok, true, JSON.stringify(first.error));
+  assert.equal(readFileSync(sumsPath).equals(sumsBefore), true);
+  assert.deepEqual(readdirSync(engineHostsDir), []);
+  assert.equal(existsSync(join(f.root, 'hosts', 'local.json')), true);
+  assert.equal(existsSync(join(f.root, 'hosts', 'codebuddy.json')), true);
+
+  // client-onboarding.mjs writes its descriptor to <workspace>/hosts/ as well.
+  const onboardingPlan = buildNewClientOnboardingPlan({
+    workspaceRoot: f.root, clientId: 'antigravity', displayName: 'Antigravity', platform: 'local',
+    targetRoot: 'repo', targetPath: '.agents/skills', shadowPaths: [], homeDir: f.home
+  });
+  assert.deepEqual(onboardingPlan.filesToWrite.map((item) => item.path), [
+    'config/client-map.json',
+    'hosts/antigravity.json',
+    '.agents/skills/wf/SKILL.md',
+    '.agents/skills/wfa/SKILL.md',
+    '.agents/skills/wfat/SKILL.md'
+  ]);
+  const onboarded = applyNewClientOnboardingPlan(onboardingPlan, { homeDir: f.home, confirmed: true });
+  assert.equal(onboarded.ok, true, JSON.stringify(onboarded.error || onboarded));
+  assert.equal(existsSync(join(f.root, 'hosts', 'antigravity.json')), true);
+  assert.equal(readFileSync(sumsPath).equals(sumsBefore), true);
+  assert.deepEqual(readdirSync(engineHostsDir), []);
+
+  const detected = detectLocalBootstrapState({ workspaceRoot: f.root, homeDir: f.home, env: f.env });
+  assert.equal(detected.workspaceMode, 'ready');
+  assert.deepEqual(detected.usablePlatforms, ['local']);
+
+  const mergedPlan = buildLocalBootstrapPlan({
+    workspaceRoot: f.root, homeDir: f.home, env: f.env,
+    pythonExecutable: PYTHON, selectedClients: ['codebuddy']
+  });
+  assert.equal(mergedPlan.workspaceMode, 'ready');
+  assert.deepEqual(mergedPlan.existingHostFiles, ['antigravity.json', 'codebuddy.json', 'local.json']);
+  assert.deepEqual(mergedPlan.removeHostFiles, []);
+  assert.equal(mergedPlan.filesToWrite.includes('tool/harness-adapters/SHA256SUMS'), false);
+
+  const mergedResult = applyLocalBootstrapPlan(mergedPlan, { confirmed: true, homeDir: f.home });
+  assert.equal(mergedResult.ok, true, JSON.stringify(mergedResult.error));
+  assert.equal(existsSync(join(f.root, 'hosts', 'antigravity.json')), true);
+  assert.equal(existsSync(join(engineHostsDir, 'antigravity.json')), false);
+  assert.equal(readFileSync(sumsPath).equals(sumsBefore), true);
+  assert.equal(mergedResult.steps.reseal.skipped, true);
+  assert.equal(mergedResult.steps.reseal.sha256, sha256(sumsBefore));
+});
+
+test('S1A-HOSTS-01: workspace hosts/ symlink escape is rejected and rollback removes created hosts/', (t) => {
+  const f = fixture(t);
+  const outside = join(f.temp, 'outside-hosts');
+  mkdirSync(outside, { recursive: true });
+  let linked = false;
+  try {
+    symlinkSync(outside, join(f.root, 'hosts'), process.platform === 'win32' ? 'junction' : 'dir');
+    linked = true;
+  } catch {
+    // Junction/symlink privilege unavailable; rollback assertion below still runs.
+  }
+  if (linked) {
+    const base = {
+      workspaceRoot: f.root, homeDir: f.home, env: f.env,
+      pythonExecutable: PYTHON, selectedClients: ['codebuddy']
+    };
+    assertCode(() => buildLocalBootstrapPlan(base), 'WORKSPACE_PATH_UNSAFE');
+    assert.deepEqual(treeDigest(outside), {});
+    rmSync(join(f.root, 'hosts'), { recursive: true, force: true });
+  }
+
+  const g = fixture(t);
+  const sumsPath = join(g.root, 'tool', 'harness-adapters', 'SHA256SUMS');
+  const sumsBefore = readFileSync(sumsPath);
+  const plan = buildLocalBootstrapPlan({
+    workspaceRoot: g.root, homeDir: g.home, env: g.env,
+    pythonExecutable: PYTHON, selectedClients: ['codebuddy']
+  });
+  rmSync(join(g.root, 'agent', 'data-analyst'), { recursive: true, force: true });
+  const result = applyLocalBootstrapPlan(plan, { confirmed: true, homeDir: g.home });
+  assert.equal(result.ok, false);
+  assert.equal(result.rolledBack, true);
+  assert.equal(result.error.code, 'SMOKE_SELECT_FAILED');
+  assert.equal(existsSync(join(g.root, 'hosts')), false);
+  assert.deepEqual(readdirSync(join(g.root, 'tool', 'harness-adapters', 'hosts')), []);
+  assert.equal(readFileSync(sumsPath).equals(sumsBefore), true);
 });

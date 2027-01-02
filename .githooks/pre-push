@@ -1,0 +1,8 @@
+#!/bin/sh
+# Local pre-push gate: public tree hygiene, portability/seals, starter-shell sync.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$root"
+node architecture-manager/scripts/check-public-tree.mjs --root . --check-gitignore
+node architecture-manager/scripts/check-portability.mjs --root . --strict-seals
+node architecture-manager/scripts/generate-starter-shell.mjs --check

@@ -25,6 +25,8 @@ jobs:
           python-version: '3.11'
       - name: Check portability and strict seals
         run: node architecture-manager/scripts/check-portability.mjs --root . --strict-seals
+      - name: Check public tree hygiene
+        run: node architecture-manager/scripts/check-public-tree.mjs --root . --check-gitignore
       - name: Check starter shell
         run: node architecture-manager/scripts/generate-starter-shell.mjs --check
       - name: Verify repository checksums when present

@@ -1,0 +1,9 @@
+{
+  "schema": "sunmao.engine/v1",
+  "version": "1.0.2",
+  "workspaceSchema": [
+    "sunmao.workspace/v1"
+  ],
+  "protocol": 1,
+  "seal": "REPOSITORY-SHA256SUMS"
+}

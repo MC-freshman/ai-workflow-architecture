@@ -1,6 +1,6 @@
 {
   "schema": "ai-manager-module/v1",
-  "generatedAt": "2027-01-02T06:03:45.416Z",
+  "generatedAt": "2027-01-02T10:05:41.650Z",
   "generatedFrom": {
     "operations": "src/core/operations.json",
     "domains": "src/domains/",
@@ -8,7 +8,7 @@
     "views": "src/app/view-definitions.json"
   },
   "summary": {
-    "moduleCount": 90,
+    "moduleCount": 93,
     "domainCount": 12,
     "panelCount": 30,
     "viewCount": 13,
@@ -1248,6 +1248,35 @@
       "replacement": null
     },
     {
+      "id": "gate-bootstrap-python",
+      "kind": "gate",
+      "entry": "scripts/bootstrap-python.mjs",
+      "files": [
+        "scripts/bootstrap-python.mjs"
+      ],
+      "exports": [
+        "applyPythonBootstrap",
+        "isWindowsAppsPath",
+        "parseLockfile",
+        "planPythonBootstrap",
+        "probePython",
+        "venvPythonPath"
+      ],
+      "replaceable": true,
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "impactScope": "门禁 digest",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M18",
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "gate-build-management-bridge",
       "kind": "gate",
       "entry": "scripts/build-management-bridge.mjs",
@@ -1327,6 +1356,34 @@
         "detectPersonalPathLabels",
         "isExcludedFromPersonalPathScan",
         "isSafeHomePlaceholder"
+      ],
+      "replaceable": true,
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "impactScope": "门禁 digest",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M18",
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-check-public-tree",
+      "kind": "gate",
+      "entry": "scripts/check-public-tree.mjs",
+      "files": [
+        "scripts/check-public-tree.mjs"
+      ],
+      "exports": [
+        "GITIGNORE_KEEP_PATHS",
+        "GITIGNORE_SAMPLE_PATHS",
+        "SECRET_SCAN_ALLOWLIST",
+        "denyReasonForPath",
+        "detectSecretLabels"
       ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",
@@ -1500,6 +1557,38 @@
       "replacement": null
     },
     {
+      "id": "gate-engine-update",
+      "kind": "gate",
+      "entry": "scripts/engine-update.mjs",
+      "files": [
+        "scripts/engine-update.mjs"
+      ],
+      "exports": [
+        "ENGINE_RUNTIME_PREFIX",
+        "ENGINE_TOOL_PACKAGES",
+        "applyEngineUpdate",
+        "enginePackageIdForPath",
+        "isProtectedEnginePath",
+        "planEngineUpdate",
+        "rollbackEngineUpdate",
+        "validateEngineDescriptor",
+        "writeAtomicFile"
+      ],
+      "replaceable": true,
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "impactScope": "门禁 digest",
+      "healthCheck": "test/module-registry.test.mjs",
+      "matrixRef": "M18",
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "gate-export-governance-public",
       "kind": "gate",
       "entry": "scripts/export-governance-public.mjs",
@@ -1507,10 +1596,20 @@
         "scripts/export-governance-public.mjs"
       ],
       "exports": [
+        "STARTER_AGENT_PACKAGES",
         "STARTER_DOCS",
         "STARTER_DOC_METADATA",
+        "STARTER_SOFTWARE_PACKAGES",
         "STARTER_TEMPLATE_DIRS",
         "STARTER_TEMPLATE_FILES",
+        "STARTER_TOOL_PACKAGES",
+        "assertNoSecretContent",
+        "assertStarterShellInSync",
+        "buildStarterExportManifest",
+        "isBannedExportPath",
+        "isStarterAllowedPath",
+        "listStarterWorkingTreeChanges",
+        "summarizeFiles",
         "summarizeRemovedFiles"
       ],
       "replaceable": true,
@@ -1625,9 +1724,13 @@
       ],
       "exports": [
         "DOCS_PROFILES",
+        "RELEASE_PROFILES",
+        "assessPublicChecks",
+        "checkVersionMatch",
         "gateExitCode",
         "readDocsProfiles",
-        "readJsonFile"
+        "readJsonFile",
+        "runPublicGate"
       ],
       "replaceable": true,
       "replacementContract": "conform 五段与 digest 语义不变",

@@ -33,6 +33,7 @@
     "channels": []
   },
   "dependsOn": [
+    "gate-export-governance-public",
     "mech-core"
   ],
   "runtimeCoupling": [],

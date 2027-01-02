@@ -100,26 +100,100 @@ EXPOSED_TOOLS = [WF_SUMMARY_TOOL, WF_RUN_TRACE_TOOL, WF_RUN_METRICS_TOOL]
 ALLOWED_TOOL_NAMES = frozenset(t['name'] for t in EXPOSED_TOOLS)
 
 
-def locate_repo_root(explicit: Optional[str] = None) -> Path:
-    if explicit:
-        cand = Path(explicit).expanduser().resolve()
-        if all((cand / marker).is_dir() for marker in ROOT_MARKERS):
-            return cand
-        raise ValueError('explicit --repo-root does not contain tool/, agent/, software/')
-    env_root = os.environ.get('AI_ROOT')
-    if env_root:
-        cand = Path(env_root).expanduser().resolve()
-        if all((cand / marker).is_dir() for marker in ROOT_MARKERS):
-            return cand
-        raise ValueError('AI_ROOT does not contain tool/, agent/, software/')
-    here = Path(__file__).resolve().parent
+class RootResolutionError(ValueError):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def _find_workspace_root(start: Path) -> Optional[Path]:
+    here = Path(start).resolve()
     for _ in range(ROOT_MAX_UP + 1):
         if all((here / marker).is_dir() for marker in ROOT_MARKERS):
             return here
         if here.parent == here:
             break
         here = here.parent
-    raise ValueError('cannot locate repo root containing tool/, agent/, software/')
+    return None
+
+
+def _load_workspace_env() -> Optional[Path]:
+    raw = os.environ.get('SUNMAO_WORKSPACE')
+    if not raw or not raw.strip():
+        return None
+    candidate = Path(raw).expanduser()
+    try:
+        resolved = candidate.resolve()
+    except OSError:
+        resolved = candidate
+    if not resolved.is_dir():
+        raise RootResolutionError('ROOT_NOT_FOUND', 'SUNMAO_WORKSPACE is not a directory: ' + raw)
+    manifest = resolved / 'sunmao.workspace.json'
+    if not manifest.is_file():
+        raise RootResolutionError('WORKSPACE_CONTRACT_INVALID', 'SUNMAO_WORKSPACE has no sunmao.workspace.json: ' + raw)
+    try:
+        doc = json.loads(manifest.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError) as exc:
+        raise RootResolutionError('WORKSPACE_CONTRACT_INVALID', 'sunmao.workspace.json unreadable or invalid: ' + str(exc))
+    if not isinstance(doc, dict) or doc.get('schema') != 'sunmao.workspace/v1':
+        raise RootResolutionError('WORKSPACE_SCHEMA_INVALID', 'workspace schema must be sunmao.workspace/v1')
+    engine = doc.get('engine')
+    if not isinstance(engine, dict) or not isinstance(engine.get('version'), str) or not engine.get('version'):
+        raise RootResolutionError('WORKSPACE_CONTRACT_INVALID', 'workspace engine.version is missing')
+    root_rel = engine.get('root', '.')
+    if not isinstance(root_rel, str) or not root_rel:
+        raise RootResolutionError('WORKSPACE_CONTRACT_INVALID', 'workspace engine.root is invalid')
+    try:
+        engine_root = (resolved / root_rel).resolve() if not Path(root_rel).is_absolute() else Path(root_rel).resolve()
+    except OSError:
+        raise RootResolutionError('WORKSPACE_CONTRACT_INVALID', 'workspace engine.root is invalid')
+    manifest_name = engine.get('manifest', 'sunmao.engine.json')
+    if not isinstance(manifest_name, str) or not manifest_name or Path(manifest_name).is_absolute() or '..' in Path(manifest_name).parts:
+        raise RootResolutionError('WORKSPACE_CONTRACT_INVALID', 'workspace engine.manifest is invalid')
+    engine_manifest = engine_root / manifest_name
+    if engine_manifest.is_file():
+        try:
+            edoc = json.loads(engine_manifest.read_text(encoding='utf-8-sig'))
+        except (OSError, ValueError) as exc:
+            raise RootResolutionError('WORKSPACE_CONTRACT_INVALID', 'sunmao.engine.json unreadable or invalid: ' + str(exc))
+        if not isinstance(edoc, dict) or edoc.get('schema') != 'sunmao.engine/v1':
+            raise RootResolutionError('WORKSPACE_SCHEMA_INVALID', 'engine schema must be sunmao.engine/v1')
+        if edoc.get('version') != engine['version']:
+            raise RootResolutionError('ENGINE_VERSION_MISMATCH', 'workspace requires engine %s but engine manifest is %s' % (engine['version'], edoc.get('version')))
+    return resolved
+
+
+def locate_repo_root(explicit: Optional[str] = None) -> Path:
+    if explicit:
+        cand = Path(explicit).expanduser().resolve()
+        if all((cand / marker).is_dir() for marker in ROOT_MARKERS):
+            return cand
+        raise ValueError('explicit --repo-root does not contain tool/, agent/, software/')
+    script_root = _find_workspace_root(Path(__file__).resolve().parent)
+    workspace_root = _load_workspace_env()
+    env_root = os.environ.get('AI_ROOT')
+    if env_root:
+        candidate = Path(env_root).expanduser()
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            resolved = candidate
+        if not all((resolved / marker).is_dir() for marker in ROOT_MARKERS):
+            raise RootResolutionError('ROOT_NOT_FOUND', 'AI_ROOT does not contain tool/, agent/, software/')
+        if script_root is not None and os.path.normcase(str(resolved)) != os.path.normcase(str(script_root)):
+            if workspace_root is None or os.path.normcase(str(resolved)) != os.path.normcase(str(workspace_root)):
+                raise RootResolutionError(
+                    'ROOT_CONFLICT',
+                    'AI_ROOT (%s) does not match script workspace root (%s); refusing cross-workspace access. '
+                    'Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) or run the script inside AI_ROOT.'
+                    % (resolved, script_root),
+                )
+        return resolved
+    if workspace_root is not None:
+        return workspace_root
+    if script_root is not None:
+        return script_root
+    raise RootResolutionError('ROOT_NOT_FOUND', 'cannot locate repo root containing tool/, agent/, software/')
 
 
 def validate_binding(repo_root: Path, end: str, client: str) -> None:
@@ -470,7 +544,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         repo_root = locate_repo_root(args.repo_root)
         validate_binding(repo_root, args.end, args.client)
     except ValueError as exc:
-        sys.stderr.write(_canonical_json({'ok': False, 'code': 'INVALID_REQUEST', 'message': str(exc)}) + '\n')
+        code = getattr(exc, 'code', 'INVALID_REQUEST')
+        sys.stderr.write(_canonical_json({'ok': False, 'code': code, 'message': str(exc)}) + '\n')
         sys.stderr.flush()
         return 2
     return serve_stdio(repo_root, pinned_end=args.end, pinned_client=args.client)

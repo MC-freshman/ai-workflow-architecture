@@ -31,7 +31,6 @@ const arg = (flag, dflt = null) => {
 };
 const check = argv.includes('--check');
 const managerRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-const root = resolve(arg('--root', process.env.AI_ROOT || join(managerRoot, '..')));
 const templatePath = join(managerRoot, 'src', 'runtime', 'launch-pack', 'AGENTS.md.tmpl');
 const registryRel = 'docs/doc-registry.json';
 const targetRel = 'AGENTS.md';
@@ -41,6 +40,31 @@ const fail = (code, message) => {
   console.error(JSON.stringify({ ok: false, error: { code, message } }, null, 2));
   process.exit(2);
 };
+
+const ROOT_MARKERS = ['tool', 'agent', 'software'];
+const isWorkspaceRoot = (dir) => ROOT_MARKERS.every((name) => existsSync(join(dir, name)));
+const samePath = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+
+let root;
+const explicitRoot = arg('--root', null);
+if (explicitRoot) {
+  root = resolve(explicitRoot);
+} else {
+  const scriptRoot = resolve(managerRoot, '..');
+  const envRoot = process.env.AI_ROOT;
+  if (envRoot) {
+    const resolvedEnv = resolve(envRoot);
+    if (!isWorkspaceRoot(resolvedEnv)) {
+      fail('ROOT_NOT_FOUND', 'AI_ROOT does not contain tool/, agent/ and software/');
+    }
+    if (isWorkspaceRoot(scriptRoot) && !samePath(resolvedEnv, scriptRoot)) {
+      fail('ROOT_CONFLICT', `AI_ROOT (${resolvedEnv}) does not match script workspace root (${scriptRoot}); refusing cross-workspace access. Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) or run the script inside AI_ROOT.`);
+    }
+    root = resolvedEnv;
+  } else {
+    root = scriptRoot;
+  }
+}
 
 const STATUSES = new Set(['current', 'companion', 'history', 'frozen', 'proposal']);
 const ROLES = new Set(['startup', 'manual', 'spec', 'role-prompt', 'history']);

@@ -14,13 +14,14 @@
 //     prior-public-checkout consolidation behavior). Requires a previous public
 //     checkout positional argument for LICENSE/frozen history preservation.
 //
-// Flags: --profile <starter|full>, --strict-seals
-// Usage: node export-governance-public.mjs [--profile starter|full] [--strict-seals] <private-root> <empty-staging> [previous-public-checkout]
-import {execFileSync} from 'node:child_process';
+// Flags: --profile <starter|full>, --strict-seals, --allow-working-tree-overlay
+// Usage: node export-governance-public.mjs [--profile starter|full] [--strict-seals] [--allow-working-tree-overlay] <private-root> <empty-staging> [previous-public-checkout]
+import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
-import {copyFileSync,existsSync,mkdirSync,readdirSync,readFileSync,renameSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
+import {chmodSync,copyFileSync,existsSync,mkdirSync,readdirSync,readFileSync,renameSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {detectSecretLabels,SECRET_SCAN_ALLOWLIST} from './check-public-tree.mjs';
 
 export const STARTER_TEMPLATE_FILES={
   'README.md':'README.starter.md',
@@ -30,13 +31,14 @@ export const STARTER_TEMPLATE_FILES={
   'CONTRIBUTING.md':'CONTRIBUTING.md',
   'SECURITY.md':'SECURITY.md',
   'CODE_OF_CONDUCT.md':'CODE_OF_CONDUCT.md',
-  'CHANGELOG.md':'CHANGELOG.md'
+  'CHANGELOG.md':'CHANGELOG.md',
+  '.gitignore':'.gitignore'
 };
-export const STARTER_TEMPLATE_DIRS=['.github'];
+export const STARTER_TEMPLATE_DIRS=['.github','.githooks'];
 export const STARTER_DOCS=['docs/环境环-使用与更新手册.md','docs/接入工具更新规范.md','docs/专家团质量门与接力规范.md','docs/architecture-call-path.svg','docs/最高原则.md'];
 export const STARTER_DOC_METADATA={
   'AGENTS.md':{id:'agents-launch-pack',title:'AGENTS.md 启动包',oneLine:'唯一启动入口：starter 工作区规则与汇报要求。',status:'current',role:'startup'},
-  'README.md':{id:'readme-human-manual',title:'README 人读说明书',oneLine:'榫卯（Sunmao）1.0.1 精简 starter 导出的介绍与三步快速开始。',status:'current',role:'manual'},
+  'README.md':{id:'readme-human-manual',title:'README 人读说明书',oneLine:'榫卯（Sunmao）1.0.2 精简 starter 导出的介绍与三步快速开始。',status:'current',role:'manual'},
   'CONTRIBUTING.md':{id:'contributing-guide',title:'贡献指南',oneLine:'本地环境、可移植性与提交要求。',status:'current',role:'manual'},
   'SECURITY.md':{id:'security-policy',title:'安全策略',oneLine:'漏洞报告渠道与关键安全边界。',status:'current',role:'manual'},
   'CODE_OF_CONDUCT.md':{id:'code-of-conduct',title:'行为准则',oneLine:'社区协作的期望行为与执行方式。',status:'current',role:'manual'},
@@ -49,7 +51,7 @@ export const STARTER_DOC_METADATA={
 
 // OSS-11: keep EXPORT-MANIFEST.json free of private internal filenames; emit only
 // a count plus per-top-level-directory totals (root-level entries collapse to "(root)").
-export function summarizeRemovedFiles(files=[]) {
+export function summarizeFiles(files=[]) {
   const list=Array.isArray(files) ? files : [];
   const counts={};
   for(const raw of list) {
@@ -60,6 +62,135 @@ export function summarizeRemovedFiles(files=[]) {
   }
   const byTopLevelDir=Object.fromEntries(Object.keys(counts).sort().map(key=>[key,counts[key]]));
   return {count:list.length,byTopLevelDir};
+}
+export const summarizeRemovedFiles=summarizeFiles;
+
+export const STARTER_TOOL_PACKAGES=['wf-kernel','wf-runner','runtime-contracts','repo-lint','harness-adapters','environment-bridge','environment-renderer','environment-probe','item-update-common','architecture-ops','platform-conformance','team-group','wf-hub-mcp','game-scope-check','team-research'];
+export const STARTER_AGENT_PACKAGES=['data-analyst'];
+export const STARTER_SOFTWARE_PACKAGES=['_connector','_gateway','architecture-manager-mcp'];
+export function isStarterAllowedPath(rel) {
+  const norm=String(rel).replaceAll('\\','/');
+  if(norm==='.gitattributes') return true;
+  if(norm==='pyproject.toml') return true;
+  if(norm==='sunmao.engine.json' || norm==='sunmao.workspace.json') return true;
+  if(norm.startsWith('architecture-manager/')) return true;
+  if(norm==='tool/registry.json') return true;
+  const tool=norm.match(/^tool\/([^/]+)\//); if(tool) return STARTER_TOOL_PACKAGES.includes(tool[1]);
+  if(norm==='agent/registry.json') return true;
+  const agent=norm.match(/^agent\/([^/]+)\//); if(agent) return STARTER_AGENT_PACKAGES.includes(agent[1]);
+  if(norm==='software/registry.json') return true;
+  const software=norm.match(/^software\/([^/]+)\//); if(software) return STARTER_SOFTWARE_PACKAGES.includes(software[1]);
+  if(STARTER_DOCS.includes(norm)) return true;
+  return false;
+}
+
+const INSTANCE_DOT_DIR_RE=/(?:^|\/)\.(?:codebuddy|sunmao|agents|trae|trae-html-share-packages|workbuddy|zcode)(?:\/|$)/;
+const BANNED_NAME_RE=/(?:^|\/)(?:[^/]*\.(?:log|pyc|exe|dll|msi|pyd|so|zip|7z|rar|bundle)|[^/]*\.bak-[^/]*|[^/]*\.private\.[^/]*|login-[^/]*\.json|auth\.json|[^/]*\.state-authority\.json)$/i;
+export function isBannedExportPath(rel) {
+  const norm=String(rel).replaceAll('\\','/');
+  if(/^(?:inbox|(?:codex|qoder|qoder-cn|zcode|dsh|doubao|workbuddy|trae|codebuddy)\/runtime)(?:\/|$)/.test(norm)) return true;
+  if(INSTANCE_DOT_DIR_RE.test(norm)) return true;
+  if(/(?:^|\/)(?:node_modules|\.git|release|dist|__pycache__|\.pytest_cache)(?:\/|$)/.test(norm)) return true;
+  if(BANNED_NAME_RE.test(norm)) return true;
+  if(/\.(?:exe|dll|msi|pyd|so|zip|7z|rar|bundle|pyc)$/i.test(norm)) return true;
+  if(/(?:^|\/)\.env(?:\.|$)/.test(norm) && !/\.env\.(?:example|sample|template)$/.test(norm)) return true;
+  return false;
+}
+
+export function listStarterWorkingTreeChanges(source) {
+  const status=execFileSync('git',['-C',source,'status','--porcelain=v1','-z','--untracked-files=all'],{encoding:'utf8',maxBuffer:64*1024*1024});
+  const records=status.split('\0').filter(Boolean);
+  const changed=new Set();
+  for(let i=0;i<records.length;i+=1) {
+    const record=records[i];
+    if(record.length<4) continue;
+    const code=record.slice(0,2);
+    const paths=[record.slice(3)];
+    if(/[RC]/.test(code) && i+1<records.length) {
+      paths.push(records[i+1]);
+      i+=1;
+    }
+    for(const raw of paths) {
+      const rel=String(raw).replaceAll('\\','/');
+      if(isStarterAllowedPath(rel)) changed.add(rel);
+    }
+  }
+  return [...changed].sort();
+}
+
+export function buildStarterExportManifest({
+  sourceHead,
+  generatedAt=new Date().toISOString(),
+  removed=[],
+  redacted=[],
+  sealedRedacted=[],
+  resealedPackages=[],
+  presetsMoved=[],
+  workingTreeOverlay=[],
+  sealedPathCollisions=[],
+  brokenActiveSeals=[],
+  fileCount=0
+}={}) {
+  return {
+    schema:'ai-public-export-manifest/v2',
+    profile:'starter',
+    generatedAt,
+    sourceHead,
+    privateHistoryImported:false,
+    removedPrefixes:['codex/**','doubao/**','dsh/**','qoder/**','qoder-cn/**','workbuddy/**','zcode/**','trae/**','codebuddy/**','versions/**','测试集/**','docs-site/**','inbox/**','share/**','*/runtime/**'],
+    removedFiles:summarizeFiles(removed),
+    redactedFiles:summarizeFiles(redacted),
+    sealedRedactedFiles:sealedRedacted,
+    resealedPackages,
+    presetsMoved,
+    workingTreeOverlayFiles:summarizeFiles(workingTreeOverlay),
+    sealedPathCollisions,
+    brokenActiveSeals,
+    fileCount
+  };
+}
+
+export function assertNoSecretContent(root) {
+  const findings=[];
+  const walkDir=(dir,prefix)=>{
+    for(const entry of readdirSync(dir,{withFileTypes:true})) {
+      const rel=prefix ? `${prefix}/${entry.name}` : entry.name;
+      const abs=join(dir,entry.name);
+      if(entry.isDirectory()) { walkDir(abs,rel); continue; }
+      if(!entry.isFile()) continue;
+      if(SECRET_SCAN_ALLOWLIST.has(rel)) continue;
+      const bytes=readFileSync(abs);
+      if(bytes.subarray(0,2048).includes(0)) continue;
+      const labels=detectSecretLabels(bytes.toString('utf8'));
+      if(labels.length) findings.push(`${rel} (${labels.join(',')})`);
+    }
+  };
+  walkDir(root,'');
+  if(findings.length) throw new Error('SECRET_CONTENT_DETECTED: '+findings.slice(0,20).join('; ')+(findings.length>20 ? `; ... ${findings.length-20} more` : ''));
+  return {ok:true};
+}
+
+export function assertStarterShellInSync(stagingRoot) {
+  const script=join(stagingRoot,'architecture-manager','scripts','generate-starter-shell.mjs');
+  const out=join(stagingRoot,'architecture-manager','src','runtime','starter-shell');
+  const result=spawnSync(process.execPath,[script,'--root',stagingRoot,'--out',out,'--check'],{
+    cwd:stagingRoot,
+    encoding:'utf8',
+    maxBuffer:16*1024*1024,
+    windowsHide:true,
+    shell:false,
+    env:{...process.env,AI_ROOT:stagingRoot}
+  });
+  let doc=null;
+  try { doc=JSON.parse(String(result.stdout||'').trim()); } catch { doc=null; }
+  const problems=doc && Array.isArray(doc.problems) ? doc.problems : [];
+  if(result.error || result.status!==0 || !doc || doc.ok!==true || problems.length) {
+    const detail=problems.length
+      ? problems.map(item=>`${item.file}:${item.problem}`).join(',')
+      : String(result.stderr || result.stdout || result.error || 'check-failed').slice(0,300).trim();
+    throw new Error('STARTER_SHELL_DRIFT: '+detail);
+  }
+  return doc;
 }
 
 function isMainModule() {
@@ -77,6 +208,7 @@ function runCli() {
 const cliArgs=process.argv.slice(2);
 let profile='starter';
 let strictSeals=false;
+let allowWorkingTreeOverlay=false;
 const positionals=[];
 for(let i=0;i<cliArgs.length;i+=1){
   const arg=cliArgs[i];
@@ -87,6 +219,7 @@ for(let i=0;i<cliArgs.length;i+=1){
     continue;
   }
   if(arg==='--strict-seals'){strictSeals=true;continue;}
+  if(arg==='--allow-working-tree-overlay'){allowWorkingTreeOverlay=true;continue;}
   if(arg.startsWith('--')) throw new Error('UNKNOWN_ARGUMENT: '+arg);
   positionals.push(arg);
 }
@@ -104,6 +237,10 @@ const list=root=>execFileSync('git',['-C',root,'ls-tree','-r','--name-only','-z'
 const frozen=rel=>rel.match(/^((?:tool|agent|software)\/.+?\/versions\/[^/]+)\//)?.[1];
 const priorPaths=previous ? list(previous) : [];
 const paths=list(source),removed=[];
+if(profile==='starter' && !allowWorkingTreeOverlay) {
+  const dirty=listStarterWorkingTreeChanges(source);
+  if(dirty.length) throw new Error('WORKING_TREE_OVERLAY_REQUIRES_FLAG: '+dirty.length+' uncommitted starter file(s) in source; commit them or pass --allow-working-tree-overlay');
+}
 const hasSourceVersions=paths.some(rel=>Boolean(frozen(rel)));
 const priorReleases=hasSourceVersions ? new Set(priorPaths.map(frozen).filter(Boolean)) : new Set();
 const legacyVersionDirs=new Set(priorPaths.map(frozen).filter(Boolean));
@@ -118,14 +255,14 @@ root=Path(sys.argv[2]).resolve()
 with tarfile.open(sys.argv[1]) as archive:
     members=[]
     for member in archive.getmembers():
-        if re.match(r'^(inbox|(?:codex|qoder|zcode|dsh|doubao|workbuddy)/runtime)(?:/|$)',member.name): continue
+        if re.match(r'^(inbox|(?:codex|qoder|qoder-cn|zcode|dsh|doubao|workbuddy|trae|codebuddy)/runtime)(?:/|$)',member.name): continue
         if not (root/member.name).resolve().is_relative_to(root) or member.issym() or member.islnk(): raise RuntimeError('Unsafe archive member')
         members.append(member)
     archive.extractall(root,members=members)
 `;
 execFileSync(process.env.PUBLIC_EXPORT_PYTHON || 'python',['-B','-c',extraction,tar,temporary],{maxBuffer:64*1024*1024});
 unlinkSync(tar);
-const banned=rel=>/^(?:inbox|(?:codex|qoder|qoder-cn|zcode|dsh|doubao|workbuddy)\/runtime)(?:\/|$)/.test(rel) || /(?:^|\/)(?:node_modules|\.git|release|dist|__pycache__)(?:\/|$)/.test(rel) || /\.(?:exe|dll|msi|pyd|so|zip|7z|rar|bundle|pyc)$/i.test(rel) || /(?:^|\/)\.env(?:\.|$)/.test(rel) && !/\.env\.(?:example|sample|template)$/.test(rel);
+const banned=isBannedExportPath;
 const copy=(root,rel)=>{const target=join(staging,rel);mkdirSync(dirname(target),{recursive:true});copyFileSync(join(root,rel),target);};
 const walk=(dir,prefix='')=>readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{const rel=prefix ? prefix+'/'+entry.name : entry.name;return entry.isDirectory() ? walk(join(dir,entry.name),rel) : [rel];}).sort();
 const digest=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -149,22 +286,7 @@ const copyTemplateTree=(templateDir,targetRel)=>{
   walkTemplate(baseDir,'');
 };
 
-const STARTER_TOOL_PACKAGES=['wf-kernel','wf-runner','runtime-contracts','repo-lint','harness-adapters','environment-bridge','environment-renderer','environment-probe','item-update-common','architecture-ops','platform-conformance','team-group','wf-hub-mcp','game-scope-check','team-research'];
-const STARTER_AGENT_PACKAGES=['data-analyst'];
-const STARTER_SOFTWARE_PACKAGES=['_connector','_gateway','architecture-manager-mcp'];
-const starterAllowed=rel=>{
-  if(rel==='.gitattributes') return true;
-  if(rel==='pyproject.toml') return true;
-  if(rel.startsWith('architecture-manager/')) return true;
-  if(rel==='tool/registry.json') return true;
-  const tool=rel.match(/^tool\/([^/]+)\//); if(tool) return STARTER_TOOL_PACKAGES.includes(tool[1]);
-  if(rel==='agent/registry.json') return true;
-  const agent=rel.match(/^agent\/([^/]+)\//); if(agent) return STARTER_AGENT_PACKAGES.includes(agent[1]);
-  if(rel==='software/registry.json') return true;
-  const software=rel.match(/^software\/([^/]+)\//); if(software) return STARTER_SOFTWARE_PACKAGES.includes(software[1]);
-  if(STARTER_DOCS.includes(rel)) return true;
-  return false;
-};
+const starterAllowed=isStarterAllowedPath;
 const workingTreeOverlay=[];
 const copiedStarterPaths=new Set();
 for(const rel of paths) {
@@ -192,7 +314,7 @@ if(profile==='starter') {
   // Overlay uncommitted new files matching starterAllowed (e.g. refactored modules,
   // docs/最高原则.md, public-templates/) plus root pyproject.toml if hidden by /*.
   const untracked=execFileSync('git',['-C',source,'ls-files','--others','--exclude-standard','-z'],{encoding:'utf8',maxBuffer:64*1024*1024}).split('\0').filter(Boolean);
-  const extraCandidates=[...new Set([...untracked,'pyproject.toml',...STARTER_DOCS])].sort();
+  const extraCandidates=[...new Set([...untracked,'pyproject.toml','sunmao.engine.json','sunmao.workspace.json',...STARTER_DOCS])].sort();
   for(const rel of extraCandidates) {
     if(copiedStarterPaths.has(rel)) continue;
     if(banned(rel) || !starterAllowed(rel)) continue;
@@ -241,7 +363,7 @@ const matchPattern=(text,item)=>{item.pattern.lastIndex=0;const hit=item.pattern
 const applyPatterns=(text,list)=>{let out=text;for(const item of list){item.pattern.lastIndex=0;out=out.replace(item.pattern,item.replacement);item.pattern.lastIndex=0;}return out;};
 const hitLabels=(text,list)=>[...new Set(list.filter(item=>matchPattern(text,item)).map(item=>item.label))];
 const isVersionsRel=rel=>rel.split('/').includes('versions');
-const TEXT_RE=/\.(json|md|mjs|js|ts|tsx|jsx|cjs|txt|yaml|yml|py|html|css|cmd|sh|ps1|bat|toml|xml|svg|example)$/i;
+const TEXT_RE=/\.(?:json|md|mjs|js|ts|tsx|jsx|cjs|txt|yaml|yml|py|html|css|cmd|sh|ps1|bat|toml|xml|svg|example|stdout|stderr)$/i;
 
 const allRedactionPatterns=[...redactionPatterns,...workspacePatterns];
 const sealedPaths=new Map();
@@ -280,7 +402,7 @@ const starterSealedRedactions=[];
 const starterResealedPackages=new Set();
 if(profile==='starter') {
   for(const rel of walk(staging)) {
-    if(rel==='architecture-manager/scripts/export-governance-public.mjs' || rel==='architecture-manager/scripts/check-portability.mjs') continue;
+    if(rel==='architecture-manager/scripts/export-governance-public.mjs' || rel==='architecture-manager/scripts/check-portability.mjs' || rel==='architecture-manager/scripts/check-public-tree.mjs') continue;
     if(!TEXT_RE.test(rel)) continue;
     const original=readFileSync(pathAbs(rel),'utf8');
     const sealedBy=sealedPaths.get(rel);
@@ -338,7 +460,7 @@ if(profile==='starter') {
   }
 } else {
   for(const rel of walk(staging)) {
-    if(rel==='architecture-manager/scripts/export-governance-public.mjs' || rel==='architecture-manager/scripts/check-portability.mjs') continue;
+    if(rel==='architecture-manager/scripts/export-governance-public.mjs' || rel==='architecture-manager/scripts/check-portability.mjs' || rel==='architecture-manager/scripts/check-public-tree.mjs') continue;
     const sealedBy=sealedPaths.get(rel);
     if(!TEXT_RE.test(rel)) continue;
     const original=readFileSync(join(staging,rel),'utf8');
@@ -376,50 +498,11 @@ if(profile==='starter') {
   const templateFiles=STARTER_TEMPLATE_FILES;
   for(const [target,template] of Object.entries(templateFiles)) writeRel(target,templateText(template));
   for(const dir of STARTER_TEMPLATE_DIRS) copyTemplateTree(dir,dir);
+  const hookAbs=pathAbs('.githooks/pre-push');
+  if(existsSync(hookAbs)) { try { chmodSync(hookAbs,0o755); } catch { /* mode bit is advisory on Windows */ } }
   writeRel('tool/README.md','# tool/\n\n共享工作流、引擎与治理工具包（扁平布局 `tool/<id>/`）。\n\n本 starter 导出只包含运行所需核心包与最小演示 `game-scope-check`（`/wf`）、`team-research`（`/wfat`）。每个资源自带 `manifest.json` 与 `SHA256SUMS`，登记于 `tool/registry.json`；团队另登记于 `tool/team-group/registry.json`。更多工作流见 https://github.com/MC-freshman/ai-workflow-tool 。\n');
   writeRel('agent/README.md','# agent/\n\n共享专家包（扁平布局 `agent/<id>/`），自包含 `prompt.md`、`workflow/`、`skills/`、`tool-lock.json` 与 `SHA256SUMS`，登记于 `agent/registry.json`。\n\n本 starter 导出只包含演示专家 `data-analyst`（`/wfa`）。更多专家见 https://github.com/MC-freshman/ai-workflow-agent 。\n');
   writeRel('software/README.md','# software/\n\n共享软件配方与通道参考件（扁平布局 `software/<id>/`）。\n\n本 starter 导出包含参考通道 `_connector`、`_gateway` 与可被管理台调用的 `architecture-manager-mcp`，登记于 `software/registry.json`。\n');
-  writeRel('.gitignore',[
-    '# Dependencies and build output',
-    'node_modules/',
-    'architecture-manager/node_modules/',
-    'architecture-manager/dist/',
-    'architecture-manager/release/',
-    'architecture-manager/release-*/',
-    'architecture-manager/seed/',
-    'architecture-manager/runtime/',
-    'seed/',
-    'dist/',
-    'release/',
-    '',
-    '# Runtime state and caches',
-    '/local/runtime/',
-    '**/runtime/',
-    '**/__pycache__/',
-    '**/*.pyc',
-    '*.log',
-    '.DS_Store',
-    'inbox/',
-    '',
-    '# Local backups and environment files',
-    '.env',
-    '.env.*',
-    '*.local',
-    '',
-    '# Public export metadata (tracked intentionally)',
-    '!/LICENSE',
-    '!/LICENSE-DOCS',
-    '!/README.md',
-    '!/AGENTS.md',
-    '!/CONTRIBUTING.md',
-    '!/SECURITY.md',
-    '!/CODE_OF_CONDUCT.md',
-    '!/CHANGELOG.md',
-    '!/PUBLICATION-BOUNDARY.md',
-    '!/REPOSITORY-SHA256SUMS',
-    '!/EXPORT-MANIFEST.json',
-    ''
-  ].join('\n'));
 
   const shellDir=join(staging,'architecture-manager','src','runtime','starter-shell');
   const adapterDir=pathAbs('tool/harness-adapters');
@@ -510,7 +593,7 @@ if(profile==='starter') {
     '',
     `This is a clean open-source starter export from private governance HEAD \`${head}\` using \`--profile starter\`. Private Git ancestry is not imported.`,
     '',
-    'Included: the `architecture-manager` product source (excluding node_modules/dist/release/seed), the active flat tool packages required by the local engine plus the `/wf game-scope-check` and `/wfat team-research` demos, the `/wfa data-analyst` demo agent, software reference recipes `_connector`/`_gateway`/`architecture-manager-mcp`, filtered management registries, a ready-to-run local-only shell (`config/client-map.json`, `local/bridge/*`, `local/skills/*`), the local host descriptor (`tool/harness-adapters/hosts/local.json`), generic starter docs (including `docs/最高原则.md`, registered as `principles-sunmao`), `.github/` collaboration templates and CI/CodeQL workflows, root `pyproject.toml` metadata, and the listed licenses `LICENSE` and `LICENSE-DOCS`. Author host descriptors are kept as read-only references under `tool/harness-adapters/presets/`.',
+    'Included: the `architecture-manager` product source (excluding node_modules/dist/release/seed), the active flat tool packages required by the local engine plus the `/wf game-scope-check` and `/wfat team-research` demos, the `/wfa data-analyst` demo agent, software reference recipes `_connector`/`_gateway`/`architecture-manager-mcp`, filtered management registries, a ready-to-run local-only shell (`config/client-map.json`, `local/bridge/*`, `local/skills/*`), the local host descriptor (`tool/harness-adapters/hosts/local.json`), generic starter docs (including `docs/最高原则.md`, registered as `principles-sunmao`), `.github/` collaboration templates and CI/CodeQL workflows, `.githooks/` pre-push gate, root `.gitignore`, root `pyproject.toml` metadata, and the listed licenses `LICENSE` and `LICENSE-DOCS`. Author host descriptors are kept as read-only references under `tool/harness-adapters/presets/`.',
     '',
     'Excluded: author private platform directories (`codex/`, `doubao/`, `dsh/`, `qoder/`, `qoder-cn/`, `workbuddy/`, `zcode/`), `versions/`, `测试集/`, `docs-site/`, `inbox/`, `share/`, all `*/runtime/` outputs, the full market skill library, non-exported team/workflow/pack/agent/software packages, author process docs, credentials and generated build output.',
     '',
@@ -533,6 +616,7 @@ if(profile==='starter') {
       software:['all other software/* directories']
     }
   };
+  assertStarterShellInSync(staging);
 } else {
   for(const release of [...priorReleases].sort()) {
     const members=priorPaths.filter(rel=>frozen(rel)===release);
@@ -549,6 +633,7 @@ if(profile==='starter') {
   const gitignore=join(staging,'.gitignore');
   writeFileSync(gitignore,readFileSync(gitignore,'utf8')+'\n# Public export metadata\n'+['LICENSE','LICENSE-DOCS','README.md','CONTRIBUTING.md','SECURITY.md','CODE_OF_CONDUCT.md','CHANGELOG.md','PUBLICATION-BOUNDARY.md','REPOSITORY-SHA256SUMS','EXPORT-MANIFEST.json','PUBLIC-RELEASE-PROVENANCE.json','GITHUB-REPOSITORIES.md'].map(p=>'!/'+p).join('\n')+'\n');
 }
+assertNoSecretContent(staging);
 const brokenActiveSeals=[];
 for(const rel of walk(staging)) {
   if(rel.split('/').pop()!=='SHA256SUMS' || isVersionsRel(rel)) continue;
@@ -569,30 +654,25 @@ for(const rel of walk(staging)) {
 const all=walk(staging).filter(rel=>rel!=='REPOSITORY-SHA256SUMS');
 let manifest,summary;
 if(profile==='starter') {
-  manifest={
-    schema:'ai-public-export-manifest/v2',
-    profile:'starter',
-    generatedAt:new Date().toISOString(),
+  manifest=buildStarterExportManifest({
     sourceHead:head,
-    privateHistoryImported:false,
-    removedPrefixes:['codex/**','doubao/**','dsh/**','qoder/**','qoder-cn/**','workbuddy/**','zcode/**','versions/**','测试集/**','docs-site/**','inbox/**','share/**','*/runtime/**'],
-    removedFiles:summarizeRemovedFiles(removed),
-    redactedFiles:redacted,
-    sealedRedactedFiles:starterInfo.sealedRedacted,
+    removed,
+    redacted,
+    sealedRedacted:starterInfo.sealedRedacted,
     resealedPackages:starterInfo.resealedPackages,
     presetsMoved:starterInfo.presetsMoved,
-    workingTreeOverlayFiles:starterInfo.workingTreeOverlay,
+    workingTreeOverlay:starterInfo.workingTreeOverlay,
     sealedPathCollisions,
     brokenActiveSeals,
     fileCount:all.length+1
-  };
+  });
   writeFileSync(join(staging,'EXPORT-MANIFEST.json'),JSON.stringify(manifest,null,2)+'\n');
   const allFinal=walk(staging).filter(rel=>rel!=='REPOSITORY-SHA256SUMS');
   writeFileSync(join(staging,'REPOSITORY-SHA256SUMS'),allFinal.map(rel=>digest(pathAbs(rel))+'  '+rel).join('\n')+'\n');
   summary={profile,staging,sourceHead:head,fileCount:allFinal.length+1,redacted:redacted.length,sealedRedacted:starterInfo.sealedRedacted.length,resealedPackages:starterInfo.resealedPackages.length,presetsMoved:starterInfo.presetsMoved.length,workingTreeOverlayFiles:starterInfo.workingTreeOverlay.length,sealedPathCollisions:sealedPathCollisions.length,brokenActiveSeals:brokenActiveSeals.length};
 } else {
   const droppedLegacyVersionDirectories=hasSourceVersions ? 0 : legacyVersionDirs.size;
-  manifest={schema:'ai-public-export-manifest/v2',profile:'full',generatedAt:new Date().toISOString(),sourceHead:head,previousPublicHead:previousHead,privateHistoryImported:false,removedPrefixes:['inbox/**','*/runtime/**',...(hasSourceVersions ? [] : ['tool/*/versions/**','agent/*/versions/**','software/*/versions/**'])],removedFiles:summarizeRemovedFiles(removed),redactedFiles:redacted,frozenRedactedFiles:frozenRedacted,retainedFrozenPathReferences,sealedPathCollisions,brokenActiveSeals,preservedPublicReleaseDirectories:priorReleases.size,droppedLegacyVersionDirectories,nonCanonicalHistoricalPublicReleases:legacyProvenance.length};
+  manifest={schema:'ai-public-export-manifest/v2',profile:'full',generatedAt:new Date().toISOString(),sourceHead:head,previousPublicHead:previousHead,privateHistoryImported:false,removedPrefixes:['inbox/**','*/runtime/**',...(hasSourceVersions ? [] : ['tool/*/versions/**','agent/*/versions/**','software/*/versions/**'])],removedFiles:summarizeFiles(removed),redactedFiles:summarizeFiles(redacted),frozenRedactedFiles:frozenRedacted,retainedFrozenPathReferences,sealedPathCollisions,brokenActiveSeals,preservedPublicReleaseDirectories:priorReleases.size,droppedLegacyVersionDirectories,nonCanonicalHistoricalPublicReleases:legacyProvenance.length};
   writeFileSync(join(staging,'EXPORT-MANIFEST.json'),JSON.stringify(manifest,null,2)+'\n');
   const allFinal=walk(staging).filter(rel=>rel!=='REPOSITORY-SHA256SUMS');
   writeFileSync(join(staging,'REPOSITORY-SHA256SUMS'),allFinal.map(rel=>digest(pathAbs(rel))+'  '+rel).join('\n')+'\n');

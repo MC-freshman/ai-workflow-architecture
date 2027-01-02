@@ -24,7 +24,8 @@ const PLATFORM_EXTRA_CHILDREN = new Map([['qoder-cn', new Set(['agents', 'plugin
 const SKIP_DIRS = new Set([
   '.git', 'node_modules', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache',
   '.venv', 'venv', '.tox', '.nox', '.cache', '.docusaurus', '.next', '.turbo',
-  'release', 'release-0910', 'dist', 'seed', 'inbox'
+  'release', 'release-0910', 'dist', 'seed', 'inbox',
+  '.codebuddy', '.sunmao', '.agents', '.trae', '.trae-html-share-packages', '.workbuddy', '.zcode'
 ]);
 const TEXT_RE = /\.(json|md|mjs|js|ts|tsx|jsx|cjs|txt|yaml|yml|py|html|css|cmd|sh|ps1|bat|toml|xml|svg|example)$/i;
 const MAX_SCAN_BYTES = 8 * 1024 * 1024;
@@ -83,6 +84,7 @@ export function detectPersonalPathLabels(text) {
 export function isExcludedFromPersonalPathScan(rel) {
   if (rel === 'architecture-manager/scripts/export-governance-public.mjs') return true;
   if (rel === 'architecture-manager/scripts/check-portability.mjs') return true;
+  if (rel === 'architecture-manager/scripts/check-public-tree.mjs') return true;
   if (/(^|\/)(?:test|tests)\/[^/]*(?:redact|portab|export-governance)[^/]*$/i.test(rel)) return true;
   return false;
 }

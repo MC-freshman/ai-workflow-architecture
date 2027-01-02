@@ -50,22 +50,49 @@ DEFAULT_SCHEMAS = (
     "approval.schema.json",
 )
 ORCH = "orchestrator"
+ROOT_MARKERS = ("tool", "agent", "software")
+ROOT_MAX_UP = 6
+
+
+class RootResolveError(RuntimeError):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def _find_workspace_root(start: Path) -> Optional[Path]:
+    here = start.resolve()
+    for _ in range(ROOT_MAX_UP + 1):
+        if all((here / m).is_dir() for m in ROOT_MARKERS):
+            return here
+        if here.parent == here:
+            break
+        here = here.parent
+    return None
 
 
 def _repo_root() -> Path:
+    script_root = _find_workspace_root(SCRIPT_DIR)
     env = os.environ.get("AI_ROOT")
     if env:
-        p = Path(env).resolve()
-        if all((p / m).is_dir() for m in ("tool", "agent", "software")):
-            return p
-    cur = SCRIPT_DIR
-    for _ in range(7):
-        if all((cur / m).is_dir() for m in ("tool", "agent", "software")):
-            return cur
-        if cur.parent == cur:
-            break
-        cur = cur.parent
-    return SCRIPT_DIR.parents[1]
+        candidate = Path(env).expanduser()
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            resolved = candidate
+        if not all((resolved / m).is_dir() for m in ROOT_MARKERS):
+            raise RootResolveError("ROOT_NOT_FOUND", "AI_ROOT does not contain tool/, agent/ and software/")
+        if script_root is not None and os.path.normcase(str(resolved)) != os.path.normcase(str(script_root)):
+            raise RootResolveError(
+                "ROOT_CONFLICT",
+                "AI_ROOT (%s) does not match script workspace root (%s); refusing cross-workspace access. "
+                "Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) or run the script inside AI_ROOT."
+                % (resolved, script_root),
+            )
+        return resolved
+    if script_root is not None:
+        return script_root
+    raise RootResolveError("ROOT_NOT_FOUND", "cannot locate repo root containing tool/, agent/ and software/")
 
 
 def _canonical(val: Any) -> bytes:
@@ -652,10 +679,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--end", action="append", default=None)
     args = parser.parse_args(argv)
 
-    repo_root = _repo_root()
-    tool_root = repo_root / "tool"
-    tg_dir = tool_root / "team-group"
-    treg_path = tg_dir / "registry.json"
+    tool_root = None
+    tg_dir = None
+    treg_path = None
     mode = "dry-run" if args.dry_run else "apply"
 
     def fail_out(status: str, op: str, tid: str, root_rel: str, code: str, detail: str, exit_code: int, **kw: Any) -> int:
@@ -703,6 +729,14 @@ def main(argv: Optional[list[str]] = None) -> int:
             return fail_out("failed", "invalid", team_id, "", "INVALID_REQUEST", f"Invalid --expires-at: {args.expires_at}", 2)
     if args.agent_from and (not args.team or args.src_from):
         return fail_out("failed", "invalid", team_id, "", "INVALID_REQUEST", "--agent-from requires --team without --from", 2)
+
+    try:
+        repo_root = _repo_root()
+    except RootResolveError as exc:
+        return fail_out("failed", "root", team_id, "", exc.code, str(exc), 2)
+    tool_root = repo_root / "tool"
+    tg_dir = tool_root / "team-group"
+    treg_path = tg_dir / "registry.json"
 
     # Acquire repo mutex
     try:

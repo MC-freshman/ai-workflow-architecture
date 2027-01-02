@@ -1,9 +1,18 @@
-"""Path, machine override and project-state regressions in disposable workspaces."""
+"""Path, machine override and project-state regressions in disposable workspaces.
+
+The fixture copies the Python components under test into each disposable
+``workspace`` root. Root resolution now fails closed with ROOT_CONFLICT when
+``AI_ROOT`` disagrees with the script's own three-repo workspace root, so
+loading the scripts from the real checkout while pointing ``AI_ROOT`` at a
+temporary fixture would trip that production guard instead of exercising the
+component. Copying keeps ``script_root == AI_ROOT`` without weakening it.
+"""
 import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -11,11 +20,13 @@ from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
+FIXTURE_PACKAGES = ("tool/wf-runner", "tool/wf-kernel", "tool/platform-conformance",
+                    "software/_connector", "software/_gateway")
 sys.path.insert(0, str(ROOT / "tool/wf-runner"))
 
 
-def module(name, relative):
-    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+def module(name, relative, base=ROOT):
+    spec = importlib.util.spec_from_file_location(name, base / relative)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
@@ -29,6 +40,9 @@ class Workspace(unittest.TestCase):
         self.root = Path(temp.name).resolve() / "workspace"
         for name in ["tool", "agent", "software", "config", "codex/runtime", "codex/bridge"]:
             (self.root / name).mkdir(parents=True)
+        for relative in FIXTURE_PACKAGES:
+            shutil.copytree(ROOT / relative, self.root / relative,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"))
         (self.root / "config/client-map.json").write_text(json.dumps({
             "schema": "ai-client-map/v1",
             "platforms": ["codex", "dsh", "workbuddy", "zcode", "qoder", "doubao"],
@@ -39,14 +53,27 @@ class Workspace(unittest.TestCase):
         self.addCleanup(env.stop)
         self.config = self.root / "codex/bridge/software-gateway-config.json"
         self.machine = self.root / "codex/runtime/machine-local.json"
-        self.cli = module("test_cli", "tool/wf-runner/cli.py")
-        self.sandbox = module("test_sandbox", "tool/wf-runner/sandbox.py")
-        self.kernel = module("test_kernel", "tool/wf-kernel/kernel.py")
-        self.ps = module("test_project_state", "tool/wf-kernel/project_state.py")
+        self._isolate_imports()
+        self.cli = module("test_cli", "tool/wf-runner/cli.py", self.root)
+        self.sandbox = module("test_sandbox", "tool/wf-runner/sandbox.py", self.root)
+        self.kernel = module("test_kernel", "tool/wf-kernel/kernel.py", self.root)
+        self.ps = module("test_project_state", "tool/wf-kernel/project_state.py", self.root)
         self.kernel.ps = self.ps
-        self.conformance = module("test_conformance", "tool/platform-conformance/conformance/env_config.py")
-        self.connectors = [module("test_" + name, "software/_" + name + "/" + name + ".py")
+        self.conformance = module("test_conformance", "tool/platform-conformance/conformance/env_config.py", self.root)
+        self.connectors = [module("test_" + name, "software/_" + name + "/" + name + ".py", self.root)
                            for name in ("connector", "gateway")]
+
+    def _isolate_imports(self):
+        """Drop cached modules and sys.path entries from earlier fixture roots."""
+        suffixes = tuple("/" + relative for relative in FIXTURE_PACKAGES)
+        for name, loaded in list(sys.modules.items()):
+            filename = getattr(loaded, "__file__", None) or ""
+            normalized = filename.replace("\\", "/")
+            if normalized and any(suffix in normalized for suffix in suffixes):
+                del sys.modules[name]
+        sys.path[:] = [entry for entry in sys.path
+                       if not any(entry.replace("\\", "/").endswith(suffix) for suffix in suffixes)]
+        sys.path.insert(0, str(self.root / "tool/wf-runner"))
 
     def declare(self, **fields):
         value = dict(schema="ai-machine-local/v1", platform="codex")

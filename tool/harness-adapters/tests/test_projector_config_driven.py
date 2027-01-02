@@ -120,13 +120,13 @@ class ConfigDrivenTests(unittest.TestCase):
         self.seal()
         return desc
 
-    def install(self, shell, plan=None, rollback=False, shadows=False):
+    def install(self, shell, plan=None, rollback=False, shadows=False, take_ownership=False):
         plan = None if rollback else plan or adapter.plan(shell)
         hashes = {} if rollback else plan["to"]
         args = argparse.Namespace(
             shell=shell, rollback=rollback, overwrite_tamper=False,
             retire_shadows=shadows, source=hashes.get("sourceSha256"),
-            renderer=hashes.get("rendererSha256"),
+            renderer=hashes.get("rendererSha256"), take_ownership=take_ownership,
         )
         with patch.object(sys, "stdin", io.StringIO(json.dumps(plan))):
             return adapter._install(args)
@@ -159,7 +159,7 @@ class ConfigDrivenTests(unittest.TestCase):
             self.assertIn("platform: codex", body)
             self.assertFalse((self.home / ".gemini/config/skills" / entry).exists())
         self.assertEqual((self.home / ".gemini/config/skills/unrelated/keep.md").read_bytes(), b"keep")
-        self.assertTrue((self.home / ".antigravity/harness-adapters/receipt.json").is_file())
+        self.assertTrue((self.base / ".sunmao/receipts/antigravity.json").is_file())
 
         doc = adapter.validate()
         rows = {r["shellId"]: r for r in doc["rows"] if r["role"] == "primary"}
@@ -202,23 +202,22 @@ class ConfigDrivenTests(unittest.TestCase):
 
         link = self.home / ".codex"
         drop_link = self._make_dir_link(link, foreign_home)
-        repo_receipt = (self.base / "codex/chatgpt/userdata/codex-home/harness-adapters/receipt.json").resolve()
+        repo_receipt = (self.base / ".sunmao/receipts/codex.json").resolve()
 
+        # Receipts live in the workspace, never behind the user-home junction.
         self.assertEqual(adapter._receipt_path("codex"), repo_receipt)
+        self.assertEqual(adapter._receipt_path("zcode"), (self.base / ".sunmao/receipts/zcode.json").resolve())
         view = adapter.validate()
         self.assertIsInstance(view["ok"], bool)
 
-        # Non-codex foreign junction remains fail-closed.
+        # Non-codex foreign junction is also workspace-scoped and never touches the link target.
         other_link = self.home / ".zcode"
         drop_other = self._make_dir_link(other_link, foreign_home)
         try:
-            with self.assertRaises(adapter.ProjectorError) as ctx:
-                adapter._receipt_path("zcode")
-            self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
+            self.assertEqual(adapter._receipt_path("zcode"), (self.base / ".sunmao/receipts/zcode.json").resolve())
         finally:
             drop_other()
-            drop_link_cleanup = other_link
-            self.assertFalse(os.path.lexists(drop_link_cleanup))
+            self.assertFalse(os.path.lexists(other_link))
 
         # Applying codex in this workspace never touches the foreign junction target.
         self.install("codex", adapter.plan("codex"))
@@ -226,12 +225,116 @@ class ConfigDrivenTests(unittest.TestCase):
         self.assertEqual(snapshot(foreign_home), foreign_before)
         self.assertTrue(os.path.lexists(link))
 
-        # Junction pointing at this repo's own codex-home is still a valid alias.
+        # Junction pointing at this repo's own codex-home resolves to the same workspace receipt.
         drop_link()
         own_home = self.base / "codex/chatgpt/userdata/codex-home"
         self._make_dir_link(link, own_home)
         self.assertEqual(adapter._receipt_path("codex"), repo_receipt)
         self.assertEqual(snapshot(foreign_home), foreign_before)
+
+    def _second_workspace(self, name="repo-b"):
+        other = self.root / name
+        other.mkdir()
+        shutil.copytree(self.base / "config", other / "config", ignore=shutil.ignore_patterns("__pycache__"))
+        for folder in ("agent", "software"):
+            (other / folder).mkdir()
+        shutil.copyfile(REPO_SOURCE / "AGENTS.md", other / "AGENTS.md")
+        return other
+
+    def test_workspace_receipts_never_collide_across_workspaces(self):
+        self.add_client("alpha", "codex", "repo", ".alpha/skills")
+        self.install("alpha", adapter.plan("alpha"))
+        receipt_a = self.base / ".sunmao/receipts/alpha.json"
+        self.assertTrue(receipt_a.is_file())
+        self.assertFalse((self.home / ".alpha/harness-adapters/receipt.json").exists())
+        bytes_a = receipt_a.read_bytes()
+
+        other = self._second_workspace()
+        with patch.object(adapter, "BASE", other):
+            self.assertEqual(adapter._receipt_path("alpha"), (other / ".sunmao/receipts/alpha.json").resolve())
+            self.install("alpha", adapter.plan("alpha"))
+            receipt_b = other / ".sunmao/receipts/alpha.json"
+            self.assertTrue(receipt_b.is_file())
+            self.assertNotEqual(receipt_b.resolve(), receipt_a.resolve())
+            rows = {r["shellId"]: r for r in adapter.validate(["alpha"])["rows"] if r["role"] == "primary"}
+            self.assertEqual(rows["alpha"]["status"], "in-sync")
+
+        # Installing in workspace B never rewrote workspace A's receipt.
+        self.assertEqual(receipt_a.read_bytes(), bytes_a)
+        rows = {r["shellId"]: r for r in adapter.validate(["alpha"])["rows"] if r["role"] == "primary"}
+        self.assertEqual(rows["alpha"]["status"], "in-sync")
+        # Corrupting workspace A's receipt leaves workspace B untouched.
+        receipt_a.write_bytes(b'{"shellId":"alpha","corrupt":true}')
+        with patch.object(adapter, "BASE", other):
+            rows = {r["shellId"]: r for r in adapter.validate(["alpha"])["rows"] if r["role"] == "primary"}
+            self.assertEqual(rows["alpha"]["status"], "in-sync")
+
+    def test_owner_lock_blocks_cross_workspace_user_home_overwrite_and_retire(self):
+        self.add_client("mytool", "codex", "user-home", ".mytool/skills")
+        self.install("mytool", adapter.plan("mytool"))
+        owner_path = self.home / ".mytool/harness-adapters/owner.json"
+        self.assertTrue(owner_path.is_file())
+        owner_a = read(owner_path)
+        self.assertEqual(owner_a, {"schema": "sunmao-host-owner/v1",
+                                   "workspaceRoot": str(self.base.resolve()), "shellId": "mytool"})
+
+        other = self._second_workspace()
+        before_home = snapshot(self.home)
+        with patch.object(adapter, "BASE", other):
+            plan_b = adapter.plan("mytool")
+            with self.assertRaises(adapter.ProjectorError) as ctx:
+                self.install("mytool", plan_b)
+            self.assertEqual(ctx.exception.code, "WORKSPACE_OWNERSHIP_CONFLICT")
+            self.assertFalse((other / ".sunmao/receipts/mytool.json").exists())
+        self.assertEqual(snapshot(self.home), before_home)
+
+        with patch.object(adapter, "BASE", other):
+            self.install("mytool", plan_b, take_ownership=True)
+            self.assertTrue((other / ".sunmao/receipts/mytool.json").is_file())
+        owner_b = read(owner_path)
+        self.assertEqual(owner_b["workspaceRoot"], str(other.resolve()))
+        self.assertEqual(owner_b["shellId"], "mytool")
+
+        # A different workspace cannot retire user-home shadows owned by someone else.
+        shadow = [{"root": "user-home", "path": ".shadowtool/legacy/wf"}]
+        self.add_client("shadowtool", "codex", "repo", ".shadowtool/skills", shadow, shadow)
+        shutil.copyfile(self.base / "config/client-map.json", other / "config/client-map.json")
+        save(self.home / ".shadowtool/legacy/wf/SKILL.md", b"---\nname: wf\n---\nold\n")
+        shadow_owner = self.home / ".shadowtool/harness-adapters/owner.json"
+        save(shadow_owner, {"schema": "sunmao-host-owner/v1",
+                            "workspaceRoot": str(self.base.resolve()), "shellId": "shadowtool"})
+        before_retire = snapshot(self.home)
+        with patch.object(adapter, "BASE", other):
+            with self.assertRaises(adapter.ProjectorError) as ctx:
+                self.install("shadowtool", adapter.plan("shadowtool"), shadows=True)
+            self.assertEqual(ctx.exception.code, "WORKSPACE_OWNERSHIP_CONFLICT")
+        self.assertEqual(snapshot(self.home), before_retire)
+        with patch.object(adapter, "BASE", other):
+            self.install("shadowtool", adapter.plan("shadowtool"), shadows=True, take_ownership=True)
+        self.assertFalse((self.home / ".shadowtool/legacy/wf").exists())
+        self.assertEqual(read(shadow_owner)["workspaceRoot"], str(other.resolve()))
+
+    def test_workspace_instance_descriptor_works_without_resealing_engine_package(self):
+        doc = self.client_map()
+        doc["clients"].append({"client": "custom", "platform": "codex", "dispatch": "delegated",
+                               "status": "active", "displayName": "Custom"})
+        save(self.base / "config/client-map.json", doc)
+        sums_before = (self.package / "SHA256SUMS").read_bytes()
+        desc = skill_descriptor("custom", "codex", "repo", ".custom/skills", [])
+        save(self.base / "hosts/custom.json", desc)
+        self.assertEqual(adapter._descriptor_path("custom"), self.base / "hosts/custom.json")
+        self.assertFalse((self.package / "hosts/custom.json").exists())
+        self.assertEqual((self.package / "SHA256SUMS").read_bytes(), sums_before)
+
+        view = adapter.plan("custom")
+        self.assertEqual(view["shellId"], "custom")
+        self.assertEqual(view["from"]["status"], "absent")
+        result = self.install("custom", view)
+        self.assertTrue(result["ok"])
+        self.assertEqual((self.package / "SHA256SUMS").read_bytes(), sums_before)
+        rows = {r["shellId"]: r for r in adapter.validate(["custom"])["rows"] if r["role"] == "primary"}
+        self.assertEqual(rows["custom"]["status"], "in-sync")
+        self.assertTrue((self.base / ".sunmao/receipts/custom.json").is_file())
 
     def test_user_home_skill_primary_installs_in_fake_home(self):
         self.add_client("mytool", "codex", "user-home", ".mytool/skills")
@@ -241,7 +344,7 @@ class ConfigDrivenTests(unittest.TestCase):
         for entry in ("wf", "wfa", "wfat"):
             body = (self.home / ".mytool/skills" / entry / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn("client: mytool", body)
-        self.assertTrue((self.home / ".mytool/harness-adapters/receipt.json").is_file())
+        self.assertTrue((self.base / ".sunmao/receipts/mytool.json").is_file())
         doc = adapter.validate()
         rows = {r["shellId"]: r for r in doc["rows"] if r["role"] == "primary"}
         self.assertEqual(rows["mytool"]["status"], "in-sync")

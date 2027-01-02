@@ -2,6 +2,28 @@
 
 All notable changes to the public **榫卯（Sunmao）** snapshot are documented in this file.
 
+## 1.0.2 / 2027-01-02 (Source/Work Separation, Local Receipts & Fast Starter Seed)
+
+### Added
+- `sunmao.engine.json` & `sunmao.workspace.json` contract separating engine root, resource packs root, and private workspace root (with single-root `"."` fallback for quickstarts).
+- Per-workspace adapter receipts under `<workspace>/.sunmao/receipts/<shellId>.json` (eliminating cross-workspace receipt collisions in global user-home directories).
+- User-home `owner.json` ownership lock (`WORKSPACE_OWNERSHIP_CONFLICT`, override only via explicit `--take-ownership`).
+- Public tree hygiene gates: `scripts/check-public-tree.mjs` (G1/G2), `.gitignore` blocking instance dot-dirs/vault/non-local hosts/credentials, `.githooks/pre-push` (G9), and tag-triggered `.github/workflows/release.yml` (all external Actions pinned to 40-hex commit SHAs).
+- `scripts/bootstrap-python.mjs` (dry-run default, `--apply` creates `<workspace>/.sunmao/venv` and installs SHA-256-locked Python requirements via `--require-hashes`).
+- `scripts/engine-update.mjs` (allowlist-only engine upgrade with pre-backup and explicit `--rollback`).
+- `scripts/collect-seed.mjs --profile starter` and `scripts/release-gate.mjs --profile public`.
+
+### Changed
+- `workspace-bootstrap-local.mjs` and `client-onboarding.mjs` now write per-workspace host descriptors to `<workspace>/hosts/<id>.json` without modifying `tool/harness-adapters/SHA256SUMS`.
+- Starter installer `seed/` shrinks from 14,231 files (69.0 MiB) to ~1,380 files (~9.2 MiB), shipping all three minimal demos (`/wf`, `/wfa`, `/wfat`) with zero market-skill bloat.
+- Public `EXPORT-MANIFEST.json` emits summary counts only for `removedFiles`, `redactedFiles`, and `workingTreeOverlayFiles` (no private filenames).
+
+### Fixed
+- Eliminated blind `AI_ROOT` overrides across all 15 engine/tool/helper readers (`ROOT_CONFLICT` / `ROOT_NOT_FOUND` fail-fast, non-retryable in `wf-runner`).
+- Hardened `projector.py` `_coherent_legacy()` so tampered new-format skills cannot bypass `local-tamper` rejection.
+- Hardened `export-governance-public.mjs` with secret-content scanning, clean-tree fail-closed default (`--allow-working-tree-overlay` opt-in), `trae|codebuddy` exclusion, and mandatory `generate-starter-shell.mjs --check`.
+- Note: `npm audit --omit=dev` reports **0** production vulnerabilities; 55 `development`-only Dependabot alerts (mostly transitive `tar` in `electron-builder`) are tracked for the `1.0.3` dev-dependency sweep.
+
 ## Starter Public Export (2027-01-02, lean layout)
 
 ### Changed

@@ -23,29 +23,85 @@ class Reject(Exception):
         self.code = code
         self.message = message
 
+def _load_workspace_env():
+    raw = os.environ.get('SUNMAO_WORKSPACE')
+    if not raw or not raw.strip():
+        return None
+    candidate = Path(raw).expanduser()
+    try:
+        resolved = candidate.resolve()
+    except OSError:
+        resolved = candidate
+    if not resolved.is_dir():
+        raise Reject('ROOT_NOT_FOUND', 'SUNMAO_WORKSPACE is not a directory: ' + raw)
+    manifest = resolved / 'sunmao.workspace.json'
+    if not manifest.is_file():
+        raise Reject('WORKSPACE_CONTRACT_INVALID', 'SUNMAO_WORKSPACE has no sunmao.workspace.json: ' + raw)
+    try:
+        doc = json.loads(manifest.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError) as exc:
+        raise Reject('WORKSPACE_CONTRACT_INVALID', 'sunmao.workspace.json unreadable or invalid: ' + str(exc))
+    if not isinstance(doc, dict) or doc.get('schema') != 'sunmao.workspace/v1':
+        raise Reject('WORKSPACE_SCHEMA_INVALID', 'workspace schema must be sunmao.workspace/v1')
+    engine = doc.get('engine')
+    if not isinstance(engine, dict) or not isinstance(engine.get('version'), str) or (not engine.get('version')):
+        raise Reject('WORKSPACE_CONTRACT_INVALID', 'workspace engine.version is missing')
+    root_rel = engine.get('root', '.')
+    if not isinstance(root_rel, str) or not root_rel:
+        raise Reject('WORKSPACE_CONTRACT_INVALID', 'workspace engine.root is invalid')
+    try:
+        engine_root = (resolved / root_rel).resolve() if not Path(root_rel).is_absolute() else Path(root_rel).resolve()
+    except OSError:
+        raise Reject('WORKSPACE_CONTRACT_INVALID', 'workspace engine.root is invalid')
+    manifest_name = engine.get('manifest', 'sunmao.engine.json')
+    if not isinstance(manifest_name, str) or not manifest_name or Path(manifest_name).is_absolute() or ('..' in Path(manifest_name).parts):
+        raise Reject('WORKSPACE_CONTRACT_INVALID', 'workspace engine.manifest is invalid')
+    engine_manifest = engine_root / manifest_name
+    if engine_manifest.is_file():
+        try:
+            edoc = json.loads(engine_manifest.read_text(encoding='utf-8-sig'))
+        except (OSError, ValueError) as exc:
+            raise Reject('WORKSPACE_CONTRACT_INVALID', 'sunmao.engine.json unreadable or invalid: ' + str(exc))
+        if not isinstance(edoc, dict) or edoc.get('schema') != 'sunmao.engine/v1':
+            raise Reject('WORKSPACE_SCHEMA_INVALID', 'engine schema must be sunmao.engine/v1')
+        if edoc.get('version') != engine['version']:
+            raise Reject('ENGINE_VERSION_MISMATCH', 'workspace requires engine %s but engine manifest is %s' % (engine['version'], edoc.get('version')))
+    return resolved
+
 def _resolve_root(start=None):
-    """#41 根推导：AI_ROOT 若设用它且必须有效；否则从当前文件向上（本层 + 最多 6 层）找同时含
-    tool/、agent/、software/ 的目录作为仓根；找不到抛结构化错误，禁止回退固定盘符根。"""
+    """#41 根推导：脚本所在三仓根优先校验，AI_ROOT 若设且与脚本所在仓根冲突则快速失败（ROOT_CONFLICT），
+    防止跨工作区静默劫持；找不到抛结构化错误，禁止回退固定盘符根。"""
+    current = Path(start) if start is not None else Path(__file__).resolve().parent
+    searched = []
+    script_root = None
+    probe = current
+    for _ in range(ROOT_MAX_UP + 1):
+        searched.append(probe)
+        if all(((probe / marker).is_dir() for marker in ROOT_MARKERS)):
+            script_root = probe
+            break
+        if probe.parent == probe:
+            break
+        probe = probe.parent
     env_root = os.environ.get('AI_ROOT')
+    workspace_root = _load_workspace_env()
     if env_root:
         candidate = Path(env_root).expanduser()
         try:
             resolved = candidate.resolve()
         except OSError:
             resolved = candidate
-        if all(((resolved / marker).is_dir() for marker in ROOT_MARKERS)):
-            return resolved
-        raise Reject('ROOT_UNRESOLVED', 'AI_ROOT does not contain tool/, agent/ and software/: ' + str(candidate))
-    current = Path(start) if start is not None else Path(__file__).resolve().parent
-    searched = []
-    for _ in range(ROOT_MAX_UP + 1):
-        searched.append(current)
-        if all(((current / marker).is_dir() for marker in ROOT_MARKERS)):
-            return current
-        if current.parent == current:
-            break
-        current = current.parent
-    raise Reject('ROOT_UNRESOLVED', 'cannot locate repo root (need tool/, agent/ and software/ within %d levels); set AI_ROOT; searched: %s' % (ROOT_MAX_UP, ', '.join((str(path) for path in searched))))
+        if not all(((resolved / marker).is_dir() for marker in ROOT_MARKERS)):
+            raise Reject('ROOT_NOT_FOUND', 'AI_ROOT does not contain tool/, agent/ and software/: ' + str(candidate))
+        if script_root is not None and os.path.normcase(str(resolved)) != os.path.normcase(str(script_root)):
+            if workspace_root is None or os.path.normcase(str(resolved)) != os.path.normcase(str(workspace_root)):
+                raise Reject('ROOT_CONFLICT', 'AI_ROOT (%s) does not match script workspace root (%s); refusing cross-workspace access. Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) or run the script inside AI_ROOT.' % (resolved, script_root))
+        return resolved
+    if workspace_root is not None:
+        return workspace_root
+    if script_root is not None:
+        return script_root
+    raise Reject('ROOT_NOT_FOUND', 'cannot locate repo root (need tool/, agent/ and software/ within %d levels); set AI_ROOT; searched: %s' % (ROOT_MAX_UP, ', '.join((str(path) for path in searched))))
 
 _REPO_ROOT = _resolve_root()
 

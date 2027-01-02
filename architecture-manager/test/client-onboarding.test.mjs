@@ -270,15 +270,14 @@ test('buildNewClientOnboardingPlan validates safety rules and stays read-only', 
   assert.equal(plan.descriptor.client, 'antigravity');
   assert.equal(plan.descriptor.rollbackSlot.path, 'inbox/backup/harness-shell-vault/antigravity');
   assert.equal(plan.descriptor.preflight.find((item) => item.id === 'retire-shadows').blocking, true);
-  assert.equal(plan.impact.willResealAdapter, true);
+  assert.equal(plan.impact.willResealAdapter, false);
   assert.deepEqual(plan.impact.existingOperableShells,
     ['workbuddy', 'codebuddy', 'trae', 'qoder', 'qoder-cn', 'codex', 'zcode']);
   assert.equal(plan.impact.syncExistingShells, false);
   assert.equal(plan.impact.retireBlockingShadows, false);
   assert.deepEqual(plan.filesToWrite.map((item) => item.path), [
     'config/client-map.json',
-    'tool/harness-adapters/hosts/antigravity.json',
-    'tool/harness-adapters/SHA256SUMS',
+    'hosts/antigravity.json',
     '.agents/skills/wf/SKILL.md',
     '.agents/skills/wfa/SKILL.md',
     '.agents/skills/wfat/SKILL.md'
@@ -287,6 +286,7 @@ test('buildNewClientOnboardingPlan validates safety rules and stays read-only', 
   assert.match(plan.baseHashes.clientMap, /^[0-9a-f]{64}$/);
   assert.match(plan.baseHashes.sha256sums, /^[0-9a-f]{64}$/);
   assert.match(plan.baseHashes.hosts, /^[0-9a-f]{64}$/);
+  assert.match(plan.baseHashes.workspaceHosts, /^[0-9a-f]{64}$/);
   assert.deepEqual({ workspace: snapshot(workspace), home: snapshot(home) }, before, 'preview must write zero bytes');
 
   const custom = buildNewClientOnboardingPlan({
@@ -341,6 +341,13 @@ test('apply fails closed on missing confirmation, tampered plan, and stale base 
   const hostsBefore = { workspace: snapshot(workspace), home: snapshot(home) };
   assertCode(() => applyNewClientOnboardingPlan(plan, { homeDir: home, confirmed: true }), 'PLAN_PAYLOAD_MISMATCH');
   assert.deepEqual({ workspace: snapshot(workspace), home: snapshot(home) }, hostsBefore);
+
+  rmSync(join(workspace, 'tool', 'harness-adapters', 'hosts', 'extra.json'), { force: true });
+  const freshPlan = buildNewClientOnboardingPlan(antigravityOptions(workspace, home));
+  save(join(workspace, 'hosts', 'extra.json'), '{}');
+  const workspaceHostsBefore = { workspace: snapshot(workspace), home: snapshot(home) };
+  assertCode(() => applyNewClientOnboardingPlan(freshPlan, { homeDir: home, confirmed: true }), 'PLAN_PAYLOAD_MISMATCH');
+  assert.deepEqual({ workspace: snapshot(workspace), home: snapshot(home) }, workspaceHostsBefore);
 });
 
 test('full antigravity onboarding in an isolated fixture retires shadows and syncs existing shells', (t) => {
@@ -385,6 +392,8 @@ test('full antigravity onboarding in an isolated fixture retires shadows and syn
     { map: true, descriptor: true, reseal: true, validate: true, clientApply: true }
   );
   assert.equal(result.steps.validate.okFlag, false); // other repo shells are still absent in this fixture
+  assert.equal(result.steps.validatePostApply.ok, true);
+  assert.equal(result.steps.validatePostApply.okFlag, true);
   assert.equal(result.steps.clientApply.status, 'in-sync');
   assert.equal(result.steps.clientApply.retiredShadows, true);
   assert.ok(result.backupDir.startsWith('inbox/backup/client-onboarding/antigravity-'));
@@ -398,18 +407,20 @@ test('full antigravity onboarding in an isolated fixture retires shadows and syn
   });
   assert.equal(map.clients.length, 10);
 
-  const descriptor = JSON.parse(readFileSync(join(workspace, 'tool/harness-adapters/hosts/antigravity.json'), 'utf8'));
+  const descriptor = JSON.parse(readFileSync(join(workspace, 'hosts', 'antigravity.json'), 'utf8'));
   assert.equal(descriptor.shellId, 'antigravity');
   assert.equal(descriptor.activation.status, 'unverified');
 
-  // SHA256SUMS is deterministic, sorted, and covers the new host descriptor.
+  // Workspace-local descriptors never touch the sealed engine SHA256SUMS or bundled hosts dir.
   const packageDir = join(workspace, 'tool/harness-adapters');
-  const resealed = readFileSync(join(packageDir, 'SHA256SUMS'), 'utf8');
-  const lines = resealed.trimEnd().split('\n');
-  assert.deepEqual(lines.map((line) => line.slice(66)), lines.map((line) => line.slice(66)).slice().sort());
-  const hostLine = lines.find((line) => line.endsWith('  hosts/antigravity.json'));
-  assert.equal(hostLine, `${sha256(readFileSync(join(packageDir, 'hosts/antigravity.json')))}  hosts/antigravity.json`);
-  assert.equal(sha256(Buffer.from(resealed, 'utf8')), result.steps.reseal.sha256);
+  const keptSums = readFileSync(join(packageDir, 'SHA256SUMS'));
+  assert.deepEqual(keptSums, sumsBefore);
+  assert.equal(result.steps.reseal.skipped, true);
+  assert.equal(result.steps.reseal.sha256, sha256(keptSums));
+  const lines = keptSums.toString('utf8').trimEnd().split('\n');
+  assert.equal(lines.some((line) => line.endsWith('  hosts/antigravity.json')), false);
+  assert.equal(existsSync(join(packageDir, 'hosts/antigravity.json')), false);
+  assert.equal(existsSync(join(workspace, '.sunmao/receipts/antigravity.json')), true);
 
   // Skills projected to the workspace target; shadows backed up and retired; unrelated file kept.
   for (const name of ['wf', 'wfa', 'wfat']) {
@@ -463,7 +474,7 @@ test('apply rolls back steps 1-4 completely when projector validate rejects the 
   // Make the adapter manifest invalid so step 4 validate fails with VERSION_CONFLICT.
   writeFileSync(join(workspace, 'tool/harness-adapters/manifest.json'), '{"id":"not-harness-adapters"}\n');
   const plan = buildNewClientOnboardingPlan(antigravityOptions(workspace, home));
-  const hostPath = join(workspace, 'tool/harness-adapters/hosts/antigravity.json');
+  const hostPath = join(workspace, 'hosts', 'antigravity.json');
   const result = applyNewClientOnboardingPlan(plan, { homeDir: home, confirmed: true });
   assert.equal(result.ok, false);
   assert.equal(result.rolledBack, true);
@@ -471,6 +482,7 @@ test('apply rolls back steps 1-4 completely when projector validate rejects the 
   assert.equal(result.steps.clientMap.ok, true);
   assert.equal(result.steps.descriptor.ok, true);
   assert.equal(result.steps.reseal.ok, true);
+  assert.equal(result.steps.reseal.skipped, true);
   assert.equal(result.steps.validate.ok, false);
   assert.equal(result.error.code, 'ONBOARDING_VALIDATE_FAILED');
   assert.deepEqual(readFileSync(join(workspace, 'config', 'client-map.json')), clientMapBefore);
@@ -513,7 +525,8 @@ test('blocking shadows are never retired without the explicit retire flag and st
   assert.match(JSON.stringify(result.steps.clientApply.error), /VERSION_CONFLICT|retire-shadows/i);
   assert.deepEqual(readFileSync(join(workspace, 'config', 'client-map.json')), clientMapBefore);
   assert.deepEqual(readFileSync(join(workspace, 'tool', 'harness-adapters', 'SHA256SUMS')), sumsBefore);
-  assert.equal(existsSync(join(workspace, 'tool/harness-adapters/hosts/antigravity.json')), false);
+  assert.equal(existsSync(join(workspace, 'hosts', 'antigravity.json')), false);
+  assert.equal(existsSync(join(workspace, '.sunmao', 'receipts', 'antigravity.json')), false);
   assert.equal(existsSync(join(workspace, '.agents/skills/wf/SKILL.md')), false);
   for (const entry of ['wf', 'wfa', 'wfat']) {
     assert.equal(existsSync(join(home, '.gemini/config/skills', entry)), true, 'shadow must stay without explicit flag');
@@ -571,8 +584,9 @@ test('CLI client-presets and onboard-client dry-run write zero bytes; --apply co
   const result = JSON.parse(applied.stdout);
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.clientId, 'antigravity');
-  assert.equal(existsSync(join(workspace, 'tool/harness-adapters/hosts/antigravity.json')), true);
+  assert.equal(existsSync(join(workspace, 'hosts', 'antigravity.json')), true);
   assert.equal(existsSync(join(workspace, '.agents/skills/wf/SKILL.md')), true);
+  assert.equal(existsSync(join(workspace, '.sunmao/receipts/antigravity.json')), true);
   assert.equal(existsSync(join(home, '.gemini/config/skills/wf')), false);
   assert.equal(result.activationCard.verified, false);
 

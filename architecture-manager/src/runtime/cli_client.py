@@ -8,13 +8,42 @@ import subprocess
 import sys
 
 
+ROOT_MARKERS = ("tool", "agent", "software")
+ROOT_MAX_UP = 6
+
+
+def _find_workspace_root(start):
+    here = Path(start).resolve()
+    for _ in range(ROOT_MAX_UP + 1):
+        if all((here / name).is_dir() for name in ROOT_MARKERS):
+            return here
+        if here.parent == here:
+            break
+        here = here.parent
+    return None
+
+
 def _repo_root():
+    script_root = _find_workspace_root(Path(__file__).resolve().parent)
     explicit = os.environ.get("AI_ROOT")
-    here = Path(__file__).resolve().parent
-    for candidate in ([Path(explicit).resolve()] if explicit else [here, *list(here.parents)[:6]]):
-        if all((candidate / name).is_dir() for name in ("tool", "agent", "software")):
-            return candidate
-    raise ValueError("ROOT_UNRESOLVED")
+    if explicit:
+        candidate = Path(explicit).expanduser()
+        try:
+            resolved = candidate.resolve()
+        except OSError:
+            resolved = candidate
+        if not all((resolved / name).is_dir() for name in ROOT_MARKERS):
+            raise ValueError("ROOT_NOT_FOUND: AI_ROOT does not contain tool/, agent/ and software/")
+        if script_root is not None and os.path.normcase(str(resolved)) != os.path.normcase(str(script_root)):
+            raise ValueError(
+                "ROOT_CONFLICT: AI_ROOT (%s) does not match script workspace root (%s); "
+                "refusing cross-workspace access. Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) "
+                "or run the script inside AI_ROOT." % (resolved, script_root)
+            )
+        return resolved
+    if script_root is not None:
+        return script_root
+    raise ValueError("ROOT_NOT_FOUND: cannot locate repo root containing tool/, agent/ and software/")
 
 
 def _path(root, value):

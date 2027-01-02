@@ -403,3 +403,22 @@ test('PORT-08: derive-docs stages, writes atomically, and rolls back a partial m
   assert.notEqual(fs.readFileSync(readme, 'utf8'), originalReadme.toString('utf8'), 'dirty state is visible when rollback fails');
   assert.deepEqual(fs.readFileSync(agentReadme), originalAgent);
 });
+
+test('SEC-12/G9: check-portability walk fallback skips instance dot directories', t => {
+  const root = tempRoot(t, 'p0b-dotdirs-');
+  put(root, 'docs/ok.md', 'portable\n');
+  put(root, '.codebuddy/skills/wf/SKILL.md', 'local: C:\\Users\\alice\\secret\n');
+  put(root, '.sunmao/backup/harness-shell-vault/local/current/slot.json', '{"path":"/home/alice/x"}\n');
+  put(root, '.trae/x.md', 'C:\\Users\\alice\\y\n');
+  put(root, '.workbuddy/x.md', 'C:\\Users\\alice\\z\n');
+  put(root, '.zcode/x.md', 'C:\\Users\\alice\\w\n');
+
+  const script = path.join(managerRoot, 'scripts', 'check-portability.mjs');
+  const run = spawnSync(process.execPath, [script, '--root', root, '--json', '--warn'], {
+    cwd: managerRoot, encoding: 'utf8', windowsHide: true
+  });
+  assert.equal(run.status, 0, run.stderr);
+  const report = JSON.parse(run.stdout);
+  assert.equal(report.fileListSource, 'walk');
+  assert.deepEqual(report.hardcodedPaths, []);
+});

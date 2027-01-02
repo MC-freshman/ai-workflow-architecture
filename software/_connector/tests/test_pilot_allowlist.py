@@ -47,6 +47,10 @@ def _make_fake_repo(tmp_path, with_nmap_ml=False):
     sw.mkdir(parents=True)
     shutil.copy2(SW_REGISTRY, sw / 'registry.json')
     shutil.copytree(REPO / 'software' / 'nmap', sw / 'nmap')
+    conn_dir = sw / '_connector'
+    conn_dir.mkdir(parents=True)
+    shutil.copy2(CONNECTOR_PATH, conn_dir / 'connector.py')
+    shutil.copy2(CONNECTOR_DIR / 'pilot-allowlist.json', conn_dir / 'pilot-allowlist.json')
     run_tmp = fake / 'workbuddy' / 'runtime' / 'tmp' / 's1'
     run_tmp.mkdir(parents=True)
     cfg_path = run_tmp / 'cfg.json'
@@ -101,8 +105,9 @@ def _inv_msg(software_id):
 
 def _send_subprocess(fake_repo, cfg_path, msg):
     env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1', AI_ROOT=str(fake_repo))
+    script = Path(fake_repo) / 'software' / '_connector' / 'connector.py'
     proc = subprocess.run(
-        [sys.executable, '-B', str(CONNECTOR_PATH), '--config', str(cfg_path)],
+        [sys.executable, '-B', str(script), '--config', str(cfg_path)],
         input=json.dumps(msg, ensure_ascii=False),
         capture_output=True,
         text=True,

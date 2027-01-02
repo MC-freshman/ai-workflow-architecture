@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Windows starter release
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        working-directory: architecture-manager
+        run: npm ci
+      - name: Lint
+        working-directory: architecture-manager
+        run: npm run lint
+      - name: Run tests
+        working-directory: architecture-manager
+        run: npm test
+      - name: Check public tree hygiene
+        run: node architecture-manager/scripts/check-public-tree.mjs --root . --check-gitignore
+      - name: Check portability and strict seals
+        run: node architecture-manager/scripts/check-portability.mjs --root . --strict-seals
+      - name: Check starter shell
+        run: node architecture-manager/scripts/generate-starter-shell.mjs --check
+      - name: Collect starter seed
+        run: node architecture-manager/scripts/collect-seed.mjs --profile starter --workspace . --out architecture-manager/seed
+      - name: Build UI
+        working-directory: architecture-manager
+        run: npm run build:ui
+      - name: Package Windows artifacts
+        working-directory: architecture-manager
+        run: npx electron-builder --win nsis portable --publish never
+      - name: Artifact smoke
+        run: |
+          $version = (Get-Content architecture-manager/package.json -Raw | ConvertFrom-Json).version
+          node architecture-manager/scripts/electron-artifact-check.mjs --workspace . --expect-version $version --out architecture-manager/release/artifact-smoke.json
+      - name: Package starter zip and SHA256SUMS
+        run: |
+          $version = (Get-Content architecture-manager/package.json -Raw | ConvertFrom-Json).version
+          $zip = "sunmao-starter-$version.zip"
+          git archive --format=zip -o $zip HEAD
+          $lines = @()
+          $lines += "$((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())  $zip"
+          Get-ChildItem architecture-manager/release -File |
+            Where-Object { $_.Name -match '^Sunmao-.*\.exe$' } |
+            Sort-Object Name |
+            ForEach-Object {
+              $lines += "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+            }
+          $lines | Set-Content -Path SHA256SUMS -Encoding ascii
+      - name: Publish GitHub release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = (Get-Content architecture-manager/package.json -Raw | ConvertFrom-Json).version
+          $tag = "${{ github.ref_name }}"
+          $assets = @("sunmao-starter-$version.zip", "SHA256SUMS")
+          $assets += Get-ChildItem architecture-manager/release -File |
+            Where-Object { $_.Name -match '^Sunmao-.*\.exe$' } |
+            Sort-Object Name |
+            ForEach-Object { $_.FullName }
+          if (gh release view $tag 2>$null) {
+            gh release upload $tag @assets --clobber
+          } else {
+            gh release create $tag @assets --title "Sunmao $tag" --generate-notes --verify-tag
+          }

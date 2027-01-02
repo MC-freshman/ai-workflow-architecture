@@ -22,6 +22,14 @@ from cli import _resolve_config_paths  # noqa: E402
 from engine import Engine  # noqa: E402
 from runtime_core import Rejected  # noqa: E402
 
+_RUNNER_MODULES = (
+    "cli", "engine", "runtime_core", "sandbox", "resource_store", "resolution",
+    "gate_exec", "g_gates", "software_gate", "context_budget", "environment_guard",
+    "environment_verify", "permissions", "project_lock", "handoff", "compile_graph",
+    "audit_views", "audit_view_cli", "acl_guard", "host_claim_cli", "g9_adapter",
+    "invocation_smoke", "v2_runtime", "reference_reader",
+)
+
 
 def seal(root: Path) -> str:
     rows = []
@@ -66,6 +74,16 @@ class PeerDelegationV2Test(unittest.TestCase):
         shutil.copytree(REPO / "tool" / "runtime-contracts", self.root / "tool" / "runtime-contracts", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(REPO / "tool" / "repo-lint", self.root / "tool" / "repo-lint", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(REPO / "tool" / "wf-runner", self.root / "tool" / "wf-runner", ignore=shutil.ignore_patterns("__pycache__"))
+        self._saved_modules = {name: sys.modules.get(name) for name in _RUNNER_MODULES}
+        self._saved_path = list(sys.path)
+        for name in _RUNNER_MODULES:
+            sys.modules.pop(name, None)
+        sys.path.insert(0, str(self.root / "tool" / "wf-runner"))
+        import importlib
+        global _resolve_config_paths, Engine, Rejected
+        _resolve_config_paths = importlib.import_module("cli")._resolve_config_paths
+        Engine = importlib.import_module("engine").Engine
+        Rejected = importlib.import_module("runtime_core").Rejected
 
         # Generic parent workflow (NO team- prefix!) declaring peerLock -> ai-peer-lock/v2
         parent_wf = self.root / "tool" / "custom-orchestrator"
@@ -131,6 +149,16 @@ class PeerDelegationV2Test(unittest.TestCase):
             os.environ.pop("AI_ROOT", None)
         else:
             os.environ["AI_ROOT"] = self.old_root
+        global _resolve_config_paths, Engine, Rejected
+        for name in _RUNNER_MODULES:
+            sys.modules.pop(name, None)
+        for name, module in self._saved_modules.items():
+            if module is not None:
+                sys.modules[name] = module
+        sys.path[:] = self._saved_path
+        _resolve_config_paths = self._saved_modules["cli"]._resolve_config_paths
+        Engine = self._saved_modules["engine"].Engine
+        Rejected = self._saved_modules["runtime_core"].Rejected
         shutil.rmtree(self.root, ignore_errors=True)
 
     def _write(self, path: Path, value):

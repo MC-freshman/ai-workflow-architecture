@@ -4,15 +4,25 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   summarizeRemovedFiles,
+  isBannedExportPath,
+  isStarterAllowedPath,
+  buildStarterExportManifest,
+  listStarterWorkingTreeChanges,
+  assertNoSecretContent,
   STARTER_DOCS,
   STARTER_DOC_METADATA,
   STARTER_TEMPLATE_FILES,
   STARTER_TEMPLATE_DIRS
 } from '../scripts/export-governance-public.mjs';
+import {
+  RELEASE_PROFILES,
+  checkVersionMatch,
+  assessPublicChecks
+} from '../scripts/release-gate.mjs';
 import {
   detectPersonalPathLabels,
   isSafeHomePlaceholder
@@ -345,4 +355,144 @@ test('PORT-03: release-proof resolves flat resource roots before falling back to
     () => verifyBaselineOrigins(root, { baseline: { 'flat-demo': { version: '0.9.0', originSha256: '0'.repeat(64) } } }),
     /AssertionError|expected|actual/i
   );
+});
+
+test('SEC-01/G2: public .gitignore template and pre-push hook are exported with LF and required rules', () => {
+  assert.equal(STARTER_TEMPLATE_FILES['.gitignore'], '.gitignore');
+  assert.ok(STARTER_TEMPLATE_DIRS.includes('.githooks'));
+  const gitignore = fs.readFileSync(path.join(templateRoot, '.gitignore'), 'utf8');
+  assert.equal(gitignore.includes('\r\n'), false, '.gitignore must use LF line endings');
+  const lines = gitignore.split('\n');
+  for (const rule of [
+    '.codebuddy/', '.sunmao/', '.agents/', '.trae/', '.trae-html-share-packages/', '.workbuddy/', '.zcode/',
+    'local/backup/', 'local/runtime/', '**/runtime/', '!architecture-manager/src/runtime/', 'inbox/', 'share/',
+    'node_modules/', 'dist/', 'release/', 'release-*/', 'seed/', '**/__pycache__/', '.pytest_cache/',
+    '*.pyc', '*.pyo', '*.log', '*.bak-*', '*.private.*', 'login-*.json', 'auth.json', '*.state-authority.json',
+    '.env', '.env.*', '!.env.example', '!.env.sample', '!.env.template',
+    'tool/harness-adapters/hosts/*.json', '!tool/harness-adapters/hosts/local.json', '*.exe', '*.zip', '*.bundle'
+  ]) {
+    assert.ok(lines.includes(rule), `missing gitignore rule: ${rule}`);
+  }
+  const hook = fs.readFileSync(path.join(templateRoot, '.githooks', 'pre-push'), 'utf8');
+  assert.equal(hook.includes('\r\n'), false, 'pre-push must use LF line endings');
+  assert.ok(hook.startsWith('#!/bin/sh\n'));
+  assert.ok(hook.includes('check-public-tree.mjs --root . --check-gitignore'));
+  assert.ok(hook.includes('check-portability.mjs --root . --strict-seals'));
+  assert.ok(hook.includes('generate-starter-shell.mjs --check'));
+});
+
+test('SEC-12: export path denylist blocks instance dirs, runtime artifacts and credentials', () => {
+  for (const rel of [
+    '.codebuddy/skills/wf/SKILL.md', '.sunmao/backup/x.json', '.agents/a.md', '.trae/x',
+    '.trae-html-share-packages/pkg/a.html', '.workbuddy/x', '.zcode/x',
+    'codex/runtime/runs/a', 'trae/runtime/runs/a', 'codebuddy/runtime/runs/a', 'inbox/x',
+    'deps/node_modules/x', 'dist/x', 'release/x', 'pkg/__pycache__/a.pyc',
+    'app.log', 'notes.bak-20270101', 'x.private.md', 'login-alice.json', 'nested/auth.json',
+    'work.state-authority.json', '.env', '.env.local', 'tool/pkg/a.exe', 'bundle.zip', 'seed.bundle'
+  ]) {
+    assert.equal(isBannedExportPath(rel), true, rel);
+  }
+  for (const rel of [
+    'tool/harness-adapters/presets/codex.json', 'tool/harness-adapters/hosts/local.json',
+    'local/bridge.json', 'local/skills/wf/SKILL.md', 'docs/最高原则.md', '.github/workflows/ci.yml',
+    '.githooks/pre-push', '.gitignore', '.env.example', 'tool/wf-kernel/kernel.py',
+    'architecture-manager/src/runtime/starter-shell/manifest.json'
+  ]) {
+    assert.equal(isBannedExportPath(rel), false, rel);
+  }
+  assert.equal(isStarterAllowedPath('sunmao.engine.json'), true);
+  assert.equal(isStarterAllowedPath('sunmao.workspace.json'), true);
+  const manifest = buildStarterExportManifest({ sourceHead: 'a'.repeat(40) });
+  assert.ok(manifest.removedPrefixes.includes('trae/**'));
+  assert.ok(manifest.removedPrefixes.includes('codebuddy/**'));
+  const exporterSource = fs.readFileSync(path.join(managerRoot, 'scripts', 'export-governance-public.mjs'), 'utf8');
+  assert.ok(exporterSource.includes('workbuddy|trae|codebuddy)/runtime'));
+});
+
+test('S2: public release-gate profile validates versions and fails closed on clean tree, checks and smoke', t => {
+  assert.ok(RELEASE_PROFILES.includes('governance'));
+  assert.ok(RELEASE_PROFILES.includes('public'));
+
+  const root = tempRoot(t, 'p1-4-public-gate-');
+  put(root, 'architecture-manager/package.json', JSON.stringify({ name: 'architecture-manager', version: '1.2.3' }, null, 2) + '\n');
+  put(root, 'architecture-manager/package-lock.json', JSON.stringify({
+    name: 'architecture-manager', version: '1.2.3', lockfileVersion: 3, packages: { '': { name: 'architecture-manager', version: '1.2.3' } }
+  }, null, 2) + '\n');
+  put(root, 'pyproject.toml', '[project]\nname = "sunmao"\nversion = "1.2.3"\n');
+  const match = checkVersionMatch(root, path.join(root, 'architecture-manager'));
+  assert.equal(match.ok, true, JSON.stringify(match.mismatches));
+  put(root, 'pyproject.toml', '[project]\nname = "sunmao"\nversion = "9.9.9"\n');
+  const mismatch = checkVersionMatch(root, path.join(root, 'architecture-manager'));
+  assert.equal(mismatch.ok, false);
+  assert.ok(mismatch.mismatches.some((item) => item.source === 'pyproject.toml' && item.reason === 'VERSION_MISMATCH'));
+
+  const green = {
+    cleanTree: { ok: true },
+    versionMatch: { ok: true },
+    publicTree: { ok: true },
+    portability: { ok: true },
+    starterShell: { ok: true },
+    supplyChain: { ok: true },
+    artifactSmoke: { ran: false, ok: null, skipped: 'SYNTHETIC_EVIDENCE' }
+  };
+  assert.deepEqual(assessPublicChecks(green, { synthetic: false }), { ok: true, failing: [] });
+  assert.deepEqual(assessPublicChecks({ ...green, cleanTree: { ok: false, uncommitted: 2 } }, { synthetic: false }).failing, ['cleanTree']);
+  assert.equal(assessPublicChecks({ ...green, cleanTree: { ok: false, uncommitted: 2 } }, { synthetic: true }).ok, true);
+  assert.deepEqual(assessPublicChecks({ ...green, supplyChain: { ok: false, blocking: true } }, { synthetic: false }).failing, ['supplyChain']);
+  assert.deepEqual(assessPublicChecks({ ...green, artifactSmoke: { ran: true, ok: false } }, { synthetic: true }).failing, ['artifactSmoke']);
+  assert.deepEqual(assessPublicChecks({ ...green, portability: { ok: false }, starterShell: { ok: false } }, {}).failing, ['portability', 'starterShell']);
+});
+
+test('SEC-06: starter export fails closed on dirty working tree unless --allow-working-tree-overlay is passed', t => {
+  const root = tempRoot(t, 'p1-4-dirty-');
+  execFileSync('git', ['init', '-q'], { cwd: root, windowsHide: true });
+  execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: root, windowsHide: true });
+  execFileSync('git', ['config', 'user.name', 'Test'], { cwd: root, windowsHide: true });
+  put(root, 'architecture-manager/app.mjs', 'export const a = 1;\n');
+  put(root, 'docs/private-notes.md', 'internal\n');
+  execFileSync('git', ['add', '-A'], { cwd: root, windowsHide: true });
+  execFileSync('git', ['commit', '-q', '-m', 'init'], { cwd: root, windowsHide: true });
+  assert.deepEqual(listStarterWorkingTreeChanges(root), []);
+
+  put(root, 'docs/private-notes.md', 'internal changed\n');
+  assert.deepEqual(listStarterWorkingTreeChanges(root), []);
+
+  put(root, 'architecture-manager/app.mjs', 'export const a = 2;\n');
+  assert.deepEqual(listStarterWorkingTreeChanges(root), ['architecture-manager/app.mjs']);
+
+  fs.rmSync(path.join(root, 'architecture-manager', 'app.mjs'));
+  put(root, 'architecture-manager/new.mjs', 'export const b = 3;\n');
+  assert.deepEqual(listStarterWorkingTreeChanges(root), ['architecture-manager/app.mjs', 'architecture-manager/new.mjs']);
+
+  const exporter = path.join(managerRoot, 'scripts', 'export-governance-public.mjs');
+  const staging = tempRoot(t, 'p1-4-dirty-stage-');
+  const blocked = spawnSync(process.execPath, [exporter, '--profile', 'starter', root, staging], {
+    cwd: managerRoot, encoding: 'utf8', windowsHide: true
+  });
+  assert.notEqual(blocked.status, 0, 'dirty starter files must fail closed without the overlay flag');
+  assert.match(`${blocked.stderr}${blocked.stdout}`, /WORKING_TREE_OVERLAY_REQUIRES_FLAG/);
+
+  const staging2 = tempRoot(t, 'p1-4-dirty-stage2-');
+  const overlay = spawnSync(process.execPath, [exporter, '--profile', 'starter', '--allow-working-tree-overlay', root, staging2], {
+    cwd: managerRoot, encoding: 'utf8', windowsHide: true
+  });
+  assert.doesNotMatch(`${overlay.stderr}${overlay.stdout}`, /WORKING_TREE_OVERLAY_REQUIRES_FLAG|UNKNOWN_ARGUMENT/);
+});
+
+test('SEC-18: secret content scanner fails closed on token-like values and PEM blocks', t => {
+  const clean = tempRoot(t, 'p1-4-secret-clean-');
+  put(clean, 'docs/clean.md', 'nothing sensitive\n');
+  assert.deepEqual(assertNoSecretContent(clean), { ok: true });
+  for (const token of [
+    'sk-' + 'a'.repeat(24),
+    'ghp_' + 'b'.repeat(24),
+    'github_pat_' + 'c'.repeat(24),
+    'gho_' + 'd'.repeat(24),
+    'AKIA' + 'ABCDEFGHIJKLMNOP',
+    '-----BEGIN ' + 'RSA ' + 'PRIVATE KEY-----'
+  ]) {
+    const dirty = tempRoot(t, 'p1-4-secret-');
+    put(dirty, 'docs/secret.md', `value: ${token}\n`);
+    assert.throws(() => assertNoSecretContent(dirty), /SECRET_CONTENT_DETECTED/);
+  }
 });

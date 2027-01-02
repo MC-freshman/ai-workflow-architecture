@@ -33,7 +33,7 @@
     {
       "id": "wf-runner",
       "path": "wf-runner",
-      "sha256": "a001e1de57ec",
+      "sha256": "8ce9b0f0b296",
       "state": "active",
       "kind": "engine",
       "invocable": false,
@@ -58,7 +58,7 @@
     {
       "id": "platform-conformance",
       "path": "platform-conformance",
-      "sha256": "774c27688e29",
+      "sha256": "9f1c949c9ff2",
       "state": "active",
       "kind": "governance-tool",
       "invocable": false,
@@ -96,7 +96,7 @@
     {
       "id": "wf-kernel",
       "path": "wf-kernel",
-      "sha256": "4d38b7614f09",
+      "sha256": "5939dd508543",
       "state": "active",
       "kind": "tool",
       "enabled": true
@@ -104,7 +104,7 @@
     {
       "id": "harness-adapters",
       "path": "harness-adapters",
-      "sha256": "d88df39b30d6",
+      "sha256": "0114d4a40123",
       "state": "active",
       "kind": "tool",
       "enabled": true
@@ -112,7 +112,7 @@
     {
       "id": "environment-bridge",
       "path": "environment-bridge",
-      "sha256": "4bb896a54da9",
+      "sha256": "adb18d05779f",
       "state": "active",
       "kind": "tool",
       "enabled": true
@@ -128,7 +128,7 @@
     {
       "id": "team-group",
       "path": "team-group",
-      "sha256": "c1b23a949ff6",
+      "sha256": "24c10533e1fa",
       "state": "active",
       "kind": "tool",
       "enabled": true
@@ -136,7 +136,7 @@
     {
       "id": "wf-hub-mcp",
       "path": "wf-hub-mcp",
-      "sha256": "4b2256cd8bf7",
+      "sha256": "2e5407363b51",
       "state": "active",
       "kind": "tool",
       "enabled": true

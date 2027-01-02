@@ -1,6 +1,7 @@
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -42,10 +43,13 @@ class OnlyAgentContentDedup(unittest.TestCase):
                 'capabilities': capabilities.name,
             }), encoding='utf-8')
             release_root = pathlib.Path(__file__).resolve().parents[1]
+            copied_release = root / 'tool' / 'platform-conformance'
+            shutil.copytree(release_root, copied_release,
+                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
             result = subprocess.run(
                 [sys.executable, '-B', '-m', 'conformance.conform',
                  '--config', str(config), '--only', 'probe'],
-                cwd=str(release_root), env=dict(os.environ, AI_ROOT=str(root)),
+                cwd=str(copied_release), env=dict(os.environ, AI_ROOT=str(root)),
                 capture_output=True, text=True)
             report, _ = json.JSONDecoder().raw_decode(result.stdout)
             self.assertEqual(len(report['selectedAgentContent']), 1)

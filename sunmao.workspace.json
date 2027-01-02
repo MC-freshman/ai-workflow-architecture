@@ -1,0 +1,33 @@
+{
+  "schema": "sunmao.workspace/v1",
+  "engine": {
+    "root": ".",
+    "manifest": "sunmao.engine.json",
+    "version": "1.0.2"
+  },
+  "resources": {
+    "tool": {
+      "root": "tool"
+    },
+    "agent": {
+      "root": "agent"
+    },
+    "software": {
+      "root": "software"
+    }
+  },
+  "workspace": {
+    "root": ".",
+    "clientMap": "config/client-map.json",
+    "hosts": {
+      "descriptorRoot": "hosts",
+      "fallbackRoot": "tool/harness-adapters/hosts"
+    },
+    "receipts": ".sunmao/receipts",
+    "share": {
+      "projects": "share/projects",
+      "memory": "share/memory"
+    },
+    "inbox": "inbox"
+  }
+}

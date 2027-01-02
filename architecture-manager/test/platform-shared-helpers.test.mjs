@@ -203,6 +203,41 @@ test('fs-atomic: host readers, base hashes and transaction rollback are explicit
   assert.equal(existsSync(join(root, 'new')), false);
 });
 
+test('fs-atomic: merged host readers prefer workspace hosts/ over bundled descriptors', (t) => {
+  const root = tempDir(t, 'shared-merged-hosts-');
+  const bundledDir = join(root, 'tool', 'harness-adapters', 'hosts');
+  const workspaceDir = join(root, 'hosts');
+  mkdirSync(bundledDir, { recursive: true });
+  mkdirSync(workspaceDir, { recursive: true });
+  writeFileSync(join(bundledDir, 'alpha.json'), '{"shellId":"alpha","scope":"bundled"}\n');
+  writeFileSync(join(bundledDir, 'beta.json'), '{"shellId":"beta","scope":"bundled"}\n');
+  writeFileSync(join(workspaceDir, 'alpha.json'), '{"shellId":"alpha","scope":"workspace"}\n');
+  writeFileSync(join(workspaceDir, 'gamma.json'), '{"shellId":"gamma","scope":"workspace"}\n');
+
+  const hosts = readHostsLight(root);
+  assert.deepEqual(hosts.map((host) => [host.name, host.stem, host.path]), [
+    ['alpha.json', 'alpha', 'hosts/alpha.json'],
+    ['beta.json', 'beta', 'tool/harness-adapters/hosts/beta.json'],
+    ['gamma.json', 'gamma', 'hosts/gamma.json']
+  ]);
+  assert.equal(hosts[0].descriptor.scope, 'workspace');
+  assert.equal(hosts[1].descriptor.scope, 'bundled');
+  assert.equal(hosts[0].abs, join(workspaceDir, 'alpha.json'));
+  assert.equal(hosts[1].abs, join(bundledDir, 'beta.json'));
+  const strict = readHostsStrict(root);
+  assert.deepEqual(strict.map((host) => host.name), ['alpha.json', 'beta.json', 'gamma.json']);
+
+  const expectedHash = sha256Hex(Buffer.from(
+    `alpha.json ${sha256Hex(readFileSync(join(workspaceDir, 'alpha.json')))}\n`
+    + `beta.json ${sha256Hex(readFileSync(join(bundledDir, 'beta.json')))}\n`
+    + `gamma.json ${sha256Hex(readFileSync(join(workspaceDir, 'gamma.json')))}\n`, 'utf8'));
+  assert.equal(hashHostsDir(root), expectedHash);
+  assert.equal(readBaseFileHashes(root).hosts, expectedHash);
+
+  writeFileSync(join(workspaceDir, 'broken.json'), '{broken');
+  assertCode(() => readHostsStrict(root), 'HOSTS_INVALID');
+});
+
 test('python-runner: aliases are stripped, versions parsed and spawns fail closed', (t) => {
   const alias = 'C:\\Users\\example\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe';
   assert.equal(isWindowsStorePythonAlias(alias), true);

@@ -235,7 +235,7 @@ class IntegrityAxisTests(unittest.TestCase):
     def test_legacy_receipt_is_stale_upstream_not_local_tamper(self):
         self.install("foo")
         legacy_full = hashlib.sha256(b"legacy-full-package-seal").hexdigest()
-        receipt_path = self.home / ".foo/harness-adapters/receipt.json"
+        receipt_path = self.base / ".sunmao/receipts/foo.json"
         receipt = read(receipt_path)
         receipt["rendererSha256"] = legacy_full
         save(receipt_path, receipt)

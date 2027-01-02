@@ -1,0 +1,67 @@
+# Dependencies and build output
+node_modules/
+architecture-manager/node_modules/
+architecture-manager/dist/
+architecture-manager/release/
+architecture-manager/release-*/
+architecture-manager/seed/
+architecture-manager/runtime/
+seed/
+dist/
+release/
+release-*/
+
+# Instance client directories, runtime state and caches
+/hosts/
+.codebuddy/
+.sunmao/
+.agents/
+.trae/
+.trae-html-share-packages/
+.workbuddy/
+.zcode/
+local/backup/
+local/runtime/
+**/runtime/
+!architecture-manager/src/runtime/
+inbox/
+share/
+**/__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.log
+*.bak-*
+*.private.*
+.DS_Store
+
+# Credentials and machine-local files
+login-*.json
+auth.json
+*.state-authority.json
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.local
+tool/harness-adapters/hosts/*.json
+!tool/harness-adapters/hosts/local.json
+
+# Binary artifacts
+*.exe
+*.zip
+*.bundle
+
+# Public export metadata (tracked intentionally)
+!/LICENSE
+!/LICENSE-DOCS
+!/README.md
+!/AGENTS.md
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/CODE_OF_CONDUCT.md
+!/CHANGELOG.md
+!/PUBLICATION-BOUNDARY.md
+!/REPOSITORY-SHA256SUMS
+!/EXPORT-MANIFEST.json

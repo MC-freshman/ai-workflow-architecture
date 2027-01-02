@@ -48,8 +48,8 @@ export function treeHash(dir) {
   return sha256Hex(Buffer.from(lines, 'utf8'));
 }
 
-export function readHostsLight(root) {
-  const dir = join(root, 'tool', 'harness-adapters', 'hosts');
+function readHostDir(root, relDir) {
+  const dir = join(root, ...relDir.split('/'));
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => name.endsWith('.json'))
@@ -68,11 +68,20 @@ export function readHostsLight(root) {
         name,
         stem: name.slice(0, -'.json'.length),
         abs,
-        path: `tool/harness-adapters/hosts/${name}`,
+        path: `${relDir}/${name}`,
         raw,
         descriptor
       };
     });
+}
+
+// Merged hosts view: workspace-local <root>/hosts/*.json override the bundled
+// tool/harness-adapters/hosts/*.json (same precedence as projector.py).
+export function readHostsLight(root) {
+  const merged = new Map();
+  for (const host of readHostDir(root, 'tool/harness-adapters/hosts')) merged.set(host.name, host);
+  for (const host of readHostDir(root, 'hosts')) merged.set(host.name, host);
+  return [...merged.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
 export function readHostsStrict(root) {

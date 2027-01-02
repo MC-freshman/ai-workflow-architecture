@@ -2,7 +2,7 @@
 // and an explicitly confirmed apply with backup + reverse rollback.
 // Pure Node (no Electron imports), Windows-safe (shell: false, explicit timeouts).
 // Read-only detect/preview never write workspace bytes; apply is the only writer.
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { loadClientMap, validateClientMap } from '../../core/client-map.mjs';
 import { buildActivationCard } from './multi-end-doctor.mjs';
@@ -12,8 +12,8 @@ import {
 } from './shared/path-safety.mjs';
 import { redactPaths, redactError } from './shared/redaction.mjs';
 import {
-  sha256Hex, stableStringify, jsonText, readHostsLight, readHostsStrict,
-  readBaseFileHashes, atomicWrite, resealSha256sumsText, uniqueBackupDir
+  sha256Hex, stableStringify, jsonText, readHostsStrict,
+  readBaseFileHashes, atomicWrite, uniqueBackupDir
 } from './shared/fs-atomic.mjs';
 import { inspectShadow, backupHomeShadows, restoreShadowBackups } from './shared/shadow-backup.mjs';
 import {
@@ -52,6 +52,51 @@ function detectShadowEntries({ root, home, shadowPaths, clientId }) {
 }
 
 /* ── Client map and host descriptors ─────────────────────────────────── */
+
+// Workspace-local instance descriptors live in <workspace>/hosts/*.json and
+// stay outside the sealed engine package; they override bundled descriptors.
+function readWorkspaceLocalHosts(root) {
+  const dir = join(root, 'hosts');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .map((name) => {
+      const abs = join(dir, name);
+      let raw = null;
+      let descriptor = null;
+      try {
+        raw = readFileSync(abs);
+        descriptor = JSON.parse(raw.toString('utf8').replace(/^\uFEFF/, ''));
+      } catch {
+        descriptor = null;
+      }
+      if (!descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) {
+        throw fail('HOSTS_INVALID', name);
+      }
+      return {
+        name,
+        stem: name.slice(0, -'.json'.length),
+        abs,
+        path: `hosts/${name}`,
+        raw,
+        descriptor
+      };
+    });
+}
+
+function readMergedHosts(root) {
+  const merged = new Map();
+  for (const host of readHostsStrict(root)) merged.set(host.name, host);
+  for (const host of readWorkspaceLocalHosts(root)) merged.set(host.name, host);
+  return [...merged.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+function workspaceHostsHash(root) {
+  const hosts = readWorkspaceLocalHosts(root);
+  const lines = hosts.map((host) => `${host.name} ${sha256Hex(readFileSync(host.abs))}\n`).join('');
+  return sha256Hex(Buffer.from(lines, 'utf8'));
+}
 
 function managedLocations(hosts) {
   const locations = [];
@@ -104,7 +149,7 @@ export function detectClientOnboarding(options = {}) {
   }
   const home = resolveHomeDir(homeDir);
   const clientMap = loadClientMap(root);
-  const hosts = readHostsLight(root);
+  const hosts = readMergedHosts(root);
   const existingClients = clientMap.clients.map((row) => row.client);
   const id = typeof clientId === 'string' ? clientId.trim() : '';
   const clientExists = Boolean(id) && (existingClients.includes(id) || hosts.some((host) => host.name === `${id}.json`));
@@ -208,8 +253,7 @@ function checkSpec({ root, home, clientMap, hosts, spec }) {
   const clientEntry = { client: clientId, platform, dispatch: 'delegated', status: 'active', displayName: name };
   const filesToWrite = [
     { root: 'repo', path: 'config/client-map.json', role: 'client-map' },
-    { root: 'repo', path: `tool/harness-adapters/hosts/${clientId}.json`, role: 'host-descriptor' },
-    { root: 'repo', path: 'tool/harness-adapters/SHA256SUMS', role: 'sha256sums' },
+    { root: 'repo', path: `hosts/${clientId}.json`, role: 'host-descriptor' },
     ...ENTRY_ARTIFACTS.map((name) => ({ root: targetRoot, path: `${targetPath}/${name}`, role: 'skill' }))
   ];
   return {
@@ -235,7 +279,8 @@ function computeOnboardingBaseHashes(root) {
   return {
     clientMap: base.clientMap,
     sha256sums: base.sha256sums,
-    hosts: base.hosts
+    hosts: base.hosts,
+    workspaceHosts: workspaceHostsHash(root)
   };
 }
 
@@ -262,7 +307,7 @@ export function buildNewClientOnboardingPlan(options = {}) {
     throw fail('INVALID_REQUEST', 'retireBlockingShadows 与 syncExistingShells 必须是布尔值');
   }
   const clientMap = loadClientMap(root);
-  const hosts = readHostsStrict(root);
+  const hosts = readMergedHosts(root);
   const spec = checkSpec({
     root, home, clientMap, hosts,
     spec: {
@@ -300,7 +345,7 @@ export function buildNewClientOnboardingPlan(options = {}) {
     detectedShadows,
     filesToWrite: spec.filesToWrite,
     impact: {
-      willResealAdapter: true,
+      willResealAdapter: false,
       existingOperableShells: existingShells,
       syncExistingShells,
       retireBlockingShadows
@@ -319,8 +364,9 @@ function runJsonPython(root, home, scriptRel, args, options = {}) {
   return runSharedJsonPython(root, home, resolvePythonBin(), scriptRel, args, options);
 }
 
-function evaluateValidate(root, home, clientId) {
-  const run = runJsonPython(root, home, 'tool/harness-adapters/projector.py', ['validate'], { timeout: CHECK_TIMEOUT_MS });
+function evaluateValidate(root, home, clientId, options = {}) {
+  const run = runJsonPython(root, home, 'tool/harness-adapters/projector.py',
+    ['validate', '--only', clientId], { timeout: CHECK_TIMEOUT_MS });
   if (run.spawnError) return { ok: false, error: redactError({ code: 'PROJECTOR_SPAWN_FAILED', message: run.spawnError }, root, home) };
   const doc = run.doc;
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
@@ -350,6 +396,15 @@ function evaluateValidate(root, home, clientId) {
   }
   if (rows.some((row) => row.status === 'local-tamper')) {
     return { ok: false, error: { code: 'ONBOARDING_VALIDATE_FAILED', message: `${clientId} 新壳被判定 local-tamper` } };
+  }
+  if (options.requireInSync === true) {
+    const primary = rows.find((row) => row.role === 'primary');
+    if (doc.ok !== true || !primary || primary.present !== true || primary.status !== 'in-sync') {
+      return {
+        ok: false,
+        error: { code: 'ONBOARDING_VALIDATE_FAILED', message: `${clientId} 接入后 validate --only 未返回 in-sync` }
+      };
+    }
   }
   return {
     ok: true,
@@ -421,8 +476,11 @@ function syncAmControlEntrySkills(root, home) {
 
 function isRepoProjectedShell(root, home, shellId) {
   try {
-    const desc = JSON.parse(readFileSync(join(root, 'tool', 'harness-adapters', 'hosts', `${shellId}.json`), 'utf8'));
+    let hostAbs = join(root, 'hosts', `${shellId}.json`);
+    if (!existsSync(hostAbs)) hostAbs = join(root, 'tool', 'harness-adapters', 'hosts', `${shellId}.json`);
+    const desc = JSON.parse(readFileSync(hostAbs, 'utf8'));
     if (!Array.isArray(desc.targets) || desc.targets.length !== 1 || desc.targets[0]?.root !== 'repo') return false;
+    if (existsSync(join(root, '.sunmao', 'receipts', `${shellId}.json`))) return false;
     if (existsSync(join(home, `.${shellId}`, 'harness-adapters', 'receipt.json'))) return false;
     return true;
   } catch {
@@ -528,12 +586,13 @@ export function applyNewClientOnboardingPlan(plan, options = {}) {
   const expectedHashes = plan.baseHashes || {};
   if (currentHashes.clientMap !== expectedHashes.clientMap
     || currentHashes.sha256sums !== expectedHashes.sha256sums
-    || currentHashes.hosts !== expectedHashes.hosts) {
+    || currentHashes.hosts !== expectedHashes.hosts
+    || currentHashes.workspaceHosts !== expectedHashes.workspaceHosts) {
     throw fail('PLAN_PAYLOAD_MISMATCH', '工作区基础文件已变化，请重新预览');
   }
 
   const clientMap = loadClientMap(root);
-  const hosts = readHostsStrict(root);
+  const hosts = readMergedHosts(root);
   const spec = checkSpec({
     root, home, clientMap, hosts,
     spec: {
@@ -547,7 +606,7 @@ export function applyNewClientOnboardingPlan(plan, options = {}) {
     }
   });
   const expectedImpact = {
-    willResealAdapter: true,
+    willResealAdapter: false,
     existingOperableShells: existingOperableShells(clientMap),
     syncExistingShells: plan.syncExistingShells === true,
     retireBlockingShadows: plan.retireBlockingShadows === true
@@ -568,9 +627,29 @@ export function applyNewClientOnboardingPlan(plan, options = {}) {
   const targetPath = spec.targetPath;
   const clientMapPath = join(root, 'config', 'client-map.json');
   const sumsPath = join(root, 'tool', 'harness-adapters', 'SHA256SUMS');
-  const hostPath = join(root, 'tool', 'harness-adapters', 'hosts', `${clientId}.json`);
+  const hostPath = join(root, 'hosts', `${clientId}.json`);
+  const hostsDir = join(root, 'hosts');
+  const hostsDirBefore = existsSync(hostsDir);
+  const receiptPath = join(root, '.sunmao', 'receipts', `${clientId}.json`);
+  const receiptsDir = join(root, '.sunmao', 'receipts');
+  const ownerPath = join(home, `.${clientId}`, 'harness-adapters', 'owner.json');
+  const vaultDir = join(root, 'inbox', 'backup', 'harness-shell-vault', clientId);
+  const captureFile = (abs) => {
+    try { return existsSync(abs) ? readFileSync(abs) : null; } catch { return null; }
+  };
   const originalClientMap = readFileSync(clientMapPath);
   const originalSums = readFileSync(sumsPath);
+  const originalReceipt = captureFile(receiptPath);
+  const originalOwner = captureFile(ownerPath);
+  const vaultBefore = existsSync(vaultDir);
+  const artifactBase = targetRoot === 'repo' ? root : home;
+  const artifactFiles = ENTRY_ARTIFACTS.map((name) => {
+    const rel = `${targetPath}/${name}`;
+    const abs = join(artifactBase, ...rel.split('/'));
+    return { rel, abs, before: captureFile(abs) };
+  });
+  const artifactDirs = [...new Set(artifactFiles.map((item) => dirname(item.abs)))];
+  const targetDirAbs = join(artifactBase, ...targetPath.split('/'));
   const backupStamp = new Date().toISOString().replace(/[:.]/g, '-');
   const backupDir = uniqueBackupDir(root, 'client-onboarding', clientId, backupStamp);
   const backupAbs = join(root, ...backupDir.split('/'));
@@ -616,8 +695,44 @@ export function applyNewClientOnboardingPlan(plan, options = {}) {
   const rollback = () => {
     const problems = [];
     try { atomicWrite(clientMapPath, originalClientMap); } catch (error) { problems.push(redactPaths(`client-map: ${error.message}`, root, home)); }
-    try { atomicWrite(sumsPath, originalSums); } catch (error) { problems.push(redactPaths(`SHA256SUMS: ${error.message}`, root, home)); }
     try { if (existsSync(hostPath)) unlinkSync(hostPath); } catch (error) { problems.push(redactPaths(`host descriptor: ${error.message}`, root, home)); }
+    try {
+      if (!hostsDirBefore && existsSync(hostsDir) && readdirSync(hostsDir).length === 0) rmdirSync(hostsDir);
+    } catch (error) { problems.push(redactPaths(`hosts dir: ${error?.message || error}`, root, home)); }
+    try {
+      if (originalReceipt === null) {
+        if (existsSync(receiptPath)) unlinkSync(receiptPath);
+      } else {
+        atomicWrite(receiptPath, originalReceipt);
+      }
+      if (existsSync(receiptsDir) && readdirSync(receiptsDir).length === 0) rmdirSync(receiptsDir);
+    } catch (error) { problems.push(redactPaths(`receipt: ${error?.message || error}`, root, home)); }
+    try {
+      if (originalOwner === null) {
+        if (existsSync(ownerPath)) unlinkSync(ownerPath);
+        const ownerDir = dirname(ownerPath);
+        if (existsSync(ownerDir) && readdirSync(ownerDir).length === 0) rmdirSync(ownerDir);
+      } else {
+        atomicWrite(ownerPath, originalOwner);
+      }
+    } catch (error) { problems.push(redactPaths(`owner record: ${error?.message || error}`, root, home)); }
+    try {
+      if (!vaultBefore && existsSync(vaultDir)) rmSync(vaultDir, { recursive: true, force: true });
+    } catch (error) { problems.push(redactPaths(`vault: ${error?.message || error}`, root, home)); }
+    for (const item of artifactFiles) {
+      try {
+        if (item.before === null) {
+          if (existsSync(item.abs)) unlinkSync(item.abs);
+        } else {
+          atomicWrite(item.abs, item.before);
+        }
+      } catch (error) { problems.push(redactPaths(`artifact ${item.rel}: ${error?.message || error}`, root, home)); }
+    }
+    for (const dir of [...artifactDirs, targetDirAbs]) {
+      try {
+        if (existsSync(dir) && readdirSync(dir).length === 0) rmdirSync(dir);
+      } catch { /* ignore non-empty or transient dir cleanup */ }
+    }
     if (backedUpShadows.length) {
       const shadowRestore = restoreShadowBackups({ home, backupAbs, entries: backedUpShadows });
       for (const failure of shadowRestore.rollbackErrors) {
@@ -678,11 +793,11 @@ export function applyNewClientOnboardingPlan(plan, options = {}) {
       steps.descriptor = { ok: false, error: { code: 'DESCRIPTOR_WRITE_FAILED', message: redactPaths(String(error?.message || error), root, home) } };
       throw fail('ONBOARDING_STEP_FAILED', `descriptor: ${error.message}`);
     }
-    // Step 3: re-seal SHA256SUMS deterministically
+    // Step 3: workspace-local descriptor stays outside the sealed engine package;
+    // SHA256SUMS is intentionally left byte-identical.
     try {
-      const sumsText = resealSha256sumsText(root);
-      atomicWrite(sumsPath, Buffer.from(sumsText, 'utf8'));
-      steps.reseal = { ok: true, sha256: sha256Hex(Buffer.from(sumsText, 'utf8')) };
+      const sumsText = readFileSync(sumsPath, 'utf8');
+      steps.reseal = { ok: true, skipped: true, sha256: sha256Hex(Buffer.from(sumsText, 'utf8')) };
     } catch (error) {
       steps.reseal = { ok: false, error: { code: 'RESEAL_FAILED', message: redactPaths(String(error?.message || error), root, home) } };
       throw fail('ONBOARDING_STEP_FAILED', `reseal: ${error.message}`);
@@ -733,6 +848,21 @@ export function applyNewClientOnboardingPlan(plan, options = {}) {
       message: '新客户端应用未完成'
     }, problems.length === 0, problems);
   }
+
+  // SEC-07: immediately prove the onboarded shell is in-sync via --only validation.
+  const postValidate = evaluateValidate(root, home, clientId, { requireInSync: true });
+  if (!postValidate.ok) {
+    steps.validatePostApply = { ok: false, error: postValidate.error };
+    const problems = rollback();
+    return buildResult(false, postValidate.error, problems.length === 0, problems);
+  }
+  steps.validatePostApply = {
+    ok: true,
+    okFlag: postValidate.okFlag,
+    exitCode: postValidate.exitCode,
+    sourceSha256: postValidate.sourceSha256,
+    rendererSha256: postValidate.rendererSha256
+  };
 
   // Step 6: optionally refresh other stale operable shells without risk flags
   if (syncExistingShellsFlag) {

@@ -71,8 +71,55 @@ def _find_workspace_root(start):
         here = here.parent
     return None
 
+def _load_workspace_env():
+    raw = os.environ.get('SUNMAO_WORKSPACE')
+    if not raw or not raw.strip():
+        return None
+    candidate = Path(raw).expanduser()
+    try:
+        resolved = candidate.resolve()
+    except OSError:
+        resolved = candidate
+    if not resolved.is_dir():
+        raise CliError('ROOT_NOT_FOUND', 'SUNMAO_WORKSPACE is not a directory: ' + raw)
+    manifest = resolved / 'sunmao.workspace.json'
+    if not manifest.is_file():
+        raise CliError('WORKSPACE_CONTRACT_INVALID', 'SUNMAO_WORKSPACE has no sunmao.workspace.json: ' + raw)
+    try:
+        doc = json.loads(manifest.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError) as exc:
+        raise CliError('WORKSPACE_CONTRACT_INVALID', 'sunmao.workspace.json unreadable or invalid: ' + str(exc))
+    if not isinstance(doc, dict) or doc.get('schema') != 'sunmao.workspace/v1':
+        raise CliError('WORKSPACE_SCHEMA_INVALID', 'workspace schema must be sunmao.workspace/v1')
+    engine = doc.get('engine')
+    if not isinstance(engine, dict) or not isinstance(engine.get('version'), str) or not engine.get('version'):
+        raise CliError('WORKSPACE_CONTRACT_INVALID', 'workspace engine.version is missing')
+    root_rel = engine.get('root', '.')
+    if not isinstance(root_rel, str) or not root_rel:
+        raise CliError('WORKSPACE_CONTRACT_INVALID', 'workspace engine.root is invalid')
+    try:
+        engine_root = (resolved / root_rel).resolve() if not Path(root_rel).is_absolute() else Path(root_rel).resolve()
+    except OSError:
+        raise CliError('WORKSPACE_CONTRACT_INVALID', 'workspace engine.root is invalid')
+    manifest_name = engine.get('manifest', 'sunmao.engine.json')
+    if not isinstance(manifest_name, str) or not manifest_name or Path(manifest_name).is_absolute() or '..' in Path(manifest_name).parts:
+        raise CliError('WORKSPACE_CONTRACT_INVALID', 'workspace engine.manifest is invalid')
+    engine_manifest = engine_root / manifest_name
+    if engine_manifest.is_file():
+        try:
+            edoc = json.loads(engine_manifest.read_text(encoding='utf-8-sig'))
+        except (OSError, ValueError) as exc:
+            raise CliError('WORKSPACE_CONTRACT_INVALID', 'sunmao.engine.json unreadable or invalid: ' + str(exc))
+        if not isinstance(edoc, dict) or edoc.get('schema') != 'sunmao.engine/v1':
+            raise CliError('WORKSPACE_SCHEMA_INVALID', 'engine schema must be sunmao.engine/v1')
+        if edoc.get('version') != engine['version']:
+            raise CliError('ENGINE_VERSION_MISMATCH', 'workspace requires engine %s but engine manifest is %s' % (engine['version'], edoc.get('version')))
+    return resolved
+
+
 def _repo_root():
     script_root = _find_workspace_root(Path(__file__).resolve().parent)
+    workspace_root = _load_workspace_env()
     env_root = os.environ.get('AI_ROOT')
     if env_root:
         candidate = Path(env_root).expanduser()
@@ -83,13 +130,16 @@ def _repo_root():
         if not all(((resolved / marker).is_dir() for marker in ROOT_MARKERS)):
             raise CliError('ROOT_NOT_FOUND', 'AI_ROOT does not contain tool/, agent/ and software/')
         if script_root is not None and os.path.normcase(str(resolved)) != os.path.normcase(str(script_root)):
-            raise CliError(
-                'ROOT_CONFLICT',
-                f'AI_ROOT ({resolved}) does not match script workspace root ({script_root}); '
-                'refusing cross-workspace access. Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) '
-                'or run the script inside AI_ROOT.'
-            )
+            if workspace_root is None or os.path.normcase(str(resolved)) != os.path.normcase(str(workspace_root)):
+                raise CliError(
+                    'ROOT_CONFLICT',
+                    f'AI_ROOT ({resolved}) does not match script workspace root ({script_root}); '
+                    'refusing cross-workspace access. Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) '
+                    'or run the script inside AI_ROOT.'
+                )
         return resolved
+    if workspace_root is not None:
+        return workspace_root
     if script_root is not None:
         return script_root
     raise CliError('ROOT_NOT_FOUND', 'cannot locate repo root containing tool/, agent/ and software/')

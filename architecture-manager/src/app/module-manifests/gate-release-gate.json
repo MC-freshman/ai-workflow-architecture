@@ -8,9 +8,13 @@
   ],
   "exports": [
     "DOCS_PROFILES",
+    "RELEASE_PROFILES",
+    "assessPublicChecks",
+    "checkVersionMatch",
     "gateExitCode",
     "readDocsProfiles",
-    "readJsonFile"
+    "readJsonFile",
+    "runPublicGate"
   ],
   "engines": {
     "node": ">=24"

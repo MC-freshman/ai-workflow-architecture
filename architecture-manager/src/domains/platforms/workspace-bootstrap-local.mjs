@@ -23,7 +23,7 @@ import {
 import { redactHome, redactPaths, redactError } from './shared/redaction.mjs';
 import {
   sha256Hex, stableStringify, readJsonText, jsonText, listTreeFiles, treeHash,
-  readBaseFileHashes, readHostsLight, readHostsStrict, resealSha256sumsText,
+  readBaseFileHashes, readHostsLight, readHostsStrict,
   createWorkspaceTransaction, uniqueBackupDir
 } from './shared/fs-atomic.mjs';
 import { inspectShadow, backupHomeShadows, restoreShadowBackups } from './shared/shadow-backup.mjs';
@@ -566,7 +566,7 @@ function assertBootstrapBasePathsSafe(root, platformId) {
   for (const rel of [
     'config',
     'tool/harness-adapters',
-    'tool/harness-adapters/hosts',
+    'hosts',
     platformId,
     'inbox/backup',
     '.sunmao/backup'
@@ -581,10 +581,12 @@ function assertBootstrapStatePathsSafe(root, state, platformId) {
     }
   }
   for (const shellId of Object.keys(state.descriptors)) {
-    assertSafeWorkspacePath(root, `tool/harness-adapters/hosts/${shellId}.json`);
+    assertSafeWorkspacePath(root, `hosts/${shellId}.json`);
+  }
+  for (const name of state.removeHostFiles) {
+    assertSafeWorkspacePath(root, `hosts/${name}`);
   }
   assertSafeWorkspacePath(root, 'config/client-map.json');
-  assertSafeWorkspacePath(root, 'tool/harness-adapters/SHA256SUMS');
   for (const rel of [
     `${platformId}/bridge.json`,
     `${platformId}/bridge/runner-config.json`,
@@ -653,9 +655,10 @@ function planStateFromInputs({
     ? finalDoc.clients.filter((row) => row.status === 'active' && (row.dispatch === 'runnable' || row.dispatch === 'delegated')).map((row) => row.client)
     : [platformId, ...selectedClientIds];
   const hostFiles = readHostsLight(root);
-  const hostNames = hostFiles.map((host) => host.name);
-  const removeHostFiles = hostNames.filter((name) => !operable.includes(name.slice(0, -'.json'.length)));
-  const missingDescriptors = operable.filter((id) => !descriptors[id] && !hostNames.includes(`${id}.json`));
+  const allHostNames = hostFiles.map((host) => host.name);
+  const localHostNames = hostFiles.filter((host) => host.path.startsWith('hosts/')).map((host) => host.name);
+  const removeHostFiles = localHostNames.filter((name) => !operable.includes(name.slice(0, -'.json'.length)));
+  const missingDescriptors = operable.filter((id) => !descriptors[id] && !allHostNames.includes(`${id}.json`));
   if (missingDescriptors.length) {
     throw fail('HOST_DESCRIPTOR_MISSING', `现有可操作客户端缺少宿主描述符：${missingDescriptors.join(', ')}`);
   }
@@ -666,7 +669,7 @@ function planStateFromInputs({
     skillTargets,
     finalDoc,
     operable,
-    hostNames,
+    hostNames: localHostNames,
     removeHostFiles,
     descriptorsToWrite: [...new Set([platformId, ...selectedClientIds])],
     targetPaths: skillTargets.map((item) => ({ root: 'repo', path: item.targetPath, shellId: item.shellId }))
@@ -765,12 +768,12 @@ export function buildLocalBootstrapPlan(options = {}) {
     `${platformId}/bridge/runner-config.json`,
     `${platformId}/bridge/capabilities.json`
   ];
-  const hostDescriptorFiles = state.descriptorsToWrite.map((id) => `tool/harness-adapters/hosts/${id}.json`);
+  const hostDescriptorFiles = state.descriptorsToWrite.map((id) => `hosts/${id}.json`);
   const skillFiles = [];
   for (const item of state.skillTargets) {
     for (const entry of ENTRY_NAMES) skillFiles.push(`${item.targetPath}/${entry}/SKILL.md`);
   }
-  const filesToWrite = [...platformFiles, ...hostDescriptorFiles, ...skillFiles, 'config/client-map.json', 'tool/harness-adapters/SHA256SUMS'];
+  const filesToWrite = [...platformFiles, ...hostDescriptorFiles, ...skillFiles, 'config/client-map.json'];
   const requiresResetMissing = workspace.workspaceMode === 'missing-platforms';
   const blockedReason = requiresResetMissing && resetMissingPlatforms !== true ? 'RESET_MISSING_REQUIRED' : null;
 
@@ -805,7 +808,7 @@ export function buildLocalBootstrapPlan(options = {}) {
     filesToWrite,
     impact: {
       mode: state.freshReset ? 'reset' : 'preserve',
-      willResealAdapter: true,
+      willResealAdapter: false,
       selectedClients: selectedClientIds,
       platformId,
       removesHostFiles: state.removeHostFiles,
@@ -824,7 +827,7 @@ export function buildLocalBootstrapPlan(options = {}) {
       '写入本地平台配置与运行时目录',
       '写入客户端映射',
       '写入宿主描述符',
-      '重封 harness-adapters SHA256SUMS',
+      '保留 harness-adapters SHA256SUMS 字节原样',
       '渲染入口技能并校验',
       '经环境桥应用本地壳',
       'kernel.py select 冒烟'
@@ -837,52 +840,11 @@ export function buildLocalBootstrapPlan(options = {}) {
 
 /* ── Apply: backup, 7 steps, byte-level rollback ─────────────────────── */
 
-function realpathOrResolve(abs) {
-  try { return realpathSync(abs); } catch { return resolve(abs); }
-}
-
-function sameFsPath(a, b) {
-  const ra = resolve(a);
-  const rb = resolve(b);
-  return process.platform === 'win32' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb;
-}
-
-function codexRepoHomeAbs(root) {
-  let rel = 'codex/chatgpt/userdata/codex-home/skills';
-  const hostAbs = join(root, 'tool', 'harness-adapters', 'hosts', 'codex.json');
-  if (existsSync(hostAbs)) {
-    try {
-      const doc = JSON.parse(readFileSync(hostAbs, 'utf8'));
-      const primary = Array.isArray(doc?.targets) ? doc.targets.find((item) => item?.role === 'primary') : null;
-      if (primary && typeof primary.path === 'string' && primary.path && !relativePathReason(primary.path)) {
-        rel = primary.path;
-      }
-    } catch {
-      // fall back to default codex-home path
-    }
-  }
-  return resolve(root, ...rel.split('/'), '..');
-}
-
 function receiptLocation(root, home, shellId) {
-  const shellDir = join(home, `.${shellId}`);
-  const receiptDir = join(shellDir, 'harness-adapters');
-  const fallback = { receiptAbs: join(receiptDir, 'receipt.json'), receiptDir, shellDir, homeScoped: true };
-  if (shellId !== 'codex') return fallback;
-  const homeDot = join(home, '.codex');
-  try { lstatSync(homeDot); } catch { return fallback; }
-  const base = realpathOrResolve(homeDot);
-  const expectedBase = join(realpathOrResolve(home), '.codex');
-  const repoHome = codexRepoHomeAbs(root);
-  const alias = realpathOrResolve(repoHome);
-  if (sameFsPath(base, expectedBase) || sameFsPath(base, alias)) return fallback;
-  const repoReceiptDir = join(repoHome, 'harness-adapters');
-  return {
-    receiptAbs: join(repoReceiptDir, 'receipt.json'),
-    receiptDir: repoReceiptDir,
-    shellDir: repoHome,
-    homeScoped: false
-  };
+  // SEC-08: receipts are workspace-scoped (<workspace>/.sunmao/receipts/<shell>.json)
+  // so multiple workspaces sharing one user home never collide.
+  const receiptDir = join(root, '.sunmao', 'receipts');
+  return { receiptAbs: join(receiptDir, `${shellId}.json`), receiptDir, shellDir: null, homeScoped: false };
 }
 
 function validateWithPython(root, home, pythonBin, state, { workspaceMode = 'unknown' } = {}) {
@@ -1122,7 +1084,7 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
   try {
     assertSafeWorkspacePath(root, backupDir);
     mkdirSync(join(backupAbs, 'config'), { recursive: true });
-    mkdirSync(join(backupAbs, 'tool', 'harness-adapters', 'hosts'), { recursive: true });
+    mkdirSync(join(backupAbs, 'tool', 'harness-adapters'), { recursive: true });
     const copyToBackup = (abs, rel) => {
       assertSafeWorkspacePath(root, abs);
       assertSafeWorkspacePath(root, rel);
@@ -1136,7 +1098,9 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
     };
     copyToBackup(join(root, 'config', 'client-map.json'), 'config/client-map.json');
     copyToBackup(join(root, 'tool', 'harness-adapters', 'SHA256SUMS'), 'tool/harness-adapters/SHA256SUMS');
-    for (const host of readHostsLight(root)) copyToBackup(host.abs, `tool/harness-adapters/hosts/${host.name}`);
+    for (const host of readHostsLight(root)) {
+      if (host.path.startsWith('hosts/')) copyToBackup(host.abs, `hosts/${host.name}`);
+    }
     for (const rel of [`${platformId}/bridge.json`, `${platformId}/bridge/runner-config.json`, `${platformId}/bridge/capabilities.json`]) {
       copyToBackup(join(root, ...rel.split('/')), rel);
     }
@@ -1173,6 +1137,10 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
   const trackedShellDirs = {};
   const preReceiptDirs = {};
   const preShellDirs = {};
+  const receiptsRoot = join(root, '.sunmao', 'receipts');
+  const sunmaoRoot = join(root, '.sunmao');
+  const preReceiptsRoot = existsSync(receiptsRoot);
+  const preSunmaoRoot = existsSync(sunmaoRoot);
   let bridgeTracked = false;
   const cleanupBridgeDirs = () => {
     const errors = [];
@@ -1186,6 +1154,12 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
       } catch (error) {
         errors.push(`bridge-dir ${shellId}: ${error?.message || error}`);
       }
+    }
+    try {
+      if (!preReceiptsRoot && existsSync(receiptsRoot) && readdirSync(receiptsRoot).length === 0) rmdirSync(receiptsRoot);
+      if (!preSunmaoRoot && existsSync(sunmaoRoot) && readdirSync(sunmaoRoot).length === 0) rmdirSync(sunmaoRoot);
+    } catch (error) {
+      errors.push(`bridge-dir receipts: ${error?.message || error}`);
     }
     return errors;
   };
@@ -1360,16 +1334,17 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
       return failResult('BOOTSTRAP_STEP_FAILED', `client-map: ${error?.message || error}`);
     }
 
-    // Step 3: host descriptors (write new/changed, remove unreferenced)
+    // Step 3: host descriptors under workspace-local <root>/hosts/ (override
+    // bundled descriptors without touching the sealed engine package).
     try {
       const written = [];
       for (const shellId of Object.keys(state.descriptors)) {
-        const rel = `tool/harness-adapters/hosts/${shellId}.json`;
-        tx.write(join(root, 'tool', 'harness-adapters', 'hosts', `${shellId}.json`), Buffer.from(jsonText(state.descriptors[shellId]), 'utf8'));
+        const rel = `hosts/${shellId}.json`;
+        tx.write(join(root, 'hosts', `${shellId}.json`), Buffer.from(jsonText(state.descriptors[shellId]), 'utf8'));
         written.push(rel);
       }
       for (const name of state.removeHostFiles) {
-        tx.remove(join(root, 'tool', 'harness-adapters', 'hosts', name));
+        tx.remove(join(root, 'hosts', name));
       }
       steps.descriptors = { ok: true, written, removed: state.removeHostFiles };
     } catch (error) {
@@ -1377,11 +1352,11 @@ export function applyLocalBootstrapPlan(plan, options = {}) {
       return failResult('BOOTSTRAP_STEP_FAILED', `descriptors: ${error?.message || error}`);
     }
 
-    // Step 4: deterministic re-seal of harness-adapters SHA256SUMS
+    // Step 4: tool/harness-adapters/SHA256SUMS is intentionally left
+    // byte-identical; workspace-local descriptors stay outside the package.
     try {
-      const sumsText = resealSha256sumsText(root);
-      tx.write(join(root, 'tool', 'harness-adapters', 'SHA256SUMS'), Buffer.from(sumsText, 'utf8'));
-      steps.reseal = { ok: true, sha256: sha256Hex(Buffer.from(sumsText, 'utf8')) };
+      const sumsText = readFileSync(join(root, 'tool', 'harness-adapters', 'SHA256SUMS'), 'utf8');
+      steps.reseal = { ok: true, skipped: true, sha256: sha256Hex(Buffer.from(sumsText, 'utf8')) };
     } catch (error) {
       steps.reseal = { ok: false, error: { code: 'RESEAL_FAILED', message: redactPaths(String(error?.message || error), root, home) } };
       return failResult('BOOTSTRAP_STEP_FAILED', `reseal: ${error?.message || error}`);

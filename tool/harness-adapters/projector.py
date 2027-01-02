@@ -75,6 +75,11 @@ ENTRIES = {
 ROOT_MARKERS = ("tool", "agent", "software")
 ROOT_MAX_UP = 6
 CJK_RE = re.compile(r"[\u3000-\u9fff\uff00-\uffef\u0400-\u04ff\u3040-\u30ff]")
+WORKSPACE_MANIFEST = "sunmao.workspace.json"
+ENGINE_MANIFEST = "sunmao.engine.json"
+WORKSPACE_SCHEMA = "sunmao.workspace/v1"
+ENGINE_SCHEMA = "sunmao.engine/v1"
+OWNER_SCHEMA = "sunmao-host-owner/v1"
 
 
 class ProjectorError(RuntimeError):
@@ -95,8 +100,130 @@ def _find_workspace_root(start):
     return None
 
 
+def _read_json_file(path, code, description):
+    try:
+        raw = path.read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        raise ProjectorError(code, description + ": unreadable: " + str(exc))
+    try:
+        doc = json.loads(raw)
+    except ValueError as exc:
+        raise ProjectorError(code, description + ": invalid JSON: " + str(exc))
+    if not isinstance(doc, dict):
+        raise ProjectorError(code, description + ": must be a JSON object")
+    return doc
+
+
+def _contract_rel(value, field):
+    if (not isinstance(value, str) or not value or value.startswith("/") or "\\" in value
+            or ":" in value or any(part in ("", ".", "..") for part in value.split("/"))):
+        raise ProjectorError("WORKSPACE_CONTRACT_INVALID", field + " must be a safe relative POSIX path")
+    return value
+
+
+def _workspace_env_root():
+    raw = os.environ.get("SUNMAO_WORKSPACE")
+    if not raw or not raw.strip():
+        return None
+    candidate = Path(raw).expanduser()
+    try:
+        resolved = candidate.resolve()
+    except OSError:
+        resolved = candidate
+    if not resolved.is_dir():
+        raise ProjectorError("ROOT_NOT_FOUND", "SUNMAO_WORKSPACE is not a directory: " + raw)
+    return resolved
+
+
+def _load_workspace_contract(ws_root):
+    manifest_path = ws_root / WORKSPACE_MANIFEST
+    if not manifest_path.is_file():
+        raise ProjectorError("WORKSPACE_CONTRACT_INVALID", "SUNMAO_WORKSPACE has no " + WORKSPACE_MANIFEST)
+    doc = _read_json_file(manifest_path, "WORKSPACE_CONTRACT_INVALID", WORKSPACE_MANIFEST)
+    if doc.get("schema") != WORKSPACE_SCHEMA:
+        raise ProjectorError("WORKSPACE_SCHEMA_INVALID", "workspace schema must be " + WORKSPACE_SCHEMA)
+    engine = doc.get("engine")
+    if not isinstance(engine, dict):
+        raise ProjectorError("WORKSPACE_CONTRACT_INVALID", "workspace engine must be an object")
+    version = engine.get("version")
+    if not isinstance(version, str) or not version:
+        raise ProjectorError("WORKSPACE_CONTRACT_INVALID", "workspace engine.version is missing")
+    engine_rel = engine.get("root", ".")
+    if not isinstance(engine_rel, str) or not engine_rel:
+        raise ProjectorError("WORKSPACE_CONTRACT_INVALID", "workspace engine.root is invalid")
+    try:
+        engine_root = (Path(engine_rel).resolve() if Path(engine_rel).is_absolute()
+                       else (ws_root / engine_rel).resolve())
+    except OSError:
+        raise ProjectorError("WORKSPACE_CONTRACT_INVALID", "workspace engine.root is invalid")
+    manifest_name = engine.get("manifest", ENGINE_MANIFEST)
+    if (not isinstance(manifest_name, str) or not manifest_name or "/" in manifest_name
+            or "\\" in manifest_name or ":" in manifest_name or manifest_name in (".", "..")):
+        raise ProjectorError("WORKSPACE_CONTRACT_INVALID", "workspace engine.manifest is invalid")
+    engine_manifest = engine_root / manifest_name
+    if engine_manifest.is_file():
+        edoc = _read_json_file(engine_manifest, "WORKSPACE_CONTRACT_INVALID", manifest_name)
+        if edoc.get("schema") != ENGINE_SCHEMA:
+            raise ProjectorError("WORKSPACE_SCHEMA_INVALID", "engine schema must be " + ENGINE_SCHEMA)
+        if edoc.get("version") != version:
+            raise ProjectorError(
+                "ENGINE_VERSION_MISMATCH",
+                "workspace requires engine %s but engine manifest is %s" % (version, edoc.get("version")),
+            )
+    workspace = doc.get("workspace")
+    if not isinstance(workspace, dict):
+        raise ProjectorError("WORKSPACE_CONTRACT_INVALID", "workspace must be an object")
+    hosts = workspace.get("hosts")
+    if not isinstance(hosts, dict):
+        raise ProjectorError("WORKSPACE_CONTRACT_INVALID", "workspace hosts must be an object")
+    client_map_rel = _contract_rel(workspace.get("clientMap", "config/client-map.json"), "workspace.clientMap")
+    descriptor_rel = _contract_rel(hosts.get("descriptorRoot", "hosts"), "workspace.hosts.descriptorRoot")
+    fallback_rel = _contract_rel(hosts.get("fallbackRoot", "tool/harness-adapters/hosts"),
+                                 "workspace.hosts.fallbackRoot")
+    receipts_rel = _contract_rel(workspace.get("receipts", ".sunmao/receipts"), "workspace.receipts")
+    return {
+        "workspaceRoot": ws_root,
+        "engineRoot": engine_root,
+        "clientMapRel": client_map_rel,
+        "clientMap": ws_root / client_map_rel,
+        "descriptorRoot": ws_root / descriptor_rel,
+        "fallbackRoot": engine_root / fallback_rel,
+        "receiptsRel": receipts_rel,
+        "receiptsDir": ws_root / receipts_rel,
+        "manifest": doc,
+    }
+
+
+def _adapter_engine_root():
+    adapter = Path(ADAPTER_DIR)
+    if adapter.parent.name == "tool" and adapter.name == "harness-adapters":
+        return adapter.parent.parent
+    return Path(BASE)
+
+
+def _workspace_contract():
+    ws_root = _workspace_env_root()
+    if ws_root is not None:
+        return _load_workspace_contract(ws_root)
+    base = Path(BASE)
+    return {
+        "workspaceRoot": base,
+        "engineRoot": _adapter_engine_root(),
+        "clientMapRel": CLIENT_MAP_REL,
+        "clientMap": base / CLIENT_MAP_REL,
+        "descriptorRoot": base / "hosts",
+        "fallbackRoot": Path(HOSTS_DIR),
+        "receiptsRel": ".sunmao/receipts",
+        "receiptsDir": base / ".sunmao" / "receipts",
+        "manifest": None,
+    }
+
+
 def _repo_root():
     script_root = _find_workspace_root(Path(__file__).resolve().parent)
+    ws_root = _workspace_env_root()
+    if ws_root is not None:
+        _load_workspace_contract(ws_root)
     env_root = os.environ.get("AI_ROOT")
     if env_root:
         candidate = Path(env_root).expanduser()
@@ -107,13 +234,16 @@ def _repo_root():
         if not all((resolved / marker).is_dir() for marker in ROOT_MARKERS):
             raise ProjectorError("ROOT_NOT_FOUND", "AI_ROOT does not contain tool/, agent/ and software/")
         if script_root is not None and os.path.normcase(str(resolved)) != os.path.normcase(str(script_root)):
-            raise ProjectorError(
-                "ROOT_CONFLICT",
-                "AI_ROOT (%s) does not match script workspace root (%s); "
-                "refusing cross-workspace access. Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) "
-                "or run the script inside AI_ROOT." % (resolved, script_root),
-            )
+            if ws_root is None or os.path.normcase(str(resolved)) != os.path.normcase(str(ws_root)):
+                raise ProjectorError(
+                    "ROOT_CONFLICT",
+                    "AI_ROOT (%s) does not match script workspace root (%s); "
+                    "refusing cross-workspace access. Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) "
+                    "or run the script inside AI_ROOT." % (resolved, script_root),
+                )
         return resolved
+    if ws_root is not None:
+        return ws_root
     if script_root is not None:
         return script_root
     raise ProjectorError("ROOT_NOT_FOUND", "cannot locate repo root containing tool/, agent/ and software/")
@@ -178,19 +308,21 @@ def _validate_client_map_doc(doc):
 
 
 def _client_map():
-    path = BASE / CLIENT_MAP_REL
+    contract = _workspace_contract()
+    path = contract["clientMap"]
+    label = contract["clientMapRel"]
     try:
         raw = path.read_text(encoding="utf-8-sig")
     except OSError as exc:
         raise ProjectorError("CLIENT_MAP_INVALID",
-                             CLIENT_MAP_REL + ": missing or unreadable: " + str(exc))
+                             label + ": missing or unreadable: " + str(exc))
     try:
         doc = json.loads(raw)
     except ValueError as exc:
-        raise ProjectorError("CLIENT_MAP_INVALID", CLIENT_MAP_REL + ": invalid JSON: " + str(exc))
+        raise ProjectorError("CLIENT_MAP_INVALID", label + ": invalid JSON: " + str(exc))
     problem = _validate_client_map_doc(doc)
     if problem:
-        raise ProjectorError("CLIENT_MAP_INVALID", CLIENT_MAP_REL + ": " + problem)
+        raise ProjectorError("CLIENT_MAP_INVALID", label + ": " + problem)
     return doc
 
 
@@ -209,7 +341,8 @@ def __getattr__(name):
     if name == "SHELL_ORDER":
         return _shell_order()
     if name == "RECEIPT_PATHS":
-        return {shell: "." + shell + "/harness-adapters/receipt.json" for shell in _shell_order()}
+        rel = _workspace_contract()["receiptsRel"]
+        return {shell: rel + "/" + shell + ".json" for shell in _shell_order()}
     raise AttributeError(name)
 
 
@@ -511,18 +644,27 @@ def _check_cross_shell(found):
 
 
 def _descriptors():
-    if not HOSTS_DIR.is_dir():
-        raise ProjectorError("VERSION_CONFLICT", "hosts/ is missing")
+    contract = _workspace_contract()
     doc = _client_map()
     order = _shell_order(doc)
+    candidates = {}
+    fallback = contract["fallbackRoot"]
+    if fallback.is_dir():
+        for path in sorted(fallback.glob("*.json")):
+            candidates[path.stem] = path
+    primary = contract["descriptorRoot"]
+    if primary.is_dir():
+        for path in sorted(primary.glob("*.json")):
+            candidates[path.stem] = path
     found = {}
-    for path in sorted(HOSTS_DIR.glob("*.json")):
+    for stem in sorted(candidates):
+        path = candidates[stem]
         try:
             desc = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             raise ProjectorError("VERSION_CONFLICT", "descriptor unreadable: " + path.name + ": " + str(exc))
-        _validate_descriptor(desc, path.stem, doc)
-        found[path.stem] = desc
+        _validate_descriptor(desc, stem, doc)
+        found[stem] = desc
     if set(found) != set(order):
         missing = sorted(set(order) - set(found))
         extra = sorted(set(found) - set(order))
@@ -637,7 +779,7 @@ def _source_text():
 
 def _resolve_root(root):
     if root == "repo":
-        return BASE
+        return _workspace_contract()["workspaceRoot"]
     if root == "user-home":
         return Path.home()
     raise ProjectorError("INVALID_REQUEST", "unsupported root: " + str(root))
@@ -690,6 +832,10 @@ def _split_frontmatter(text):
 
 def _budget_report(descriptors, source_text, source_sha, renderer_sha, include_am=True):
     agents = BASE / "AGENTS.md"
+    if not agents.is_file():
+        engine_agents = _workspace_contract()["engineRoot"] / "AGENTS.md"
+        if engine_agents.is_file():
+            agents = engine_agents
     _require(agents.is_file(), "AGENTS.md required to calculate resident context")
     agents_text = agents.read_text(encoding="utf-8-sig")
     shells = []
@@ -790,32 +936,150 @@ def _targets(desc):
 
 
 def _receipt_path(shell_id):
-    # Codex home 可由用户级 Junction 指向本仓 codex-home；若指向外部目录（如另一工作区），
-    # 回执落在本仓 codex-home 内，绝不跟随 Junction 读写外部目录。
+    _require(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", shell_id) is not None, "invalid receipt shell id")
+    contract = _workspace_contract()
+    rel = _relative(contract["receiptsRel"] + "/" + shell_id + ".json")
+    return _within(contract["workspaceRoot"], rel)
+
+
+def _legacy_receipt_path(desc):
+    shell_id = desc["shellId"]
     relative = "." + shell_id + "/harness-adapters/receipt.json"
-    _require(_namespace_safe("user-home", relative), "invalid receipt root")
-    target = Path.home() / relative
-    parent = target.parent.parent
-    base = parent.resolve()
-    if shell_id == "codex":
-        alias = _target_path(_primary_target(_descriptor("codex"))).parent.resolve()
-        if base != Path.home().resolve() / parent.name and base != alias:
-            return _within(alias, "harness-adapters/receipt.json")
-    else:
-        _require(base == Path.home().resolve() / parent.name, "invalid receipt root")
-    return _within(base, target.relative_to(parent).as_posix())
+    try:
+        if not _namespace_safe("user-home", relative):
+            return None
+        target = Path.home() / relative
+        parent = target.parent.parent
+        base = parent.resolve()
+        if shell_id == "codex":
+            alias = _target_path(_primary_target(desc)).parent.resolve()
+            if base != Path.home().resolve() / parent.name and base != alias:
+                return _within(alias, "harness-adapters/receipt.json")
+        else:
+            if base != Path.home().resolve() / parent.name:
+                return None
+        return _within(base, target.relative_to(parent).as_posix())
+    except (ProjectorError, OSError, ValueError):
+        return None
 
 
-def _receipt(desc):
-    data = _read_bytes(_receipt_path(desc["shellId"]))
+def _legacy_receipt_belongs(desc, receipt, identity=None):
+    expected = identity or _identity()
+    expected_pair = {"sourceSha256": expected["sourceSha256"],
+                     "rendererSha256": expected["rendererSha256"]}
+    if _id_pair(receipt) == expected_pair:
+        return True
+    for key in ("current", "previous"):
+        try:
+            snapshot = _read_slot(desc, key)
+        except (ProjectorError, OSError, ValueError):
+            continue
+        if not snapshot:
+            continue
+        meta = snapshot[0]
+        if _id_pair(meta) == _id_pair(receipt):
+            recorded = meta.get("descriptorSha256")
+            if recorded is None or recorded == _descriptor_sha(desc):
+                return True
+    return False
+
+
+def _legacy_receipt(desc, identity=None):
+    path = _legacy_receipt_path(desc)
+    if path is None:
+        return None
+    try:
+        data = _read_bytes(path)
+    except (ProjectorError, OSError, ValueError):
+        return None
     if data is None:
-        return None, None
-    receipt = _read_obj(data, "local receipt")
-    _require(set(receipt) == RECEIPT_KEYS and receipt["shellId"] == desc["shellId"]
-             and _has_identity(receipt) and type(receipt["rollbackAvailable"]) is bool
-             and isinstance(receipt["installedAt"], str) and receipt["installedAt"]
-             and receipt["appliedTargets"] == _targets(desc), "invalid receipt: " + desc["shellId"])
-    return receipt, _digest(data)
+        return None
+    try:
+        receipt = _read_obj(data, "legacy receipt")
+    except ProjectorError:
+        return None
+    if not (set(receipt) == RECEIPT_KEYS and receipt["shellId"] == desc["shellId"]
+            and _has_identity(receipt) and type(receipt["rollbackAvailable"]) is bool
+            and isinstance(receipt["installedAt"], str) and receipt["installedAt"]
+            and receipt["appliedTargets"] == _targets(desc)):
+        return None
+    if not _legacy_receipt_belongs(desc, receipt, identity):
+        return None
+    return receipt
+
+
+def _receipt(desc, identity=None):
+    path = _receipt_path(desc["shellId"])
+    data = _read_bytes(path)
+    if data is not None:
+        receipt = _read_obj(data, "local receipt")
+        _require(set(receipt) == RECEIPT_KEYS and receipt["shellId"] == desc["shellId"]
+                 and _has_identity(receipt) and type(receipt["rollbackAvailable"]) is bool
+                 and isinstance(receipt["installedAt"], str) and receipt["installedAt"]
+                 and receipt["appliedTargets"] == _targets(desc), "invalid receipt: " + desc["shellId"])
+        return receipt, _digest(data)
+    legacy = _legacy_receipt(desc, identity)
+    if legacy is not None:
+        return legacy, None
+    return None, None
+
+
+def _owner_path(shell_id):
+    relative = "." + shell_id + "/harness-adapters/owner.json"
+    _require(_namespace_safe("user-home", relative), "invalid owner root")
+    target = Path.home() / relative
+    shell_dir = target.parent.parent
+    expected = Path.home().resolve() / ("." + shell_id)
+    base = shell_dir.resolve()
+    _require(base == expected, "invalid owner root")
+    return _within(base, "harness-adapters/owner.json")
+
+
+def _norm_workspace(value):
+    raw = Path(value)
+    try:
+        raw = raw.resolve()
+    except OSError:
+        raw = Path(os.path.normpath(str(raw)))
+    return os.path.normcase(str(raw))
+
+
+def _user_home_touched(desc, retire):
+    for target in desc.get("targets", []):
+        if isinstance(target, dict) and target.get("root") == "user-home":
+            return True
+    for item in retire or []:
+        if isinstance(item, dict) and item.get("root") == "user-home":
+            return True
+    return False
+
+
+def _ownership_plan(desc, retire, take_ownership):
+    if not _user_home_touched(desc, retire):
+        return None
+    path = _owner_path(desc["shellId"])
+    prior = _read_bytes(path)
+    workspace_root = str(_workspace_contract()["workspaceRoot"].resolve())
+    current_key = os.path.normcase(workspace_root)
+    owner = None
+    if prior is not None:
+        doc = _read_obj(prior, "host owner record")
+        _require(set(doc) == {"schema", "workspaceRoot", "shellId"}
+                 and doc.get("schema") == OWNER_SCHEMA
+                 and isinstance(doc.get("workspaceRoot"), str) and bool(doc["workspaceRoot"])
+                 and doc.get("shellId") == desc["shellId"], "invalid host owner record")
+        same = _norm_workspace(doc["workspaceRoot"]) == current_key
+        if not same and not take_ownership:
+            raise ProjectorError(
+                "WORKSPACE_OWNERSHIP_CONFLICT",
+                "user-home path is owned by another workspace (%s); pass --take-ownership to override"
+                % doc["workspaceRoot"],
+            )
+        if not same:
+            owner = {"schema": OWNER_SCHEMA, "workspaceRoot": workspace_root, "shellId": desc["shellId"]}
+    else:
+        owner = {"schema": OWNER_SCHEMA, "workspaceRoot": workspace_root, "shellId": desc["shellId"]}
+    return {"path": path, "bytes": _json_bytes(owner) if owner is not None else None, "prior": prior}
 
 
 def _registry_doc(target):
@@ -942,11 +1206,11 @@ def _inspect(desc, source_text, source_sha, renderer_sha, package_sha=None):
     shell = desc["shellId"]
     primary = desc if control else _primary_target(desc)
     registry = [] if control else _registry_targets(desc)
-    receipt, receipt_sha = (None, None) if control else _receipt(desc)
+    identity = dict(sourceSha256=source_sha, rendererSha256=renderer_sha)
+    receipt, receipt_sha = (None, None) if control else _receipt(desc, identity)
     expected = _expected_map(desc, source_text, source_sha, renderer_sha)
     location = _target_path(primary)
     actual = {name: _read_bytes(_within(location, name)) for name in expected}
-    identity = dict(sourceSha256=source_sha, rendererSha256=renderer_sha)
     descriptor_sha = _descriptor_sha(desc)
     present = any(data is not None for data in actual.values())
     status = None
@@ -1013,12 +1277,21 @@ def _inspect(desc, source_text, source_sha, renderer_sha, package_sha=None):
     return rows, shadows, receipt, preview
 
 
+def _descriptor_path(shell_id):
+    contract = _workspace_contract()
+    for directory in (contract["descriptorRoot"], contract["fallbackRoot"]):
+        candidate = directory / (shell_id + ".json")
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def _descriptor(shell_id, doc=None):
     doc = doc or _client_map()
     if shell_id not in _shell_order(doc):
         raise ProjectorError("INVALID_REQUEST", "unknown shell: " + str(shell_id))
-    path = HOSTS_DIR / (shell_id + ".json")
-    if not path.is_file():
+    path = _descriptor_path(shell_id)
+    if path is None:
         raise ProjectorError("VERSION_CONFLICT", "descriptor missing: " + shell_id)
     try:
         desc = json.loads(path.read_text(encoding="utf-8"))
@@ -1219,11 +1492,15 @@ def _edit_registration(tx, desc, artifacts, preview):
         tx.write(path, published, undo=restore, check=lambda: _compare_file(path, data))
 
 
-def _guard_writes(desc, retire, rolling_back):
+def _guard_writes(desc, retire, rolling_back, owner_path=None):
     """只把本壳已核对的写集、获批遮蔽项和记账位置交给内核写门。"""
-    kernel = BASE / "tool" / "wf-kernel" / "kernel.py"
+    kernel = _workspace_contract()["engineRoot"] / "tool" / "wf-kernel" / "kernel.py"
+    if not kernel.is_file():
+        kernel = BASE / "tool" / "wf-kernel" / "kernel.py"
     _require(kernel.is_file(), "kernel guard is unavailable")
     allowed = [_target_path(t) for t in desc["writeSet"]] + [_receipt_path(desc["shellId"])]
+    if owner_path is not None:
+        allowed.append(owner_path)
     if not rolling_back:
         allowed.extend(_slot(desc, key) for key in ("current", "previous"))
     allowed.extend(_target_path(row) for row in retire)
@@ -1287,7 +1564,9 @@ def _write_receipt(tx, desc, identity, rollback_available, prior_digest):
     if prior and dict(_read_obj(prior, "receipt"), installedAt=receipt["installedAt"]) == receipt:
         return _read_obj(prior, "receipt")
     tx.write(path, _json_bytes(receipt), check=lambda: _compare_file(path, prior))
-    _require(_receipt(desc)[0] == receipt, "receipt readback mismatch")
+    _require(_receipt(desc, {"sourceSha256": identity["sourceSha256"],
+                             "rendererSha256": identity["rendererSha256"]})[0] == receipt,
+             "receipt readback mismatch")
     return receipt
 
 
@@ -1353,10 +1632,17 @@ def _install(args):
         _require(current or not previous, "vault current is missing; recover before upgrade")
         blocked = {hit for check in preview["preflight"] if check["blocking"] for hit in check["hits"]}
         retire = [r for r in preview["shadows"] if ":".join(_loc(r)) in blocked]
-    _guard_writes(desc, retire, args.rollback)
+    owner_plan = _ownership_plan(desc, retire, bool(getattr(args, "take_ownership", False)))
+    _guard_writes(desc, retire, args.rollback,
+                  owner_path=owner_plan["path"] if owner_plan and owner_plan["bytes"] is not None else None)
     if preview:
         _require(plan(args.shell) == preview, "disk changed after guard; re-preview")
     with Journal() as tx:
+        if owner_plan is not None and owner_plan["bytes"] is not None:
+            owner_path = owner_plan["path"]
+            owner_prior = owner_plan["prior"]
+            tx.write(owner_path, owner_plan["bytes"],
+                     check=lambda: _compare_file(owner_path, owner_prior))
         for shadow in retire:
             path = _target_path(shadow)
             _require(_fingerprint(path) == shadow["currentSha256"], "shadow changed after preview")
@@ -1431,7 +1717,10 @@ def render(shell_id):
 
 
 def main(argv=None):
+    global BASE
     parser = argparse.ArgumentParser(prog="projector.py")
+    parser.add_argument("--workspace", default=None,
+                        help="Sunmao workspace directory (overrides SUNMAO_WORKSPACE)")
     sub = parser.add_subparsers(dest="command", required=True)
     validate_p = sub.add_parser("validate")
     validate_p.add_argument("--only", action="append", default=None)
@@ -1445,11 +1734,17 @@ def main(argv=None):
     apply_p.add_argument("--renderer", default=None)
     apply_p.add_argument("--overwrite-tamper", action="store_true")
     apply_p.add_argument("--retire-shadows", action="store_true")
+    apply_p.add_argument("--take-ownership", action="store_true")
     apply_p.add_argument("--rollback", action="store_true")
     render_p = sub.add_parser("render")
     render_p.add_argument("--shell", required=True)
     try:
         args = parser.parse_args(argv)
+        if getattr(args, "workspace", None):
+            os.environ["SUNMAO_WORKSPACE"] = args.workspace
+            ws_root = _workspace_env_root()
+            _load_workspace_contract(ws_root)
+            BASE = ws_root
         if args.command == "validate":
             result = validate(args.only)
         elif args.command == "budget":

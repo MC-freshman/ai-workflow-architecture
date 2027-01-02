@@ -22,6 +22,10 @@ BIND_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 ROOT_MARKERS = ("tool", "agent", "software")
 ROOT_MAX_UP = 6
+ROOT_CONFLICT_MESSAGE = (
+    "AI_ROOT (%s) does not match script workspace root (%s); refusing cross-workspace access. "
+    "Unset AI_ROOT (PowerShell: Remove-Item Env:AI_ROOT) or run the script inside AI_ROOT."
+)
 MACHINE_DICT_KEYS = ("bodies", "interpreters", "interpreterAliases")
 MACHINE_STR_KEYS = ("wslExecutable", "clientExecutable")
 _CLIENT_MAP_REL = "config/client-map.json"
@@ -32,7 +36,19 @@ _CLIENT_MAP_CACHE = {}
 _CLIENT_MAP_ERRORS = {}
 
 
+def _find_workspace_root(start):
+    here = Path(start).resolve()
+    for _ in range(ROOT_MAX_UP + 1):
+        if all((here / marker).is_dir() for marker in ROOT_MARKERS):
+            return here
+        if here.parent == here:
+            break
+        here = here.parent
+    return None
+
+
 def _repo_root():
+    script_root = _find_workspace_root(Path(__file__).resolve().parent)
     env_root = os.environ.get("AI_ROOT")
     if env_root:
         candidate = Path(env_root).expanduser()
@@ -40,17 +56,14 @@ def _repo_root():
             resolved = candidate.resolve()
         except OSError:
             resolved = candidate
-        if all((resolved / marker).is_dir() for marker in ROOT_MARKERS):
-            return resolved
-        raise Rejected("INVALID_REQUEST", "AI_ROOT does not contain tool/, agent/ and software/")
-    here = Path(__file__).resolve().parent
-    for _ in range(ROOT_MAX_UP + 1):
-        if all((here / marker).is_dir() for marker in ROOT_MARKERS):
-            return here
-        if here.parent == here:
-            break
-        here = here.parent
-    raise Rejected("ROOT_UNRESOLVED", "cannot locate repo root containing tool/, agent/ and software/")
+        if not all((resolved / marker).is_dir() for marker in ROOT_MARKERS):
+            raise Rejected("ROOT_NOT_FOUND", "AI_ROOT does not contain tool/, agent/ and software/")
+        if script_root is not None and os.path.normcase(str(resolved)) != os.path.normcase(str(script_root)):
+            raise Rejected("ROOT_CONFLICT", ROOT_CONFLICT_MESSAGE % (resolved, script_root))
+        return resolved
+    if script_root is not None:
+        return script_root
+    raise Rejected("ROOT_NOT_FOUND", "cannot locate repo root containing tool/, agent/ and software/")
 
 
 def _validate_client_map_doc(doc):

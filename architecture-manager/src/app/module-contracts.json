@@ -1,12 +1,12 @@
 {
   "schema": "ai-manager-module-contracts/v1",
-  "generatedAt": "2027-01-02T06:03:45.551Z",
+  "generatedAt": "2027-01-02T10:05:42.080Z",
   "summary": {
-    "moduleCount": 90,
-    "replaceableCount": 86,
+    "moduleCount": 93,
+    "replaceableCount": 89,
     "protectedCount": 4,
     "composeModes": {
-      "startup": 44,
+      "startup": 47,
       "ui-lazy": 43,
       "external-adapter": 3
     },
@@ -1106,6 +1106,36 @@
       "replacement": null
     },
     {
+      "id": "gate-bootstrap-python",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-bootstrap-python"
+      ],
+      "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/bootstrap-python.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
       "id": "gate-build-management-bridge",
       "kind": "gate",
       "matrixRef": "M18",
@@ -1221,15 +1251,52 @@
       "dependsOn": [],
       "runtimeCoupling": [],
       "closure": [
-        "gate-check-portability"
+        "gate-check-portability",
+        "gate-check-public-tree",
+        "gate-collect-seed",
+        "gate-export-governance-public"
       ],
-      "closureSize": 1,
+      "closureSize": 4,
       "channels": [],
       "permissions": {
         "read": [],
         "write": []
       },
       "entry": "scripts/check-portability.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-check-public-tree",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "gate-check-portability"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-check-public-tree",
+        "gate-collect-seed",
+        "gate-export-governance-public"
+      ],
+      "closureSize": 3,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/check-public-tree.mjs",
       "remoteLoad": false,
       "enabled": true,
       "replacement": null
@@ -1281,6 +1348,7 @@
       },
       "healthCheck": "test/module-registry.test.mjs",
       "dependsOn": [
+        "gate-export-governance-public",
         "mech-core"
       ],
       "runtimeCoupling": [],
@@ -1461,7 +1529,7 @@
       "replacement": null
     },
     {
-      "id": "gate-export-governance-public",
+      "id": "gate-engine-update",
       "kind": "gate",
       "matrixRef": "M18",
       "composeMode": "startup",
@@ -1477,9 +1545,42 @@
       "dependsOn": [],
       "runtimeCoupling": [],
       "closure": [
-        "gate-export-governance-public"
+        "gate-engine-update"
       ],
       "closureSize": 1,
+      "channels": [],
+      "permissions": {
+        "read": [],
+        "write": []
+      },
+      "entry": "scripts/engine-update.mjs",
+      "remoteLoad": false,
+      "enabled": true,
+      "replacement": null
+    },
+    {
+      "id": "gate-export-governance-public",
+      "kind": "gate",
+      "matrixRef": "M18",
+      "composeMode": "startup",
+      "replaceable": true,
+      "adapterSlot": true,
+      "runtimeSeam": "gate-script",
+      "replacementContract": "conform 五段与 digest 语义不变",
+      "replacementOptions": {
+        "selfWritten": "共享 architecture-ops/platform-conformance（已接）",
+        "softwareIntegration": "同左"
+      },
+      "healthCheck": "test/module-registry.test.mjs",
+      "dependsOn": [
+        "gate-check-public-tree"
+      ],
+      "runtimeCoupling": [],
+      "closure": [
+        "gate-collect-seed",
+        "gate-export-governance-public"
+      ],
+      "closureSize": 2,
       "channels": [],
       "permissions": {
         "read": [],
