@@ -29,7 +29,7 @@ function walkMjs(dir) {
 function exportNames(file) {
   const names = [];
   fs.readFileSync(file, 'utf8').split('\n').forEach((line) => {
-    let m = line.match(/^export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z0-9_$]+)/);
+    let m = line.match(/^export\s+(?:async\s+)?(?:function\s*\*?|const|let|var|class)\s+([A-Za-z0-9_$]+)/);
     if (m) names.push(m[1]);
     m = line.match(/^export\s*\{([^}]+)\}/);
     if (m) for (const part of m[1].split(',')) {

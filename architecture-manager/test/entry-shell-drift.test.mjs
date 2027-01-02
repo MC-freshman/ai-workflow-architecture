@@ -65,7 +65,14 @@ function diagnosticsTable(rows, shadows) {
 
 test('harness-adapters drift gate: mapped operable shells + AM control-only, validator backed', (t) => {
   const expectedShells = mappedOperableShells();
-  assert.deepEqual(expectedShells, ['antigravity', 'codebuddy', 'codex', 'qoder', 'qoder-cn', 'trae', 'workbuddy', 'zcode']);
+  // The public starter ships only the local profile; the private governance
+  // checkout maps all eight author shells. Accept either closed set, but never
+  // an arbitrary partial or renamed set.
+  if (expectedShells.includes('local')) {
+    assert.deepEqual(expectedShells, ['local']);
+  } else {
+    assert.deepEqual(expectedShells, ['antigravity', 'codebuddy', 'codex', 'qoder', 'qoder-cn', 'trae', 'workbuddy', 'zcode']);
+  }
   const shells = descriptorShellIds();
   assert.deepEqual(shells, expectedShells, 'descriptor set must exactly match mapped operable shells');
 

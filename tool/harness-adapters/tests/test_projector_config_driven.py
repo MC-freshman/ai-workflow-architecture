@@ -32,13 +32,16 @@ def snapshot(root):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
-def skill_descriptor(shell_id, platform, root, path, shadows, retire=None, blocking=True):
+def skill_descriptor(shell_id, platform, root, path, shadows, retire=None, blocking=True,
+                     dispatch="delegated"):
     artifacts = ["wf/SKILL.md", "wfa/SKILL.md", "wfat/SKILL.md"]
+    if shell_id == "codex":
+        artifacts += [entry + "/agents/openai.yaml" for entry in ("wf", "wfa", "wfat")]
     desc = {
         "shellId": shell_id,
         "client": shell_id,
         "platform": platform,
-        "dispatch": "delegated",
+        "dispatch": dispatch,
         "targets": [{"root": root, "path": path, "role": "primary"}],
         "projection": {"forms": ["skill"], "artifacts": artifacts},
         "writeSet": [{"root": root, "path": path + "/" + name} for name in artifacts],
@@ -75,6 +78,14 @@ class ConfigDrivenTests(unittest.TestCase):
         for name in ("agent", "software"):
             (self.base / name).mkdir()
         shutil.copyfile(REPO_SOURCE / "AGENTS.md", self.base / "AGENTS.md")
+        # The fixture workspace is self-contained: declare the synthetic
+        # "codex" platform used by these cases even when the live workspace
+        # (e.g. the local-only starter) omits it.
+        map_path = self.base / "config/client-map.json"
+        map_doc = read(map_path)
+        if "codex" not in map_doc.get("platforms", []):
+            map_doc["platforms"].append("codex")
+            save(map_path, map_doc)
         for context in (
             patch.dict(os.environ, AI_ROOT=str(self.base), USERPROFILE=str(self.home), HOME=str(self.home)),
             patch.object(Path, "home", return_value=self.home),
@@ -107,15 +118,19 @@ class ConfigDrivenTests(unittest.TestCase):
     def client_map(self):
         return read(self.base / "config/client-map.json")
 
-    def add_client(self, shell_id, platform, root, path, shadows=(), retire=None):
+    def add_client(self, shell_id, platform, root, path, shadows=(), retire=None,
+                   dispatch="delegated"):
         doc = self.client_map()
+        if platform not in doc.get("platforms", []):
+            doc["platforms"].append(platform)
         if not any(row["client"] == shell_id for row in doc["clients"]):
             doc["clients"].append({
-                "client": shell_id, "platform": platform, "dispatch": "delegated",
+                "client": shell_id, "platform": platform, "dispatch": dispatch,
                 "status": "active", "displayName": shell_id.title(),
             })
         save(self.base / "config/client-map.json", doc)
-        desc = skill_descriptor(shell_id, platform, root, path, list(shadows), retire)
+        desc = skill_descriptor(shell_id, platform, root, path, list(shadows), retire,
+                                dispatch=dispatch)
         save(self.package / "hosts" / (shell_id + ".json"), desc)
         self.seal()
         return desc
@@ -196,6 +211,9 @@ class ConfigDrivenTests(unittest.TestCase):
         return drop_link
 
     def test_codex_foreign_home_junction_receipts_stay_in_repo(self):
+        if not any(row["client"] == "codex" for row in self.client_map()["clients"]):
+            self.add_client("codex", "codex", "repo",
+                            "codex/chatgpt/userdata/codex-home/skills", dispatch="runnable")
         foreign_home = self.root / "foreign-codex-home"
         save(foreign_home / "harness-adapters/receipt.json", b'{"foreign":"must-not-be-read-or-written"}')
         foreign_before = snapshot(foreign_home)
@@ -421,19 +439,24 @@ class ConfigDrivenTests(unittest.TestCase):
 
     def test_rejects_overlapping_managed_targets_and_shadows(self):
         doc = self.client_map()
-        doc["clients"].append({"client": "antigravity", "platform": "codex",
-                               "dispatch": "delegated", "status": "active"})
-        overlap = skill_descriptor("antigravity", "codex", "repo", ".codebuddy/skills", [])
+        doc["clients"].extend([
+            {"client": "agents", "platform": "codex", "dispatch": "delegated",
+             "status": "active"},
+            {"client": "antigravity", "platform": "codex", "dispatch": "delegated",
+             "status": "active"},
+        ])
+        agents = skill_descriptor("agents", "codex", "repo", ".agents/skills", [])
+        adapter._validate_descriptor(agents, "agents", doc)
+        overlap = skill_descriptor("antigravity", "codex", "repo", ".agents/skills", [])
         adapter._validate_descriptor(overlap, "antigravity", doc)
-        all_desc = {d["shellId"]: d for d in adapter._descriptors()}
-        all_desc["antigravity"] = overlap
+        all_desc = {"agents": agents, "antigravity": overlap}
         with self.assertRaises(adapter.ProjectorError) as ctx:
             adapter._check_cross_shell(all_desc)
         self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
 
         shadow_overlap = skill_descriptor(
-            "antigravity", "codex", "repo", ".agents/skills",
-            [{"root": "repo", "path": ".codebuddy/skills/wf"}])
+            "antigravity", "codex", "repo", ".anti/skills",
+            [{"root": "repo", "path": ".agents/skills/wf"}])
         adapter._validate_descriptor(shadow_overlap, "antigravity", doc)
         all_desc["antigravity"] = shadow_overlap
         with self.assertRaises(adapter.ProjectorError) as ctx:
@@ -498,23 +521,31 @@ class ConfigDrivenTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "VERSION_CONFLICT")
 
     def test_existing_mapped_descriptors_still_validate(self):
+        doc = self.client_map()
+        expected_shells = [row["client"] for row in doc["clients"]
+                           if row["status"] == "active"
+                           and row["dispatch"] in ("runnable", "delegated")]
         descriptors = adapter._descriptors()
-        self.assertEqual([d["shellId"] for d in descriptors],
-                         ["workbuddy", "codebuddy", "trae", "qoder", "qoder-cn", "codex", "zcode", "antigravity"])
+        self.assertEqual([d["shellId"] for d in descriptors], expected_shells)
         for desc in descriptors:
             self.assertIs(adapter._validate_descriptor(desc, desc["shellId"]), desc)
-        zcode = adapter._descriptor("zcode")
-        retire = [item for item in zcode["preflight"] if item["id"] == "retire-shadows"]
-        self.assertEqual(len(retire), 1)
-        self.assertTrue(retire[0]["blocking"])
-        doc = adapter.validate()
-        self.assertEqual(set(doc["descriptors"]),
-                         {"workbuddy", "codebuddy", "trae", "qoder", "qoder-cn", "codex", "zcode", "antigravity",
-                          "architecture-manager"})
-        self.assertEqual({r["shellId"] for r in doc["rows"]}, set(doc["descriptors"]))
-        self.assertEqual(len([r for r in doc["rows"] if r["role"] == "primary"]), 8)
-        self.assertEqual(len([r for r in doc["rows"] if r["role"] == "control-only"]), 1)
-        self.assertNotIn("error", doc)
+            for item in desc["preflight"]:
+                if item.get("id") == "retire-shadows":
+                    self.assertTrue(item["blocking"])
+        if "zcode" in expected_shells:
+            zcode = adapter._descriptor("zcode")
+            retire = [item for item in zcode["preflight"] if item["id"] == "retire-shadows"]
+            self.assertEqual(len(retire), 1)
+            self.assertTrue(retire[0]["blocking"])
+        result = adapter.validate()
+        self.assertEqual(set(result["descriptors"]),
+                         set(expected_shells) | {"architecture-manager"})
+        self.assertEqual({r["shellId"] for r in result["rows"]},
+                         set(result["descriptors"]))
+        self.assertEqual(len([r for r in result["rows"] if r["role"] == "primary"]),
+                         len(expected_shells))
+        self.assertEqual(len([r for r in result["rows"] if r["role"] == "control-only"]), 1)
+        self.assertNotIn("error", result)
 
 
 if __name__ == "__main__":

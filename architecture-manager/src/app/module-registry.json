@@ -1,6 +1,6 @@
 {
   "schema": "ai-manager-module/v1",
-  "generatedAt": "2027-01-02T10:05:41.650Z",
+  "generatedAt": "2027-01-02T13:09:44.904Z",
   "generatedFrom": {
     "operations": "src/core/operations.json",
     "domains": "src/domains/",
@@ -2161,6 +2161,7 @@
         "assertScopedActive",
         "cancelAllDomainTasks",
         "cancelDomainTask",
+        "extractZipArchive",
         "gitRaw",
         "gitText",
         "nulPaths",

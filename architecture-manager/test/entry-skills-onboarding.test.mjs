@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -11,6 +12,71 @@ import { buildOnboardingClientPlan } from '../src/domains/onboarding/onboarding-
 import { readHarnessSync, applyHarnessSync } from '../src/domains/platforms/harness-sync.mjs';
 import { syncHarnessOnce } from '../src/renderer/features/plans/commands.mjs';
 import { seedRuntimeReleases } from './support/resources.mjs';
+
+// Self-contained six-platform fixture map for both the governance checkout and
+// the local-only public starter. Author descriptors come from hosts/ in
+// governance and presets/ in the exported starter.
+const FIXTURE_PLATFORMS = ['codex', 'dsh', 'workbuddy', 'zcode', 'qoder', 'doubao'];
+const FIXTURE_CLIENTS = [
+  { client: 'workbuddy', platform: 'workbuddy', dispatch: 'runnable', status: 'active', displayName: 'WorkBuddy' },
+  { client: 'codebuddy', platform: 'workbuddy', dispatch: 'delegated', status: 'active', displayName: 'CodeBuddy' },
+  { client: 'doubao', platform: 'doubao', dispatch: 'cli', status: 'active', displayName: '豆包' },
+  { client: 'trae', platform: 'doubao', dispatch: 'delegated', status: 'active', displayName: 'Trae' },
+  { client: 'qoder', platform: 'qoder', dispatch: 'runnable', status: 'active', displayName: 'Qoder' },
+  { client: 'qoder-cn', platform: 'qoder', dispatch: 'delegated', status: 'active', displayName: 'Qoder CN' },
+  { client: 'codex', platform: 'codex', dispatch: 'runnable', status: 'active', displayName: 'Codex' },
+  { client: 'zcode', platform: 'zcode', dispatch: 'runnable', status: 'active', displayName: 'ZCode' },
+  { client: 'dsh', platform: 'dsh', dispatch: 'runnable', status: 'unverified', displayName: 'DSH' },
+  { client: 'antigravity', platform: 'codex', dispatch: 'delegated', status: 'active', displayName: 'Antigravity' }
+];
+const FIXTURE_AUTHOR_SHELLS = [
+  'workbuddy', 'codebuddy', 'trae', 'qoder', 'qoder-cn', 'codex', 'zcode', 'antigravity'
+];
+
+function authorDescriptor(shellId) {
+  const adapterRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..', 'tool', 'harness-adapters');
+  const hosts = join(adapterRoot, 'hosts', `${shellId}.json`);
+  const presets = join(adapterRoot, 'presets', `${shellId}.json`);
+  return readFileSync(existsSync(hosts) ? hosts : presets);
+}
+
+function resealFixtureAdapter(adapterDir) {
+  const sumsPath = join(adapterDir, 'SHA256SUMS');
+  const entries = [];
+  const walk = (dir) => {
+    for (const item of readdirSync(dir, { withFileTypes: true })) {
+      const abs = join(dir, item.name);
+      if (item.isDirectory()) {
+        if (item.name === '__pycache__' || item.name === '.pytest_cache') continue;
+        walk(abs);
+      } else if (item.isFile() && abs !== sumsPath) {
+        const rel = abs.slice(adapterDir.length + 1).replace(/\\/g, '/');
+        const digest = createHash('sha256').update(readFileSync(abs)).digest('hex');
+        entries.push({ rel, digest });
+      }
+    }
+  };
+  walk(adapterDir);
+  entries.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+  writeFileSync(sumsPath, `${entries.map((e) => `${e.digest}  ${e.rel}`).join('\n')}\n`);
+}
+
+function seedGovernanceFixtureAdapter(workspace) {
+  const adapterDir = join(workspace, 'tool', 'harness-adapters');
+  const hostsDir = join(adapterDir, 'hosts');
+  rmSync(hostsDir, { recursive: true, force: true });
+  mkdirSync(hostsDir, { recursive: true });
+  for (const shellId of FIXTURE_AUTHOR_SHELLS) {
+    writeFileSync(join(hostsDir, `${shellId}.json`), authorDescriptor(shellId));
+  }
+  mkdirSync(join(workspace, 'config'), { recursive: true });
+  writeFileSync(join(workspace, 'config', 'client-map.json'), `${JSON.stringify({
+    schema: 'ai-client-map/v1',
+    platforms: FIXTURE_PLATFORMS,
+    clients: FIXTURE_CLIENTS
+  }, null, 2)}\n`);
+  resealFixtureAdapter(adapterDir);
+}
 
 function fixture(t) {
   const temp = mkdtempSync(join(tmpdir(), 'harness fixture '));
@@ -28,6 +94,7 @@ function fixture(t) {
     'tool/environment-renderer', 'architecture-manager/src/runtime/entry-skills']) {
     cpSync(join(source, name), join(root, name), { recursive: true });
   }
+  seedGovernanceFixtureAdapter(root);
   return { workspaceRoot: root };
 }
 
@@ -126,7 +193,11 @@ test('read, compare original CLI preview, reject drift, apply once, refresh, rej
   const rollback = await applyHarnessSync({ ...input, shellId, action: 'rollback' });
   assert.equal(rollback.ok, false);
   assert.equal(rollback.machine.error.code, 'VERSION_CONFLICT');
-  writeFileSync(join(process.env.HOME, '.codex/harness-adapters/receipt.json'), '{}');
+  // Receipts are workspace-scoped (.sunmao/receipts/<shell>.json); a damaged
+  // receipt must make the next read fail closed instead of being ignored.
+  const receiptFile = join(input.workspaceRoot, '.sunmao', 'receipts', 'codex.json');
+  mkdirSync(dirname(receiptFile), { recursive: true });
+  writeFileSync(receiptFile, '{}');
   await assert.rejects(readHarnessSync(input), /VERSION_CONFLICT/);
 });
 

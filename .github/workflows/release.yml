@@ -29,12 +29,18 @@ jobs:
       - name: Install dependencies
         working-directory: architecture-manager
         run: npm ci
+      - name: Install locked Python test dependencies
+        working-directory: architecture-manager
+        run: |
+          if (Test-Path ../tool/wf-runner/requirements.lock.txt) {
+            python -m pip install --no-cache-dir --require-hashes -r ../tool/wf-runner/requirements.lock.txt
+          }
       - name: Lint
         working-directory: architecture-manager
         run: npm run lint
       - name: Run tests
         working-directory: architecture-manager
-        run: npm test
+        run: node scripts/support/test-suite.mjs --profile starter
       - name: Check public tree hygiene
         run: node architecture-manager/scripts/check-public-tree.mjs --root . --check-gitignore
       - name: Check portability and strict seals

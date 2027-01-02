@@ -54,11 +54,20 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies
         run: npm ci
+      - name: Install locked Python test dependencies
+        run: |
+          if [ -f ../tool/wf-runner/requirements.lock.txt ]; then
+            python -m pip install --no-cache-dir --require-hashes -r ../tool/wf-runner/requirements.lock.txt
+          fi
       - name: Lint
         run: npm run lint
       - name: Run tests
-        run: npm test
-        # Windows-only cases and packaged-Electron smoke stay skipped on Linux:
+        run: node scripts/support/test-suite.mjs --profile starter
+        # The starter profile runs the local-only public suite and prints every
+        # deferred test with its reason: governance-only fixtures that require
+        # the private six-platform layout, the manual MCP baseline refresh, and
+        # Windows-host tests that only run in the windows-latest Release job
+        # (the Linux CI log lists them explicitly instead of silently skipping).
         # electron-smoke only runs when MANAGER_ELECTRON_SMOKE=1 is set explicitly.
 
   python:
@@ -74,10 +83,10 @@ jobs:
       - name: Install locked Python test dependencies
         run: |
           if [ -f tool/wf-runner/requirements.lock.txt ]; then
-            python -m pip install -r tool/wf-runner/requirements.lock.txt
+            python -m pip install --no-cache-dir --require-hashes -r tool/wf-runner/requirements.lock.txt
           fi
           if [ -f tool/repo-lint/requirements.lock.txt ]; then
-            python -m pip install -r tool/repo-lint/requirements.lock.txt
+            python -m pip install --no-cache-dir --require-hashes -r tool/repo-lint/requirements.lock.txt
           fi
       - name: Run harness-adapters tests
         run: |

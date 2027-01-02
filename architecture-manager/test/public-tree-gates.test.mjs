@@ -368,7 +368,7 @@ test('G9: CI workflow and pre-push hook wire public-tree gates and keep 40-hex a
   for (const command of [
     'npm ci',
     'npm run lint',
-    'npm test',
+    'node scripts/support/test-suite.mjs --profile starter',
     'check-public-tree.mjs --root . --check-gitignore',
     'check-portability.mjs --root . --strict-seals',
     'generate-starter-shell.mjs --check',

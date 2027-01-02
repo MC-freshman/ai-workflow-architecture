@@ -55,8 +55,11 @@ try {
   else if (!fs.existsSync(workspace) || !fs.statSync(workspace).isDirectory()) fail('WORKSPACE_MISSING', workspace);
   else {
     userData = fs.mkdtempSync(path.join(os.tmpdir(), 'manager-artifact-smoke-'));
+    // Electron-hosted agent shells leak ELECTRON_RUN_AS_NODE=1, which makes the packaged app start as Node.js and fail with "bad option: --disable-gpu".
+    const childEnv = { ...process.env };
+    delete childEnv.ELECTRON_RUN_AS_NODE;
     child = spawn(artifact, ['--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${userData}`], {
-      env: { ...process.env, ARCHITECTURE_MANAGER_TEST_HIDDEN: '1', ARCHITECTURE_MANAGER_WORKSPACE: workspace },
+      env: { ...childEnv, ARCHITECTURE_MANAGER_TEST_HIDDEN: '1', ARCHITECTURE_MANAGER_WORKSPACE: workspace },
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true
     });

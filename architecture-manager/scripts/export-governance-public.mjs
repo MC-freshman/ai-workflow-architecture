@@ -38,7 +38,7 @@ export const STARTER_TEMPLATE_DIRS=['.github','.githooks'];
 export const STARTER_DOCS=['docs/环境环-使用与更新手册.md','docs/接入工具更新规范.md','docs/专家团质量门与接力规范.md','docs/architecture-call-path.svg','docs/最高原则.md'];
 export const STARTER_DOC_METADATA={
   'AGENTS.md':{id:'agents-launch-pack',title:'AGENTS.md 启动包',oneLine:'唯一启动入口：starter 工作区规则与汇报要求。',status:'current',role:'startup'},
-  'README.md':{id:'readme-human-manual',title:'README 人读说明书',oneLine:'榫卯（Sunmao）1.0.2 精简 starter 导出的介绍与三步快速开始。',status:'current',role:'manual'},
+  'README.md':{id:'readme-human-manual',title:'README 人读说明书',oneLine:'榫卯（Sunmao）1.0.3 精简 starter 导出的介绍与三步快速开始。',status:'current',role:'manual'},
   'CONTRIBUTING.md':{id:'contributing-guide',title:'贡献指南',oneLine:'本地环境、可移植性与提交要求。',status:'current',role:'manual'},
   'SECURITY.md':{id:'security-policy',title:'安全策略',oneLine:'漏洞报告渠道与关键安全边界。',status:'current',role:'manual'},
   'CODE_OF_CONDUCT.md':{id:'code-of-conduct',title:'行为准则',oneLine:'社区协作的期望行为与执行方式。',status:'current',role:'manual'},

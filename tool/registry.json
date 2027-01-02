@@ -104,7 +104,7 @@
     {
       "id": "harness-adapters",
       "path": "harness-adapters",
-      "sha256": "0114d4a40123",
+      "sha256": "72ab0225b044",
       "state": "active",
       "kind": "tool",
       "enabled": true

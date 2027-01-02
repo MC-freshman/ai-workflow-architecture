@@ -862,15 +862,27 @@ test('QA-BOOT-01: home shadows are backed up byte-exact before retire-shadows de
   assert.equal(readFileSync(join(backupAbs, ...fileRow.backupPath.split('/')), 'utf8'), marker);
 });
 
+function authorDescriptor(id) {
+  const hosts = join(WORKSPACE_ROOT, 'tool', 'harness-adapters', 'hosts', `${id}.json`);
+  const presets = join(WORKSPACE_ROOT, 'tool', 'harness-adapters', 'presets', `${id}.json`);
+  return readFileSync(existsSync(hosts) ? hosts : presets);
+}
+
 function codexJunctionFixture(t) {
   const f = fixture(t);
   mkdirSync(join(f.root, 'codex', 'bridge'), { recursive: true });
   writeFileSync(join(f.root, 'codex', 'bridge.json'), '{"platform":"codex"}\n');
   writeFileSync(join(f.root, 'codex', 'bridge', 'runner-config.json'), '{}\n');
-  copyInto(f.root, 'config/client-map.json');
+  mkdirSync(join(f.root, 'config'), { recursive: true });
+  writeFileSync(join(f.root, 'config', 'client-map.json'), JSON.stringify({
+    schema: 'ai-client-map/v1',
+    platforms: ['codex'],
+    clients: [
+      { client: 'codex', platform: 'codex', dispatch: 'runnable', status: 'active', displayName: 'Codex' }
+    ]
+  }, null, 2));
   mkdirSync(join(f.root, 'hosts'), { recursive: true });
-  cpSync(join(WORKSPACE_ROOT, 'tool', 'harness-adapters', 'hosts'),
-    join(f.root, 'hosts'), { recursive: true });
+  writeFileSync(join(f.root, 'hosts', 'codex.json'), authorDescriptor('codex'));
 
   const foreignHome = join(f.temp, 'foreign-codex-home');
   mkdirSync(join(foreignHome, 'harness-adapters'), { recursive: true });
@@ -1080,7 +1092,7 @@ function readyWorkspaceFixture(t, { tamperWorkbuddy = false } = {}) {
   const hostsDir = join(f.root, 'hosts');
   mkdirSync(hostsDir, { recursive: true });
   for (const id of ['workbuddy', 'codebuddy', 'codex', 'antigravity']) {
-    writeFileSync(join(hostsDir, `${id}.json`), readFileSync(join(WORKSPACE_ROOT, 'tool', 'harness-adapters', 'hosts', `${id}.json`)));
+    writeFileSync(join(hostsDir, `${id}.json`), authorDescriptor(id));
   }
   mkdirSync(join(f.root, 'config'), { recursive: true });
   writeFileSync(join(f.root, 'config', 'client-map.json'), JSON.stringify({

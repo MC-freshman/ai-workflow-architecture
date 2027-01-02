@@ -21,6 +21,34 @@ const MANAGER_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORKSPACE_SOURCE = resolve(MANAGER_ROOT, '..');
 const CLI = join(MANAGER_ROOT, 'src', 'cli.mjs');
 
+// Self-contained six-platform fixture map so onboarding tests do not depend on
+// whether the checkout is the private governance tree or the local-only public
+// starter. Author descriptors come from hosts/ in governance and presets/ in
+// the exported starter.
+const FIXTURE_PLATFORMS = ['codex', 'dsh', 'workbuddy', 'zcode', 'qoder', 'doubao'];
+const FIXTURE_CLIENTS = [
+  { client: 'workbuddy', platform: 'workbuddy', dispatch: 'runnable', status: 'active', displayName: 'WorkBuddy' },
+  { client: 'codebuddy', platform: 'workbuddy', dispatch: 'delegated', status: 'active', displayName: 'CodeBuddy' },
+  { client: 'doubao', platform: 'doubao', dispatch: 'cli', status: 'active', displayName: '豆包' },
+  { client: 'trae', platform: 'doubao', dispatch: 'delegated', status: 'active', displayName: 'Trae' },
+  { client: 'qoder', platform: 'qoder', dispatch: 'runnable', status: 'active', displayName: 'Qoder' },
+  { client: 'qoder-cn', platform: 'qoder', dispatch: 'delegated', status: 'active', displayName: 'Qoder CN' },
+  { client: 'codex', platform: 'codex', dispatch: 'runnable', status: 'active', displayName: 'Codex' },
+  { client: 'zcode', platform: 'zcode', dispatch: 'runnable', status: 'active', displayName: 'ZCode' },
+  { client: 'dsh', platform: 'dsh', dispatch: 'runnable', status: 'unverified', displayName: 'DSH' },
+  { client: 'antigravity', platform: 'codex', dispatch: 'delegated', status: 'active', displayName: 'Antigravity' }
+];
+const FIXTURE_AUTHOR_SHELLS = [
+  'workbuddy', 'codebuddy', 'trae', 'qoder', 'qoder-cn', 'codex', 'zcode', 'antigravity'
+];
+
+function authorDescriptor(shellId) {
+  const root = join(WORKSPACE_SOURCE, 'tool', 'harness-adapters');
+  const hosts = join(root, 'hosts', `${shellId}.json`);
+  const presets = join(root, 'presets', `${shellId}.json`);
+  return readFileSync(existsSync(hosts) ? hosts : presets);
+}
+
 function sha256(data) {
   return createHash('sha256').update(data).digest('hex');
 }
@@ -64,6 +92,23 @@ function resealFixtureAdapter(adapterDir) {
   writeFileSync(sumsPath, `${entries.map((e) => `${e.digest}  ${e.rel}`).join('\n')}\n`);
 }
 
+function seedGovernanceFixtureAdapter(workspace, { includeAntigravity = false } = {}) {
+  const adapterDir = join(workspace, 'tool', 'harness-adapters');
+  const hostsDir = join(adapterDir, 'hosts');
+  rmSync(hostsDir, { recursive: true, force: true });
+  mkdirSync(hostsDir, { recursive: true });
+  for (const shellId of FIXTURE_AUTHOR_SHELLS) {
+    if (!includeAntigravity && shellId === 'antigravity') continue;
+    writeFileSync(join(hostsDir, `${shellId}.json`), authorDescriptor(shellId));
+  }
+  save(join(workspace, 'config', 'client-map.json'), `${JSON.stringify({
+    schema: 'ai-client-map/v1',
+    platforms: FIXTURE_PLATFORMS,
+    clients: FIXTURE_CLIENTS.filter((row) => includeAntigravity || row.client !== 'antigravity')
+  }, null, 2)}\n`);
+  resealFixtureAdapter(adapterDir);
+}
+
 function createFixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'client-onboarding-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -76,16 +121,7 @@ function createFixture(t) {
     cpSync(join(WORKSPACE_SOURCE, rel), join(workspace, rel), { recursive: true, filter });
   }
   // Keep the fixture hermetic even after the live workspace has onboarded antigravity.
-  const cmPath = join(workspace, 'config', 'client-map.json');
-  const cm = JSON.parse(readFileSync(cmPath, 'utf8'));
-  const hadAntigravity = cm.clients.some((c) => c.client === 'antigravity');
-  const hostPath = join(workspace, 'tool', 'harness-adapters', 'hosts', 'antigravity.json');
-  if (hadAntigravity || existsSync(hostPath)) {
-    cm.clients = cm.clients.filter((c) => c.client !== 'antigravity');
-    writeFileSync(cmPath, `${JSON.stringify(cm, null, 2)}\n`);
-    if (existsSync(hostPath)) rmSync(hostPath, { force: true });
-    resealFixtureAdapter(join(workspace, 'tool', 'harness-adapters'));
-  }
+  seedGovernanceFixtureAdapter(workspace);
   for (const rel of ['agent', 'software']) mkdirSync(join(workspace, rel), { recursive: true });
   cpSync(join(WORKSPACE_SOURCE, 'AGENTS.md'), join(workspace, 'AGENTS.md'));
   return { root, workspace, home };

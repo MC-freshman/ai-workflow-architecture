@@ -2,6 +2,15 @@
 
 All notable changes to the public **榫卯（Sunmao）** snapshot are documented in this file.
 
+## 1.0.3 / 2027-01-02 (Green Starter CI/Release, Zero npm audit & Cross-Platform Fixes)
+
+### Fixed
+- **Dev dependency security sweep (55 Dependabot alerts / 17 npm audit entries → 0)**: upgraded `electron` `44.13.4` (with `allowScripts`), `vite` `~8.3.8`, `rolldown` `1.2.19`, `eslint` `10.17.0`, `electron-builder` `^26.18.1`, and targeted compatible `overrides` (`cross-spawn`, `http-cache-semantics`, `js-yaml`, `semver`, `source-map-js`, `tar@8.2.5`, `undici`, scoped `minimatch@11.0.33`). `npm audit` and `npm audit --omit=dev` both report **0**.
+- **Starter CI & Release matrix**: added `scripts/support/test-suite.mjs --profile starter|governance` (explicitly listing every selected and deferred test with its reason; zero silent skips), installed locked Python test deps in CI/Release workflows, updated `test_projector_config_driven.py` (resealed `harness-adapters` → `b1ce2864915c`) and 5 self-contained JS tests so starter `CI` and tag `Release` run green.
+- **Artifact smoke env**: `scripts/electron-artifact-check.mjs` now strips inherited `ELECTRON_RUN_AS_NODE` from the child process environment so packaged smoke runs cleanly even inside Electron-hosted agent shells.
+- **Cross-platform POSIX fixes**: added `extractZipArchive()` in `src/infrastructure/archive-tool.mjs` (using safe Python `zipfile` with zip-slip/symlink checks on POSIX, System32 `bsdtar` on Windows) and updated `src/domains/platforms/management-runtime.mjs` for POSIX `node`, `:`, `posix.join`, and `which`.
+- **Module ledger & MCP baseline**: added the 3 new gate modules (`gate-bootstrap-python`, `gate-check-public-tree`, `gate-engine-update`) to `src/app/module-replacement-status.json` (`93/93`, `89` contract-tested + `4` protected); verified `software/architecture-manager-mcp` has 0 overlap with the 80 added domain exports and 0 redline impact via live stdio JSON-RPC readonly probe (21 tools, 290 readonly, 60 writable, `stdoutNoise=""`, `selftest/readonly.json` passed; note `r3_probe` script is absent from this repo) and refreshed `scripts/baselines/mcp-exports.json`.
+
 ## 1.0.2 / 2027-01-02 (Source/Work Separation, Local Receipts & Fast Starter Seed)
 
 ### Added

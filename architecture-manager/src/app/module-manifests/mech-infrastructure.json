@@ -15,6 +15,7 @@
     "assertScopedActive",
     "cancelAllDomainTasks",
     "cancelDomainTask",
+    "extractZipArchive",
     "gitRaw",
     "gitText",
     "nulPaths",

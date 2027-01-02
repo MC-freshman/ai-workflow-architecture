@@ -1,7 +1,7 @@
 {
   "schema": "ai-public-export-manifest/v2",
   "profile": "starter",
-  "generatedAt": "2027-01-02T11:23:44.016Z",
+  "generatedAt": "2027-01-02T13:11:15.864Z",
   "sourceHead": "0388612ec15d5c9fa45b3accfd1e0c42fc372a2e",
   "privateHistoryImported": false,
   "removedPrefixes": [
@@ -58,11 +58,11 @@
     "tool/harness-adapters/presets/zcode.json"
   ],
   "workingTreeOverlayFiles": {
-    "count": 244,
+    "count": 254,
     "byTopLevelDir": {
       "(root)": 3,
       "agent": 1,
-      "architecture-manager": 176,
+      "architecture-manager": 186,
       "deleted:architecture-manager": 2,
       "docs": 3,
       "software": 7,
@@ -71,5 +71,5 @@
   },
   "sealedPathCollisions": [],
   "brokenActiveSeals": [],
-  "fileCount": 2178
+  "fileCount": 2179
 }
